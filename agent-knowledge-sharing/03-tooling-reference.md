@@ -99,6 +99,11 @@
 | hazard 차단 (eFuse 쓰기 등) | PreToolUse (`permissionDecision: deny`, 사유에 KB ID) |
 | claim 추출 대기열 적재 | SessionEnd (경로만 적재, 추출은 백그라운드) |
 | 지시 파일 로드 관측 | InstructionsLoaded |
+| 로컬 지식 파일 변경 포착 (SAP 사례) | PostToolUse(지식 파일을 쓰면 표시) + Stop(작업이 끝나면 diff 생성 → 사용자 승인 → 제출) |
+| 완료 전 체크 ([04 문서](04-review-recent-3months.md) 변경 8) | Stop, SubagentStop, TaskCompleted (완료를 막는 동작은 hooks 문서 확인 필요) |
+| 에이전트의 승인·머지 명령 차단 (04 문서 변경 6) | PreToolUse (`gh pr review --approve`, `gh pr merge` 등 거부) |
+
+- **SAP 배포 사례** ([2608.00122](https://arxiv.org/abs/2608.00122) 본문, 2026-12-07 추가): 코딩 어시스턴트에 PostToolUse와 Stop 두 hook을 준다. PostToolUse는 Write·Edit·MultiEdit 뒤 지식 파일이 바뀐 경우에만 "변경됨"으로 표시한다. Stop은 작업이 끝날 때 로컬 지식 파일과 기준 복제본을 비교해 diff를 만들고, 사용자 승인을 받은 뒤 큐레이션 파이프라인으로 보낸다. 에이전트에게 자기 변경을 설명하게 하지 않고 옆에서 관찰만 하는 방식이다. SessionEnd hook의 짧은 기본 타임아웃(1.5초)을 피하는 방법이기도 하다.
 
 ### 1.5 플러그인 평가 ([Plugin evals](https://code.claude.com/docs/en/plugin-evals))
 

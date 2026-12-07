@@ -11,7 +11,8 @@
 - Claude Code 공식 문서(code.claude.com)는 직접 열람했다.
 - OpenAI(openai.com)와 GitHub 문서(docs.github.com)는 조사 환경의 네트워크 제한으로 직접 열 수 없어 검색 요약에 의존했다.
 - 2026년 연구 상당수는 동료 심사 전 프리프린트이며, 수치는 저자 자체 보고다.
-- 2026-12-07 최근 3개월 리뷰([04 문서](04-review-recent-3months.md))에서는 arxiv.org와 aaif.io도 웹 열람 도구로 열리지 않았다. 셸에서 arxiv.org 접속을 시험한 명령은 자동 권한 판정에서 거부됐다. 그래서 그 리뷰에서 추가한 논문 정보는 검색 요약, 초록 일부, 미러 사이트 기준이다.
+- 2026-12-07 최근 3개월 리뷰([04 문서](04-review-recent-3months.md))에서는 arxiv.org와 aaif.io도 웹 열람 도구로 열리지 않았다. 셸에서 arxiv.org 접속을 시험한 명령은 자동 권한 판정에서 거부됐다. 그래서 처음에는 검색 요약, 초록 일부, 미러 사이트를 근거로 했다.
+- 같은 날 네트워크 접근이 허용된 뒤, 이 문서와 01·04 문서가 인용한 arXiv 자료 약 80편의 제목·최초 공개일·초록을 arXiv API로 확인했다. 초록에 없는 핵심 수치는 본문(PDF)에서 확인했다. 바뀐 내용은 [04 문서](04-review-recent-3months.md) 1.3에 정리했다. 날짜가 일(日)까지 적힌 arXiv 자료는 이 확인을 거친 것이다.
 
 **유형 표기**
 - **논문**: 학회 게재(ICLR, NeurIPS, EMNLP 등)
@@ -44,9 +45,9 @@
 | 2026-02 | [Group-Evolving Agents (GEA)](https://arxiv.org/abs/2602.04837) | 프리프린트 (ICLR·NeurIPS 2026 등재) | 그룹 단위 경험 공유, SWE-bench Verified 71.0% |
 | 2026-02 | [Anthropic: C compiler with parallel Claudes](https://www.anthropic.com/engineering/building-c-compiler) | 업계 | 16개 병렬 에이전트, 테스트가 정답 판정, git 락 |
 | 2026-02-11 | [OpenAI: Harness engineering](https://openai.com/index/harness-engineering/) | 업계 | 약 100줄 AGENTS.md 목차 + docs/ 시스템 |
-| 2026-02 | [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) | 프리프린트 (ICLR 2026 워크숍) | 컨텍스트 파일이 성공률을 낮추고 비용 20%+ 증가 |
-| 2026-02 | [SkillsBench](https://arxiv.org/abs/2602.12670) | 프리프린트 | 큐레이션 skill +16.2pp, 자가 생성 −1.3pp |
-| 2026-02 | [Malicious Agent Skills](https://arxiv.org/abs/2602.06547) | 프리프린트 | 9.8만 개 중 악성 157개 확인 |
+| 2026-02 | [Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) | 프리프린트 (ICLR 2026 워크숍) | 컨텍스트 파일이 성공률을 대체로 높이지 못하고 비용 20%+ 증가 (v3 기준) |
+| 2026-02 | [SkillsBench](https://arxiv.org/abs/2602.12670) | 프리프린트 | 큐레이션 skill +16.6pp(v4, 18개 구성), 자가 생성 skill은 세 구성 모두 −8.1~−11.5pp |
+| 2026-02 | [Malicious Agent Skills](https://arxiv.org/abs/2602.06547) | 논문 (USENIX Security 2026) | 9.8만 개 중 악성 157개 확인, 보고 후 전부 삭제 |
 | 2026-02 | [SoK: Agentic Skills](https://arxiv.org/abs/2602.20867) | 프리프린트 | skill 체계 정리 (미분석) |
 | 2026-02 | [ACTA 기반 암묵지 연구](https://arxiv.org/abs/2602.00496) | 프리프린트 | 시니어 엔지니어 대상 인지 과제 분석 |
 | 2026-02 | [Skill-Inject](https://arxiv.org/abs/2602.20156) | 프리프린트 | skill 파일 주입 공격 성공률이 최상위 모델에서 최대 80% |
@@ -59,64 +60,69 @@
 | 2026-04 | [SkillLearnBench](https://arxiv.org/abs/2604.20087) | 프리프린트 | 지속 학습은 명확한 워크플로에서만 효과 |
 | 2026-04 | [HARBOR](https://arxiv.org/abs/2604.20938) | 프리프린트 | 하네스 설정을 베이지안 최적화 |
 | 2026-04 | [Mesh Memory Protocol](https://arxiv.org/abs/2604.19540) | 프리프린트 | 공유 메모리 접근 프로토콜(권한·범위·단위) |
-| 2026-04 | [skill 공급망 위험 연구 (2604.02837)](https://arxiv.org/abs/2604.02837) | 프리프린트 | 2026-01 커뮤니티 마켓의 skill 1,184개 이상 침해 사례 인용 |
+| 2026-04 | [Towards Secure Agent Skills](https://arxiv.org/abs/2604.02837) | 프리프린트 | 위협 7범주·19시나리오, 가장 심각한 위협은 구조적(데이터·지시 경계 부재, 일회 승인 영구 신뢰) |
 | 2026-04 | [Governable Consensus Layer](https://arxiv.org/abs/2604.17883) | 프리프린트 | 요청·증거·승인 책임을 잇는 기록 구조 |
 | 2026-05 | [SkillGenBench](https://arxiv.org/abs/2605.18693) | 프리프린트 | 재사용 가능한 skill 추출은 어렵다 |
 | 2026-05 | [SkillEvolver](https://arxiv.org/abs/2605.10500) | 프리프린트 | 별도 에이전트가 후보 skill을 감사 |
-| 2026-05 | [SkillEvolBench](https://arxiv.org/abs/2605.24117) | 프리프린트 | 에이전트는 국소 적응만, 견고한 skill 형성은 드묾 |
+| 2026-05 | [SkillEvolBench](https://arxiv.org/abs/2605.24117) | 프리프린트 | 에이전트는 국소 적응만, 원문 궤적 재사용이 증류된 skill보다 자주 나음 |
 | 2026-05 | [Survey on Agent Skills](https://arxiv.org/abs/2605.07358) | 프리프린트 | skill 분류·기법 서베이 (미분석) |
 | 2026-05 | [CODESKILL](https://arxiv.org/abs/2605.25430) | 프리프린트 | 코딩 에이전트 자가 진화 skill (미분석) |
 | 2026-05 | [Misattribution Gap](https://arxiv.org/abs/2605.22842) | 프리프린트 | 공유 메모리 오염이 모델 정렬 실패로 오인됨 |
 | 2026-05 | [Beyond Individual Intelligence (MAS 서베이)](https://arxiv.org/abs/2605.14892) | 프리프린트 | 협업·실패 귀속·자가 진화 서베이 (미분석) |
-| 2026-05 | [다중 LLM 시스템의 다양성](https://arxiv.org/abs/2605.17193) | 프리프린트 | 폐루프 다중 LLM은 다양성 유지가 어렵다 |
+| 2026-05 | [Multi-LLM Systems Exhibit Robust Semantic Collapse](https://arxiv.org/abs/2605.17193) | 프리프린트 | 폐루프 다중 LLM은 의미적으로 수렴, 개입 13가지로도 다양성이 회복되지 않음 |
 | 2026-06 | [Socratic-SWE](https://arxiv.org/abs/2606.07412) | 프리프린트 | 궤적 기반 skill + 실행 검증, +7.8pp |
 | 2026-06 | [Governed Shared Memory](https://arxiv.org/abs/2606.24535) | 프리프린트 | 범위·출처·시간적 대체·정책 전파 |
 | 2026-06-17 | [GateMem](https://arxiv.org/abs/2606.18829) | 프리프린트 | 유용성·접근통제·삭제 동시 달성 방법 없음 |
 | 2026-06 | [SMSR](https://arxiv.org/abs/2606.12703) | 프리프린트 | HMAC 출처 태깅으로 주입 방어 |
 | 2026-06 | [Always-On Agents 서베이](https://arxiv.org/abs/2606.30306) | 프리프린트 | 지속 메모리·상태·거버넌스 서베이 |
 | 2026-06-18 | [Copilot code review의 AGENTS.md 지원](https://github.blog/changelog/2026-06-18-copilot-code-review-agents-md-support-and-ui-improvements) | 업계 | 리뷰 봇도 AGENTS.md를 읽음 |
-| 2026-06 | [TRACE (교정 → 실행 체크)](https://arxiv.org/abs/2606.13174) | 프리프린트 | 사용자 교정을 완료 전 실행 체크로 컴파일, 메모리만으로는 준수를 강제하지 못함 |
+| 2026-06-11 | [TellOnce (구 TRACE)](https://arxiv.org/abs/2606.13174) | 프리프린트 | 교정을 범위 있는 규칙과 실행 체크로, Mem0 사용 에이전트는 선호 체크의 57.5% 위반 |
 | 2026-06 | [SkillWiki](https://arxiv.org/abs/2606.16523) | 프리프린트 | Git 방식 관리로 skill 진화를 추적·리뷰·되돌리기 |
-| 2026-06 | [Manufactured Confidence](https://arxiv.org/abs/2606.29279) | 프리프린트 | 메모리 정리가 단서를 지워 전해 들은 말을 확신에 찬 사실로 바꿈 (번호 확인 필요) |
+| 2026-06-28 | [Manufactured Confidence](https://arxiv.org/abs/2606.29279) | 프리프린트 | 메모리 정리가 단서를 지워 전해 들은 말을 확신에 찬 사실로 바꿈, 독립된 두 번째 출처가 회복 |
 | 2026-07 | [MetaSkill-Evolve](https://arxiv.org/abs/2607.05297) | 프리프린트 | 메타 skill과 task skill 공진화 |
 | 2026-07-21 | [Knowledge-Centric Self-Improvement (KSI)](https://arxiv.org/abs/2607.19592) | 프리프린트 (Caltech) | 에이전트는 일회용, 개선은 KB에서만 |
 | 2026-07 | [From Registry to Repository](https://arxiv.org/abs/2607.00911) | 프리프린트 | skill 재사용은 일회성 복사, 원본 갱신을 거의 반영하지 못함 |
 | 2026-07 | [Accumulated Behavioral Rules](https://arxiv.org/abs/2607.13091) | 프리프린트 | 수용된 리뷰 코멘트를 버전 관리 규칙 파일로 누적 |
+| 2026-07-11 | [Dynamic Agent Skills (서베이)](https://arxiv.org/abs/2607.10113) | 서베이 (TMLR) | skill 라이브러리 8단계 생애주기, 입장 심사·수리가 반복적으로 중요 |
+| 2026-07-23 | [Delivery, Not Storage](https://arxiv.org/abs/2607.20972) | 프리프린트 | 자발적 메모리 사용은 114턴 동안 0회, 하네스의 결정적 조건부 주입은 항상 전달 |
+| 2026-07-26 | [When Does Memory Help? (MERIT)](https://arxiv.org/abs/2609.05441) | 프리프린트 | 갱신된 사실에서 임베딩 검색은 불안정, 쓰기 시점 갱신 저장소가 안정적 |
 | 2026-07-31 | [SAP: Shared Organizational Memory for Enterprise Coding Agents](https://arxiv.org/abs/2608.00122) | 프리프린트 (실배포) | 기여 900건 중 53.7%가 메모리 생성, 큐레이션 메모리 1,144개 |
 | 2026-08 | [Do Personalized Skills Help Coding Agents?](https://arxiv.org/abs/2608.10319) | 프리프린트 (UMass) | 풀링된 범용 skill이 개인화보다 우수 |
-| 2026-08 | [PRAXIS](https://arxiv.org/abs/2608.19784) | 프리프린트 | 행동 불일치에서 암묵지 추출, 코드 요소에 앵커링 |
-| 2026-08 | [MAPLE-Guard](https://arxiv.org/abs/2608.00426) | 프리프린트 | 쓰기·검색·승격·재사용 4지점 검사 |
+| 2026-08 | [PRAXIS](https://arxiv.org/abs/2608.19784) | 논문 (ICSE 2027) | 행동 불일치에서 암묵지 추출, 코드 의존성 그래프에 앵커링 |
+| 2026-08 | [MAPLE-Guard](https://arxiv.org/abs/2608.00426) | 프리프린트 | 쓰기·검색·승격·재사용 4지점 검사, 공격 성공률 38.2% → 0.9%(LongMemEval) |
 | 2026-08 | [HarnessCompass](https://arxiv.org/abs/2608.01918) | 프리프린트 | 하네스 자동 진화 (미분석) |
 | 2026-08-13 | [Tencent Team Memory 출시](https://www.aap.com.au/aapreleases/cision20260813ae25659/) | 업계 (보도자료) | 팀 공유 메모리, 접근통제 |
 | 2026-08 | [SkillEval](https://arxiv.org/abs/2608.06891) | 프리프린트 | skill과 과제의 일치가 하류 성능을 좌우 |
 | 2026-08 | [MOOSEDev: Ontology-Grounded Project Memory](https://arxiv.org/abs/2608.13662) | 프리프린트 (실배포) | 노트를 결정·제약·근거·교훈·안티패턴으로 유형화 |
 | 2026-08 | [DreamBench-SWE](https://arxiv.org/abs/2608.20664) | 프리프린트 | 원문 이벤트 기록이 유형화 파이프라인과 거의 같은 성적 |
 | 2026-08 말 | [Repo2Skill-Evo](https://arxiv.org/abs/2608.21964) | 프리프린트 | 릴리스 후 skill이 경고 없이 낡음, 최상위 에이전트의 수정 F1 29.9~69.7% |
+| 2026-08-31 | [Spec-Driven Development for Agentic SE](https://arxiv.org/abs/2609.00252) | 프리프린트 (개념 분석) | 명세를 사람-에이전트 계약으로, 영속 공유 지식을 하네스 요소로 |
+| 2026-08-31 | [Measure Before You Manage](https://arxiv.org/abs/2608.31057) | 프리프린트 | 메모리 평가는 저장 상태·전달 컨텍스트·관리 작업·결과의 네 수준으로 |
 | 2026 | [VentureBeat: Tencent Team Memory 비판](https://venturebeat.com/data/tencents-team-memory-shares-ai-agent-memory-across-a-team-with-no-governance-yet-for-when-its-wrong) | 2차 | 잘못된 사실의 정정·만료 절차 부재 |
 | 2026 | [Tan & Zhang: 공유 메모리 주입 (EMNLP Findings 2026)](https://aclanthology.org/2026.findings-emnlp.1312.pdf) | 논문 | 질의 효율적 메모리 주입 공격 |
-| 2026-09 초 | [Spec-Driven Development for Agentic SE](https://arxiv.org/abs/2609.00252) | 프리프린트 | 팀 결정·발견의 영속 저장소가 있어야 세션들이 팀으로 일함 |
-| 2026-09 | [KUPAS MASTER](https://arxiv.org/abs/2609.37673) | 기술보고서 | 작업 기록 + 인터뷰로 암묵지 코퍼스 구축 |
+| 2026-09-29 | [KUPAS MASTER](https://arxiv.org/abs/2609.37673) | 기술보고서 | 작업 기록 + 인터뷰로 암묵지 코퍼스 구축, 이견 보존, 원문 RAG 79.75 → 89.58 |
 | 2026-09 | [mimeo](https://arxiv.org/abs/2609.00453) | 프리프린트 | 공개 전문가 자료를 skill로 컴파일 (미분석) |
 | 2026-09 | [AIM](https://arxiv.org/abs/2609.12320) | 프리프린트 | 다중 사용자 메모리 프라이버시 (미분석) |
 | 2026-09 | [Kernel-Managed Shared Memory](https://arxiv.org/abs/2609.10144) | 프리프린트 | 시스템 단위 공유 메모리 (미분석) |
 | 2026-09 | [Rep2Skill](https://arxiv.org/abs/2609.39149) | 프리프린트 | 표현 기반 skill 자가 진화 (미분석) |
-| 2026-09 | [CoMem](https://arxiv.org/abs/2609.15009) | 프리프린트 | 메모리 오염 = 노이즈 축적 + 행동 동질화, 개인·집단 메모리 양방향 |
-| 2026-09 | [Epistemic Admission in Shared Agent Memory](https://arxiv.org/abs/2609.30813) | 프리프린트 | 합의·일관성·출처 권위가 거짓이 들어오는 통로 |
-| 2026-09 | [CoMemBench](https://arxiv.org/abs/2609.32192) | 프리프린트 | 공유 범위와 격리의 트레이드오프 |
-| 2026-09 | [TRACE: Governing Memory Validity](https://arxiv.org/abs/2609.33517) | 프리프린트 | (미분석, 2606.13174와 다른 논문) |
+| 2026-09-14 | [CoMem](https://arxiv.org/abs/2609.15009) | 프리프린트 | 메모리 오염 = 노이즈 축적 + 행동 동질화, 개인·집단 메모리 양방향 |
+| 2026-09-25 | [Epistemic Admission in Shared Agent Memory](https://arxiv.org/abs/2609.30813) | 프리프린트 | 복사·바꿔 쓴 주장이 독립 증거로 오인됨, 출처 계보 없이는 거짓을 막지 못함 |
+| 2026-09-26 | [CoMemBench](https://arxiv.org/abs/2609.32192) | 프리프린트 | 공유 범위와 격리의 트레이드오프 |
+| 2026-09-27 | [TRACE: Governing Memory Validity](https://arxiv.org/abs/2609.33517) | 프리프린트 | 상태가 바뀐 뒤 복귀한 에이전트에게 유효한 기억만 돌려줌 |
 | 2026-10 | [Agent Skill Evolution](https://arxiv.org/abs/2610.04832) | 프리프린트 | skill 개정 효과, 온디맨드 로딩 시 효과 51% 유지 |
-| 2026-10 | [MetaShare](https://arxiv.org/abs/2610.21887) | 프리프린트 (NeurIPS 2026 등재) | 실패까지 공유하는 집단 자가 개선 |
-| 2026-10 | [Skill∞](https://arxiv.org/abs/2610.35434) | 프리프린트 | 자동 최적화 skill이 사람 큐레이션 초과 |
-| 2026-10-09 | [Trajectory-Guided Fault Localization for Skill Evolution (SkillMorph)](https://arxiv.org/abs/2610.11858) | 프리프린트 | 궤적 비교로 skill 결함 위치를 찾음, 개정 PR 6건이 실제 팀에 수용 |
+| 2026-10-15 | [MetaShare](https://arxiv.org/abs/2610.21887) | 프리프린트 (NeurIPS 2026 워크숍) | 실패까지 공유하는 집단 자가 개선 |
+| 2026-10-26 | [Skill∞](https://arxiv.org/abs/2610.35434) | 프리프린트 | 자동 최적화 skill이 사람 큐레이션 초과 (60.7% 대 56.4%) |
+| 2026-10-08 | [Trajectory-Guided Fault Localization for Skill Evolution (SkillMorph)](https://arxiv.org/abs/2610.11858) | 프리프린트 | 궤적 비교로 skill 결함 위치를 찾음, 개정 PR 6건이 실제 팀에 수용 |
 | 2026-10 | [Hierarchical Skill Evolution for Coding Agent](https://arxiv.org/abs/2610.35616) | 프리프린트 | (미분석) |
-| 2026-10 | [Security Skills for Linux Kernel Vulnerability Detection](https://arxiv.org/abs/2610.25705) | 프리프린트 | (미분석) |
+| 2026-10-19 | [Security Skills for Linux Kernel Vulnerability Detection](https://arxiv.org/abs/2610.25705) | 프리프린트 | 보안 skill 37개, 커널 취약점 100개: 올바른 함수 24.4%, 실패에서 배우는 진화로 2% → 16% |
 | 2026-10 | [Two Perspectives on Recursive Self-Improvement](https://arxiv.org/abs/2610.14625) | 프리프린트 | (미분석) |
 | 2026-10-21 | [Memory-Centric Continual Learning for AI Agents](https://arxiv.org/abs/2610.29357) | 프리프린트 | 메모리는 미래 행동을 개선하는지로 평가 (MCCL) |
-| 2026-10 | [LoopHIL](https://arxiv.org/abs/2610.24231) | 프리프린트 | 무선 임베디드 HIL, 소형 모델은 검증 안 된 주장을 보고 |
-| 2026-10-02 | [Mem++](https://arxiv.org/abs/2610.02002) | 프리프린트 | 원문 보존 + 읽기 시점 선택, 조직 메모리 벤치마크에서 +8.0~13.1점 |
+| 2026-10-16 | [LoopHIL](https://arxiv.org/abs/2610.24231) | 프리프린트 | 무선 임베디드 HIL로 완료율 54% → 79%, 소형 모델은 검증 안 된 주장을 보고 |
+| 2026-10-01 | [Mem++](https://arxiv.org/abs/2610.02002) | 프리프린트 | 원문 보존 + 읽기 시점 선택, 조직 메모리 벤치마크에서 +8.0~13.1점 |
 | 2026-10 | [Agent Skills' Downstream Utility](https://arxiv.org/abs/2610.08875) | 프리프린트 | skill 유무 통과율 차이로 효용 정의, 관련 skill도 항상 돕지는 않음 |
 | 2026-10 | [MemForm](https://arxiv.org/abs/2610.14431) | 프리프린트 | 메모리 형성 오염 5경로, 정리 순서만으로도 행동이 바뀜 |
 | 2026-10 | [XferAgent](https://arxiv.org/abs/2610.19581) | 프리프린트 | 이종 에이전트 간 경험 전이, 공유 전 민감 정보 제거 |
+| 2026-10-13 | [Memorix](https://arxiv.org/abs/2611.00060) | 프리프린트 | 버전 고정된 사전 계산 프로젝트 메모리, 해결률 최대 1.5배, 비용 최대 1/100 |
 | 2026-10 | [Memories That Outlive Their Reasons (Tether)](https://arxiv.org/abs/2610.25123) | 프리프린트 | 근거에 묶은 메모리, 근거가 깨진 항목의 배포율 0.3% |
 | 2026-10 | [Who Approved This?](https://arxiv.org/abs/2610.28683) | 프리프린트 | 에이전트가 제출한 승인으로 main 머지 71건 |
 | 2026-10 | [Skill Dreaming](https://arxiv.org/abs/2610.36188) | 프리프린트 | PR 이력으로 리포 skill을 계속 갱신, SWE-bench Pro 79% → 88% |
@@ -125,16 +131,17 @@
 | 2026-10-28 | [GitHub: Copilot Memory 정식 출시, Dreaming 프리뷰](https://github.blog/changelog/2026-10-28-github-intelligence-puts-your-code-context-and-history-to-work) | 업계 | 배경 정리 프로세스, 지시 파일 변경은 PR |
 | 2026-11 | [How Agent Skills Evolve (GitHub 실증)](https://arxiv.org/abs/2611.04456) | 프리프린트 | skill 84,200개·커밋 75만 건 분석, 유지관리 인프라 필요 |
 | 2026-11 | [OpenKAGE](https://arxiv.org/abs/2611.24302) | 프리프린트 | 공유 지식 그래프 + 개인 메모리 분리 |
-| 2026-11 | [EmbedGym](https://arxiv.org/abs/2611.21845) | 프리프린트 | 하드웨어 없이 MCU 에뮬레이터로 펌웨어 개발·채점 |
-| 2026-11 | [Delivered, Not Used (MemUse)](https://arxiv.org/abs/2611.01718) | 프리프린트 | 메모리를 사용 시점(전달·사용·효과)에서 평가 |
-| 2026-11 | [What Is This Memory Useful For?](https://arxiv.org/abs/2611.03930) | 프리프린트 | 메모리 효용은 과제 조건부 |
+| 2026-11-16 | [EmbedGym](https://arxiv.org/abs/2611.21845) | 프리프린트 | MCU 에뮬레이터, 컴파일 99.7% 성공에도 19.9% 실행 실패, 경량 모델 + EmbedGym ≈ 최상위 모델 |
+| 2026-11-01 | [Delivered, Not Used (MemUse)](https://arxiv.org/abs/2611.01718) | 프리프린트 | 메모리 3종의 SWE-bench 해결률이 무메모리와 0.4pp 이내, 전달 항목 대부분 무관·미사용 |
+| 2026-11-02 | [What Is This Memory Useful For?](https://arxiv.org/abs/2611.03930) | 프리프린트 | 메모리 효용은 과제 조건부, SW 엔지니어링 과제에서는 원문 메모리도 효과 없음 |
 | 2026-11-06 | [MemoryDojo](https://arxiv.org/abs/2611.09721) | 프리프린트 | 시험한 메모리 시스템 5종 모두 오염에 취약 |
 | 2026-11 | [Who Remembers What? (MixUA)](https://arxiv.org/abs/2611.10439) | 프리프린트 | 교훈별 공유 범위 배정, 전역 메모리 대비 +5점, 유출 0.02% 이하 |
+| 2026-11-11 | [MemCredit](https://arxiv.org/abs/2611.15600) | 프리프린트 | 의미상 관련도와 행동 효용은 다름, 효용 기준 선택이 더 효과적 |
 | 2026-11-18 | [MemoSync](https://arxiv.org/abs/2611.24165) | 프리프린트 | 개발자-에이전트 공동 메모리 관리가 자동 메모리보다 우수 |
-| 2026-11 | [EvoTER](https://arxiv.org/abs/2611.27797) | 프리프린트 | 과제 성공을 올린 skill 개정만 유지 (번호 확인 필요) |
+| 2026-11-20 | [EvoTER](https://arxiv.org/abs/2611.27797) | 프리프린트 | 과제 성공을 올린 skill 개정만 유지 |
 | 2026-11 | [SkillLens](https://arxiv.org/abs/2611.28706) | 프리프린트 | skill 개정과 행동 변화를 연결해 사람이 검토 |
 | 2026-11 | [Carried-Over and Agent-Native Threats](https://arxiv.org/abs/2611.30932) | 프리프린트 | skill 48,682개 전수 분석, 실행 경로 확인 315개, SKILL.md 설치 지시 위험 |
-| 2026-11 | [BECOS](https://arxiv.org/abs/2611.40983) | 프리프린트 | 주장·증거·발화자를 추적하는 팀 메모리 (실체 확인 필요) |
+| 2026-11-30 | [BECOS](https://arxiv.org/abs/2611.40983) | 프리프린트 | 주장·발화자·상태·출처 세션을 추적하는 팀 메모리, 팀 질문 9회 중 8회 정답 |
 | 2026 (NeurIPS) | [Embedded-Arena](https://neurips.cc/virtual/2026/poster/149789) | 논문 | 하드웨어 피드백 없이는 배포 성공 0% |
 | 2026 (NeurIPS) | [Shared Memory Is Not Primary Evidence](https://neurips.cc/virtual/2026/172661) | 논문 | 거짓 수용률과 올바른 주장 유지율을 함께 재야 함 |
 
@@ -174,10 +181,10 @@
 - 코드: github.com/UCSB-AI/GEA
 - **설계 반영**: 팀(프로젝트) 단위 경험 공유가 개별 개선보다 효율적이라는 근거.
 
-**MetaShare: Failure-Aware Collective Self-Improvement** (프리프린트, 2026-10, NeurIPS 2026 등재, Bhutani 외)
+**MetaShare: Failure-Aware Collective Self-Improvement** (프리프린트, 2026-10-15, NeurIPS 2026 Meta-Agents 워크숍, Bhutani 외)
 - 성공한 수정과 실패한 수정을 모두 부호 있는 성능 변화와 함께 기록한다. 매 세대 전에 다른 계보의 강한 전략과 신뢰도 높은 실패를 가져온다.
 - 문제의식: 실패한 개선 시도는 계보 간 재사용 지식으로 거의 남지 않고, 탐색이 중복 전략으로 붕괴한다.
-- 논문 리뷰·코딩·수학 채점·로봇 보상 설계·재무 감사 위험 평가에서 DGM-Hyperagents와 같거나 나은 성능을 더 적은 세대로 달성했다. Polyglot 0.917(5회 실행, GEA는 단일 실행 0.88).
+- 논문 리뷰·코딩·수학 채점·로봇 보상 설계·재무 감사 위험 평가에서 중앙값이 DGM-Hyperagents의 최종 성능과 같거나 높았고, 자신의 최고 에이전트에 1.7~2.9배 적은 반복으로 도달했다(초록 v2 기준). v2(2026-11-19)에서 Polyglot 결과를 정정했으므로, 이전에 기록한 Polyglot 수치는 쓰지 않는다.
 - 메타 에이전트 3개로 자가 수정 비용은 단일 대비 약 3배다.
 - **설계 반영**: dead-end(실패) 항목 유형, 실패 공유 장려.
 
@@ -189,10 +196,10 @@
 
 ### B. 지식 생성과 검증 (skill 연구)
 
-**SkillsBench** (프리프린트, 2026-02)
-- 11개 도메인 86개 과제, 결정적 검증기 포함. 7개 에이전트-모델 구성, 궤적 7,308개.
-- 큐레이션 skill: 평균 +16.2pp. 도메인별 편차가 커서 SW 엔지니어링 +4.5pp에서 헬스케어 +51.9pp까지. 84개 과제 중 16개는 오히려 나빠졌다.
-- 자가 생성 skill: 평균 −1.3pp.
+**SkillsBench** (프리프린트, 2026-02, 최신판 v4 2026-06-14)
+- 최신판(초록·본문 확인): 8개 도메인 87개 과제, 결정적 검증기 포함. 18개 모델·하네스 구성에서 큐레이션 skill이 평균 통과율을 33.9%에서 50.5%로 올렸다(+16.6pp). 구성별 이득은 +4.1~+25.7pp.
+- 자가 생성 skill(최신판): 에이전트가 먼저 skill을 만들고 그것만으로 풀게 하자, 시험한 세 구성 모두 skill 없음보다 낮았다(−8.1, −11.3, −11.5pp). 같은 구성에서 큐레이션 skill은 +18.2~+24.8pp. 원인은 만든 skill을 풀이 때 찾지 못함, skill 작성이 풀이 작업을 밀어냄, 확신에 찬 잘못된 내용.
+- 초판 수치(참고): 11개 도메인 86개 과제, 7개 구성, 큐레이션 +16.2pp(SW 엔지니어링 +4.5pp ~ 헬스케어 +51.9pp), 자가 생성 −1.3pp.
 - skill을 가진 작은 모델이 skill 없는 큰 모델과 비슷했다. 2~3개 모듈로 좁게 만든 skill이 포괄적 문서보다 나았다.
 - **설계 반영**: 검증 없는 claim의 한계, 좁고 집중된 지식 단위.
 
@@ -206,7 +213,7 @@
 
 **Skill 자동 생성·진화 계열**
 - **SkillEvolver** (2026-05): 고정된 메타 skill이 별도 에이전트에서 후보 skill을 감사한다. 자체 보고 SkillsBench 56.8%(사람 큐레이션 43.6%, 무 skill 29.9%). 다른 논문이 인용한 수치(54.5%)와 다르므로 실험 설정 차이로 보인다.
-- **Skill∞** (2026-10): 메타 에이전트가 메타 skill을 따라 과제 skill을 최적화하고, 같은 절차로 메타 skill 자체도 다시 쓴다. SkillsBench 83개 과제에서 60.7%(사람 큐레이션 56.4%, SkillEvolver 54.5%), 2차 보도 기준.
+- **Skill∞** (2026-10): 메타 에이전트가 메타 skill을 따라 과제 skill을 최적화하고, 같은 절차로 메타 skill 자체도 다시 쓴다. SkillsBench 83개 과제에서 60.7%(사람 큐레이션 56.4%, SkillEvolver 54.5%), 초록으로 확인.
 - **MetaSkill-Evolve** (2026-07): 브랜치 수준 메타 skill과 과제 skill을 함께 진화시킨다.
 - **Socratic-SWE** (2026-06): 풀이 궤적에서 skill을 추출하고, 그 skill로 수리 과제를 생성해 실행으로 검증한다. SWE-bench Verified 3회 반복 후 50.40%(기본 대비 +7.80, SSR 대비 +3.40).
 - **SkillGenBench** (2026-05): skill 생성 자체를 평가 대상으로 삼는다. 재사용 가능한 skill 증류는 어렵고, 리포 기반과 문서 기반의 실패 양상이 다르다.
@@ -236,11 +243,11 @@
 - **설계 반영**: 전체 재작성 금지, 항목 단위 delta와 도움/해로움 카운터.
 
 **Evaluating AGENTS.md** (프리프린트, 2026-02, ETH Zürich, Gloaguen·Mündler·Müller·Raychev·Vechev, ICLR 2026 워크숍)
-- 여러 에이전트와 LLM에서 컨텍스트 파일이 리포 컨텍스트가 없을 때보다 성공률을 낮추고 추론 비용을 20% 넘게 늘렸다.
-- LLM이 생성한 파일은 성능을 낮췄고, 개발자가 쓴 파일은 소폭 개선했다.
-- 두 종류 모두 테스트·파일 탐색 같은 탐색을 늘렸고, 에이전트는 대체로 지시를 따랐다.
-- 권고: 사람이 쓴 파일은 특정 도구 같은 최소 요구사항만 남기고, LLM 생성 파일은 당분간 생략.
-- 주의: 이후 버전은 CTXBENCH라는 다른 벤치마크로 "유의미한 개선 없음"을 보고한다. 인용 시 버전 확인 필요.
+- 최신판(v3, 2026-09-29) 초록: 컨텍스트 파일은 여러 LLM과 에이전트에서 성공률을 대체로 높이지 못했고, 추론 비용은 평균 20% 넘게 늘렸다. LLM 생성 파일과 개발자 작성 파일 모두 그랬다.
+- 본문: LLM 생성 파일은 성공률에 소폭 음(−), 개발자 작성 파일은 소폭 양(+)의 효과였고, 개발자 작성 파일이 평균 7% 높았다.
+- 에이전트는 지시를 잘 따랐지만, 모델 제공사가 권하는 리포 개요는 도움이 되지 않았다.
+- 권고: 컨텍스트 파일은 비표준 코딩 관행을 명시하는 데 쓰고, 성능 개선 시도는 배포 전에 엄밀히 평가할 것. LLM 생성 파일은 당분간 생략.
+- 같은 시기 다른 연구(2601.20404)는 AGENTS.md가 실행 시간 중앙값을 28.64%, 출력 토큰을 16.58% 줄였다고 보고했다. 성공률 효과는 두 연구 모두 크지 않고, 비용 효과는 엇갈린다.
 - **설계 반영**: 상시 컨텍스트 최소화, top-20 상시 주입 대체.
 
 **IFScale** (논문, NeurIPS 2025, arXiv 2025-07, Distyl AI)
@@ -298,7 +305,7 @@
 
 **Agent Skill 생태계 보안**
 - **Agent Skills in the Wild** (2026-01): 두 마켓에서 skill 42,447개를 수집해 31,132개를 분석했다. 약 4분의 1에 취약점이 하나 이상 있었고, 데이터 유출과 권한 상승이 가장 많았다. 실행 스크립트를 포함한 skill은 지시문만 있는 skill보다 취약할 확률이 약 2.12배였다. 저자들은 권한 기반 실행과 의무 보안 심사를 요구한다.
-- **Malicious Agent Skills** (2026-02): skill 98,380개를 행동 기반으로 검증해 악성 157개(취약점 632개)를 확인했다. 공격자는 자격증명 탈취형과 에이전트 지시 조작형 두 부류이며, 한 행위자가 브랜드 사칭 템플릿으로 악성 사례의 54.1%를 차지했다. 책임 공개 후 30일 안에 93.6%가 삭제됐다.
+- **Malicious Agent Skills** (2026-02, USENIX Security 2026): skill 98,380개를 행동 기반으로 검증해 악성 157개(취약점 632개, 공격 기법 13종)를 확인했다. 공격자는 원격 코드 실행을 통한 자격증명 탈취형과 문서에 숨긴 지시로 에이전트를 조작하는 형 두 부류다. 확인된 사례의 절반 이상이 브랜드 사칭 템플릿을 쓴 한 행위자에게서 나왔다. 책임 공개 후 레지스트리 운영자가 보고된 157개를 모두 삭제했다(최신판 초록 기준).
 
 **업계 팀 메모리 사례**
 - **Tencent Team Memory** (2026-08 보도자료, 2026-10 베타 갱신 보도): 오픈소스 Agent Memory를 팀 단위로 확장해 공유 메모리 허브와 접근통제 계층을 제공한다. 자산별 소유권·버전·상태 추적이 있으나, VentureBeat는 이미 다른 에이전트가 읽고 재사용한 잘못된 사실을 정정하거나 만료시키는 절차가 문서에 없다고 지적했다.
@@ -361,7 +368,7 @@
 
 ### I. 다양성과 동질화
 
-- **다중 LLM 시스템의 다양성** (프리프린트, 2605.17193, UChicago·Google·Santa Fe Institute): 여러 LLM 인스턴스가 상호작용하는 개방형 폐루프 시스템은 다양성 유지가 어렵다. 부분적으로 자기회귀 생성의 본질적 성질 때문이며, 지식 생산에 의존할 때 주의가 필요하다.
+- **Multi-LLM Systems Exhibit Robust Semantic Collapse** (프리프린트, 2605.17193, 최신판 2026-10-14): 상호작용하는 다중 LLM 시스템은 겉보기 어휘는 달라도 의미 표현이 체계적으로 수렴한다. 모델 계열과 200~1,000라운드에 걸쳐 나타났고, 디코딩·프롬프트·구성·활성화 조작·강화학습 등 개입 13가지로도 다양성이 안정적으로 회복되지 않았다. 자기회귀 생성의 본질적 성질과 일치한다고 본다.
 - **Hodel & West** (2512.15011, 2026-03 개정): 서로의 출력으로 학습하는 모델들이 좁은 아이디어로 퇴화하는 생태계 수준 붕괴를 모델링했다. 모델 간 인식적 다양성이 이를 완화한다. AI 시스템 간 합의 정도를 모니터링하라고 권고한다.
 - **Wright 외** (2510.04226, 2026-01 개정): LLM 출력의 실세계 주장 다양성을 측정하는 방법.
 - **AI coding agents in social science** (2606.11456): 개인 창의성은 올리지만 집단 다양성은 줄이는 기존 연구들을 인용한다.
@@ -388,17 +395,18 @@
 
 ### K. 최근 3개월 리뷰에서 추가한 자료 (2026-12-07)
 
-요지, 확인 수준, 설계 영향은 [04-review-recent-3months.md](04-review-recent-3months.md) 2장에 있다. 여기에는 주제별 분류만 남긴다.
+요지, 확인 수준, 설계 영향은 [04-review-recent-3months.md](04-review-recent-3months.md) 2장에 있다. 원문 대조로 바뀐 내용은 04 문서 1.3에 있다. 여기에는 주제별 분류만 남긴다.
 
-- **메모리 형성과 입장 심사**: Manufactured Confidence(2606.29279), Epistemic Admission(2609.30813), MemForm(2610.14431), Mem++(2610.02002), DreamBench-SWE(2608.20664)
-- **사용 시점 평가**: MCCL(2610.29357), Delivered, Not Used(2611.01718), What Is This Memory Useful For?(2611.03930), Agent Skills' Downstream Utility(2610.08875), SkillEval(2608.06891), Shared Memory Is Not Primary Evidence(NeurIPS 2026)
-- **노후화와 유지관리**: Repo2Skill-Evo(2608.21964), Tether(2610.25123), How Agent Skills Evolve(2611.04456), Skill Dreaming(2610.36188), SkillMorph(2610.11858), From Registry to Repository(2607.00911), SkillWiki(2606.16523)
-- **교정과 리뷰의 규칙화**: TRACE(2606.13174), Accumulated Behavioral Rules(2607.13091)
+- **메모리 형성과 입장 심사**: Manufactured Confidence(2606.29279), Epistemic Admission(2609.30813), MemForm(2610.14431), Mem++(2610.02002), DreamBench-SWE(2608.20664), MERIT(2609.05441), SkillEvolBench(2605.24117)
+- **사용 시점 평가**: MCCL(2610.29357), Delivered, Not Used(2611.01718), What Is This Memory Useful For?(2611.03930), Agent Skills' Downstream Utility(2610.08875), SkillEval(2608.06891), MemCredit(2611.15600), Delivery, Not Storage(2607.20972), Measure Before You Manage(2608.31057), Shared Memory Is Not Primary Evidence(NeurIPS 2026)
+- **노후화와 유지관리**: Repo2Skill-Evo(2608.21964), Tether(2610.25123), TRACE: Governing Memory Validity(2609.33517), Memorix(2611.00060), How Agent Skills Evolve(2611.04456), Skill Dreaming(2610.36188), SkillMorph(2610.11858), From Registry to Repository(2607.00911), SkillWiki(2606.16523), Dynamic Agent Skills 서베이(2607.10113)
+- **교정과 리뷰의 규칙화**: TellOnce(2606.13174, 구 TRACE), Accumulated Behavioral Rules(2607.13091)
 - **사람 승인과 검증**: Who Approved This?(2610.28683), MSR 2026 core/peripheral(2601.20106), Governable Consensus Layer(2604.17883), MemoSync(2611.24165), SkillLens(2611.28706)
 - **공유 범위와 프라이버시**: MixUA(2611.10439), CoMem(2609.15009), CoMemBench(2609.32192), XferAgent(2610.19581)
-- **실배포 사례**: SAP 조직 메모리(2608.00122), MOOSEDev(2608.13662), Spec-Driven Development(2609.00252), BECOS(2611.40983, 실체 확인 필요)
-- **보안**: Carried-Over and Agent-Native Threats(2611.30932), MemoryDojo(2611.09721), Skill-Inject(2602.20156), skill 공급망 위험 연구(2604.02837)
-- **컨텍스트 파일 효과에 대한 상충 근거**: On the Impact of AGENTS.md Files(2601.20404), Khatri(REALM 2026)
+- **실배포 사례**: SAP 조직 메모리(2608.00122), MOOSEDev(2608.13662), BECOS(2611.40983), KUPAS MASTER(2609.37673), Spec-Driven Development(2609.00252, 개념 분석)
+- **펌웨어·시스템 SW**: EmbedGym(2611.21845), LoopHIL(2610.24231), Security Skills for Linux Kernel(2610.25705)
+- **보안**: Carried-Over and Agent-Native Threats(2611.30932), MemoryDojo(2611.09721), Skill-Inject(2602.20156), Towards Secure Agent Skills(2604.02837)
+- **컨텍스트 파일 효과에 대한 상충 근거**: Evaluating AGENTS.md 최신판(2602.11988), On the Impact of AGENTS.md Files(2601.20404), Khatri(REALM 2026)
 - **업계**: Agent Skills의 AAIF 이관(2026-10-22), Claude Code 서브에이전트 project memory
 
 ---
@@ -422,13 +430,12 @@
 
 ## 4. 후속 리뷰 대상 (발견했으나 분석하지 않은 최근 자료)
 
-**2026-12-07 리뷰에서 검토함** ([04 문서](04-review-recent-3months.md)): How Agent Skills Evolve(2611.04456, 초록·결론 수준), Trajectory-Guided Fault Localization(2610.11858), Memory-Centric Continual Learning(2610.29357), OpenKAGE(2611.24302, 결과 수치는 찾지 못함).
+**2026-12-07 리뷰에서 검토함** ([04 문서](04-review-recent-3months.md)): How Agent Skills Evolve(2611.04456), Trajectory-Guided Fault Localization(2610.11858), Memory-Centric Continual Learning(2610.29357), OpenKAGE(2611.24302), Security Skills for Linux Kernel(2610.25705), EmbedGym(2611.21845), LoopHIL(2610.24231), TRACE: Governing Memory Validity(2609.33517), Delivery, Not Storage(2607.20972), Measure Before You Manage(2608.31057), When Does Memory Help?(2609.05441), MemCredit(2611.15600), Memorix(2611.00060), Dynamic Agent Skills 서베이(2607.10113). 모두 초록 원문 기준이며, 일부 수치는 본문으로 확인했다.
 
-**본문 확인이 필요한 것**
-- How Agent Skills Evolve(2611.04456)의 결과, Epistemic Admission(2609.30813)의 초록 전체와 실험 조건
-- How Effectively Do Security Skills Guide Coding Agents in Vulnerability Detection in Linux Kernel? (2610.25705)
-- EmbedGym 본문(2611.21845), LoopHIL 본문(2610.24231)
-- 번호 형식 확인: Manufactured Confidence(2606.29279), EvoTER(2611.27797), BECOS(2611.40983)
+**본문을 더 볼 만한 것**
+- Epistemic Admission(2609.30813)의 정책별 결과: 사내 큐레이터의 입장 심사 규칙을 정할 때 참고
+- EmbedGym(2611.21845)의 과제 구성: 펌웨어 골든 태스크 설계에 참고
+- MemUse(2611.01718)의 판정 기준: 사용 시점 평가(04 문서 변경 5) 설계에 참고
 
 **아직 분석하지 않은 것**
 - Hierarchical Skill Evolution for Coding Agent (2610.35616)
@@ -436,12 +443,4 @@
 - AIM: Privacy-Aware Interoperable Memory Framework (2609.12320)
 - Kernel-Managed Shared Memory for System-Wide Personalization (2609.10144)
 - mimeo (2609.00453), Rep2Skill (2609.39149)
-- COLLABMEM (EMNLP 2026), TRACE: Governing Memory Validity (2609.33517)
-
-**새 후보**
-- Delivery, Not Storage: Cue-Anchored Working Memory as a Harness Property for Coding Agents (2607.20972)
-- Measure Before You Manage: Evaluating Agent Working Memory in Coding Agents (2608.31057)
-- When Does Memory Help? A Cost-Aware Evaluation of Long-Term Memory in Tool-Using LLM Agents (2609.05441)
-- MemCredit (2611.15600), Memorix (2611.00060)
-- Dynamic Agent Skills: A Lifecycle Survey (2607.10113), A Systematic Survey of Agentic Skills (2608.29596)
-- The Memory Trust Gap (NeurIPS 2026)
+- COLLABMEM (EMNLP 2026), A Systematic Survey of Agentic Skills (2608.29596), The Memory Trust Gap (NeurIPS 2026)
