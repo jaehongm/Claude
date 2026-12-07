@@ -3,6 +3,7 @@
 **조사일:** 2026년 12월 7일
 **목적:** [KB v2 설계](01-design-kb-v2.md)를 실제 도구 기능에 매핑할 때 필요한 사실을 모아 둔다.
 **출처 신뢰도:** Claude Code 항목은 공식 문서(code.claude.com)를 직접 열람했다. 일부는 페이지 본문 그대로, 일부는 문서 요약을 근거로 했으며 각 항목에 표시했다. GitHub Copilot 항목은 검색 요약 기준이다.
+**갱신:** 2026-12-07 최근 3개월 리뷰([04 문서](04-review-recent-3months.md))에서 1.6절(서브에이전트 메모리)과 3장(표준 관리 주체, Codex)을 추가했다.
 
 ---
 
@@ -107,6 +108,20 @@
 - 사용: 플러그인 루트에서 `claude plugin eval .`, `claude plugin eval init`으로 묶음 생성, `--threshold`로 CI 통과 기준 설정.
 - **설계 매핑**: skill·도메인 플러그인 단위 회귀 테스트와 릴리스 관문. 골든 태스크 평가셋의 일부를 이 형식으로 운영할 수 있다.
 
+### 1.6 서브에이전트 영속 메모리 ([Subagents 문서](https://code.claude.com/docs/en/sub-agents))
+
+2026-12-07 리뷰 때 추가했다. 페이지가 길어 본문은 앞부분만 그대로 읽었고, 나머지는 문서 요약을 근거로 했다.
+
+- 서브에이전트 frontmatter의 `memory` 필드: "Persistent memory scope: `user`, `project`, or `local`. Enables cross-session learning."(본문)
+- 범위별 저장 위치(요약)
+  - `user`: `~/.claude/agent-memory/<에이전트 이름>/`
+  - `project`: `.claude/agent-memory/<에이전트 이름>/`. 문서는 이것을 권장 기본값으로 소개하고, 버전 관리로 공유할 수 있다고 설명한다.
+  - `local`: `.claude/agent-memory-local/<에이전트 이름>/`. 버전 관리에서 빼는 용도다.
+- 로드(요약): 서브에이전트 시스템 프롬프트에 `MEMORY.md`의 처음 200줄 또는 25KB 중 먼저 닿는 만큼이 들어간다.
+- 의존(요약): auto memory가 꺼져 있으면(`autoMemoryEnabled`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY`) `memory` 필드는 효과가 없다.
+- **설계 매핑**: 프로젝트 전용 서브에이전트(예: 리뷰어)의 `project` 메모리는 L1 지식 수단이 될 수 있다. 다만 에이전트가 직접 쓰는 내용이므로 `.claude/` 경로의 브랜치 보호와 PR 리뷰를 거치게 하고([04 문서](04-review-recent-3months.md) 변경 6), 200줄·25KB 예산 안에서 관리한다.
+- 공식 팀 공유 메모리 기능은 확인되지 않았다. 2차 가이드들은 로컬 auto memory가 팀원 간에 공유되지 않는다고 설명한다.
+
 ---
 
 ## 2. GitHub Copilot (검색 요약 기준)
@@ -122,4 +137,6 @@
 
 - **AGENTS.md**: Claude Code는 CLAUDE.md에서 `@AGENTS.md`로 임포트해 같은 파일을 쓸 수 있다. Copilot code review, Codex 등도 AGENTS.md를 읽는다.
 - **Agent Skills (SKILL.md)**: Claude Code의 skill 형식이며, 커뮤니티 skill 패키지가 Claude Code·Cursor·Codex용으로 함께 배포되는 사례가 많다.
+- **표준 관리 주체 (2026-12-07 리뷰 때 추가)**: Anthropic은 2026-10-22 Agent Skills 개방 표준을 Linux Foundation 산하 Agentic AI Foundation(AAIF)에 기증했다. MCP와 같은 재단이다([Claude changelog](https://claude.com/changelog/agent-skills-agentic-ai-foundation), 직접 확인). AGENTS.md도 OpenAI가 AAIF에 기여했다(검색 요약 기준, 기여 날짜는 출처마다 다름). 메모리·지식 단위의 표준은 아직 확인되지 않았다.
+- **OpenAI Codex (검색 요약·제3자 글 기준)**: 팀 공유는 AGENTS.md와 리포의 skill 파일로 하고, 메모리는 사용자별이며 기본 꺼짐으로 알려져 있다. Claude Code와 같은 구도다.
 - **권장**: 지식 본문은 Markdown + YAML frontmatter로 도구 중립적으로 두고, 도구별 차이(hook, 설정)는 배포 단계의 어댑터로 처리한다.
