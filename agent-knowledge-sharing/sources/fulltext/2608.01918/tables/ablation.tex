@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+
+
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Configuration & Sample & Turns & Held-Out & Total \\
+\midrule
+$\mathcal{H}_0$ (seed)          & $54.0\%$ & $0$  & $51.6\%$ & $51.8\%$ \\
+$+$ Generalization Gate         & $62.0\%$ & $2$  & $58.4\%$ & $58.8\%$ \\
+$+$ Proactive Feedback          & $66.0\%$ & $12$ & $55.8\%$ & $56.8\%$ \\
+$+$ R\textsuperscript{3} Integration & $\mathbf{66.0\%}$ & $\mathbf{5}$ & $\mathbf{60.4\%}$ & $\mathbf{61.0\%}$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Ablation on \textsc{HarnessCompass}, adding one principle at a time on top
+of the seed. \emph{Sample} is Pass@1 on the $50$-task evolution set, \emph{Held-Out}
+on the $450$ disjoint tasks, \emph{Total} the task-weighted Pass@1 over all $500$, and
+\emph{Turns} the iterations used. Each principle is cumulative with those above it.}
+\label{tab:ablation}
+\end{table}

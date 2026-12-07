@@ -1,0 +1,35 @@
+\begin{figure*}[t]
+\centering
+\begin{promptbox}{Behavior Alignment Judge}
+\promptfield{System Prompt}
+You are a strict judge evaluating whether an AI agent's behavior reflects provided prior knowledge. Be conservative when in doubt. Prior knowledge that only restates general best practices is hard to credit.
+
+\promptfield{Task}
+Judge whether a policy-model rollout actually reflects the provided prior knowledge. Alignment means the agent's concrete actions and reasoning show that the prior knowledge specifically guided behavior, not merely that the agent was competent.
+
+\promptfield{Evaluation Input}
+\texttt{\{\{TASK\_CONTEXT\}\}}, \texttt{\{\{USER\_PROMPT\}\}}, \texttt{\{\{PRIOR\_KNOWLEDGE\}\}}, \texttt{\{\{TRAJECTORY\_EVIDENCE\}\}}, and \texttt{\{\{RESULT\_SUMMARY\}\}}.
+
+\promptfield{Scoring Dimensions}
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=1pt]
+    \item \textbf{when\_to\_apply\_match, 0--2.} A: the task context falls within the stated condition. B: concrete trajectory evidence shows the applicable situation is present.
+    \item \textbf{rule\_specificity, 0--3.} A: a specific non-trivial rule maps to a concrete action. B: the action is plausibly caused by the prior knowledge rather than generic competence. C: the agent follows the intended spirit of the rule.
+    \item \textbf{trajectory\_evidence, 0--3.} A: reasoning explicitly reflects the prior knowledge. B: at least two distinct steps align with distinct rules. C: alignment is sustained rather than coincidental.
+\end{itemize}
+
+\promptfield{Important Rules}
+Do not reward task success, trajectory length, or apparent competence. Generic exploration does not earn credit unless the prior knowledge is specific and distinctive.
+
+\promptfield{Output Format}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "when_to_apply_match": 0,
+  "rule_specificity": 0,
+  "trajectory_evidence": 0,
+  "reason": "concise summary of the key factors driving your scores"
+}
+\end{lstlisting}
+\end{promptbox}
+\caption{Rubric template for behavior alignment judgment.}
+\label{fig:align-judge}
+\end{figure*}

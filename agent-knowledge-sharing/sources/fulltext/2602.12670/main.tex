@@ -1,0 +1,345 @@
+%%%%%%%% NeurIPS 2026 SUBMISSION %%%%%%%%%%%%%%%%%
+
+\documentclass{article}
+
+% NeurIPS 2026 non-anonymous submission-style build.
+% For arXiv preprint:                  \usepackage[preprint]{neurips_2026}
+% For camera-ready after acceptance:   \usepackage[main, final]{neurips_2026}
+\usepackage[nonanonymous]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{graphicx}
+\usepackage{wrapfig}
+\usepackage[section]{placeins}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage[inline]{enumitem}
+\usepackage{listings}
+\usepackage{siunitx}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{threeparttable}
+\usepackage{pdflscape}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{tikz}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{additional_macros}
+\hypersetup{hidelinks}
+
+%% ---- First-page layout (v05): names-only author block, affiliations in
+%% ---- page-bottom footnote, Fig 1 inline below the abstract (page 1).
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \vbox{%
+    \hsize\textwidth
+    \linewidth\hsize
+    \vskip 0.04in
+    \hrule height 4\p@
+    \vskip 0.12in
+    \vskip -\parskip
+    \centering
+    {\LARGE\bf \@title\par}
+    \vskip 0.18in
+    \vskip -\parskip
+    \hrule height 1\p@
+    \vskip 0.08in
+    \begin{tabular}[t]{c}\rule{\z@}{14\p@}\@author\end{tabular}%
+    \vskip 0.11in \@minus 0.05in
+  }
+}
+\makeatother
+\renewenvironment{abstract}%
+{\vskip 0.05in\centerline{\large\bf Abstract}\vspace{0.4ex}\begin{quote}}%
+{\par\end{quote}\vskip 0.5ex}
+\long\def\skillsbenchAuthorNamesBlock{%
+  \begingroup\normalfont
+  \makebox[0pt][c]{%
+    \begin{minipage}{\textwidth}
+    \centering\setlength{\parskip}{0pt}%
+    {\bfseries \benchAuthor{Xiangyi Li}{1,*}, \benchAuthor{Yimin Liu}{1,2,*},
+    \benchAuthor{Wenbo Chen}{3,*,\textdagger}, \benchAuthor{Bingran You}{1,4,*},
+    \benchAuthor{Zonglin Di}{5,\textdaggerdbl},\\[-0.05em]
+    \benchAuthor{Yifeng He}{6,\textdaggerdbl},
+    \benchAuthor{Shenghan Zheng}{7,\textdaggerdbl},
+    \benchAuthor{Kyoung Whan Choe}{8,\textdaggerdbl},
+    \benchAuthor{Jiankai Sun}{9,\textdaggerdbl},
+    \benchAuthor{Shuyi Wang}{9,\textdaggerdbl}, \benchAuthor{Chujun Tao}{14,\textdaggerdbl},
+    \benchAuthor{Binxu Li}{10,\textdaggerdbl}, \benchAuthor{Xuandong Zhao}{4,\textdaggerdbl},
+    \benchAuthor{Hejia Geng}{11}, \benchAuthor{Xiaojun Wu}{35},
+    \benchAuthor{Junwei Zhou}{9}, \benchAuthor{Xiaokun Chen}{12},
+    \benchAuthor{Hanwen Xing}{13}, \benchAuthor{Yubo Li}{14},
+    \benchAuthor{Qunhong Zeng}{9}, \benchAuthor{Di Wang}{15},
+    \benchAuthor{Yuanli Wang}{16}, \benchAuthor{Roey Ben Chaim}{17},
+    \benchAuthor{Penghao Jiang}{18}, \benchAuthor{Haotian Shen}{9},
+    \benchAuthor{Luyang Kong}{9}, \benchAuthor{Xinyi Liu}{9},
+    \benchAuthor{Runhui Wang}{9}, \benchAuthor{Xuanqing Liu}{9},
+    \benchAuthor{Jiachen Li}{19}, \benchAuthor{Xin Lan}{20},
+    \benchAuthor{Yueqian Lin}{21}, \benchAuthor{Wengao Ye}{11},
+    \benchAuthor{Junwei He}{22}, \benchAuthor{Songlin Li}{12},
+    \benchAuthor{Yue Zhang}{23}, \benchAuthor{Yipeng Gao}{13},
+    \benchAuthor{Yijiang Li}{24}, \benchAuthor{Ze Ma}{25},
+    \benchAuthor{Liqiang Jing}{23}, \benchAuthor{Tianyu Wang}{9},
+    \benchAuthor{Kaixin Li}{9}, \benchAuthor{Yiqi Xue}{13},
+    \benchAuthor{Haoran Lyu}{9}, \benchAuthor{Yizhuo He}{14},
+    \benchAuthor{Yuchen Tian}{9}, \benchAuthor{Shutong Wu}{26},
+    \benchAuthor{Bowei Wang}{9}, \benchAuthor{Yixuan Gao}{27},
+    \benchAuthor{Bo Chen}{9}, \benchAuthor{Litong Liu}{28},
+    \benchAuthor{Sikai Cheng}{28}, \benchAuthor{Jiajun Bao}{14},
+    \benchAuthor{Shuaicheng Tong}{28}, \benchAuthor{Shuwen Xu}{9},
+    \benchAuthor{Terry Yue Zhuo}{9}, \benchAuthor{Tinghan Ye}{28},
+    \benchAuthor{Qi Qi}{9}, \benchAuthor{Miao Li}{28},
+    \benchAuthor{Longtai Liao}{9}, \benchAuthor{Zelin Tan}{34},
+    \benchAuthor{Chang Shi}{19},
+    \benchAuthor{Xilin Tang}{29}, \benchAuthor{Srinath Tankasala}{3,\textdagger},
+    \benchAuthor{Boqin Yuan}{24}, \benchAuthor{Yaoyao Qian}{30},
+    \benchAuthor{Jianhong Tu}{5}, \benchAuthor{Chenguang Wang}{5},
+    \benchAuthor{Yizhou Sun}{31},\\[-0.05em]
+    \benchAuthor{Wei Wang}{31},
+    \benchAuthor{Aaron Taylor}{33},
+    \benchAuthor{Ziyue Yang}{6}, \benchAuthor{Changkun Guan}{28},
+    \benchAuthor{Zhikang Dong}{32},\\[-0.05em]
+    \benchAuthor{Xinyu Zhang}{36}, \benchAuthor{Steven Dillmann}{12},
+    \benchAuthor{Han-chung Lee}{9},
+    \benchAuthor{Dawn Song}{4}\par}
+    \end{minipage}%
+  }%
+  \endgroup
+}
+\newcommand{\skillsbenchAffilFootnote}{%
+  {\renewcommand{\thefootnote}{}%
+  \footnotetext{\scriptsize \textsuperscript{1}BenchFlow, \textsuperscript{2}OSU, \textsuperscript{3}Amazon, \textsuperscript{4}UC Berkeley, \textsuperscript{5}UC Santa Cruz, \textsuperscript{6}UC Davis, \textsuperscript{7}Dartmouth, \textsuperscript{8}RLWRLD, \textsuperscript{9}Independent, \textsuperscript{10}Princeton University, \textsuperscript{11}Oxford University, \textsuperscript{12}Stanford University, \textsuperscript{13}USC, \textsuperscript{14}CMU, \textsuperscript{15}Foxconn, \textsuperscript{16}BU, \textsuperscript{17}Zenity, \textsuperscript{18}UNSW, \textsuperscript{19}UT Austin, \textsuperscript{20}MSU, \textsuperscript{21}Duke University, \textsuperscript{22}ByteDance, \textsuperscript{23}UT Dallas, \textsuperscript{24}UC San Diego, \textsuperscript{25}Columbia University, \textsuperscript{26}University of Rochester, \textsuperscript{27}Cornell Tech, \textsuperscript{28}Georgia Tech, \textsuperscript{29}Cornell University, \textsuperscript{30}NEU, \textsuperscript{31}UCLA, \textsuperscript{32}Snap Inc., \textsuperscript{33}Fanshawe College, \textsuperscript{34}University of Science and Technology of China, \textsuperscript{35}HKUST(GZ), \textsuperscript{36}Anyscale\\[0.25em] \textsuperscript{*}Equal contribution. \textsuperscript{\textdaggerdbl}Core contribution. \textsuperscript{\textdagger}This work was conducted outside the author's role at Amazon. Correspondence: Xiangyi Li at \href{mailto:xiangyi@benchflow.ai}{xiangyi@benchflow.ai}.}}%
+}
+\newcommand{\FigOneBlock}{%
+  \begingroup
+  \captionsetup[figure]{font=small,skip=5pt}%
+  \noindent\begin{minipage}{\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figs/stacked_sidebyside.pdf}\par
+  \captionof{figure}{Agent architecture stack and resolution rates across 18 model--harness configurations on 87 SkillsBench tasks. Each bar stacks the no-Skills baseline and curated-Skills lift; open/filled interval markers denote 95\% CIs for the baseline/total. Bars are ordered by Curated-Skills pass rate and colored by model family. Harness abbreviations: OH = OpenHands, CC = Claude Code, GCLI = Gemini CLI.}\label{fig:skills_results}%
+  \end{minipage}%
+  \endgroup
+}
+
+
+\makeatletter
+\renewcommand{\@notice}{}
+\makeatother
+
+\definecolor{posgreen}{rgb}{0.13,0.54,0.13}
+\definecolor{negred}{rgb}{0.80,0.20,0.15}
+\newcommand{\ppos}[1]{\textcolor{posgreen}{+#1}}
+\newcommand{\nneg}[1]{\textcolor{negred}{--#1}}
+\newcommand{\pzero}[1]{\textcolor{gray}{#1}}
+
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{6pt}
+
+\newcommand{\BarMax}{100}
+\newcommand{\BarWidth}{8mm}
+\newcommand{\BarHeight}{1.6ex}
+
+\newcommand{\valbar}[1]{%
+  \begin{tikzpicture}[baseline=-0.45ex]
+    \pgfmathsetmacro{\fillw}{#1/\BarMax}
+    \fill[black!12] (0,0) rectangle (\BarWidth,\BarHeight);
+    \fill[black!58] (0,0) rectangle ({\fillw*\BarWidth},\BarHeight);
+  \end{tikzpicture}%
+}
+
+\newcommand{\CellWidth}{2.05cm}
+\newcommand{\val}[1]{%
+  \makebox[\CellWidth][s]{%
+    \valbar{#1}\hfill\textbf{#1}%
+  }%
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% THEOREMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\benchmarkName}{\textsc{SkillsBench}}
+\newcommand{\benchAuthor}[2]{\mbox{#1\textsuperscript{#2}}}
+
+\title{\raisebox{-0.029in}{\includegraphics[height=0.23in]{figs/benchflow_logo.pdf}}\hspace{6pt}SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks}
+
+% \long\def\skillsbenchAuthorBlock{%
+%   \begingroup
+%   \normalfont
+%   \normalsize
+%   \makebox[0pt][c]{%
+%     \begin{minipage}{\textwidth}
+%     \centering
+%     \setlength{\parskip}{0pt}%
+%     {\bfseries
+%     \benchAuthor{Xiangyi Li}{1,*}, \benchAuthor{Yimin Liu}{1,2,*},
+%     \benchAuthor{Wenbo Chen}{3,*,\textdagger}, \benchAuthor{Bingran You}{1,4,*},
+%     \benchAuthor{Zonglin Di}{5,\textdaggerdbl},\\[-0.05em]
+%     \benchAuthor{Yifeng He}{6,\textdaggerdbl},
+%     \benchAuthor{Shenghan Zheng}{7,\textdaggerdbl}, \benchAuthor{Jiankai Sun}{8,\textdaggerdbl},
+%     \benchAuthor{Shuyi Wang}{8,\textdaggerdbl}, \benchAuthor{Chujun Tao}{8,\textdaggerdbl},
+%     \benchAuthor{Binxu Li}{9,\textdaggerdbl}, \benchAuthor{Xuandong Zhao}{4,\textdaggerdbl},
+%     \benchAuthor{Haotian Shen}{8}, \benchAuthor{Yubo Li}{10}, \benchAuthor{Qunhong Zeng}{8},
+%     \benchAuthor{Di Wang}{11},
+%     \benchAuthor{Yuanli Wang}{12}, \benchAuthor{Xiaokun Chen}{13}, \benchAuthor{Roey Ben Chaim}{14},
+%     \benchAuthor{Jiajun Bao}{8}, \benchAuthor{Bo Chen}{8},
+%     \benchAuthor{Sikai Cheng}{8},
+%     \benchAuthor{Yipeng Gao}{15}, \benchAuthor{Yixuan Gao}{8},
+%     \benchAuthor{Hejia Geng}{16}, \benchAuthor{Junwei He}{17},
+%     \benchAuthor{Yizhuo He}{10}, \benchAuthor{Penghao Jiang}{18},
+%     \benchAuthor{Liqiang Jing}{19}, \benchAuthor{Luyang Kong}{8},
+%     \benchAuthor{Xin Lan}{20}, \benchAuthor{Jiachen Li}{21},
+%     \benchAuthor{Kaixin Li}{8}, \benchAuthor{Miao Li}{8},
+%     \benchAuthor{Songlin Li}{13}, \benchAuthor{Yijiang Li}{22},
+%     \benchAuthor{Longtai Liao}{8}, \benchAuthor{Yueqian Lin}{23},
+%     \benchAuthor{Litong Liu}{8}, \benchAuthor{Xinyi Liu}{8},
+%     \benchAuthor{Xuanqing Liu}{8}, \benchAuthor{Haoran Lyu}{8},
+%     \benchAuthor{Ze Ma}{24}, \benchAuthor{Qi Qi}{8},
+%     \benchAuthor{Yaoyao Qian}{25}, \benchAuthor{Yizhou Sun}{26},
+%     \benchAuthor{Zelin Tan}{8}, \benchAuthor{Srinath Tankasala}{3,\textdagger},
+%     \benchAuthor{Yuchen Tian}{27}, \benchAuthor{Shuaicheng Tong}{8},
+%     \benchAuthor{Jianhong Tu}{5}, \benchAuthor{Bowei Wang}{8},
+%     \benchAuthor{Chenguang Wang}{5}, \benchAuthor{Runhui Wang}{8},
+%     \benchAuthor{Tianyu Wang}{8}, \benchAuthor{Wei Wang}{26},
+%     \benchAuthor{Xiaojun Wu}{8}, \benchAuthor{Shuwen Xu}{8},
+%     \benchAuthor{Ziyue Yang}{6}, \benchAuthor{Tinghan Ye}{8},
+%     \benchAuthor{Wengao Ye}{16}, \benchAuthor{Boqin Yuan}{22},
+%     \benchAuthor{Yue Zhang}{19}, \benchAuthor{Junwei Zhou}{8},
+%     \benchAuthor{Hanwen Xing}{8},
+%     \benchAuthor{Yiqi Xue}{15}, \benchAuthor{Terry Yue Zhuo}{8},
+%     \benchAuthor{Steven Dillmann}{13},
+%     \benchAuthor{Han-chung Lee}{8}, \benchAuthor{Dawn Song}{4}\par}
+%     \vspace{0.35em}
+%     \textsuperscript{1}BenchFlow, \textsuperscript{2}Ohio State University, \textsuperscript{3}Amazon, \textsuperscript{4}UC Berkeley, \textsuperscript{5}UC Santa Cruz, \textsuperscript{6}UC Davis, \textsuperscript{7}Dartmouth College, \textsuperscript{8}Independent, \textsuperscript{9}Princeton University, \textsuperscript{10}Carnegie Mellon University, \textsuperscript{11}Foxconn, \textsuperscript{12}Boston University, \textsuperscript{13}Stanford University, \textsuperscript{14}Zenity, \textsuperscript{15}USC, \textsuperscript{16}University of Oxford, \textsuperscript{17}ByteDance, \textsuperscript{18}University of New South Wales, \textsuperscript{19}UT Dallas, \textsuperscript{20}Michigan State University, \textsuperscript{21}UT Austin, \textsuperscript{22}UC San Diego, \textsuperscript{23}Duke University, \textsuperscript{24}Columbia University, \textsuperscript{25}Northeastern University, \textsuperscript{26}UCLA, \textsuperscript{27}University of Hong Kong\par
+%     \vspace{0.35em}
+%     \textsuperscript{*}Equal contribution. \textsuperscript{\textdaggerdbl}Core contribution. \textsuperscript{\textdagger}This work was conducted outside the author's role at Amazon. Correspondence: Xiangyi Li at \href{mailto:xiangyi@benchflow.ai}{xiangyi@benchflow.ai}.
+%     \end{minipage}%
+%   }%
+%   \endgroup
+% }
+
+\long\def\skillsbenchAuthorBlock{%
+  \begingroup
+  \normalfont
+  \normalsize
+  \makebox[0pt][c]{%
+    \begin{minipage}{\textwidth}
+    \centering
+    \setlength{\parskip}{0pt}%
+    {\bfseries
+    \benchAuthor{Xiangyi Li}{benchflow,*}, \benchAuthor{Yimin Liu}{benchflow,osu,*},
+    \benchAuthor{Wenbo Chen}{amazon,*,\textdagger}, \benchAuthor{Bingran You}{benchflow,ucb,*},
+    \benchAuthor{Zonglin Di}{ucsc,\textdaggerdbl},\\[-0.05em]
+    \benchAuthor{Yifeng He}{ucdavis,\textdaggerdbl},
+    \benchAuthor{Shenghan Zheng}{dartmouth,\textdaggerdbl},
+    \benchAuthor{Kyoung Whan Choe}{rlwrld,\textdaggerdbl},
+    \benchAuthor{Jiankai Sun}{indep,\textdaggerdbl},
+    \benchAuthor{Shuyi Wang}{indep,\textdaggerdbl}, \benchAuthor{Chujun Tao}{cmu,\textdaggerdbl},
+    \benchAuthor{Binxu Li}{princeton,\textdaggerdbl}, \benchAuthor{Xuandong Zhao}{ucb,\textdaggerdbl},
+    \benchAuthor{Hejia Geng}{oxford}, \benchAuthor{Xiaojun Wu}{hkust},
+    \benchAuthor{Junwei Zhou}{indep}, \benchAuthor{Xiaokun Chen}{stanford},
+    \benchAuthor{Hanwen Xing}{indep}, \benchAuthor{Yubo Li}{cmu},
+    \benchAuthor{Qunhong Zeng}{indep}, \benchAuthor{Di Wang}{foxconn},
+    \benchAuthor{Yuanli Wang}{bu}, \benchAuthor{Roey Ben Chaim}{zenity},
+    \benchAuthor{Penghao Jiang}{unsw}, \benchAuthor{Haotian Shen}{indep},
+    \benchAuthor{Luyang Kong}{indep}, \benchAuthor{Xinyi Liu}{indep},
+    \benchAuthor{Runhui Wang}{indep}, \benchAuthor{Xuanqing Liu}{indep},
+    \benchAuthor{Jiachen Li}{utaustin}, \benchAuthor{Xin Lan}{msu},
+    \benchAuthor{Yueqian Lin}{duke}, \benchAuthor{Wengao Ye}{oxford},
+    \benchAuthor{Junwei He}{bytedance}, \benchAuthor{Songlin Li}{stanford},
+    \benchAuthor{Yue Zhang}{utdallas}, \benchAuthor{Yipeng Gao}{usc},
+    \benchAuthor{Yijiang Li}{ucsd}, \benchAuthor{Ze Ma}{columbia},
+    \benchAuthor{Liqiang Jing}{utdallas}, \benchAuthor{Tianyu Wang}{indep},
+    \benchAuthor{Kaixin Li}{indep}, \benchAuthor{Yiqi Xue}{usc},
+    \benchAuthor{Haoran Lyu}{indep}, \benchAuthor{Yizhuo He}{cmu},
+    \benchAuthor{Yuchen Tian}{indep}, \benchAuthor{Shutong Wu}{rochester},
+    \benchAuthor{Bowei Wang}{indep}, \benchAuthor{Yixuan Gao}{cornelltech},
+    \benchAuthor{Bo Chen}{indep}, \benchAuthor{Litong Liu}{gatech},
+    \benchAuthor{Sikai Cheng}{gatech}, \benchAuthor{Jiajun Bao}{cmu},
+    \benchAuthor{Shuaicheng Tong}{gatech}, \benchAuthor{Shuwen Xu}{indep},
+    \benchAuthor{Terry Yue Zhuo}{indep}, \benchAuthor{Tinghan Ye}{gatech},
+    \benchAuthor{Qi Qi}{indep}, \benchAuthor{Miao Li}{gatech},
+    \benchAuthor{Longtai Liao}{indep}, \benchAuthor{Zelin Tan}{ustc},
+    \benchAuthor{Chang Shi}{utaustin},
+    \benchAuthor{Xilin Tang}{cornell}, \benchAuthor{Srinath Tankasala}{amazon,\textdagger},
+    \benchAuthor{Boqin Yuan}{ucsd}, \benchAuthor{Yaoyao Qian}{neu},
+    \benchAuthor{Jianhong Tu}{ucsc}, \benchAuthor{Chenguang Wang}{ucsc},
+    \benchAuthor{Yizhou Sun}{ucla}, \benchAuthor{Wei Wang}{ucla},
+    \benchAuthor{Aaron Taylor}{fanshawe},
+    \benchAuthor{Ziyue Yang}{ucdavis}, \benchAuthor{Changkun Guan}{gatech},\\[-0.05em]
+    \benchAuthor{Zhikang Dong}{snap}, \benchAuthor{Xinyu Zhang}{anyscale}, \benchAuthor{Steven Dillmann}{stanford}, \benchAuthor{Han-chung Lee}{indep},
+    \benchAuthor{Dawn Song}{ucb}\par}
+    \vspace{0.35em}
+    \textsuperscript{benchflow}BenchFlow, \textsuperscript{osu}OSU, \textsuperscript{amazon}Amazon, \textsuperscript{ucb}UC Berkeley, \textsuperscript{ucsc}UC Santa Cruz, \textsuperscript{ucdavis}UC Davis, \textsuperscript{dartmouth}Dartmouth, \textsuperscript{rlwrld}RLWRLD, \textsuperscript{indep}Independent, \textsuperscript{princeton}Princeton University, \textsuperscript{oxford}Oxford University, \textsuperscript{hkust}HKUST(GZ), \textsuperscript{stanford}Stanford University, \textsuperscript{cmu}CMU, \textsuperscript{foxconn}Foxconn, \textsuperscript{bu}BU, \textsuperscript{zenity}Zenity, \textsuperscript{unsw}UNSW, \textsuperscript{utaustin}UT Austin, \textsuperscript{msu}MSU, \textsuperscript{duke}Duke University, \textsuperscript{bytedance}ByteDance, \textsuperscript{utdallas}UT Dallas, \textsuperscript{usc}USC, \textsuperscript{ucsd}UC San Diego, \textsuperscript{columbia}Columbia University, \textsuperscript{rochester}University of Rochester, \textsuperscript{ustc}University of Science and Technology of China, \textsuperscript{cornelltech}Cornell Tech, \textsuperscript{gatech}Georgia Tech, \textsuperscript{cornell}Cornell University, 
+    \textsuperscript{fanshawe}{Fanshawe College}, \textsuperscript{neu}NEU, \textsuperscript{ucla}UCLA, \textsuperscript{snap}Snap Inc., \textsuperscript{anyscale}Anyscale\par
+    \vspace{0.35em}
+    \textsuperscript{*}Equal contribution. \textsuperscript{\textdaggerdbl}Core contribution. \textsuperscript{\textdagger}This work was conducted outside the author's role at Amazon. Correspondence: Xiangyi Li at \href{mailto:xiangyi@benchflow.ai}{xiangyi@benchflow.ai}.
+    \end{minipage}%
+  }%
+  \endgroup
+}
+\author{\skillsbenchAuthorNamesBlock}
+
+\begin{document}
+\nolinenumbers
+
+\maketitle
+\skillsbenchAffilFootnote
+
+\input{sections/00-abstract}
+
+\vspace{0.3em}\FigOneBlock\par\vspace{0.6em}
+
+
+\input{sections/01-introduction}
+\input{sections/02-1-skillsbench}
+\input{sections/02-2-skillsbench}
+\input{sections/03-experiment}
+\input{sections/04-result}
+\input{sections/05-limitation}
+\input{sections/06-related-work}
+\input{sections/07-conclusion}
+
+% \paragraph*{Acknowledgements.}
+% We thank Junxian He for guidance and advice; Yi R.\ (May) Fung for advice and paper writing guides; Gabriel Chua for providing last-minute API keys; Zachary Mueller for providing GPU resources through Lambda; and Ivan Burazin for providing Daytona credits.
+% We also thank the following contributors for task and code contributions: Jianheng Hou, Jierun Chen, Jiahao Liu, Shutong Wu, Yulin Li, Zhenheng Tang, Benny Jiang, Qingyang Ma, Issa Sugiura, Jinya Jiang, Connor Adams, and Ananth Jayakrishnan Nambiar.
+
+\section*{Acknowledgments}
+We thank the organizations whose models we evaluate---OpenAI, Anthropic, Google, Z.ai, Moonshot AI, DeepSeek, xAI, MiniMax, Alibaba Qwen, Tencent Hunyuan, and Xiaomi MiMo---for model access and API support. We thank Google Cloud Platform and Amazon Bedrock for cloud and inference infrastructure support, and the OpenHands team for the open-source harness used in our main aggregate. We thank Junxian He for guidance and advice; Yi R.\ (May) Fung for advice and paper-writing guidance; Gabriel Chua for providing last-minute API keys; Zachary Mueller for providing GPU resources through Lambda; and Ivan Burazin for providing Daytona credits. We also thank the following contributors for task and code contributions: Jianheng Hou, Jierun Chen, Jiahao Liu, Shutong Wu, Yulin Li, Zhenheng Tang, Benny Jiang, Qingyang Ma, Issa Sugiura, Jinya Jiang, Connor Adams, and Ananth Jayakrishnan Nambiar; and all open-source contributors to the \benchmarkName{} repositories.
+
+\newpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APPENDIX
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendix
+\input{sections/10-appendix}
+
+\newpage
+\end{document}

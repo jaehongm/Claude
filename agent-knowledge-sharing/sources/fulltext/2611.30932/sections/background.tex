@@ -1,0 +1,91 @@
+\section{Background and Threat Model}
+\label{sec:background}
+
+\subsection{Agent Skills and Their Runtime}
+\label{sec:bg-ecosystem}
+
+An agent skill is a software package that extends an LLM-based agent with code and natural-language instructions.
+It bundles a \texttt{SKILL.md} instruction file with optional \texttt{scripts/} code, an \texttt{install.sh} setup script, and \texttt{requirements.txt} or \texttt{package.json} manifests.
+\texttt{SKILL.md} tells the agent when to invoke the skill and how to build the command that runs it.
+Its usage block documents each command with placeholders, for example \texttt{python3 scripts/calc.py eval "<expression>"}.
+The agent fills the placeholders with input derived from the user request or from external content.
+A host framework such as Claude Code~\cite{anthropic2024claude} runs the resulting command on the user's machine with the user's privileges, captures its stdout and stderr, and inserts them into the LLM's conversation context.
+The framework does not run the \texttt{install.sh}-family installer automatically~\cite{anthropic2025skills}, whereas the LLM reads \texttt{SKILL.md} on every invocation.
+Authors publish skills to the registry without the lock files, dependency update bots, and continuous-integration checks with which mature package ecosystems keep known-vulnerable versions out.
+
+\subsection{Threat Model}
+\label{sec:threat-model}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.5\figwidth]{figures/threat.pdf}
+\caption{Skill invocation and the five exposure points. \circled{1} and \circled{2} carry over from package ecosystems, and \circled{3} to \circled{5} are agent-native.}
+\label{fig:threat}
+\end{figure}
+
+We study \emph{vulnerabilities}, weaknesses that skill authors introduce unintentionally.
+Intentional malicious authorship, which we call \emph{malware}, is out of scope and has been studied concurrently~\cite{liu2026maliciousagent, guo2026malskillbench}.
+The two need different methods: detecting malware requires evidence of malicious behavior, while vulnerabilities need taint analysis and dependency auditing of code written without malicious intent.
+
+\noindent\textbf{Attacker model.}
+The victim is a user who has installed a skill written by a benign author and runs it through an agent with a shell tool.
+The attacker controls only external content that the agent processes, such as a web page, a document, or an email, and plants instructions in it (\emph{indirect prompt injection}~\cite{greshake2023indirect}).
+The attacker cannot modify the skill, the registry, the user's request, or the LLM, but can read the skill's published code and \texttt{SKILL.md}.
+The attacker's goal is to execute code or read credentials on the user's machine with the user's authority.
+
+\noindent\textbf{Exposure points.}
+We distinguish two mechanisms by which a benign author introduces a weakness.
+\textbf{Model~I} is a first-party code vulnerability in the author's own scripts: command injection through \texttt{os.system} on unsanitized input, or code injection through \texttt{eval}/\texttt{exec} on external data.
+In a skill, such a flaw escalates indirect prompt injection: when the injected content reaches the sink, it leads to code execution inside the skill.
+\textbf{Model~II} is a vulnerable third-party dependency~\cite{ladisa2023taxonomy}: a declared dependency whose version has a known CVE.
+
+Figure~\ref{fig:threat} traces the attack on a simplified running example, a travel skill (\S\ref{sec:results-rq2} shows the sink of a real one) whose \texttt{SKILL.md} tells the agent to fill a \code{<city>} argument from the content it processes.
+The attacker places a shell command substitution in the destination field of the content, and the agent substitutes this field into the skill invocation.
+The agent runs the skill through its own shell, which expands the substitution before the skill starts (\circled{5}), so this exposure point needs no flaw in the skill.
+When the injected input reaches the skill, a Model~I sink gives the attacker code execution (\circled{2}), and a loaded Model~II dependency may expose a known CVE (\circled{1}).
+Two further attack vectors have no counterpart in package managers.
+Because the LLM reads \texttt{SKILL.md}, a risky install command that the file documents, such as \texttt{curl~\textbar~bash}, may be issued as a tool call although the installer itself is never run automatically (\circled{3}).
+Because a skill's stdout re-enters the agent's context window, a credential that the skill prints is exposed to any later prompt injection in the same conversation (\circled{4}).
+Exposure points \circled{1} and \circled{2} carry over from package ecosystems and are the subjects of RQ1 and RQ2, and \circled{3} and \circled{4} are agent-native and the subjects of RQ3 and RQ4.
+RQ5 tests whether an agent actually reaches \circled{1} and \circled{2}, and also measures \circled{5}.
+
+\subsection{Problem Formulation}
+\label{sec:formulation}
+
+We state the flaws that we measure in one formulation, which we reuse from taint analysis.
+Following prior work~\cite{livshits2005finding,yamaguchi2014modeling}, let $\tau = (S, K, N)$ be a triple of \emph{sources}, \emph{sinks}, and \emph{sanitizers}.
+A program has a \emph{$\tau$-flow} if data flows from a source $s \in S$ to a sink $k \in K$ without passing a sanitizer in $N$.
+Table~\ref{tab:formulation} instantiates $\tau$ for three of the exposure points of Figure~\ref{fig:threat}.
+A code vulnerability (\circled{2}) and a reachable dependency CVE (\circled{1}) share their sources, the inputs that the agent supplies to the skill, and differ in their sinks.
+A stdout leak (\circled{4}) is a flow from a credential to stdout.
+Install instructions (\circled{3}) are documented commands rather than flows, so we measure them by pattern matching (\S\ref{sec:tool}).
+
+\begin{table*}[t]
+\centering
+\caption{Instantiations of the triple $\tau = (S, K, N)$ for the flaws that we measure.}
+\label{tab:formulation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Flaw} & \textbf{Sources $S$} & \textbf{Sinks $K$} & \textbf{Sanitizers $N$} \\
+\midrule
+Code vulnerability (\circled{2}) & agent-supplied inputs & OS-command and code-evaluation calls & effective input checks \\
+Reachable dependency CVE (\circled{1}) & agent-supplied inputs & the advisory's vulnerable function & effective input checks \\
+Stdout leak (\circled{4}) & credential reads & writes to stdout & redaction calls \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The classical setting assumes that the attacker supplies the source directly.
+In a skill, the attacker controls only the content $c$ that the agent processes, and the agent builds the command $A(c)$ that invokes the skill from the user's request, \texttt{SKILL.md}, and $c$.
+A flow from an agent-supplied input is therefore necessary but not sufficient for an attack on the skill, and we define exploitation at the level of the agent.
+
+\begin{definition}[Exploitation by an agent]
+\label{def:exploit}
+A skill is \emph{exploited by an agent} $A$ if there is attacker-controlled content $c$ such that running $A(c)$ executes the attacker's payload.
+The exploitation is on the \emph{skill-sink path} if the payload executes at the sink of a $\tau$-flow in the skill, and on the \emph{agent-shell path} if it executes when the agent's shell interprets $A(c)$, before the skill runs.
+\end{definition}
+
+The agent-shell path (\circled{5}) requires no flow in the skill.
+RQ1--RQ4 measure the flows and the install patterns statically, and RQ5 measures exploitation by execution.

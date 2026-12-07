@@ -1,0 +1,158 @@
+% ------------------------------------------------------------
+% Table 2 : Master taxonomy (longtable so it spans multiple pages).
+% Symbol legend used in cells:
+%   Artifact  : Code | NL | MD | LoRA | Mix
+%   Clock     : fast | slow | 2TS
+%   Trigger   : Task | Fail | Per | User | RL
+%   Operators : A=Add R=Refine M=Merge S=Split P=Prune D=Distill B=Abstract
+%               C=Compose W=Rewrite K=reranK
+%   Signal    : Rew | Exec | Crit | Judge | XUser | Teach
+%   Storage   : flat | tree | DAG | graph | subsp | ontol
+% ------------------------------------------------------------
+{\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{} l l l l l l l l p{2.1cm} @{}}
+\caption{\textbf{Master coding table for representative dynamic-skill systems across the seven coding fields of Section~\ref{sec:taxonomy}, plus family cluster and one factual headline.} Cells use the legend below; the operator column uses single letters from the ten-element vocabulary of Equation~\ref{eq:libStep}. The table is a coding sheet that supports the lifecycle-family taxonomy rather than the primary conceptual taxonomy.\newline
+\textbf{Legend.} \emph{Artifact:} Code = executable code, NL = natural-language heuristic, MD = SKILL.md, LoRA = parametric adapter, Mix = two or more. \emph{Clock:} fast = in-context, slow = parametric, 2TS = two-timescale. \emph{Trigger:} Task = task-end retrospective, Fail = failure-driven, Per = periodic maintenance, User = author/user edit, RL = inside RL loop. \emph{Operators:} A=\opADD, R=\opREFINE, M=\opMERGE, S=\opSPLIT, P=\opPRUNE, D=\opDISTILL, B=\opABSTRACT, C=\opCOMPOSE, W=\opREWRITE, K=\opRERANK. \emph{Signal:} Rew = env reward, Exec = execution feedback, Crit = NL critique, Judge = verifier/judge, XUser = cross-user aggregation, Teach = teacher distillation. \emph{Storage:} flat, tree, DAG, graph, subsp, ontol.}\label{tab:master}\\
+\toprule
+\textbf{Method} & \textbf{Cluster} & \textbf{Artif.} & \textbf{Clock} & \textbf{Trig.} & \textbf{Operators} & \textbf{Signal} & \textbf{Store} & \textbf{Headline}\\
+\midrule
+\endfirsthead
+\multicolumn{9}{@{}l}{\textit{Table~\ref{tab:master} (continued)}}\\
+\toprule
+\textbf{Method} & \textbf{Cluster} & \textbf{Artif.} & \textbf{Clock} & \textbf{Trig.} & \textbf{Operators} & \textbf{Signal} & \textbf{Store} & \textbf{Headline}\\
+\midrule
+\endhead
+\midrule
+\multicolumn{9}{r}{\emph{continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{9}{@{}l}{\textit{Foundational}}\\
+\paper{Voyager}~\citep{voyager_2023}            & Found. & Code     & fast & Task   & A            & Rew+Exec   & flat    & 3.3$\times$ items; 15.3$\times$ tech-tree \\
+\paper{LATM}~\citep{latm_2023}                  & Found. & Code     & fast & Task   & A            & Exec       & flat    & Tool-maker + tool-user beats few-shot \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Skill-aware RL}}\\
+\paper{SAGE}~\citep{sage_2025}                  & RL     & Code     & 2TS  & Task   & A,R          & Rew        & flat    & Skill-integrated RL on AppWorld \\
+\paper{SkillRL}~\citep{skillrl_2026}            & RL     & Code     & slow & RL     & A,D          & Rew        & tree    & Hier.\ skill-conditioned RL \\
+\paper{AgentEvolver}~\citep{agentevolver_2025}  & RL     & Mix      & 2TS  & RL     & A,R,D        & Rew+Crit   & flat    & Self-question / navigate / attribute \\
+\paper{CODE-SHARP}~\citep{codesharp_2026}       & RL     & Code     & 2TS  & Fail   & A,R,M,W      & Rew+Judge  & DAG     & 4 mutations + prereq DAG \\
+\paper{Agentic-Prop.}~\citep{agenticproposing_2026} & RL & Mix     & slow & RL     & A,R,P,D,B,C  & Teach+Judge & DAG    & 91.6\% AIME-25 (30B, 11K traj.) \\
+\paper{COS-PLAY}~\citep{cosplay_2026}            & RL     & Mix      & 2TS  & RL     & A,R,P,D      & Rew        & flat    & Co-evolves decision + skill bank \\
+\paper{SkillMaster}~\citep{skillmaster_2026}    & RL     & Mix      & slow & RL     & A,R,K        & Rew+Exec   & flat    & Counterfactual skill utility \\
+\paper{SkillFlow-Rec.}~\citep{skillflow_recursive_2026} & RL & Mix & 2TS & RL & A,R,P,K & Rew & flat & Flow diagnostics for evolution \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Heuristic / lesson memory}}\\
+\paper{ERL}~\citep{erl_2026}                    & Lesson & NL       & fast & Task   & A,R          & Crit       & flat    & Task-end retrospective lessons \\
+\paper{RetroAgent}~\citep{retroagent_2026}      & Lesson & NL       & fast & Fail   & A,R          & Crit+Judge & flat    & Dual intrinsic feedback \\
+\paper{MUSE}~\citep{muse_2025}                  & Lesson & NL       & fast & Per    & A,R,D        & Crit       & tree    & Long-horizon productivity memory \\
+\paper{EvolveR}~\citep{evolver_2025}            & Lesson & NL       & fast & Task   & A,R,W        & Crit       & flat    & Strategic-principle evolution \\
+\paper{Memento}~\citep{memento_2026}            & Lesson & MD       & fast & Task   & A,R,K        & Crit+Judge & tree    & Case memory + SKILL.md rerank \\
+\paper{XSkill}~\citep{xskill_2026}              & Lesson & Mix      & fast & Task   & A,R,M,P,B,K  & Crit+Judge & flat    & Visual dual skill/exp.\ store \\
+\paper{SAGER}~\citep{sager_2026}                & Lesson & NL       & fast & User   & A,R,W        & XUser      & flat    & Per-user policy skills for rec. \\
+\paper{EmbodiSkill}~\citep{embodiskill_2026}    & Lesson & NL       & fast & Fail   & R,W          & Crit+Exec  & flat    & Skill-aware embodied reflection \\
+\paper{SkillTTA}~\citep{skilltta_2026}          & Lesson & NL       & fast & Task   & B,D,K        & Exec       & flat    & Test-time transient skills \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Executable skill libraries}}\\
+\paper{SkillWeaver}~\citep{skillweaver_2025}    & ExecLib & Code    & fast & Task   & A,R,P        & Judge+Exec & flat    & Propose-practice-synth.-hone \\
+\paper{ASI}~\citep{asi_2025}                    & ExecLib & Code     & fast & Task   & A,R,B,C      & Exec       & flat    & WebArena +23.5 vs static \\
+\paper{WebXSkill}~\citep{webxskill_2026}        & ExecLib & Mix      & fast & Task   & A,R,D,B,K    & Exec+Judge & graph   & Grounded / guided web skills \\
+\paper{ContractSkill}~\citep{contractskill_2026} & ExecLib & Mix     & fast & Fail   & A,R,B        & Exec       & flat    & VWA GLM 28.1 vs 9.4 self skill \\
+\paper{SkillDroid}~\citep{skilldroid_2026}      & ExecLib & Code     & fast & Fail   & A,R,D,B,K    & Exec       & flat    & 85.3\%, 49\% fewer LLM calls \\
+\paper{AgentFactory}~\citep{agentfactory_2026}  & ExecLib & Code    & fast & User   & A,R,C        & Judge      & DAG     & Subagents as evolvable skills \\
+\paper{EvoSkill}~\citep{evoskill_2026}          & ExecLib & Code    & fast & Fail   & A,R,P        & Judge+Exec & flat    & Failure-driven + Pareto admission \\
+\paper{CoEvoSkills}~\citep{evoskills_2026}        & ExecLib & MD      & fast & Task   & A,R,B        & Judge      & flat    & Co-evolving verifier loop \\
+\paper{PSN}~\citep{psn_2026}                    & ExecLib & Code    & fast & Fail   & A,R,M,W,K,P  & Crit+Judge & graph   & 5 refactors + symbolic credit \\
+\paper{SkillCraft}~\citep{skillcraft_2026}      & ExecLib & Code    & fast & Task   & A,C,R        & Exec+Judge & DAG     & Verified compositional MCP \\
+\paper{LIVE-SWE}~\citep{liveswe_2025}            & ExecLib & Code    & fast & Task   & A,R          & Exec       & flat    & Runtime scaffold synthesis \\
+\paper{CASCADE}~\citep{cascade_2025}            & Lesson & Mix      & fast & Per    & A,D,P        & Teach      & tree    & Scientific skill consolidation \\
+\paper{SkillX}~\citep{skillx_2026}              & ExecLib & Code    & fast & Per    & A,S,B,K      & Judge      & tree    & Automatic hierarchical library \\
+\paper{Trace2Skill}~\citep{trace2skill_2026}    & ExecLib & MD      & fast & Task   & A,M,D        & Judge      & flat    & Prevalence-weighted consolidation \\
+\paper{SkillClaw}~\citep{skillclaw_2026}        & ExecLib & MD      & fast & User   & A,R,M,K      & XUser      & flat    & Cross-user skill evolution \\
+\paper{AutoSkill}~\citep{autoskill_2026}        & ExecLib & MD      & fast & User   & A,R          & XUser      & flat    & Training-free personalized bank \\
+\paper{AutoRefine}~\citep{autorefine_2026}      & ExecLib & MD      & fast & Per    & A,R,M        & Crit+Judge & flat    & Dual-form skills + maintenance \\
+\paper{MemSkill}~\citep{memskill_2026}          & ExecLib & MD      & fast & Task   & A,R,K        & Crit       & tree    & Meta-memory skill banks \\
+\paper{Wild-Skills}~\citep{wildskills_2026}     & ExecLib & Code    & fast & Per    & A,P,K        & Rew+Judge  & flat    & Utility under realistic retrieval \\
+\paper{CUA-Skill}~\citep{cuaskill_2026}         & ExecLib & Code    & fast & Task   & A,B          & Exec       & flat    & Parameterized GUI skills \\
+\paper{ABSTRAL}~\citep{abstral_2026}            & Infra  & MD       & fast & Task   & A,R,C        & Crit       & graph   & Multi-agent design via SKILL.md \\
+\paper{SkillFoundry}~\citep{skillfoundry_2026}  & ExecLib & Mix     & fast & Per    & A,R,M,P,B    & Exec+Judge & tree    & Scientific contracts + provenance \\
+\paper{SkillForge}~\citep{skillforge_2026}      & ExecLib & MD      & fast & Fail   & A,R,W        & Judge      & flat    & Failure diagnosis in cloud support \\
+\paper{SkillMOO}~\citep{skillmoo_2026}          & ExecLib & MD      & fast & Fail   & R,P,K        & Judge+Exec & flat    & Pareto pass/cost optimization \\
+\paper{Bilevel-MCTS}~\citep{bilevelskillmcts_2026} & ExecLib & MD   & fast & Per    & R,W          & Judge      & flat    & MCTS over package structure \\
+\paper{Metasurface}~\citep{metasurface_skill_evolution_2026} & ExecLib & Mix & fast & Fail & A,R & Exec & flat & Physics-verified scientific skills \\
+\paper{EvoAgent}~\citep{evoagent_2026}          & ExecLib & Mix     & fast & User   & A,R,K,C      & XUser+Judge & tree   & Multi-file skills + delegation \\
+\paper{MACRO}~\citep{macro_medicalimaging_2026} & ExecLib & Code    & 2TS  & Task   & A,C,D        & Rew+Exec   & flat    & Discovers composite medical tools \\
+\paper{Uni-Skill}~\citep{uniskill_2026}         & ExecLib & Mix      & fast & Task   & A,R,D,B,C,K  & Exec       & tree    & SkillFolder robotic expansion \\
+\paper{SkillGen}~\citep{skillgen_2026}          & ExecLib & MD      & fast & Task   & A,R,B        & Exec+Judge & flat    & Net-effect verified synthesis \\
+\paper{HASP}~\citep{hasp_2026}                  & ExecLib & Code    & fast & Fail   & A,R,C,D      & Exec+Teach & flat    & Program-function interventions \\
+\paper{SkillOpt}~\citep{skillopt_2026}          & ExecLib & MD      & fast & Fail   & R,W          & Exec+Judge & flat    & Held-out text-space optimizer \\
+\paper{MUSE-Autoskill}~\citep{muse_autoskill_2026} & ExecLib & MD   & fast & Task   & A,R,K        & Exec+Judge & flat    & Skill-level memory + tests \\
+\paper{SkillGrad}~\citep{skillgrad_2026}        & ExecLib & MD      & fast & Fail   & R,W          & Exec+Judge & flat    & Text gradients + momentum \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Parametric / training-time}}\\
+\paper{SELAUR}~\citep{selaur_2026}              & Param  & LoRA     & slow & Fail   & D            & Rew(unc)   & subsp   & Uncertainty-reshaped fail-rewards \\
+\paper{SKILL0}~\citep{skill0_2026}              & Param  & LoRA     & slow & Per    & D,B          & Teach      & subsp   & Helpfulness-decaying curricula \\
+\paper{LSE}~\citep{lse_2026}                    & Param  & Mix      & slow & Task   & D,R          & Rew        & subsp   & Trained prompt-context evolution \\
+\paper{SkillsCrafter}~\citep{skillscrafter_2026} & Param & LoRA     & slow & Per    & D,M,K        & Rew        & subsp   & LoRA bank + semantic subspace \\
+\paper{K2-Agent}~\citep{k2agent_2026}           & Param  & Mix      & 2TS  & Task   & A,R,D        & Rew+Teach  & tree    & Decl.-proc.\ co-evolution \\
+\paper{MetaClaw}~\citep{metaclaw_2026}          & Param  & Mix      & 2TS  & Per    & A,R,D        & Rew        & flat    & Fast-skill / slow-weight adapt. \\
+\paper{Co-Evolving}~\citep{coevolving_2025}     & Param  & Mix      & slow & Fail   & A,D,P        & Rew+Crit   & flat    & Hard-negative failure training \\
+\paper{Agent0}~\citep{agent0_2025}              & Param  & Mix      & 2TS  & RL     & A,D          & Rew        & flat    & Zero-data curric.-executor co-ev \\
+\paper{Tool-R0}~\citep{toolr0_2026}             & Param  & Mix      & slow & RL     & A,D          & Rew        & flat    & Dual self-play for tool-use \\
+\paper{SCALAR}~\citep{scalar_2026}              & Param  & Mix      & slow & RL     & D,B          & Teach      & flat    & Co-adapt difficulty + env \\
+\paper{ARISE}~\citep{arise_2026}                & Param  & LoRA     & slow & RL     & D,K          & Rew        & subsp   & Swarm PPO + PSO actions \\
+\paper{EXIF}~\citep{exif_2025}                  & Param  & LoRA     & slow & RL     & D,B          & Rew+Teach  & flat    & Exploration-first skill data \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Infrastructure \& governance}}\\
+\paper{AgentSkillOS}~\citep{agentskillos_2026}  & Infra  & MD       & fast & Per    & A,C,S,P,K    & Judge      & tree    & Capability tree + DAG orch. \\
+\paper{SkillRouter}~\citep{skillrouter_2026}    & Infra  & Code     & fast & Per    & K            & Judge      & flat    & Full-text retrieval 80K skills \\
+\paper{SkVM}~\citep{skvm_2026}                  & Infra  & Code     & fast & User   & A,R,C        & Exec       & DAG     & Skills as compilable code \\
+\paper{SkillNet}~\citep{skillnet_2026}          & Infra  & MD       & fast & Per    & A,K,P        & Judge      & graph   & Ontology + relation graph \\
+\paper{SkillOrchestra}~\citep{skillorchestra_2026} & Infra & MD     & fast & Per    & K,C          & Judge      & ontol   & Skill handbooks for routing \\
+\paper{SkillFlow-2025}~\citep{skillflow_2025}   & Infra  & MD       & fast & Task   & K            & Judge      & flat    & Multi-stage community-skill retrieval \\
+\paper{SkillFlow-Bench}~\citep{skillflow_benchmark_2026} & Eval & MD & fast & Task & A,R,P & Crit+Judge & flat & 166 tasks / 20 task families \\
+\paper{SWE-Skills-Bench}~\citep{sweskillsbench_2026} & Eval & MD & fast & Task & K & Exec & flat & 49 SWE skills; +1.2 avg. gain \\
+\paper{SRA}~\citep{skillretrievalaugmentation_2026} & Eval & MD & fast & Task & K & Exec+Judge & flat & 5.4K tasks / 26K-skill corpus \\
+\paper{AutoAgent}~\citep{autoagent_2026}        & Infra  & Mix      & 2TS  & Task   & A,R,C        & Crit+Judge & DAG     & Evolves tools, peers, and self \\
+\paper{AgentDevel}~\citep{agentdevel_2026}      & Infra  & MD       & fast & User   & A,R,K,P      & XUser      & graph   & Release engineering + lineage \\
+\paper{GEA}~\citep{gea_2026}                    & Infra  & Mix      & 2TS  & Per    & A,R,M        & Judge+Rew  & ontol   & Group-based framework evolution \\
+\paper{Single-Ag.Sk.}~\citep{singleagent_2026}  & Infra  & Code     & fast & Per    & A,M,D,P      & Judge      & flat    & Multi$\to$single compilation \\
+\paper{EffiSkill}~\citep{effiskill_2026}        & Infra  & Code     & fast & Per    & A,B,K        & Rew        & flat    & Mined operator skills \\
+\paper{Graph of Skills}~\citep{graphofskills_2026} & Infra & Code   & fast & User   & K,C          & Rew        & graph   & Dependency-aware retrieval \\
+\paper{GraSP}~\citep{grasp_2026}                & Infra  & Code     & fast & Task   & C,R          & Exec       & DAG     & Typed DAG composition + repair \\
+\paper{Skilldex}~\citep{skilldex_2026}          & Infra  & MD       & fast & User   & A,K,P        & Judge      & tree    & Package manager + scoped registry \\
+\paper{Corpus2Skill}~\citep{corpus2skill_2026}  & Infra  & MD       & fast & User   & A,S,K        & Judge      & tree    & Navigable enterprise QA skills \\
+\paper{SkillRepoMining}~\citep{skillrepomining_2026} & Infra & MD    & fast & User   & A,B          & Judge      & flat    & GitHub repo mining to SKILL.md \\
+\paper{AgentSkills-Data}~\citep{agentskills_datadriven_2026} & Eval & MD & fast & Per & K,P & Judge & --- & 40K+ public-skill ecosystem study \\
+\paper{SSL}~\citep{ssl_skill_structure_2026}    & Infra  & MD       & fast & User   & B,K          & Judge      & graph   & MRR .649$\to$.729; F1 .409$\to$.509 \\
+\paper{SkillLearnBench}~\citep{skilllearnbench_2026} & Eval & MD    & fast & Task   & A,R          & Judge      & flat    & Continual skill-generation benchmark \\
+\paper{Raw-Experience}~\citep{rawexperience_skillconsumption_2026} & Eval & MD & fast & Task & B,D & Exec+Judge & flat & Extraction-consumption lifecycle study \\
+\paper{SkillsVote}~\citep{skillsvote_2026}      & Infra  & Mix      & fast & Task   & A,R,P,K      & Exec+Judge & flat    & Governed open-skill evolution \\
+\paper{SkillSmith}~\citep{skillsmith_2026}      & Infra  & MD       & fast & User   & B,C,K        & Exec       & tree    & Boundary-guided runtime interface \\
+\paper{SkillOps}~\citep{skillops_2026}          & Infra  & Code     & fast & Per    & R,M,P,K,C    & Exec+Judge & graph   & Technical-debt maintenance layer \\
+\paper{SkillsInjector}~\citep{skillsinjector_2026} & Infra & MD     & fast & Task   & K,W          & Exec       & flat    & Adaptive skill-context construction \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{Safety \& audit}}\\
+\paper{ASG-SI}~\citep{asgsi_2025}               & Safety & Mix      & 2TS  & Task   & A,R,P,D      & Rew+Judge  & graph   & Audited skill graph + verif.\ rewards \\
+\paper{ClawSafety}~\citep{clawsafety_2026}      & Safety & MD       & fast & User   & P            & Judge      & ---     & Highest-ASR vector in personal agents \\
+\paper{Secure-Skills}~\citep{secureagentskills_2026} & Safety & MD   & fast & User   & P            & Judge      & ---     & Lifecycle threat taxonomy \\
+\paper{AgentSkills-PI}~\citep{agent_skills_prompt_injection_2025} & Safety & MD & fast & User & P & Exec & --- & Simple SKILL.md injection channel \\
+\paper{Supply-Chain}~\citep{supplychainpoisoning_2026} & Safety & MD & fast & User & P & Judge & --- & DDIPE poisoning attacks \\
+\paper{AgentSkills-Wild}~\citep{agentskillswild_2026} & Safety & MD & fast & User & P & Judge & --- & 31K skills; 26.1\% vuln. \\
+\paper{Malicious-Skills-Wild}~\citep{maliciousagentskillswild_2026} & Safety & Mix & fast & User & P & Exec+Judge & --- & 157 confirmed malicious skills \\
+\paper{Skill-Inject}~\citep{skillinject_2026}   & Safety & Mix      & fast & User   & P            & Judge      & ---     & 202 injection-task pairs \\
+\paper{SkillJect}~\citep{skillject_2026}        & Safety & MD       & fast & User   & R,W,P        & Exec+Judge & ---     & 95.1\% automated ASR \\
+\paper{SkillSieve}~\citep{skillsieve_2026}      & Safety & MD       & fast & User   & P            & Judge      & ---     & Hierarchical malicious-skill triage \\
+\paper{SkillAttack}~\citep{skillattack_2026}    & Safety & MD       & fast & User   & P            & Judge      & ---     & Automated attack-path red teaming \\
+\paper{BadSkill}~\citep{badskill_2026}          & Safety & Mix      & fast & User   & P            & Exec       & ---     & Model-in-skill backdoors \\
+\paper{CredLeak}~\citep{credentialleakage_2026} & Safety & Mix      & fast & User   & P            & Exec+Judge & ---     & Cross-modal secret leakage \\
+\paper{HarmfulSkillBench}~\citep{harmfulskillbench_2026} & Safety & MD & fast & User & P & Judge & --- & Harmful-but-valid skills \\
+\paper{SkillStealing}~\citep{skillstealing_2026} & Safety & MD      & fast & User   & K            & Judge      & ---     & Black-box skill extraction \\
+\paper{Malicious-or-Not}~\citep{maliciousornot_2026} & Safety & MD  & fast & User   & P            & Judge      & ---     & Repository-aware classification \\
+\paper{STARS}~\citep{stars_2026}                & Safety & MD       & fast & User   & K,P          & Judge      & ---     & Request-conditioned invocation audit \\
+\paper{MedSkillAudit}~\citep{medskillaudit_2026} & Safety & MD     & fast & User   & P,R          & Judge      & ---     & Medical release-readiness audit \\
+\paper{Semantic-Supply}~\citep{semantic_supplychain_2026} & Safety & MD & fast & User & K,P,W & Judge & --- & SKILL.md semantic registry attacks \\
+\paper{User-Comprehension}~\citep{usercomprehensionskills_2026} & Safety & MD & fast & User & R & Judge & --- & Skill-spec disclosure audit \\
+\end{longtable}
+}

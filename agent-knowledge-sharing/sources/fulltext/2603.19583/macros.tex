@@ -1,0 +1,362 @@
+%% COMMENTS
+\definecolor{lightgray}{gray}{0.9}
+\definecolor{lightblue}{rgb}{0.9,0.9,1}
+\definecolor{LightMagenta}{rgb}{1,0.5,1}
+\definecolor{red}{rgb}{1,0,0}
+\definecolor{brightgreen}{rgb}{0.4, 1.0, 0.0}
+
+\newcommand\couldremove[1]{{\color{lightgray} #1}}
+\newcommand{\remove}[1]{}
+\newcommand{\move}[2]{ {\textcolor{Purple}{ \bf --- MOVE #1: --- }} {\textcolor{Orchid}{#2}} }
+
+
+%% FOR COMMENTS & EDITS
+\newcommand{\hlc}[2][yellow]{ {\sethlcolor{#1} \hl{#2}} }
+\newcommand\note[1]{\hlc[SkyBlue]{-- #1 --}} % highlighted notes of other colors.
+% For colors info from xcolor package, check out:
+% http://en.wikibooks.org/wiki/LaTeX/Colors
+
+\newcommand\mynote[1]{\hlc[yellow]{#1}}
+\newcommand\tingjun[1]{\hlc[yellow]{TC: #1}}
+\newcommand\zhihui[1]{\hlc[LightMagenta]{ZG: #1}}
+\newcommand\tom[1]{\hlc[brightgreen]{TOM: #1}}
+\newcommand\andy[1]{\hlc[pink]{Andy: #1}}
+\newcommand\bill[1]{\hlc[cyan!50]{Bill: #1}}
+\newcommand\change[1]{{\color{blue} {#1}}}
+
+% Revision highlights
+\newcommand{\TODO}[1]{\textcolor{red}{#1}}
+\newcommand{\revise}[1]{\textcolor{blue}{#1}}
+
+% \newcommand\mynote[1]{\hlc[yellow]{#1}}
+% \newcommand\tingjun[1]{\hlc[yellow]{TC: #1}}
+% \newcommand\zhihui[1]{\hlc[LightMagenta]{ZG: #1}}
+% \newcommand\tom[1]{\hlc[brightgreen]{TOM: #1}}
+% % \newcommand\xiao[1]{\hlc[yellow]{XZ: #1}}
+% \newcommand\change[1]{{\color{blue} {#1}}}
+
+\newcommand{\myparatight}[1]{\vspace{0.5ex}\noindent\textbf{#1~~}}
+
+%%
+\newcommand{\cmark}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}%
+\newcommand{\greencheck}{\color[HTML]{3C8031}{\cmark}}
+\newcommand{\redcross}{\color[HTML]{ED1B23}{\xmark}}
+\newcommand{\greenno}{\color[HTML]{3C8031}{\textbf{No}}}
+\newcommand{\redyes}{\color[HTML]{ED1B23}{\textbf{Yes}}}
+\newcommand{\greenlow}{\color[HTML]{3C8031}{\textbf{Low}}}
+\newcommand{\redhigh}{\color[HTML]{ED1B23}{\textbf{High}}}
+
+\newcommand*\circledwhite[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,draw,inner sep=0.6pt] (char) {\scriptsize{#1}};}}
+
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,draw,fill=black,text=white,inner sep=1pt] (char) {\scriptsize{#1}};}}
+
+%% paper-specific variable/notation
+\newcommand{\name}{IoT-SkillsBench}
+\newcommand{\namebf}{\textbf{IoT-SkillsBench}}
+
+%% code
+\newcommand{\myCodeShort}[1]{\texttt{\small{#1}}}
+
+\newcommand{\agora}{Agora}
+\newcommand{\agorabf}{\textbf{Agora}}
+
+\newcommand{\armavec}{\sf Savannah-mc (arma-vec)}
+\newcommand{\armacube}{\sf Savannah-mc (arma-cube)}
+
+%%This is a special cell that allows using \\ inside the cell to add a new line
+\newcommand{\specialcell}[2][c]{%
+  \begin{tabular}[#1]{@{}c@{}}#2\end{tabular}}
+
+\newcommand{\iu}{{j}}
+
+\newcommand{\littlesum}{\mathop{\textstyle\sum}}
+\newcommand{\littleint}{\mathop{\textstyle\int}}
+
+% config
+\newcommand{\siso}{SISO}
+\newcommand{\mimoTwoByTwo}{2$\times$2}
+\newcommand{\mimoFourByFour}{4$\times$4}
+
+% lib
+\newcommand{\bbdev}{\textsf{bbdev}}
+
+% PHY
+\newcommand{\scs}{{\Delta f}}
+\newcommand{\scNum}{N_{\textrm{sc}}}
+\newcommand{\sampRate}{F_{\textrm{s}}}
+\newcommand{\fftSize}{N_{\textrm{FFT}}}
+\newcommand{\chMat}{{\textbf{H}}}
+\newcommand{\chVec}{{\textbf{h}}}
+\newcommand{\precodeMat}{{\textbf{P}}}
+
+% units
+\newcommand{\usec}{$\mu$s} % us or usec
+\newcommand{\msec}{ms}     % ms or msec
+
+% DSP stages
+\newcommand{\fft}{\textsf{fft}}
+\newcommand{\ifft}{\textsf{ifft}}
+\newcommand{\csi}{\textsf{csi}}
+\newcommand{\precode}{\textsf{precode}}
+\newcommand{\encode}{\textsf{enc}}
+\newcommand{\decode}{\textsf{dec}}
+\newcommand{\modul}{\textsf{modul}}
+\newcommand{\demod}{\textsf{demod}}
+\newcommand{\equal}{\textsf{equal}}
+
+% LDPC parameters
+\newcommand{\tbSize}{T}
+\newcommand{\tbCrcSize}{T_{\textrm{crc}}}
+\newcommand{\cbSize}{K_{\textrm{cb}}}
+\newcommand{\cbNum}{N_{\textrm{cb}}}
+\newcommand{\liftingSize}{Z_{c}}
+\newcommand{\liftingSizeSet}{\mathbf{\Theta}}
+\newcommand{\fillerBitNum}{N_{\textrm{filler}}}
+
+\newcommand{\codeRate}{R}
+
+\newcommand{\throughput}{Tp}
+\newcommand{\codingTime}{t}
+\newcommand{\informationBits}{K'}
+
+% Thresholds
+\newcommand{\thresPower}{\theta_{\textrm{Power}}}
+\newcommand{\thresOtsu}{\theta_{\textrm{Otsu}}}
+\newcommand{\thresPSD}{\theta_{\textrm{PSD}}}
+\newcommand{\thresIoU}{\theta_{\textrm{IoU}}}
+
+% Real-time parameters
+\newcommand{\tput}{\lambda} % throughput
+\newcommand{\lat}{l} % latency
+
+% MO parameters
+\newcommand{\se}{E}
+
+% OTFS parameters
+\newcommand{\numDelayBin}{M}
+\newcommand{\numDopplerBin}{N}
+\newcommand{\delay}{\tau}
+\newcommand{\DopplerShift}{\nu}
+\newcommand{\delayRes}{\Delta\delay} % delay resolution
+\newcommand{\DopplerRes}{\Delta\DopplerShift} % Doppler resolution
+\newcommand{\pathIdx}{p}
+\newcommand{\pathDelay}{\tau_{\pathIdx}}
+\newcommand{\pathDoppler}{\nu_{\pathIdx}}
+\newcommand{\delayIdx}{k}
+\newcommand{\DopplerIdx}{l}
+\newcommand{\pilotDelayIdx}{K_0}
+\newcommand{\pilotDopplerIdx}{L_0}
+\newcommand{\pathDelayIdx}{{\delayIdx}_{\pathIdx}}
+\newcommand{\pathDopplerIdx}{{\DopplerIdx}_{\pathIdx}}
+
+\newcommand{\chEleDD}{H_{\textrm{dd}}}
+\newcommand{\chMatDD}{\textbf{H}_{\textrm{dd}}}
+\newcommand{\chEleDDEst}{\widehat{H}_{\textrm{dd}}}
+\newcommand{\chMatDDEst}{\widehat{\textbf{H}}_{\textrm{dd}}}
+\newcommand{\chMatDDEstHerm}{\widehat{\textbf{H}}^\textrm{H}_{\textrm{dd}}}
+
+% OTFS data structure parameters
+\newcommand{\chMatDDRowIdx}{i}
+\newcommand{\chMatDDColIdx}{j}
+\newcommand{\chMatDDColIdxMapped}[1]{{\chMatDDColIdx}_{\pathIdx}(#1)}
+\newcommand{\chMatDDColIdxMappedRowIdx}{\chMatDDColIdxMapped{\chMatDDRowIdx}}
+\newcommand{\chMatDDRowIdxMapped}[1]{{\chMatDDRowIdx}_{\pathIdx}(#1)}
+\newcommand{\chMatDDRowIdxMappedRowIdx}{\chMatDDRowIdxMapped{\chMatDDColIdx}}
+\newcommand{\sparseCoe}{D}
+\newcommand{\mvmCoe}[2]{\sparseCoe_{{#1},{#2}}}
+\newcommand{\coePathRowIdx}{\mvmCoe{\pathIdx}{\chMatDDRowIdx}}
+\newcommand{\chMatDDColDelayBinOffset}{{d}_{\delayIdx}(\pathIdx)}
+\newcommand{\chMatDDColDopplerBinOffset}{{d}_{\DopplerIdx}(\pathIdx)}
+\newcommand{\chPathGain}{h_{\pathIdx}}
+
+\newcommand{\chNoiseDDVec}{\textbf{w}_{\textrm{dd}}}
+\newcommand{\chNoiseDDMat}{\textbf{W}_{\textrm{dd}}}
+\newcommand{\chNoiseDDMatEle}{W_{\textrm{dd}}}
+\newcommand{\chNoiseTD}{w}
+
+\newcommand{\chEleMMSE}{H_{\textrm{LMMSE}}}
+\newcommand{\chMatMMSE}{\textbf{H}_{\textrm{LMMSE}}}
+
+\newcommand{\chResponse}{h_{\textrm{eff}}}
+
+\newcommand{\chEffEstMat}{\hat{\mathbf{h}}_{\textrm{eff}}}
+\newcommand{\chEffEstMatEle}{\hat{h}_{\textrm{eff}}}
+\newcommand{\chEffMat}{\mathbf{h}_{\textrm{eff}}}
+\newcommand{\chEffMatEle}{h_{\textrm{eff}}}
+
+\newcommand{\sigTxDD}{X_{\textrm{dd}}}
+\newcommand{\sigTxDDVec}{\mathbf{x}_{\textrm{dd}}}
+\newcommand{\sigTxDDVecEle}{x_{\textrm{dd}}}
+\newcommand{\sigTxDDVecEst}{\widehat{\mathbf{x}}_{\textrm{dd}}}
+\newcommand{\sigTxDDVecEstDemodEle}{\breve{x}_{\textrm{dd}}}
+\newcommand{\sigTxDDMatEle}{X_{\textrm{dd}}}
+\newcommand{\sigTxDDMat}{\mathbf{X}_{\textrm{dd}}}
+\newcommand{\sigTxDDMatEst}{\widehat{\mathbf{X}}_{\textrm{dd}}}
+
+% \newcommand{\sigTxTd}{x}
+
+\newcommand{\sigTxTdVecEle}{x}
+\newcommand{\sigTxTdVec}{\mathbf{x}}
+\newcommand{\sigTxTdMatEle}{X}
+\newcommand{\sigTxTdMat}{\mathbf{X}}
+
+\newcommand{\sigRxDD}{Y_{\textrm{dd}}}
+\newcommand{\sigRxDDVec}{\mathbf{y}_{\textrm{dd}}}
+\newcommand{\sigRxDDMatEle}{Y_{\textrm{dd}}}
+\newcommand{\sigRxDDMat}{\mathbf{Y}_{\textrm{dd}}}
+\newcommand{\sigRxTd}{y}
+\newcommand{\sigRxTdVec}{\mathbf{y}}
+\newcommand{\sigRxTdMat}{\mathbf{Y}}
+
+\newcommand{\numax}{\nu_{\text{max}}}
+
+\newcommand{\bandwidth}{B}
+\newcommand{\frameTime}{T}
+\newcommand{\numPath}{P} % corresponds to the number of non-zero entries in the channel matrix
+
+\newcommand{\heffThres}{\theta}
+\newcommand{\chPathThresSet}{\widehat{\Omega}}
+
+
+% OTFS CGA parameters
+\newcommand{\noiseCovMat}{\mathbf{R}_{n}}
+\newcommand{\cgaIters}{K}
+\newcommand{\sqResNorm}{c_\textrm{norm}}
+
+% OTFS exponential terms
+\newcommand{\kernelFftMatEle}{E_{\text{Zak}}}
+\newcommand{\kernelFftMat}{\mathbf{E}_{\text{Zak}}}
+\newcommand{\twistMatEle}{E_{\text{twist}}}
+\newcommand{\twistMat}{\mathbf{E}_{\text{twist}}}
+
+% OTFS indexing
+\newcommand{\delayIdxSet}{\mathcal{\numDelayBin}}
+\newcommand{\DopplerIdxSet}{\mathcal{\numDopplerBin}}
+\newcommand{\pathIdxSet}{\mathcal{\numPath}}
+\newcommand{\gridFlatIdxSet}{\mathcal{G}} % index set for flattened grid (0, 1, ..., mn-1)
+
+% Other helpful
+\newcommand{\jimg}{\mathrm{j}}
+\newcommand{\defn}{\triangleq}
+\newcommand{\mymod}[2]{\langle #1 \rangle_{#2}}
+
+%
+\newcommand{\myAbs}[1]{\left|{#1}\right|}
+\newcommand{\myAng}[1]{\angle{#1}}
+\newcommand{\myConjugate}[1]{{#1}^{*}}
+\newcommand{\myTranspose}[1]{{#1}^{\top}}
+\newcommand{\myHermitian}[1]{{#1}^{H}}
+\newcommand{\myIsFunc}[1]{\mathbf{1}\{#1\}}
+
+% Angle
+\newcommand{\AoD}{\phi}
+\newcommand{\AoDVec}{\bm{\upphi}}
+\newcommand{\AoDbf}{\boldsymbol\phi}
+\newcommand{\AoDDirectional}{\Phi}
+\newcommand{\az}{\phi}
+\newcommand{\azVec}{\bm{\upphi}}
+\newcommand{\azVecUE}{\bm{\upphi}_{\textrm{UE}}}
+\newcommand{\azbf}{\boldsymbol\phi}
+\newcommand{\el}{\psi}
+\newcommand{\elbf}{\boldsymbol\psi}
+
+% Element Setup
+\newcommand{\ElemComp}{w}
+\newcommand{\ElemCompbf}{\mathbf{w}}
+\newcommand{\ElemCompNew}{w^\prime}
+\newcommand{\ElemCompNewbf}{\mathbf{w}^\prime}
+\newcommand{\ElemAmp}{A}
+\newcommand{\ElemAmpbf}{\mathbf{A}}
+\newcommand{\ElemPhase}{\theta}
+\newcommand{\ElemPhasebf}{\boldsymbol\theta}
+\newcommand{\steer}{s}
+\newcommand{\steerVec}{\mathbf{s}}
+\newcommand{\steermat}{\mathbf{S}}
+\newcommand{\beamPattern}{BP}
+
+\newcommand{\bw}{B}
+\newcommand{\carrierFreq}{f_{c}}
+\newcommand{\carrierWave}{\lambda}
+
+%
+\newcommand{\csiMat}{\mathbf{H}}
+
+\newcommand{\ASA}[2]{\textrm{ASA}({#1},{#2})}
+\newcommand{\antNum}{N}
+\newcommand{\antIdx}{n}
+\newcommand{\antDist}{d}
+% \newcommand{\subarraySet}{\mathcal{N}}
+\newcommand{\subarrayNum}{M}
+\newcommand{\subarraySet}{\mathcal{M}}
+\newcommand{\subarrayIdx}{m}
+\newcommand{\subarrayAntNum}{N_{s}}
+\newcommand{\subarrayAntIdx}{n}
+\newcommand{\subarrayAntDist}{d}
+
+% \newcommand{\setAnt}{\mathcal{A}}
+\newcommand{\setSubarray}{\mathcal{A}}
+\newcommand{\subarrayAlloc}{a}
+\newcommand{\subarrayAllocVec}{\mathbf{a}}
+\newcommand{\subarrayAllocMat}{\mathbf{A}}
+\newcommand{\subarrayAllocSet}{\mathbb{A}}
+
+% beamforming
+\newcommand{\bfWeight}{w}
+\newcommand{\bfWeightVec}{\mathbf{w}}
+\newcommand{\bfAmp}{A}
+\newcommand{\bfAmpVec}{\mathbf{A}}
+\newcommand{\bfPhase}{\theta}
+\newcommand{\bfPhaseVec}{\boldsymbol{\theta}}
+\newcommand{\bfGain}{g}
+\newcommand{\bfGainSig}[1]{g^{\textrm{sig}}_{#1}}
+\newcommand{\bfGainInt}[2]{g^{\textrm{int}}_{{#1}\rightarrow{#2}}}
+
+\newcommand{\power}{\mathcal{P}}
+\newcommand{\powerSignal}{\mathcal{S}}
+\newcommand{\powerSignalDiff}{d\mathcal{S}}
+\newcommand{\powerInterf}{\mathcal{I}}
+\newcommand{\powerInterfDiff}{d\mathcal{I}}
+\newcommand{\powerNoise}{N}
+
+% network model
+\newcommand{\userNum}{U}
+\newcommand{\userIdx}{u}
+\newcommand{\userSet}{\mathcal{U}}
+
+\newcommand{\userNumSub}{K}
+
+\newcommand{\userSelected}{k}
+\newcommand{\userSelectedNum}{K}
+\newcommand{\userSelectedSet}{\mathcal{K}}
+
+\newcommand{\userAngle}{\phi}
+\newcommand{\userWeight}{\alpha}
+
+\newcommand{\baseSNR}{\gamma}
+\newcommand{\SNR}{\mathsf{SNR}}
+\newcommand{\SNRMax}{\mathsf{SNR}^{\textrm{max}}}
+\newcommand{\SINR}{\mathsf{SINR}}
+\newcommand{\SINRMax}{\mathsf{SINR}^{\textrm{max}}}
+\newcommand{\Capacity}{T}
+\newcommand{\Rate}{R}
+\newcommand{\RateMax}{\Rate^{\textrm{max}}}
+\newcommand{\RateAvg}{\widebar{\Rate}}
+\newcommand{\CapacityMax}{\Tilde{T}}
+\newcommand{\suppress}{\alpha}
+
+% Proportional Fair
+\newcommand{\RateHist}{\widebar{\Rate}}
+
+\newcommand{\past}{p}
+\newcommand{\decay}{\beta}
+
+\newcommand{\RateMean}{\Bar{R}}
+\newcommand{\JFI}{\mathsf{JFI}}
+
+\newcommand{\bigO}{\mathcal{O}} % Open at top left
+\newcommand{\conv}{\ast}
+% \newcommand{\conv}{\circledast}
+% \newcommand{\conv}{\star}

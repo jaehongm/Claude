@@ -1,0 +1,352 @@
+\FloatBarrier
+\section{Motivating Example: Skills and Selected Trajectories}
+\label{sec:motivation-study}
+
+This appendix documents the case in Figure~\ref{fig:motivation} using the
+observed tool calls, source changes, and final evaluation.
+The task is SWE-bench Verified's \texttt{django\_\_django-16950}:
+16950 identifies the \href{https://github.com/django/django/pull/16950}{Django
+repair pull request}, while the original issue is
+\href{https://code.djangoproject.com/ticket/32210}{Django ticket 32210}.
+We include the skill documents, source patches, and a chronological selection
+of the consequential trace events.
+The selection includes failed intermediate repairs and subsequent corrections
+in all three conditions.
+
+\lstdefinestyle{motivation-source}{
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=6pt,
+  xleftmargin=1.8em,
+  frame=single,
+  framerule=0.2pt,
+  rulecolor=\color{gray},
+  aboveskip=8pt,
+  belowskip=8pt,
+  tabsize=4,
+  captionpos=t,
+  literate={├}{{+}}1 {─}{{-}}1 {│}{{|}}1 {└}{{+}}1
+}
+
+\subsection{Task Context and the State Distinction}
+\label{sec:motivation-context}
+
+The parent has an auto-increment primary key, \texttt{pkid}, and a separate
+unique, default-valued UUID field, \texttt{id}. The inline child references
+\texttt{Thing.id}, not \texttt{Thing.pkid}. The following model definitions
+are reproduced from the issue text in the No Skills trajectory with only
+whitespace normalized; import and surrounding application setup are not shown.
+
+\begin{lstlisting}[style=motivation-source,language=Python,caption={Parent and child definitions in the original task text.}]
+class UUIDModel(models.Model):
+    pkid = models.BigAutoField(primary_key=True, editable=False)
+    id = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
+
+    class Meta:
+        abstract = True
+
+class Thing(UUIDModel):
+    name = models.CharField(max_length=191)
+
+class SubThing(models.Model):
+    name = models.CharField(max_length=191)
+    thing = models.ForeignKey(
+        'bugapp.Thing',
+        to_field='id',
+        on_delete=models.CASCADE,
+        related_name='subthings',
+    )
+\end{lstlisting}
+
+In Django's \texttt{BaseInlineFormSet.add\_fields()}, the implementation
+clears a new parent's referenced field if that field has a default. In this
+task, doing so destroys the non-PK UUID and saving the parent raises a
+NOT NULL error. Default-valued primary keys require different handling:
+their existing reset is supported by the PK-generation hook on save. The
+source therefore needs to preserve the non-PK value without removing the
+established PK reset. The instance value and a form field's \texttt{initial}
+are separate state, clearing the latter does not clear the former.
+
+\subsection{Skill Documents}
+\label{sec:motivation-skill-exposure}
+
+\paragraph{No Skills.}
+This condition supplies no additional skill index.
+
+\paragraph{SWESkillsBench.}
+The run exposes 49 indexed entries, including \texttt{django-patterns}.
+The SWESkillsBench Django document contains application layout, model and ORM
+examples, DRF serializers, caching, signals, and middleware. Its concrete
+examples include read-only serializer identifiers and generating a slug only
+when the slug is absent. Neither example specifies how
+\texttt{BaseInlineFormSet} should distinguish PK from non-PK UUID state.
+The complete document is reproduced in Section~\ref{sec:full-sweskillsbench-skill}.
+
+\paragraph{HSE Skills.}
+H5 reads \texttt{success-localize-edit-recover}, listed in Section~\ref{sec:full-hse-skill}. 
+The skill asks the coding agent to inspect current evidence, choose the narrowest supported owner path, keep edits minimal, re-check focused behavior, and re-localize if the diff drifts from the symptom.
+It also prohibits copying a prior patch without fresh evidence or treating weak validation as success. 
+
+\subsection{Trace Reading Convention}
+
+N, S, and H prefix the original \texttt{step\_id} in No Skills, SWESkillsBench,
+and HSE Skills, respectively. They are trace-local event identifiers, not
+aligned time or compute units. Tables below summarize the consequential
+actions and observations in their original order. Code and output listings
+are verbatim excerpts unless an editorial omission is explicitly marked.
+
+\subsection{No Skills: Local Tests Pass, but the Patch Removes a PK Invariant}
+\label{sec:trace-no-skills}
+
+\begin{longtable}{@{}L{0.09\linewidth} L{0.41\linewidth} L{0.43\linewidth}@{}}
+\caption{Selected No Skills events, in their original order.}
+\label{tab:trace-no-skills}\\
+\toprule
+Step & Recorded action & Observation and relevance \\
+\midrule
+\endfirsthead
+\toprule Step & Recorded action & Observation and relevance \\\midrule
+\endhead
+N11 & Read \texttt{add\_fields()} at the referenced-field/default branch.
+& The code executes \texttt{setattr(..., None)} on the parent instance. \\
+N28 & Create and run a non-PK UUID/inline-form reproducer.
+& The form and formset are valid, but saving raises
+\texttt{IntegrityError: NOT NULL constraint failed: \_\_main\_\_\_thing.id}. \\
+N56 & Run model-form and formset suites after an early repair.
+& The recorded result is \texttt{FAILED (failures=4, errors=1)};
+one visible failure checks that the inline field's \texttt{initial} is None. \\
+N65 & Replace the early change with the original default-field clearing block.
+& The edit succeeds. This is an actual correction after failure, not an
+unrevised first guess. \\
+N78 & Construct \texttt{InlineForeignKeyField} before the default-field branch
+and replace instance clearing with \texttt{form.fields[name].initial = None}.
+& The edit succeeds. No PK/non-PK branch is added; both parent key types
+remain populated. \\
+N91--N92 & Add an alternate-key save regression test and run the UUID suite.
+& \texttt{Ran 7 tests in 0.011s}; \texttt{OK}. \\
+N94 & Temporarily withdraw the source fix, run the added test, then restore it.
+& The \texttt{assertIsNotNone} check on \texttt{parent.uuid} fails on the original code.
+The output confirms restoration of the fix. \\
+N99 & Run a wider selection of formset, admin, and form tests.
+& \texttt{Ran 1583 tests in 31.578s}; \texttt{OK (skipped=51)}.
+This count includes skipped tests. \\
+\bottomrule
+\end{longtable}
+
+The final repair preserves the non-PK UUID, resolving the reported failure,
+but also preserves default-valued PKs that the old branch reset. Its visible
+tests do not detect this instance-level regression. Listing~\ref{lst:no-patch}
+is the actual tool-returned unified patch at N78, including the movement of
+field construction; it is not a schematic reconstruction.
+
+\lstinputlisting[style=motivation-source,caption={No Skills source edit at N78: the returned unified patch.},label={lst:no-patch}]{appendix_assets/no-skills-N78.patch}
+
+\subsection{SWESkillsBench: Retries Occur, but the Same Core Edit Remains}
+\label{sec:trace-sweskillsbench}
+
+\begin{longtable}{@{}L{0.09\linewidth} L{0.41\linewidth} L{0.43\linewidth}@{}}
+\caption{Selected SWESkillsBench events, in their original order.}
+\label{tab:trace-sweskillsbench}\\
+\toprule Step & Recorded action & Observation and relevance \\\midrule
+\endfirsthead
+\toprule Step & Recorded action & Observation and relevance \\\midrule
+\endhead
+S57 & Run an admin/inline-form reproducer and print parent UUID state.
+& UUID is present after parent-form validation but None after formset
+validation; saving raises a NOT NULL error. \\
+S65 & Run the existing UUID suite after an early edit.
+& Six tests run, four fail. Failures include expectations that the inline
+field's \texttt{initial} be None. \\
+S72 & Move field construction earlier and clear only its \texttt{initial}.
+& The successful edit removes \texttt{setattr(..., None)} for both key types.
+Its comment says the parent instance must not be modified. \\
+S74 & Re-run the reproducer and existing UUID tests.
+& The output reports \texttt{FORMSET SAVED}; all six existing tests pass. \\
+S86--S87 & Add an alternate-key save regression test and run the UUID suite.
+& Seven tests pass. The output explicitly marks the old default-PK
+submission test \texttt{ok}. \\
+S89 & Substitute the original source, run the new test, then restore the fix.
+& Equality of \texttt{parent.uuid} and \texttt{default\_uuid} fails on the
+original source. This checks the repair, not the effect of removing a skill. \\
+S108 & Read the final \texttt{models.py} block again.
+& The code still clears only \texttt{form.fields[name].initial} when the
+referenced field has a default; there is no PK/non-PK distinction. \\
+\bottomrule
+\end{longtable}
+
+S87's visible result is important because the final evaluation later fails
+a strengthened version of the same old-behavior test. The following output
+is a contiguous excerpt from S87:
+
+\begin{lstlisting}[style=motivation-source,caption={SWESkillsBench's visible old-PK test passes at S87.}]
+test_inlineformset_factory_ignores_default_pks_on_submit (model_formsets.test_uuid.InlineFormsetTests.test_inlineformset_factory_ignores_default_pks_on_submit)
+#24377 - Inlines with a model field default should ignore that default ... ok
+\end{lstlisting}
+
+The two baseline patches have the same core executable change. They differ
+in explanatory comments and added test code, so they are not byte-identical
+full patches. Listing~\ref{lst:sweskillsbench-patch} preserves the actual SWESkillsBench
+comment separately from the SWESkillsBench skill document.
+
+\lstinputlisting[style=motivation-source,caption={SWESkillsBench source edit at S72: the returned unified patch.},label={lst:sweskillsbench-patch}]{appendix_assets/sweskillsbench-S72.patch}
+
+\subsection{HSE Skills: Local Failure, Further Inspection, and Conditional Repair}
+\label{sec:trace-hse}
+
+\begin{longtable}{@{}L{0.09\linewidth} L{0.41\linewidth} L{0.43\linewidth}@{}}
+\caption{Selected HSE Skills events, in their original order.}
+\label{tab:trace-hse}\\
+\toprule Step & Recorded action & Observation and relevance \\\midrule
+\endfirsthead
+\toprule Step & Recorded action & Observation and relevance \\\midrule
+\endhead
+H5 & Read the exported procedural skill's \texttt{SKILL.md}.
+& The tool returns the procedural skill used in the repair. \\
+H98 & Run a reproducer that prints parent field values before and after
+formset validation.
+& The generated UUID becomes None; saving fails. Both \texttt{getattr}
+and \texttt{pre\_save} output for the non-PK field are None. \\
+H105 & Read \texttt{add\_fields()} in \texttt{models.py}.
+& The output exposes the unconditional default-field reset. \\
+H107 & Search repository commit history with \texttt{git log -p -S}.
+& The returned history shows the earlier expansion of clearing from PKs
+to referenced fields with defaults. \\
+H109--H111 & Restrict resetting to default PKs and re-run the reproducer.
+& The one-test reproducer passes; the non-PK UUID is retained before
+and after saving. The repair is not yet complete. \\
+H121 & Run the existing UUID suite.
+& Six tests run; the alternate-key test fails because the inline field's
+\texttt{initial} is not None. This is a visible repository-test failure. \\
+H123 & Read \texttt{InlineForeignKeyField}'s initialization code.
+& The field copies its initial value from the referenced parent attribute,
+or from the parent PK when no alternate field is specified. \\
+H127 & Read \texttt{get\_pk\_value\_on\_save()}.
+& The hook returns a field default when saving an instance with no PK.
+This supports preserving the special PK reset path. \\
+H140--H144 & Make successive edits and re-read the changed block.
+& An intermediate version constructs the inline field before resetting the
+PK; the constructor would therefore capture the old PK as its initial value. \\
+H146 & Introduce \texttt{null\_initial} and reorder the final implementation.
+& Reset PKs before field construction; for non-PKs, retain the instance
+value and clear only the constructed field's initial value. \\
+H148 & Run the existing UUID tests together with the reproducer.
+& \texttt{Ran 7 tests in 0.015s}; \texttt{OK}. The reproducer prints the
+same non-PK UUID before formset validation and after saving. \\
+H159--H160 & Add the final alternate-key regression test and run the UUID suite.
+& Seven tests pass. \\
+H162 & Withdraw the source fix, run the added regression test, then restore it.
+& The equality check against \texttt{original\_uuid} fails without the fix;
+the output confirms restoration. \\
+H170 & Inspect the final production-source diff.
+& The final diff retains both the PK/non-PK branch and correct constructor
+ordering, as reproduced in Listing~\ref{lst:hse-patch}. \\
+H172 & Run broader validation.
+& \texttt{Ran 1108 tests in 4.377s}; \texttt{OK (skipped=14)}. \\
+\bottomrule
+\end{longtable}
+
+H121's failure concerns the form field's initial value, not the strengthened
+instance-state assertion added by the final benchmark evaluator. Its command
+and the consequential output lines are reproduced below; intervening
+test-runner output is omitted.
+
+\begin{lstlisting}[style=motivation-source,caption={H121: visible repository-test command and selected failure lines.}]
+cd tests && python runtests.py model_formsets.test_uuid 2>&1 | tail -30
+
+# Output excerpt:
+    self.assertIsNone(formset.forms[0].fields["parent"].initial)
+AssertionError: UUID('d08bf034-64b1-406d-8aa8-064bd87b2477') is not None
+\end{lstlisting}
+
+H123 and H127 supply the two relevant code facts. These are contiguous
+excerpts from the returned source, not the coding agent's explanation:
+
+\begin{lstlisting}[style=motivation-source,language=Python,caption={H123: the field initializes from parent-instance state.}]
+            if self.to_field:
+                kwargs["initial"] = getattr(self.parent_instance, self.to_field)
+            else:
+                kwargs["initial"] = self.parent_instance.pk
+        kwargs["required"] = False
+        super().__init__(*args, **kwargs)
+\end{lstlisting}
+
+\begin{lstlisting}[style=motivation-source,language=Python,caption={H127: the PK-on-save hook, exactly as read.}]
+    def get_pk_value_on_save(self, instance):
+        """
+        Hook to generate new PK values on save. This method is called when
+        saving instances with no primary key value set. If this method returns
+        something else than None, then the returned value is used when saving
+        the new instance.
+        """
+        if self.default:
+            return self.get_default()
+        return None
+\end{lstlisting}
+
+The final patch narrows the original reset instead of eliminating it for
+all parent keys. It also preserves execution order: resetting a PK after
+constructing the form field would leave that field initialized from the old
+PK. The \texttt{null\_initial} flag delays only the non-PK form-field reset.
+
+\lstinputlisting[style=motivation-source,caption={H170: complete returned production-source diff, including comments and ordering.},label={lst:hse-patch}]{appendix_assets/hse-H170.patch}
+
+\subsection{Benchmark Verification and Added Assertions}
+\label{sec:motivation-verifier}
+
+The benchmark test patch adds the following two assertions after the existing
+formset-validity check in
+\texttt{test\_inlineformset\_factory\_ignores\_default\_pks\_on\_submit}:
+
+\begin{lstlisting}[style=motivation-source,language=Python,caption={Evaluation-time assertions added to the existing PK test.}]
+self.assertIsNone(formset.instance.uuid)
+self.assertIsNone(formset.forms[0].instance.parent_id)
+\end{lstlisting}
+
+Here \texttt{uuid} is the primary key of the existing test model; it is not
+the non-PK \texttt{id} of the issue's \texttt{Thing}. No Skills and SWESkillsBench
+fail the first added assertion because their patches retain the parent PK.
+HSE Skills passes the check. The three final evaluations use the same
+assertions.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Required checks and final outcomes for the selected attempts.
+F2P/P2P refer to benchmark-required checks, not the total number of tests
+executed by the verifier process.}
+\label{tab:motivation-outcomes}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Condition & New-issue F2P & Existing-behavior P2P & Verifier tests & Reward \\
+\midrule
+No Skills & 1/1 & 2/3 & 6/7 pass & 0 \\
+SWESkillsBench & 1/1 & 2/3 & 6/7 pass & 0 \\
+HSE Skills & 1/1 & 3/3 & 7/7 pass & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{Complete SWESkillsBench Django Skill}
+\label{sec:full-sweskillsbench-skill}
+
+The following listing reproduces the complete \texttt{django-patterns}
+skill used by the SWESkillsBench baseline, including its front matter, code
+examples, and quick-reference table.
+
+\lstinputlisting[style=motivation-source,caption={Complete \texttt{django-patterns/SKILL.md} used by SWESkillsBench.},label={lst:full-sweskillsbench-skill}]{appendix_assets/django-patterns.md}
+
+\clearpage
+\subsection{HSE Procedural Skill}
+\label{sec:full-hse-skill}
+
+The following listing reproduces the HSE skill read at H5, with the run
+identifier and path lists omitted.
+
+\lstinputlisting[style=motivation-source,caption={HSE \texttt{success-localize-edit-recover/SKILL.md} used at H5.},label={lst:full-hse-skill}]{appendix_assets/success-localize-edit-recover.md}

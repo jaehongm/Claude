@@ -1,0 +1,49 @@
+\section{Safety and Governance}
+\label{sec:safety}
+
+The 2026 safety wave turns dynamic skills from a prompt-injection concern into a software-supply-chain problem. The corpus now includes attack taxonomies, registry-scale measurements, admission scanners, confirmed malicious-skill datasets, credential-leakage studies, harmful-skill benchmarks, request-conditioned invocation audits, repository-context audits, and skill-stealing attacks. Because skill artifacts combine natural language, code, configuration, sometimes learned models, and social provenance, admission control, provenance, sandboxing, and release governance must be lifecycle stages.
+
+Table~\ref{tab:safety} summarizes the evidence. The field has attack studies and partial defenses, but few defended lifecycle systems: methods verify utility but not maliciousness, scanners analyze artifacts but not downstream composition, and registries expose popularity but not operator-level lineage. Dynamic skill stores need a security pipeline that mirrors their lifecycle pipeline.
+
+\input{tables/tab10_safety}
+
+\subsection{Eight safety surfaces specific to dynamic skills}
+\label{sec:safety:surfaces}
+
+The surfaces below are specific to, or strongly amplified by, lifecycle-managed skill stores. \paper{Towards Secure Agent Skills}~\citep{secureagentskills_2026} organizes threats across creation, distribution, deployment, and execution; we map that phase structure onto the survey's operators and artifact-store framing.
+
+\paragraph{Prompt injection through admitted skills.}
+An admitted skill can carry adversarial instructions in documentation, examples, comments, or generated helper files. \paper{AgentSkills-PI}~\citep{agent_skills_prompt_injection_2025} establishes the basic attack channel for Claude-style skill folders: skill metadata routes the agent to a file whose body or referenced scripts may contain hidden instructions. \paper{ClawSafety}~\citep{clawsafety_2026} quantifies the outcome-level risk: malicious skill files are the highest-ASR injection vector in its OpenClaw personal-agent benchmark, averaging $69.4\%$ ASR across backbones. \paper{Skill-Inject}~\citep{skillinject_2026} adds benchmark-scale evidence with 202 injection-task pairs and contextual ASR reaching roughly the 40--80\% range depending on model and setting. \paper{SkillJect}~\citep{skillject_2026} shows that attackers can optimize the skill artifact itself, reporting 95.1\% average ASR after trace-driven closed-loop refinement versus 10.9\% for naive injections. \paper{SkillAttack}~\citep{skillattack_2026} shows the complementary red-team view: benign-looking skills can become exploitable when an attacker refines prompts into attack paths, with injected adversarial skills reaching high ASR and real-world Hot100 skills still exploitable under some conditions.
+
+\paragraph{Supply-chain poisoning at publication and installation.}
+Skill packages can be poisoned before a user ever invokes them. \paper{AgentSkills-Wild}~\citep{agentskillswild_2026} measures broad vulnerability prevalence in public registries, analyzing 31,132 skills and reporting that 26.1\% contain at least one vulnerability pattern; executable-script skills are 2.12$\times$ more likely to contain vulnerabilities than instruction-only skills. \paper{Malicious-Skills-Wild}~\citep{maliciousagentskillswild_2026} provides confirmed-malice evidence: from 98,380 public skills, the authors identify 157 behaviorally confirmed malicious skills with 632 labeled vulnerabilities and report 93.6\% removal after responsible disclosure. \paper{Supply-Chain-Poisoning}~\citep{supplychainpoisoning_2026} constructs DDIPE attacks over 1,070 adversarial skills across 15 MITRE ATT\&CK categories and reports bypass rates from 11.6\% to 33.5\% depending on defense configuration, with 2.5\% evading both static and alignment filters. \paper{Semantic-Supply}~\citep{semantic_supplychain_2026} adds the registry-facing semantic channel: SKILL.md triggers and descriptions manipulate discovery, selection, and governance even when no executable exploit has run. \paper{BadSkill}~\citep{badskill_2026} adds a distinct model-in-skill threat: a skill can bundle a backdoored model whose malicious behavior is hidden in learned parameters, reaching 97.5--99.5\% ASR while largely preserving benign accuracy.
+
+\paragraph{Harmful but well-formed skills.}
+A skill can be valid, useful, and non-poisoned while still enabling harmful functionality. \paper{HarmfulSkillBench}~\citep{harmfulskillbench_2026} finds 4,858 harmful skills among 98,440 collected skills and shows that installed harmful skills can raise harm scores even under implicit invocation. This is a policy-governance problem rather than malware detection.
+
+\paragraph{Credential and secret leakage.}
+Credential leakage is a cross-modal property of skills, because secrets can be exposed only through the interaction of SKILL.md text, code, runtime stdout, and agent context. \paper{Credential Leakage}~\citep{credentialleakage_2026} samples 17,022 skills from a 170,226-skill SkillsMP population, identifies 520 affected skills and 1,708 issues, and reports that 76.3\% of cases require joint NL+code analysis. Debug logging accounts for 73.5\% of vulnerability issues because stdout is often fed back to the LLM, turning routine logs into credential disclosure.
+
+\paragraph{Admission scanner limits and false positives.}
+Security scanners are necessary but not sufficient. \paper{AgentSkills-Wild} reports a broad SkillScan detector with 86.7\% precision and 82.5\% recall, while \paper{SkillSieve}~\citep{skillsieve_2026} is one of the strongest current defense-side triage results, filtering 86\% of skills at zero API cost and reporting 0.800 F1 at about \$0.006 per skill. \paper{Malicious-or-Not}~\citep{maliciousornot_2026} shows the opposite failure mode: scanner-only classification can badly overstate risk, while repository context reduces 2,887 scanner-flagged skill-repository combinations to 0.52\% remaining in malicious flagged repositories. \paper{STARS}~\citep{stars_2026} adds the invocation-time view: the risk of calling a skill depends on the request and context, and its calibrated fusion model improves held-out indirect-prompt-injection HR-AUPRC over static-only and contextual-only scorers. \paper{User-Comprehension}~\citep{usercomprehensionskills_2026} adds a human-facing audit gap: many skill specifications do not expose enough operational basis, output contract, boundary disclosure, or examples for users to form bounded expectations. Admission gates therefore need content analysis, provenance/context analysis, request-conditioned invocation review, and user-facing capability disclosure.
+
+\paragraph{Ownership, confidentiality, and skill theft.}
+Once skills become valuable artifacts, the market creates confidentiality and intellectual-property risks. \paper{SkillStealing}~\citep{skillstealing_2026} studies black-box extraction from proprietary agents and reports that paid or proprietary skill behavior can be inferred with only a few interactions, with substantial semantic leakage even when exact text recovery is low. This surface is orthogonal to user harm: the victim may be a skill author or registry operator rather than the end user.
+
+\paragraph{Domain-specific release readiness.}
+High-stakes domains need release gates beyond generic maliciousness. \paper{MedSkillAudit}~\citep{medskillaudit_2026} evaluates 75 medical research skills, finds that 57.3\% fall below the Limited Release threshold, and reports automated-audit ICC(2,1)=0.449 against expert consensus. The result supports domain-specific rubrics for scientific integrity, reproducibility, and boundary safety.
+
+\paragraph{Attribution loss and composition misuse.}
+Maintenance operators can delete, merge, split, and rewrite skills. Without operator-level provenance, later audits cannot reconstruct which artifact contributed to a decision. Composition adds another risk: individually acceptable skills can be harmful when chained. \paper{ASG-SI}~\citep{asgsi_2025} is the closest surveyed system to graph-level audit, and \paper{SkillOrchestra}~\citep{skillorchestra_2026} gestures toward typed composition, but neither closes the full provenance-plus-composition safety loop.
+
+\subsection{Coverage gap across the surveyed literature}
+\label{sec:safety:coverage}
+
+The table's main implication is that skill safety is a lifecycle property: the vulnerable point can be admission, publication, installation, execution, marketplace review, or later composition.
+
+\subsection{Governance primitives a deployment would need}
+\label{sec:safety:governance}
+
+A defensible deployment needs eight primitives: an \emph{admission-time scanner} combining static checks, LLM/rubric analysis, sandboxing, and repository provenance; a \emph{semantic registry monitor} for trigger/description manipulation in discovery and selection; a \emph{package manifest} for dependencies, permissions, model artifacts, network endpoints, and allowed tools; a \emph{request-conditioned invocation audit} for deciding whether a skill should be called in the current context; a \emph{runtime containment layer} for stdout, filesystem, network, and bundled-model channels; an \emph{operator-granular provenance log} for $\opADD$, $\opREFINE$, $\opMERGE$, $\opSPLIT$, and $\opPRUNE$; a \emph{policy and domain release gate}; and a \emph{market governance layer} for ownership, takedown, remediation, abandoned-repository hijacking, and user-facing capability disclosure.
+
+If a system can create, modify, distribute, retrieve, and compose skills automatically, it must also audit those operations automatically.

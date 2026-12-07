@@ -1,0 +1,18 @@
+\begin{table*}
+    \centering
+    \caption{Table displaying the types and frequencies of prompts used in Ask mode during Phase 2. Categories include code explanation, debugging, React concepts, and verification. Code explanation show the highest frequencies, contrasting with Agent mode usage patterns.}
+    \Description{Distribution of Ask mode prompt types used by junior engineers during debugging task. Table showing the frequency and categories of prompts submitted when participants used Cursor's Ask mode. Prompt types are categorized by purpose: code explanation, debugging, concept explanation, command, and verification. The distribution reveals that code explanation and debugging were most common, followed by requests for concept explanation.}
+\label{tab:ask_prompts}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular*}{\textwidth}{l p{1.5in} p{0.3in} p{4.37in}}
+    \toprule
+    Mode & Type & Count & Sample Prompt \\
+    \midrule
+        Ask & Code explanation & 12 & What is the logs-container div doing? \\
+        Ask & Debugging & 10 & Are there any other changes that might need to happen? The issue is still occuring \\
+        Ask & Concept Explanation & 3 & When does useEffect() run? \\
+        Ask & Command & 1 & generate a postmortem on this bug: cause of issue, how to debug, how to prevent it happening in the future \\
+        Ask & Verification & 1 & Is what I have commented out correct? \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}

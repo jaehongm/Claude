@@ -1,0 +1,18 @@
+\section{Experiment}
+\label{sec:experimentation}
+
+\textbf{Models, harnesses, and conditions.}
+For the latest aggregate in \autoref{tab:main-results}, we evaluate 18 configurations across four terminal-agent harnesses: OpenHands, Gemini CLI~\citep{google2025geminicli}, Claude Code~\citep{anthropic2025claudecode}, and Codex CLI~\citep{openai2025codexcli}. Each task runs under two matched conditions: \emph{no Skills} (the task instruction only) and \emph{curated Skills} (the task's full \texttt{environment/skills/} directory). A third \emph{self-generated Skills} condition---the agent first authors skill packs with Anthropic's \texttt{skill-creator}, then solves with only those packs---is evaluated on the three dedicated-harness configurations and reported separately (Appendix~\ref{app:self-gen}).
+
+\textbf{Evaluation harness and protocol.}
+We instantiate \benchmarkName{} on \textbf{BenchFlow}~\citep{benchflowteam2026benchflow}, an open-source multi-turn agent benchmarking framework with uniform Skill injection, sandboxing, and trajectory logging. For each (configuration, task, condition) triple, BenchFlow builds a fresh pinned container, hands the agent the task instruction (and Skills under the relevant condition), and runs until final submission. The deterministic \texttt{test-script} verifier then emits a pass/fail result. Unscored, stale, or rate-limited trajectories are treated as incomplete coverage for rerun/audit; timeout rows are used only when healthy pass/fail replacements are unavailable and then scored as failures. The latest aggregate targets three selected public trials per (configuration, task, condition) cell against the fixed $87\times3$ frame.
+
+\textbf{Metrics.}
+\label{sec:metrics}
+\label{sec:experimental-setup}
+The primary metric is task-macro pass rate, following Terminal-Bench~\citep{merrill2026terminalbenchbenchmarkingagentshard}: per-task pass/fail outcomes are averaged over the three-trial frame, then across the fixed 87-task inventory. We complement this with normalized gain~\citep{hake1998interactive}
+\begin{equation}
+g \;=\; (\text{pass}_{\text{skill}} - \text{pass}_{\text{vanilla}}) \,/\, (1 - \text{pass}_{\text{vanilla}}),
+\label{eq:normalized_gain}
+\end{equation}
+which measures the fraction of remaining headroom Skills close. Because every condition runs on the same task in the same container, deltas are paired differences at the (configuration, task) level, not unpaired-pool differences. Aggregation rules and per-cell trial counts are in Appendix~\ref{app:experimental-protocol-details}. For rows that summarize multiple configurations, we compute $g$ separately for each configuration at full precision and macro-average those normalized gains, so the reported mean $g$ can differ slightly from recomputing $g$ from mean pass rates.

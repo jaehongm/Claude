@@ -1,0 +1,21 @@
+\begin{table*}
+    \centering
+    \caption{Table displaying the types and frequencies of prompts used in Agent mode during Phase 2. Categories include debugging, code explanation, command, concept explanation, and asking for ideas. Debugging prompts show the highest frequency, followed by code explanation prompts.}
+    \Description{Distribution of Agent mode prompt types used by junior engineers during debugging task. Table showing the frequency and categories of prompts submitted when participants used Cursor's Agent mode (autonomous code completion). Prompt types are categorized by purpose: debugging, code explanation, command, command/code explanation, command/debugging, concept explanation, and asking for ideas. The distribution reveals that debugging prompts were most common, followed by requests for code explanation.}
+
+\label{tab:agent_prompts}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular*}{\textwidth}{l p{1.5in} p{0.3in} p{4.35in}}
+    \toprule
+    Mode & Type & Count & Sample Prompt \\
+    \midrule
+        Agent & Debugging & 24 & When navigating to User Logs and entering a user ID, the app stalls on Loading Activity logs \\
+        Agent & Code explanation & 8 & where is the div card-actions being used in the code \\
+        Agent & Command & 4 & I don't want to remove the existing filter and pagination logic \\
+        Agent & Command/Code explanation & 2 & look at the rest of the UserLogs file. Is there anything that modifies userInput? \\
+        Agent & Command/Debugging & 2 & it seems like the "user" object is not getting set. find out if there is something wrong with either the "setUser" part or elsewhere \\
+        Agent & Concept Explanation & 2 & what does "window.location.href" do \\
+        Agent & Asking for ideas & 1 & how would you test the handler to ensure that it does not contain any URL routing logic? \\
+        \bottomrule
+    \end{tabular*}
+\end{table*}

@@ -1,0 +1,13 @@
+\begin{figure*}[!h]
+    \centering
+    \includegraphics[width=\textwidth]{Figures/teaser.pdf}
+    % \vspace{10pt}
+\caption{
+\textbf{\textsc{SkillEvolBench} probes whether episodic agent experience can be abstracted into reusable procedural skills.}
+During acquisition, each eligible attempt produces logged execution artifacts that are compacted into a structured trajectory summary and paired with verifier feedback.
+A host-side Skill Author call, separated from the task-solving agent loop, uses this evidence and the current family skill state to write, refine, or skip a library update.
+The resulting skill library is frozen before harder deployment tasks, so later success depends on whether prior experience has already been converted into reusable procedure rather than direct trace replay, continued adaptation, or test-time repair.
+}
+    \label{fig:teaser}
+    \vspace{-10pt}
+\end{figure*}

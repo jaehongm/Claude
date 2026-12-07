@@ -1,0 +1,250 @@
+\section{Methodology}
+
+In this section, we present the methodology of our study. Our pipeline is described in Figure~\ref{fig:3_overall_method}, from dataset collection to the analysis of collected data.
+
+\begin{figure*}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/methodology_pipeline_semantic_colors.pdf}
+  \caption{Overview of Methodology} 
+  \label{fig:3_overall_method}
+\end{figure*}
+
+\subsection{Dataset Construction}
+\label{sec:3_dataset_construction}
+To investigate how agent skills evolve in real-world settings, a dataset that contains skills with evolutionary histories is needed.
+This section describes our dataset construction pipeline, including repository collection, candidate skill collection, and evolution history filtering.  
+
+
+    
+    
+
+
+\noindent\textbf{Repository Collection.}
+GitHub hosts over 300 million repositories. 
+The first challenge lies in identifying high-quality repositories that may contain skill files.
+As the concept of agent skills was formally introduced by Anthropic in October 2025~\cite{anthropic2025agentskills}, we conservatively set September 1, 2025, as the starting date of our collection window, which extends through April 23, 2026.
+We leverage the GH Archive dataset~\cite{gharchive} to identify active and potentially relevant repositories.
+Specifically, we retain repositories with more than three stars and more than three push events during the target period. 
+We use these low thresholds as a conservative lower bound, ensure a minimal level of public visibility and recent development activity while retaining newly created repositories that may contain agent skills.
+This stage provides the initial pool of 196,970 repositories for subsequent skill file mining.
+
+
+
+\noindent\textbf{Candidate Skill Collection.}
+Based on the collected repositories, we identify files that potentially correspond to agent skills.
+Since skill files may follow different naming conventions and directory layouts across projects, we adopt a pattern-based search strategy.
+Specifically, we consider files matching common skill-related patterns, including \texttt{skill.md}, files under \texttt{.codex/skills} and \texttt{.claude/skills}, and Markdown files located in directories named \texttt{skills}.
+Following existing skill file specifications~\cite{agentskills2026agentskills}, we further apply heuristic rules to remove clearly invalid candidates.
+Specifically, we retain a skill file only when it provides the required metadata, including non-empty \texttt{name} and \texttt{description} fields, and contains sufficient content, i.e., more than 100 bytes.
+This stage yields 296,051 candidate skill files.
+
+\noindent\textbf{Evolution History Filtering.}
+Finally, we filter the evolution histories of the collected candidate skills. 
+To ensure that each skill has an analyzable evolutionary history, we require each retained skill file to have more than three commits.
+Here we define non-substantive commits as commits that are explicitly intended to fix minor textual errors.
+Concretely, we identify potentially non-substantive commits based on commit messages containing keywords such as \texttt{typo}, \texttt{spelling}, and \texttt{grammar}. 
+Then we validate whether the remaining commits contain content changes by checking their file-level patches, retaining only commits with non-whitespace added or removed lines.
+After deduplication, we obtain a dataset composed of 84,200 skills across 7,776 repositories, along with 750,898 related commits.
+
+\subsection{Analysis of Current Skill Status}
+
+To address RQ1, we conduct a statistical analysis based on the dataset from two perspectives: structural composition and evolution frequency.
+
+\noindent\textbf{Detailed Component Category.} 
+\label{sec:component_label_method}
+As discussed in \ref{sec:2_skill_background}, the existing open format for agent skills mainly categorizes skill content by file type~\cite{agentskills2026agentskills}. 
+However, file-level categorization cannot capture the evolution of fine-grained functional contents within a skill. 
+Therefore, we further classify skill content from a functional perspective to support fine-grained evolution analysis.
+ 
+To determine these categories, 383 skill files are independently and manually labeled by two authors of the study. 
+Following prior work\cite{10.1145/3715777,charoenwet2024empirical}, the sample size ensures a 95\% confidence level with a $\pm$5\% margin of error.
+After the independent data annotation process, a collaborative review was undertaken by the two authors to reconcile disagreements and finalize the categories through consensus, thereby solidifying the taxonomy used in our subsequent analysis.
+Finally, we established five top-level categories: \textit{metadata}, \textit{workflow}, \textit{knowledge}, \textit{resources}, and \textit{others}, which are shown in Table~\ref{tab:3_skill_component_taxonomy}.
+
+\begin{table*}[t]
+\centering
+\caption{Taxonomy of skill components.}
+\label{tab:3_skill_component_taxonomy}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{
+    >{\raggedright\arraybackslash}p{0.18\textwidth}
+    >{\raggedright\arraybackslash}p{0.20\textwidth}
+    >{\raggedright\arraybackslash}X
+}
+\toprule
+\textbf{Component} & \textbf{Subcomponent} & \textbf{Definition} \\
+\midrule
+
+\textbf{Metadata}
+& Identity
+& Basic information that identifies a skill, such as name, version, author, or category. \\
+
+& Functionality
+& Descriptions of the skill's capability. \\
+
+& Trigger condition
+& Conditions that determine when the skill should be retrieved or invoked. \\
+
+\midrule
+
+
+\textbf{Workflow}
+& Execution
+& Step-by-step procedures and operational logic to obtain results \\
+
+& Verification
+& Steps for validating intermediate or final results during the workflow. \\
+
+& Recovery
+& Error-handling or fallback strategies for failed executions. \\
+
+& Format specification
+& Specifications of inputs, outputs, and intermediate results \\
+
+\midrule
+
+\textbf{Knowledge}
+& Internal guidance
+& Background knowledge or domain-specific guidance embedded in \texttt{Skill.md}. \\
+
+& Complementary documents
+& External reference documents that supplement the main skill file. \\
+
+\midrule
+
+\textbf{Resources}
+& Code scripts
+& Executable scripts or program files used during task execution. \\
+
+& Data files
+& Auxiliary data files, such as configurations, credentials, or dependencies. \\
+
+\midrule
+
+\textbf{Others}
+
+& Miscellaneous
+& Other files that do not fall into the above categories, like evaluation files. \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\noindent\textbf{Evolution Frequency Overview.}
+To characterize the overall activeness of skill evolution, we reconstruct each skill's post-creation evolution history from repository commits.
+We define a commit that modifies a specific skill as a \textit{skill evolution event}, and exclude each skill's initial creation commit, as our focus is on post-creation evolution rather than skill introduction.
+Based on these events, we measure: (1) the number and proportion of skills with at least one evolution event, (2) the number of evolution events per skill, and (3) the time intervals between consecutive evolution events.
+These metrics capture the prevalence, frequency, and temporal rhythm of skill evolution.
+
+
+
+\subsection{Identification of Modified Skill Components}
+\label{sec:3_component_identification}
+
+
+To address RQ2, we further investigate where changes occur within skill content.
+Specifically, we take each \textit{skill evolution event} as the unit of analysis and map the modified contents in each event to the predefined skill components based on the previously constructed component taxonomy. 
+To illustrate this process, we provide an example in our online appendix\footnote{\label{fn:online_appendix}\url{https://github.com/ZJU-CTAG/SkillEMP}}.
+
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=1.0\linewidth]{figures/taxonomy_new.png}
+  \caption{Taxonomy of skill evolution motivations and patterns. Colored nodes denote fine-grained ``why'' categories, while white nodes denote concrete ``how''.}
+  \label{fig:3_taxonomy_evolution}
+\end{figure*}
+
+
+\noindent\textbf{Step 1: Version-level Block Construction.} A skill directory typically contains a main instruction file (i.e., \texttt{SKILL.md}) and several auxiliary resource files, such as scripts, data files, and supplementary documents. Since these two types of files play different roles in a skill, we process them separately.
+
+For the main instruction file, we retrieve both its pre-change and post-change versions for each evolution event.
+We parse each version into blocks based on Markdown format, including frontmatter, paragraphs, lists, tables, and code fences. Each block preserves its line range, block type, heading path, and textual content. 
+This version-level block representation allows us to assign semantic components to the skill content in a more structured manner.
+For auxiliary resource files, we do not parse their internal content because these files are heterogeneous in format and lack a unified structure.
+Instead, we extract their file-level diffs from the commit patch as evidence for analyzing their concrete modifications.
+
+
+\noindent\textbf{Step 2: Component Labeling and Change Localization.} After constructing Markdown blocks for both versions of \texttt{SKILL.md}, we map these blocks to our predefined skill component taxonomy. 
+Specifically, we provide the full content as context and ask an LLM to assign each target block to exactly one skill component. 
+The main instruction file is classified into components, including metadata, workflow, and knowledge.
+Auxiliary resource files are also categorized by file type, including knowledge and resources.
+For labeling, we use \texttt{DeepSeek-V4-Flash}~\cite{xu2026deepseek}, as it provides strong semantic understanding capability at a reasonable cost for large-scale labeling. 
+We evaluate the reliability of automated annotation in Section~\ref{dis:accuracy}, where the component-labeling task achieves an accuracy score of 0.881 against manually labeled data.
+
+We then perform line-level analysis for the commit diff between the pre-change and post-change versions. 
+For modifications, the removed side is mapped to blocks in the pre-change version, and the added side is mapped to blocks in the post-change version. 
+Pure deletions and insertions are mapped to the pre-change and post-change versions, respectively. 
+Each changed line is mapped to its corresponding labeled Markdown block, thereby identifying the affected skill component. 
+For auxiliary resource files, we map the file-level change to the component label assigned to the corresponding file.
+The detailed prompt for labeling is provided in our online appendix\footref{fn:online_appendix}.
+
+
+\noindent\textbf{Step 3: Aggregation.} Finally, we aggregate the labeled changes at the granularity of a skill evolution event. 
+If multiple changed Markdown blocks or auxiliary files in the same evolution event are mapped to the same component, we merge them into one changed component.
+As a result, each evolution event is represented as a set of changed skill components. 
+Based on this representation, we compute the frequency and proportion of modifications for each skill component.
+This enables us to identify which parts of agent skills are more likely to evolve and provides the basis for further analyzing their evolution patterns and motivations.
+
+
+\subsection{Taxonomy of Evolution Patterns and Motivations}
+\label{sec:3_taxonomy_evolution_pattern_and_motivation}
+
+To address RQ3 and RQ4, we construct a two-dimensional taxonomy of skill evolution on top of the previously annotated skill components. 
+Specifically, the ``how'' dimension captures the change operation applied to a modified component, while the ``why'' dimension captures the evolution motivation behind the modification. 
+
+\noindent\textbf{Taxonomy Construction.} 
+We randomly sampled 384 commits to annotate, following the same independent annotation and consensus review procedure in ~\ref{sec:component_label_method}.
+This sample size also satisfies the minimum requirement for a 95\% confidence level with a $\pm 5\%$ margin of error. 
+To further assess the stability of the taxonomy, we additionally inspected 20 randomly selected commits after the initial taxonomy was constructed.
+In total, our manual inspection covered 404 commits across 27 skills.
+The additional inspection did not lead to any changes to the taxonomy, indicating that the schema was stable for our dataset.
+
+For each sampled evolution commit, we first inspect the pre-change and post-change skill contents together with file-level diffs to identify the modified components.
+After the modified components are determined, annotators use each changed component as the annotation unit and assign one \textit{how} label and one \textit{why} label based on the commit message, localized diff, and surrounding skill context.
+
+Based on these manually inspected samples, we first annotate the modified components in each skill evolution event following the same procedure described in Section~\ref{sec:component_label_method}.
+After obtaining the component labels, we map the changed lines in each commit to their corresponding components.
+Then, for each component, we categorize the corresponding change operations and infer the maintenance intents based on the commit messages, changed lines, and skill content.
+We report the annotation reliability for both modified component identification and evolution pattern/motivation labeling in Section~\ref{dis:accuracy}.
+The accuracy scores for component, change-pattern, and motivation labels are 0.913, 0.816, and 0.840, indicating that the automated annotations are highly consistent with human labels.
+During taxonomy construction, we drew on the classical software maintenance taxonomy~\cite{swanson1976dimensions,iso14764} and adapted it to the agent skill. 
+
+\noindent\textbf{Taxonomy Structure.} 
+Figure~\ref{fig:3_taxonomy_evolution} presents the hierarchical structure of our taxonomy for skill evolution.
+The taxonomy is organized into four top-level maintenance intents: Corrective, Adaptive, Perfective, and Preventive Maintenance.
+Each motivation is further decomposed into fine-grained \textit{why} categories, shown as colored nodes, which are associated with concrete \textit{how} operations, shown as white nodes. 
+In this way, the taxonomy connects the reason for a skill change with the specific operation through which the change is implemented.
+
+\textit{Corrective Maintenance} refers to changes that resolve deviations between a skill's current behavior and its intended design goal.
+Such changes address missing, incorrect, or unstable skill content, including incomplete functionality, erroneous workflow steps, inaccurate knowledge descriptions, and underspecified execution conditions.
+
+\textit{Adaptive Maintenance} captures changes motivated by external shifts rather than defects in the skill itself.
+These changes are needed when the surrounding toolchain, execution environment, interface, data format, or target task evolves, requiring the
+skill to be realigned with its updated usage context.
+
+\textit{Perfective Maintenance} describes changes that improve a skill that is already functional.
+These changes go beyond basic correctness by enhancing skill capability, efficiency, and usability, reflecting developers' efforts to make skills
+more effective in supporting future task execution.
+
+\textit{Preventive Maintenance} denotes changes that proactively reduce future risks or maintenance costs.
+Although the current skill may remain executable, it may expose potential security, robustness, traceability, artifact-management, or evaluation
+risks. 
+Preventive changes aim to mitigate such risks before they lead to failures.
+
+A detailed explanation of the fine-grained categories is provided in our online appendix\footref{fn:online_appendix}.
+
+
+\noindent\textbf{Automatic Annotation.} Based on this taxonomy, we implement an automatic annotation pipeline. 
+Consistent with Section~\ref{sec:3_component_identification}, we also use \texttt{DeepSeek-V4-Flash} as the annotation model. 
+To avoid the coarse granularity of commit-level annotation and the excessive fragmentation of line-level annotation, we use the changed component defined in \ref{sec:3_component_identification} as the basic annotation unit. 
+Specifically, each changed component is represented as the tuple $\langle \textit{commit}, \textit{file scope}, \textit{component} \rangle$.
+For changed components in \texttt{SKILL.md}, we provide the model with commit metadata, the target component, and block-level diffs with the full file as context. 
+The block-level diffs include component type, heading path, and localized diffs. 
+For changed components in auxiliary files, we extract the corresponding per-file diff from the original commit patch and provide it together with the file path and component label.
+
+Based on the taxonomy and the above artifacts, the model is required to produce a strictly structured JSON output containing one \textit{how} label, one \textit{why} label, and the rationale for the selected labels.
+In detail, the model needs to select labels from the predefined taxonomy and return exactly one \textit{how} and one \textit{why} category. 
+When the predefined taxonomy is insufficient to explain the change, the model is allowed to suggest a new category as an extension. 
+The detailed prompt for annotation is provided in our online appendix\footref{fn:online_appendix}.
+

@@ -1,0 +1,146 @@
+\begin{thebibliography}{26}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Angeli et~al.(2015)Angeli, Premkumar, and Manning]{angeli2015kbc}
+Gabor Angeli, Melvin Jose~Johnson Premkumar, and Christopher~D Manning.
+\newblock Leveraging linguistic structure for open domain information extraction.
+\newblock In \emph{Proceedings of the 53rd Annual Meeting of the Association for Computational Linguistics and the 7th International Joint Conference on Natural Language Processing (Volume 1: Long Papers)}, pages 344--354, 2015.
+
+\bibitem[Chhikara et~al.(2025)Chhikara, Khant, Aryan, Singh, and Yadav]{chhikara2025mem0}
+Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, and Deshraj Yadav.
+\newblock Mem0: Building production-ready ai agents with scalable long-term memory, 2025.
+\newblock URL \url{https://arxiv.org/abs/2504.19413}.
+
+\bibitem[Cormack et~al.(2009)Cormack, Clarke, and B{\"u}ttcher]{cormack2009reciprocal}
+Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B{\"u}ttcher.
+\newblock Reciprocal rank fusion outperforms condorcet and individual rank learning methods.
+\newblock \emph{Proceedings of the 32nd international ACM SIGIR conference on Research and development in information retrieval}, 2009.
+\newblock URL \url{https://api.semanticscholar.org/CorpusID:12408211}.
+
+\bibitem[Gao and Zhang(2024)]{gao2024inms}
+Hang Gao and Yongfeng Zhang.
+\newblock Inms: Memory sharing for large language model based agents, 2024.
+\newblock URL \url{https://arxiv.org/abs/2404.09982}.
+
+\bibitem[Han et~al.(2025)Han, Couturier, Madrigal~Diaz, Zhang, R{\"u}hle, and Rajmohan]{han2025legomem_arxiv}
+Dongge Han, Camille Couturier, Daniel Madrigal~Diaz, Xuchao Zhang, Victor R{\"u}hle, and Saravan Rajmohan.
+\newblock Legomem: Modular procedural memory for multi-agent llm systems for workflow automation, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.04851}.
+
+\bibitem[Hu et~al.(2025)Hu, Wang, and McAuley]{hu2025memoryagentbench}
+Yuanzhe Hu, Yu~Wang, and Julian McAuley.
+\newblock Evaluating memory in llm agents via incremental multi-turn interactions, 2025.
+\newblock URL \url{https://arxiv.org/abs/2507.05257}.
+
+\bibitem[Li(2025)]{li2025maas}
+Haichang Li.
+\newblock Memory as a service (maas): Rethinking contextual memory as service-oriented modules for collaborative agents, 2025.
+\newblock URL \url{https://arxiv.org/abs/2506.22815}.
+
+\bibitem[Li et~al.(2025)Li, Song, Wang, Niu, Chen, Yang, Xi, Lai, Zhao, Wang, Ren, Lin, Huo, Chen, Chen, Li, Yin, Yu, Tang, Yang, Xu, and Xiong]{li2025memos_mag}
+Zhiyu Li, Shichao Song, Hanyu Wang, Simin Niu, Ding Chen, Jiawei Yang, Chenyang Xi, Huayi Lai, Jihao Zhao, Yezhaohui Wang, Junpeng Ren, Zehao Lin, Jiahao Huo, Tianyi Chen, Kai Chen, Kehang Li, Zhiqiang Yin, Qingchen Yu, Bo~Tang, Hongkang Yang, Zhi-Qin~John Xu, and Feiyu Xiong.
+\newblock Memos: An operating system for memory-augmented generation (mag) in large language models, 2025.
+\newblock URL \url{https://arxiv.org/abs/2505.22101}.
+
+\bibitem[Maharana et~al.(2024)Maharana, Lee, Tulyakov, Bansal, Barbieri, and Fang]{maharana2024locomo}
+Adyasha Maharana, Dong-Ho Lee, Sergey Tulyakov, Mohit Bansal, Francesco Barbieri, and Yuwei Fang.
+\newblock Evaluating very long-term conversational memory of llm agents.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL)}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2402.17753}.
+
+\bibitem[Malkov and Yashunin(2016)]{malkov2018hnsw}
+Yury~A. Malkov and Dmitry~A. Yashunin.
+\newblock Efficient and robust approximate nearest neighbor search using hierarchical navigable small world graphs.
+\newblock \emph{CoRR}, abs/1603.09320, 2016.
+\newblock URL \url{http://arxiv.org/abs/1603.09320}.
+
+\bibitem[Nogueira and Cho(2019)]{nogueira2019reranker}
+Rodrigo Nogueira and Kyunghyun Cho.
+\newblock Passage re-ranking with bert.
+\newblock \emph{arXiv preprint arXiv:1901.04085}, 2019.
+
+\bibitem[Packer et~al.(2023)Packer, Wooders, Lin, Fang, Patil, Stoica, and Gonzalez]{packer2023memgpt}
+Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir~G. Patil, Ion Stoica, and Joseph~E. Gonzalez.
+\newblock Memgpt: Towards llms as operating systems, 2023.
+\newblock URL \url{https://arxiv.org/abs/2310.08560}.
+
+\bibitem[Park et~al.(2023)Park, O'Brien, Cai, Morris, Liang, and Bernstein]{park2023generative}
+Joon~Sung Park, Joseph~C. O'Brien, Carrie~J. Cai, Meredith~Ringel Morris, Percy Liang, and Michael~S. Bernstein.
+\newblock Generative agents: Interactive simulacra of human behavior.
+\newblock In \emph{Proceedings of the 36th Annual ACM Symposium on User Interface Software and Technology (UIST)}, 2023.
+\newblock \doi{10.1145/3586183.3606763}.
+\newblock URL \url{https://arxiv.org/abs/2304.03442}.
+
+\bibitem[Rezazadeh et~al.(2025)Rezazadeh, Li, Lou, Zhao, Wei, and Bao]{rezazadeh2025collaborative}
+Alireza Rezazadeh, Zichao Li, Ange Lou, Yuying Zhao, Wei Wei, and Yujia Bao.
+\newblock Collaborative memory: Multi-user memory sharing in llm agents with dynamic access control, 2025.
+\newblock URL \url{https://arxiv.org/abs/2505.18279}.
+
+\bibitem[Salama et~al.(2025)Salama, Cai, Yuan, Currey, Sunkara, Zhang, and Benajiba]{salama2025meminsight}
+Rana Salama, Jason Cai, Michelle Yuan, Anna Currey, Monica Sunkara, Yi~Zhang, and Yassine Benajiba.
+\newblock Meminsight: Autonomous memory augmentation for llm agents, 2025.
+\newblock URL \url{https://arxiv.org/abs/2503.21760}.
+
+\bibitem[Shinn et~al.(2023)Shinn, Cassano, Gopinath, Shakkottai, Narasimhan, and Yao]{shinn2023reflexion}
+Noah Shinn, Federico Cassano, Ashwin Gopinath, Sriram Shakkottai, Karthik Narasimhan, and Shunyu Yao.
+\newblock Reflexion: Language agents with verbal reinforcement learning.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+\newblock URL \url{https://arxiv.org/abs/2303.11366}.
+
+\bibitem[Sumers et~al.(2024)Sumers, Yao, Narasimhan, and Griffiths]{sumers2024coala}
+Theodore~R. Sumers, Shunyu Yao, Karthik Narasimhan, and Thomas~L. Griffiths.
+\newblock Cognitive architectures for language agents.
+\newblock \emph{Transactions on Machine Learning Research (TMLR)}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2309.02427}.
+
+\bibitem[Wang et~al.(2025{\natexlab{a}})Wang, He, Zeng, Xiang, Xing, Tang, and He]{wang2025privacyrisks}
+Bingzhe Wang, Weiran He, Sicheng Zeng, Zhiyuan Xiang, Yansong Xing, Jian Tang, and Pinjia He.
+\newblock Unveiling privacy risks in llm agent memory.
+\newblock In \emph{Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (ACL)}, pages 25241--25260, 2025{\natexlab{a}}.
+\newblock URL \url{https://arxiv.org/abs/2502.13172}.
+
+\bibitem[Wang and Chen(2025)]{wang2025mirix}
+Yu~Wang and Xi~Chen.
+\newblock Mirix: Multi-agent memory system for llm-based agents, 2025.
+\newblock URL \url{https://arxiv.org/abs/2507.07957}.
+
+\bibitem[Wang et~al.(2025{\natexlab{b}})Wang, Takanobu, Liang, Mao, Hu, McAuley, and Wu]{wang2025memalpha}
+Yu~Wang, Ryuichi Takanobu, Zhiqi Liang, Yuzhen Mao, Yuanzhe Hu, Julian McAuley, and Xiaojian Wu.
+\newblock Mem-$\alpha$: Learning memory construction via reinforcement learning, 2025{\natexlab{b}}.
+\newblock URL \url{https://arxiv.org/abs/2509.25911}.
+
+\bibitem[Westh{\"a}u{\ss}er et~al.(2025)Westh{\"a}u{\ss}er, Berenz, Minker, and Zepf]{westhausser2025caim_arxiv}
+Rebecca Westh{\"a}u{\ss}er, Frederik Berenz, Wolfgang Minker, and Sebastian Zepf.
+\newblock Caim: Development and evaluation of a cognitive ai memory framework for long-term interaction with intelligent agents, 2025.
+\newblock URL \url{https://arxiv.org/abs/2505.13044}.
+
+\bibitem[Xu et~al.(2025)Xu, Liang, Mei, Gao, Tan, and Zhang]{xu2025amem}
+Wujiang Xu, Zujie Liang, Kai Mei, Hang Gao, Juntao Tan, and Yongfeng Zhang.
+\newblock A-mem: Agentic memory for llm agents, 2025.
+\newblock URL \url{https://arxiv.org/abs/2502.12110}.
+
+\bibitem[Ye et~al.(2025)Ye, Yu, Ke, Xu, and Wei]{ye2025h2r}
+Shicheng Ye, Chao Yu, Kaiqiang Ke, Chengdong Xu, and Yinqi Wei.
+\newblock {H}$^2${R}: Hierarchical hindsight reflection for multi-task llm agents, 2025.
+\newblock URL \url{https://arxiv.org/abs/2509.12810}.
+
+\bibitem[Yuan et~al.(2025)Yuan, Sun, Li, Wang, Cao, and Li]{yuan2025personalized}
+Ruifeng Yuan, Shichao Sun, Yongqi Li, Zili Wang, Ziqiang Cao, and Wenjie Li.
+\newblock Personalized large language model assistant with evolving conditional memory.
+\newblock In \emph{Proceedings of the 31st International Conference on Computational Linguistics}, pages 3764--3777, 2025.
+
+\bibitem[Zhang et~al.(2025)Zhang, Fu, Wan, Yu, Wang, and Yan]{zhang2025gmemory}
+Guibin Zhang, Muxin Fu, Guancheng Wan, Miao Yu, Kun Wang, and Shuicheng Yan.
+\newblock G-memory: Tracing hierarchical memory for multi-agent systems, 2025.
+\newblock URL \url{https://arxiv.org/abs/2506.07398}.
+
+\bibitem[Zhou et~al.(2025)Zhou, Qu, Wu, Kim, Prakash, Rus, Zhao, Low, and Liang]{zhou2025mem1}
+Zijian Zhou, Ao~Qu, Zhaoxuan Wu, Sunghwan Kim, Alok Prakash, Daniela Rus, Jinhua Zhao, Bryan Kian~Hsiang Low, and Paul~Pu Liang.
+\newblock Mem1: Learning to synergize memory and reasoning for efficient long-horizon agents, 2025.
+\newblock URL \url{https://arxiv.org/abs/2506.15841}.
+
+\end{thebibliography}

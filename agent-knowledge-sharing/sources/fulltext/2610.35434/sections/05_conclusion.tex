@@ -1,0 +1,12 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Skill optimizers have so far followed hand-designed procedures.
+Even methods that evolve a meta-skill fix the pipeline around it and relearn it for each task.
+We presented \method{}, which makes skill optimization recursively self-improving.
+A meta agent follows a meta-skill to optimize task skills, and the same agent-led procedure optimizes the meta-skill itself.
+The meta-skill, decoupled from task skills, is refined on skill optimization tasks and then reused to optimize task skills across domains.
+At both levels, agents load their skills through native skill discovery, as in deployment.
+On SkillsBench, \method{} outperforms human-curated skills and SkillEvolver, and it improves kernel speedups on KernelBench.
+Encoding the optimizer's procedure as a skill makes recursive self-improvement direct, interpretable, and harness-agnostic.
+We hope that this view invites further work on agents that improve the way they improve.

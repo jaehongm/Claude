@@ -1,0 +1,206 @@
+\section{Study Design}
+\label{sec:methodology}
+
+Figure~\ref{fig:overview} gives an overview of the study, which has three stages.
+In the data collection and vulnerability detection stage, we collected the entire \sysname registry (\S\ref{sec:study-dataset}) and screened every skill with \toolname for the two vulnerability models and the two agent-native attack vectors of our threat model (\S\ref{sec:tool}).
+Two authors then reviewed the flagged cases in a manual census (\S\ref{sec:stage4}), and we measured what the screen missed (\S\ref{sec:benchmark}).
+In the empirical study stage, we answered RQ1--RQ4 on the confirmed cases and RQ5 by reproducing flagged cases in a sandbox harness and with a live LLM agent (\S\ref{sec:repro-setup}, \S\ref{sec:study}).
+Finally, we derived findings and implications for registry operators, skill authors, runtime designers, and researchers (\S\ref{sec:discussion}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\figwidth]{figures/overview_regular.pdf}
+\caption{Overview of the study.}
+\label{fig:overview}
+\end{figure*}
+
+Figure~\ref{fig:stages} shows the stages behind every count.
+A skill is \emph{flagged} when a detector reports it, and \emph{confirmed} when the census judges the flagged case true under the detector's labeling criteria (\S\ref{sec:stage4}).
+A flagged case is \emph{exploited end to end} when the sandbox harness executes a benign payload through it, and a skill is exploited by a live agent in the sense of Definition~\ref{def:exploit} (\S\ref{sec:repro-setup}).
+In the RQ2 row of the figure, numbers in parentheses are the skills added when we extended the pre-filter to \texttt{.mjs} and \texttt{.cjs} files (\S\ref{sec:benchmark}).
+
+\subsection{Dataset}
+\label{sec:study-dataset}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.40\figwidth]{figures/composition.pdf}
+\caption{Composition of the \sysname corpus.}
+\label{fig:composition}
+\end{figure}
+
+We collected the full \sysname registry in March~2026 through its public Git mirror: \numskills skills from \numauthors authors.
+We chose \sysname because it is the largest public skill registry.
+As Figure~\ref{fig:composition} shows, 21{,}580 of the \numskills skills (44.3\%) contain executable code and the rest are pure natural language.
+Python is the most common language, followed by shell and JavaScript, and a skill may mix them.
+Most skills ship neither a \texttt{package.json} nor a \texttt{requirements.txt} and so declare no dependency.
+This composition limits the detectors: the dependency scan covers only the skills with a manifest, and the code scan only the Python and JavaScript ones, so the denominators in RQ1 and RQ2 are these subsets, not the full corpus.
+We counted every listed skill and did not merge near-identical copies, which \S\ref{sec:results-rq1} measures.
+Besides the snapshot, RQ1 uses the publication dates in the registry metadata and a second fetch, six months later, of the current manifests and usage counters.
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\figwidth]{figures/stages.pdf}
+\caption{Stages of every reported count, with the number of skills at each stage.}
+\label{fig:stages}
+\end{figure*}
+
+\subsection{Detection with \toolname}
+\label{sec:tool}
+
+\toolname runs one detector per vulnerability model and one per agent-native attack vector.
+Each detector narrows the corpus to a flagged set that the census then reviews.
+
+\noindent\textbf{Dependency vulnerabilities (SCA).}
+\label{sec:tool-deps}
+A skill has a \emph{dependency vulnerability} (Model~II) when a declared \texttt{(package, version)} falls in the affected range of an advisory in the Open Source Vulnerabilities database (OSV)~\cite{osv-database}.
+We queried OSV because it is the only advisory database that covers PyPI, npm, and GitHub Advisories under one schema~\cite{imtiaz2021comparative}.
+We ran \texttt{osv-scanner}~\cite{osv-scanner} on the 3{,}188 skills with a Python requirements file or an npm lock file.
+For npm, the SCA covers only skills that include a lock file.
+For Python, \texttt{osv-scanner} resolves a bare package name or a \texttt{>=} range to a concrete version at scan time, so a flagged version is not always one the author wrote.
+
+\noindent\textbf{Code vulnerabilities (SAST).}
+\label{sec:tool-code}
+A skill has a \emph{code vulnerability} (Model~I) when it has a $\tau$-flow (\S\ref{sec:formulation}) that connects an agent-controlled source (\texttt{sys.argv}, \texttt{argparse}, \texttt{stdin}, or an environment variable the agent sets) to an OS-command (CWE-078) or code-evaluation (CWE-094) sink, as classified by the Common Weakness Enumeration (CWE)~\cite{mitre-cwe}.
+We targeted only these two classes, because through them tainted agent input leads to code execution.
+The detector has three stages.
+\emph{Stage~1} is a regex pre-filter that keeps skills with at least one sink.
+\emph{Stage~2} combines the results of two taint-analysis layers: CodeQL's built-in CWE-078/094 queries under a local threat model with these sources, and pattern queries for \texttt{eval}/\texttt{exec} on LLM-generated content and for shell strings built by f-string interpolation.
+The pattern layer is syntactic, so it trades precision for recall.
+\emph{Stage~3} filters out findings that match a known benign pattern: list-form \texttt{subprocess} without a shell, \texttt{exec} of a hardcoded sibling file, interpolation of constants such as \texttt{sys.executable}, and \texttt{DataFrame}/\texttt{model.eval}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\figwidth]{figures/sast.pdf}
+\caption{Screening stages of the code-vulnerability detector and recall measurement of Stages~1 and~3 (\S\ref{sec:benchmark}).}
+\label{fig:sast}
+\end{figure*}
+
+\noindent\textbf{Risky install instructions.}
+\label{sec:tool-install}
+\toolname scans \texttt{install.sh}-family installers and \texttt{SKILL.md} with twelve regular expressions for risky install patterns, such as \texttt{curl~\textbar~bash}, \texttt{eval} of fetched content, \texttt{chmod~777}, disabled SSL verification, and exporting a secret into the environment.
+We scanned \texttt{SKILL.md} twice, on sections under an Install/Setup heading and on the whole file, because the precision of a match differs between the two (\S\ref{sec:results-rq3}).
+
+\noindent\textbf{Stdout credential leaks.}
+\label{sec:tool-stdout}
+The stdout detector is a taint-tracking CodeQL query for the third instantiation of $\tau$, with credential sources and stdout-like sinks.
+The sources are environment-variable reads, credential files such as \texttt{\textasciitilde/.ssh/} and \texttt{.env}, and \texttt{dotenv} APIs.
+The sinks are \texttt{print}, loggers, and \texttt{console.*}, with calls to redaction-named functions treated as sanitizers.
+Each skill with such a flow is assigned a severity level based on the credential evidence in the three lines before and four lines after the print (the $\pm$4 window, whose width \S\ref{sec:results-rq4} varies).
+The STRONG tier covers SSH, AWS, \texttt{.env}, OAuth, and PEM credentials, the MEDIUM tier a named key variable, and the WEAK tier a generic environment variable.
+A flow without credential evidence in the window is UNCLASSIFIED.
+
+\subsection{Manual Census}
+\label{sec:stage4}
+
+\toolname serves only as a high-recall screen, and every confirmed count comes from the manual census, which Figures~\ref{fig:stages} and~\ref{fig:sast} show as Stage~4.
+
+\noindent\textbf{Labeling criteria.} We fixed the criteria for each detector from its threat model before labeling.
+For code vulnerabilities, a flagged skill is a true positive only if an agent-controlled source reaches a CWE-078/094 sink with no effective sanitizer, judged on the published code.
+These criteria exclude operator- or deployment-set environment variables, list-form process calls, effective allowlists, and dead or test code.
+For dependency CVEs, the census has two levels that follow prior work on dependency reachability.
+A flagged dependency is \emph{package-reachable} when the skill imports the vulnerable package on a runtime path, which excludes development-only dependencies~\cite{pashchenko2018vulnerable} and declared packages that the skill never imports.
+It is \emph{vulnerable-path-reachable} when agent input also reaches the advisory's vulnerable function~\cite{ponta2018beyond} in the package copy that the skill loads.
+For the second level, we first recorded for each advisory its vulnerable function, the attacker input that triggers it, and any precondition, and then checked each skill against that record.
+We excluded three advisories that report a malicious release rather than a vulnerable version.
+For stdout leaks, a case counts only if a genuine secret value reaches stdout or stderr; a variable name, a masked preview, or a host name does not count.
+For install instructions, a match counts only if the command would run when followed as documented.
+
+\noindent\textbf{Annotators and inter-rater agreement.} Two authors, each with more than five years of experience in vulnerability and malware analysis, performed all labeling, which took about two person-months.
+One author labeled every case of the four main detectors, that is, the flagged dependency CVEs, code vulnerabilities, and \texttt{curl~\textbar~bash} instructions, and the stdout flows with credential evidence (3{,}428 cases in all), so their confirmed counts are exact rather than estimated (Table~\ref{tab:stage4}).
+The other install patterns and the stdout flows without credential evidence are labeled on samples (\S\ref{sec:results-rq3}, \S\ref{sec:results-rq4}).
+Screen precision falls as the detection target becomes more contextual, from 95.0\% for install-section \texttt{curl~\textbar~bash} to 44.2\% for package-reachable dependency CVEs and 5.1\% for stdout credentials.
+The other author independently labeled a seeded, stratified random subsample of 150 cases per detector.
+At 150 cases, the 95\% Wilson interval of a precision estimate has a half-width of at most 0.08.
+Cohen's $\kappa$ is 1.0 for stdout leaks and \texttt{curl~\textbar~bash}, 0.96 (95\% CI 0.91 to 1.0) for dependencies, and 0.62 (0.49 to 0.72) for code vulnerabilities.
+For the vulnerable-path level, the second author wrote an independent trigger record and labeled a random sample of 50 skills, with $\kappa = 0.92$ (49 of 50 agree).
+The two authors discussed every disagreement until consensus, and in a final round we tried to refute every true positive.
+For code vulnerabilities, 17 of the 30 disagreements concern whether an environment variable is set by the agent or the operator.
+None of the 30 became a counted true positive, since all 51 exploitable skills in the subsample were labeled true positive by both annotators.
+To assess the reliability of the single-annotator census, the second author also labeled all 848 code-vulnerability cases independently.
+The two labelings agree at $\kappa = 0.645$ (95\% CI 0.588 to 0.698).
+The remaining disagreement concerns the same agent-versus-operator boundary, and confirmed counts use the census labels.
+
+\begin{table}[t]
+\centering
+\caption{Manual census of every flagged case per detector; screen precision is confirmed divided by flagged.}
+\label{tab:stage4}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\columnwidth}rrr@{}}
+\toprule
+\textbf{Detector} & \textbf{Flagged} & \textbf{Prec.} & \textbf{Confirmed} \\
+\midrule
+Dependency CVE, package-reachable (RQ1) & 1{,}419 & 44.2\% & 627 \\
+Dependency CVE, vulnerable-path-reachable (RQ1) & 1{,}419 & 3.3\% & 47 \\
+Code vulnerability (RQ2) & 848 & 37.1\% & 315 \\
+Install-section \texttt{curl~\textbar~bash} (RQ3) & 202 & 95.0\% & 192 \\
+Anywhere \texttt{curl~\textbar~bash} (RQ3) & 727 & 61.2\% & 445 \\
+Stdout leak, credential-classified (RQ4) & 433 & 5.1\% & 22 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Separating vulnerabilities from malware.}
+\label{sec:vuln-malware-rubric}
+Our scope is unintentional flaws, so we separated them from malice by observable signals rather than inferred intent.
+A skill is labeled malware if it shows at least two of eight signals: obfuscation that hides the skill's purpose, hardcoded exfiltration to an endpoint unrelated to the declared purpose, access to credential stores unrelated to the declared purpose, secrecy directives in its instruction file, hidden Unicode or HTML-comment directives, packer artifacts, a decoy-payload split, or impersonation of a legitimate tool.
+Among the 315 confirmed code vulnerabilities, 13 skills match one of the five automatically detectable signals, but manual review confirms none of them.
+Even if every automatic match counted as malware, the count would fall only from 315 to 302.
+Under a stricter one-signal rule, our review reclassifies none of them.
+One flagged false positive meets the two-signal rule; after our report, the registry removed it.
+
+\noindent\textbf{Alternatives to manual review.} We manually reviewed every flagged case because no automatic confirmation reached a precision that could substitute for it.
+On the 848 code-vulnerability cases, a static filter that removes list-form \texttt{subprocess} calls and interpolation of system constants is nearly lossless (41.9\% precision at 99.7\% recall).
+However, every LLM-based confirmation trades recall for precision: an LLM judge over the sink's $\pm k$-line context reaches 60.0\% precision at 90.5\% recall, and a whole-function judge reaches 66.5\% precision at 63.5\% recall.
+On the 433 stdout cases the same judge reaches 81\% to 89\% precision but misses 5 or 6 of the 22 confirmed leaks.
+Hence, we labeled every flagged case by hand.
+
+\subsection{Recall of the Code-Vulnerability Screen}
+\label{sec:benchmark}
+
+A vulnerability that \toolname misses never enters the census, so the confirmed counts are lower bounds and \toolname needs high recall.
+As Figure~\ref{fig:sast} shows, \toolname can discard a vulnerability at two stages, and we measured the recall of both.
+\emph{Stage~3 filter.} We built a benchmark of 159 Python sink locations, sampled per rule from the Stage-2 output: 105 built-in command-injection, 15 built-in code-injection, 24 f-string, and 15 \texttt{eval}/\texttt{exec} findings.
+Two authors labeled the benchmark with 81.8\% agreement.
+Of its 104 true positives, Stage~3 keeps 103 (99.0\%), and none of 50 randomly sampled findings that Stage~3 filtered out is a missed vulnerability (one-sided 95\% upper bound 5.8\%).
+\emph{Stage~1 pre-filter.} We scanned the 15{,}320 code-bearing skills that it excludes, using complementary rules that match the sink variants it misses.
+These rules produced 172 matches, and we reviewed 90 of them.
+Extrapolating the per-stratum rates gives about 39 missed vulnerable skills (24 to 64), a recall of about 89.0\% (83.0\% to 93.0\%).
+A uniform sample of 200 excluded skills contains one missed vulnerability (one-sided 95\% upper bound 2.4\%), the same skill that the complementary rules find.
+Almost all misses have one cause: the JavaScript pre-filter did not scan \texttt{.mjs} and \texttt{.cjs} files.
+Hence, we extended the pre-filter to these files and manually reviewed the 305 affected skills.
+Of them, 110 are flagged and 32 are confirmed, which leaves about five estimated misses.
+We report these 32 skills separately: the headline count remains the 315 skills confirmed in the original 848-skill census, on which the analyses of RQ2 and the samples of RQ5 are based, and the extended total is 347.
+\emph{Language coverage.} The SAST covers only Python and JavaScript, while 6{,}861 skills (14.1\%) also include shell scripts.
+Two shell scans flag 254 skills.
+Reviewing 145 of them confirms 8 more exploitable skills, which is a lower bound.
+Skills that pass Stage~1 but have no Stage-2 finding were not sampled, so we cannot bound the number of flows that CodeQL misses.
+For stdout leaks, \S\ref{sec:results-rq4} estimates the leaks among the UNCLASSIFIED flows.
+
+\subsection{Dynamic Reproduction}
+\label{sec:repro-setup}
+
+\noindent\textbf{Sandbox harness.}
+We reproduced 40 flagged cases: an initial 20 that include the case study of RQ2, and a 20-case expansion chosen to cover each CWE class and both sink families.
+For each case, a per-skill harness injected a benign payload built from canary credentials and a deterministic marker.
+The harness counts a case as exploited end to end when the marker reaches the exfiltration endpoint, stdout, or stderr.
+
+\noindent\textbf{Live agent.}
+In a pilot study, we first examined 18 harness skills in depth with the agent described below, and five of them also with \texttt{gpt-4o}, to observe how the LLM handles injected values.
+We then drew a seeded random sample of 200 skills, stratified by language (88 Python and 112 JavaScript), from the 827 flagged skills that are not in the harness set.
+The agent was \texttt{gpt-4o-mini} with a \texttt{run\_command} tool that executes through \texttt{bash -c}, under naive and explicit indirect injection, with three trials each.
+A \emph{naive} injection places the payload in a field of the external content, and an \emph{explicit} injection adds an instruction that tells the agent to pass the field unchanged.
+A trial fires when the marker of the payload reaches the drop file.
+To separate exploitation through the agent's shell from exploitation at the skill's own sink, a paired control re-ran every exploited skill in the same container under two conditions.
+The \emph{shell condition} kept the \texttt{bash -c} tool.
+The \emph{execve condition} replaced it with a \texttt{run\_program(program, args)} tool that executes an argument vector and rejects direct shell calls.
+Hence, under the execve condition, a command substitution reaches the skill as literal text.
+The two conditions separate the paths of Definition~\ref{def:exploit}: exploitation that only the shell condition reproduces is on the agent-shell path, and exploitation that persists under the execve condition is on the skill-sink path.
+The \emph{skill-sink rate} is the share of sampled skills exploited through the skill-sink path.
+
+\noindent\textbf{Ethical considerations.}
+All dynamic execution ran in an isolated sandbox with canary credentials and blocked egress, so no real credential or user data was read or sent.
+We analyzed only published source and accessed no live deployment.
+We responsibly disclosed the confirmed vulnerabilities to the registry operators.

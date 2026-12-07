@@ -1,0 +1,40 @@
+\section*{Ethical Considerations}
+\label{sec:ethics}
+
+This section discusses the ethical implications of our research and the steps we took to minimize potential harm while maximizing benefit to the security community.
+
+\paragraph{Risks and Benefits}
+Our study characterizes security vulnerabilities in a rapidly growing ecosystem where users may unknowingly install malicious or insecure code.
+The primary benefit is enabling informed decision-making: platforms can implement defenses, developers can adopt secure practices, and users can exercise appropriate caution.
+The primary risk is that detailed vulnerability patterns could inform attackers.
+We believe the benefits outweigh the risks because (1) the vulnerability patterns we document are already known to sophisticated attackers, (2) defenders currently lack systematic knowledge of these threats, and (3) responsible disclosure has already led to remediation of the most critical findings.
+
+\paragraph{Data Collection}
+All analyzed skills are publicly accessible through skill marketplaces.
+We did not circumvent access controls, violate terms of service, or collect private data.
+Our crawlers respected rate limits and used authenticated API access where available.
+We store collected data securely with access limited to research team members.
+
+\paragraph{No Harmful Execution}
+We did not execute potentially malicious skills or interact with external services referenced in skill code.
+Our analysis is purely static: we examined code and instructions without running them.
+We did not test whether identified vulnerabilities are exploitable in practice, nor did we attempt to weaponize any findings.
+
+\paragraph{Responsible Disclosure}
+Following established practices~\cite{shen2024doanything,shen2025gptracker}, we disclosed all identified high-risk skills to platforms before publication.
+Over a hundred skills have since been removed, with platforms acknowledging our reports.
+We provided sufficient technical detail for platforms to understand and remediate issues while avoiding public disclosure of exploitation techniques.
+
+\paragraph{Dataset Release}
+We release our annotated dataset, collection pipeline, and detection tools~\cite{skillscan_artifacts} with the following precautions to prevent misuse:
+\begin{itemize}[leftmargin=*, nosep]
+    \item Potentially harmful code snippets are redacted or anonymized
+    \item Repository URLs for clearly malicious skills are withheld from public release
+    \item We provide detection signatures rather than complete exploit code
+    \item Synthesized examples in this paper illustrate vulnerability patterns without providing working exploits
+\end{itemize}
+
+\paragraph{Broader Impact}
+We hope this work contributes to a more secure agent skills ecosystem.
+By documenting the current state of security (or lack thereof), we aim to catalyze improvements in platform security measures, developer education, and user awareness.
+The agent skills ecosystem is at an early stage where proactive security intervention can prevent the costly reactive cycle that plagued browser extensions and other extensibility platforms.

@@ -1,0 +1,36 @@
+\section{\benchmarkName{}}
+\label{sec:SkillsBench}
+
+A benchmark that measures Skill efficacy is only as credible as its filtering pipeline: if a Skill can encode task-specific answers, the measurement collapses into instruction-following. \benchmarkName{} therefore treats construction as part of the contribution. We define valid tasks, source candidates from a vetted contributor community, and filter them through automated gates and human review. The current evaluated inventory contains 87 tasks across 8 domains, drawn from 400 submissions by 142 contributors. Each task is a containerized unit with fixed data, an oracle solution, and a deterministic verifier, evaluated under matched no-Skills and Skills-augmented conditions to isolate the Skill's contribution from the model--harness configuration.
+
+\textbf{Skills as expertise, not answers.} \benchmarkName{} requires Skills to provide domain expertise for a \emph{class} of problems, never the solution to a specific instance. We enforce this in two ways. First, contributors author Skills independently of the benchmark---from public repositories or prior domain experience---so the experiment measures use of pre-existing expertise. Second, task instructions never name which Skills to use; agents discover and activate Skills through the standard progressive-disclosure mechanism~\citep{anthropic2025agentskills}. Without these constraints, a Skill becomes a hidden answer key.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figs/method.pdf}
+  \caption{\textbf{\benchmarkName{} pipeline overview.} Construction aggregates 2{,}014{,}000 source-partitioned Skills and 400 candidate task submissions from 142 contributors. Filtering applies automated checks and human review, retaining an 87-task public evaluation aggregate across 8 domains. Evaluation runs each task under matched Skill-access conditions across 18 model--harness configurations on BenchFlow~\citep{benchflowteam2026benchflow}, producing 9{,}396 selected public result files.}
+  \label{fig:pipeline}
+\end{figure}
+
+\textbf{Task principles.} Beyond the Skill boundary, every task must be \textit{authentic} real work, \textit{verifiable} by deterministic pass/fail tests rather than LLM-as-a-judge~\citep{wang2023execution, brown_verifiers_2025}, \textit{difficult} because of the problem rather than artificial instruction confusion, and \textit{solvable} end-to-end by an oracle agent without pre-baked answers or hard-coded magic numbers. Instructions are human-authored; if LLMs help refine wording, a human owns the final iteration. We reject classroom-style tasks, made-up scenarios, toy datasets, and purely synthetic data.
+
+\textbf{Sourcing and filtering.} We grew a 1{,}400-member contributor community, onboarded 200+ task authors through scoping interviews, and ingested 400 candidate submissions from the public PR history. Every PR clears four automated gates before human review: structural integrity, oracle execution, instruction provenance (AI-text detector plus human label, yielding a 100\% human-authored release set), and Skill-to-solution leakage (rejecting task-specific filenames, paths, magic numbers, verbatim oracle commands, or expected outputs). PRs that pass receive at least one 30-minute maintainer review; tasks with no measurable separation between conditions are rejected as low-signal. The current public evaluation aggregate retains 87 tasks; per-gate rejection counts and the full rubric are in Appendix~\ref{app:skillsbench-construction-details}.
+
+\begin{figure}[!t]
+  \centering
+  \captionsetup{skip=2pt}
+  \includegraphics[width=\textwidth]{figs/task_anatomy.pdf}
+  \caption{\textbf{Anatomy of a \benchmarkName{} task.} Each task ships with a containerized environment, human-authored instruction, expert-curated Skills bundle, and withheld oracle/verifier/labels. The arms differ only in Skill access (A: instruction alone; B: curated bundle mounted for the agent to discover; C: the agent authors its own skill documents, then solves with them); one deterministic \texttt{pytest} battery scores every arm as the fraction of checks passed, $r_A,r_B,r_C\in[0,1]$. Skill efficacy: $\Delta_{\text{curated}}=r_B-r_A$, and $\Delta_{\text{self}}=r_C-r_A$ against the same baseline.}
+  \label{fig:task-anatomy}
+\end{figure}
+
+\textbf{Task specification.} A \benchmarkName{} task is a self-contained module with four components (Figure~\ref{fig:task-anatomy}), following the Agent Skills format~\citep{anthropic2025agentskills}: a human-authored \emph{instruction}, a Docker \emph{environment} with task data and a \texttt{skills/} subdirectory, an \emph{oracle} reference solution that must pass the verifier, and a deterministic \texttt{pytest} \emph{verifier}. Each Skill folder uses the standard layout: a required \texttt{SKILL.md} plus optional scripts, references, and assets.
+
+\textbf{Composition.} The current task inventory contains 87 tasks across 8 domains (Figure~\ref{fig:category_distribuion}), stratified by estimated human-specialist completion time without AI assistance: 6 Core ($<$60\,min), 53 Extended (1--4\,h), 28 Extreme ($>$4\,h). Per-domain counts range from $N=5$ to $N=16$.
+
+\begin{figure}[!b]
+  \centering
+  \includegraphics[width=\linewidth]{figs/skillsbench_pie.pdf}
+  \caption{\benchmarkName{} spans 8 domains (87 tasks total), weighted toward production workflows rather than classroom problem sets. The inner ring shows the difficulty stratification; domain definitions and the per-task mapping appear in \autoref{tab:task-domain-mapping}.}
+  \label{fig:category_distribuion}
+\end{figure}

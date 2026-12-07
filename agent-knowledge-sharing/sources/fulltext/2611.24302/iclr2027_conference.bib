@@ -1,0 +1,448 @@
+% =====================================================================
+% Bibliography for \SYSNAME (ICLR 2027 submission)
+%
+% Organization:
+%   1. Primary references — the 7 papers in reference/ (OCR'd, read in full)
+%   2. Foundational embodied-agent / Minecraft works
+%   3. LLM-agent & memory classics
+%   4. Cognitive-science / theory
+%
+% Citation keys are lowercased firstname-year-slug so \citet/\citep read
+% naturally (e.g. \citet{wang2023voyager}).
+%
+% Venue policy (2026-09-13): every entry cites its formally published venue
+% (checked against official proceedings pages and CrossRef: proceedings.iclr.cc,
+% papers.nips.cc, ijcai.org/proceedings, jmlr.org/tmlr, dl.acm.org GECCO,
+% IEEE TPAMI/TKDE via api.crossref.org). Entries with no formal venue as of
+% 2026-09-13 (GITM, GraphRAG, GEA, PEAM) remain arXiv preprints.
+% Volume/page numbers follow each venue's official BibTeX.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% 1. PRIMARY REFERENCES (the 7 papers in reference/)
+% ---------------------------------------------------------------------
+
+@article{wang2023voyager,
+  title   = {Voyager: An Open-Ended Embodied Agent with Large Language Models},
+  author  = {Wang, Guanzhi and Xie, Yuqi and Jiang, Yunfan and Mandlekar, Ajay and
+             Xiao, Chaowei and Zhu, Yuke and Fan, Linxi and Anandkumar, Anima},
+  year    = {2024},
+  journal = {Transactions on Machine Learning Research},
+  issn    = {2835-8856},
+  url     = {https://openreview.net/forum?id=ehfRiF0R3a}
+}
+
+@inproceedings{li2026echo,
+  title     = {Experience Transfer for Multimodal {LLM} Agents in {Minecraft} Game},
+  author    = {Li, Chenghao and Liu, Jun and Zhang, Songbo and Jian, Huadong and
+               Ni, Hao and Lee, Lik-Hang and Bae, Sung-Ho and Wang, Guoqing and
+               Yang, Yang and Zhang, Chaoning},
+  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2604.05533}
+}
+
+@inproceedings{yu2024adam,
+  title     = {{ADAM}: An Embodied Causal Agent in Open-World Environments},
+  author    = {Yu, Shu and Lu, Chaochao},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  pages     = {22886--22905},
+  url       = {https://arxiv.org/abs/2410.22194}
+}
+
+@inproceedings{tang2024mars,
+  title     = {Mars: Situated Inductive Reasoning in an Open-World Environment},
+  author    = {Tang, Xiaojuan and Li, Jiaqi and Liang, Yitao and Zhu, Song-Chun and
+               Zhang, Muhan and Zheng, Zilong},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS),
+               Datasets and Benchmarks Track},
+  year      = {2024},
+  volume    = {37},
+  pages     = {17830--17869},
+  url       = {https://arxiv.org/abs/2410.08126}
+}
+
+@inproceedings{li2024optimus1,
+  title     = {{Optimus-1}: Hybrid Multimodal Memory Empowered Agents Excel in Long-Horizon Tasks},
+  author    = {Li, Zaijing and Xie, Yuquan and Shao, Rui and Chen, Gongwei and
+               Jiang, Dongmei and Nie, Liqiang},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2024},
+  volume    = {37},
+  pages     = {49881--49913},
+  url       = {https://arxiv.org/abs/2408.03615}
+}
+
+@inproceedings{park2024mrsteve,
+  title     = {{MrSteve}: Instruction-Following Agents in {Minecraft} with What-Where-When Memory},
+  author    = {Park, Junyeong and Cho, Junmo and Ahn, Sungjin},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  pages     = {16922--16960},
+  url       = {https://arxiv.org/abs/2411.06736}
+}
+
+@article{guo2026peam,
+  title   = {{PEAM}: Parametric Embodied Agent Memory through Contrastive Internalization of Experience in {Minecraft}},
+  author  = {Guo, Yuchen and Gong, Junli and Wang, Weicheng and Cai, Hongmin and
+             Cheung, Yiu-ming and Su, Weifeng},
+  year    = {2026},
+  journal = {arXiv preprint arXiv:2605.27762},
+  url     = {https://arxiv.org/abs/2605.27762}
+}
+
+@article{weng2026gea,
+  title   = {Group-Evolving Agents: Open-Ended Self-Improvement via Experience Sharing},
+  author  = {Weng, Zhaotian and Antoniades, Antonis and Nathani, Deepak and
+             Zhang, Zhen and Pu, Xiao and Wang, Xin Eric},
+  year    = {2026},
+  journal = {arXiv preprint arXiv:2602.04837},
+  url     = {https://arxiv.org/abs/2602.04837}
+}
+
+@article{wang2023jarvis1,
+  title   = {{JARVIS-1}: Open-World Multi-Task Agents with Memory-Augmented Multimodal Language Models},
+  author  = {Wang, Zihao and Cai, Shaofei and Liu, Anji and Jin, Hongyuan and Hou, Chao and
+             Zhang, Ying and Lin, Xiaojian and He, Xiangyu and Zheng, Zilong and
+             Yang, Yu and Ma, Xiaojian and Liang, Yitao},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {47},
+  number  = {3},
+  pages   = {1894--1907},
+  year    = {2025},
+  url     = {https://arxiv.org/abs/2311.05997}
+}
+
+@inproceedings{li2023camel,
+  title     = {{CAMEL}: Communicative Agents for ``Mind'' Exploration of Large Language Model Society},
+  author    = {Li, Guohao and Hammoud, Hasan Abed Al Kader and Itani, Hani and
+               Khizbullin, Dmitrii and Ghanem, Bernard},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023},
+  volume    = {36},
+  pages     = {51991--52008},
+  url       = {https://arxiv.org/abs/2303.17760}
+}
+
+@inproceedings{hong2023metagpt,
+  title     = {{MetaGPT}: Meta Programming for A Multi-Agent Collaborative Framework},
+  author    = {Hong, Sirui and Zhuge, Mingchen and Chen, Jiaqi and Zheng, Xiawu and
+               Cheng, Yuheng and Zhang, Ceyao and Wang, Jinlin and Wang, Zili and
+               Yau, Steven Ka Shing and Lin, Zijuan and Zhou, Liyang and Ran, Chenyu
+               and Xiao, Lingfeng and Wu, Chenglin and Schmidhuber, J{\"u}rgen},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  pages     = {23247--23275},
+  url       = {https://arxiv.org/abs/2308.00352}
+}
+
+% ---------------------------------------------------------------------
+% 2. FOUNDATIONAL EMBODIED-AGENT / MINECRAFT WORKS
+%    (cited by the primary references; introduced in the status-quo sweep)
+% ---------------------------------------------------------------------
+
+@inproceedings{fan2022minedojo,
+  title     = {{MineDojo}: Building Open-Ended Embodied Agents with Internet-Scale Knowledge},
+  author    = {Fan, Linxi and Gong, Mengyao and Zhong, Mengnan and Zhang, Xuan and
+               Liu, Jiannan and Anandkumar, Anima},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS), Datasets and Benchmarks Track},
+  year      = {2022},
+  url       = {https://arxiv.org/abs/2206.08853}
+}
+
+@inproceedings{baker2022vpt,
+  title     = {Video PreTraining ({VPT}): Learning to Act by Watching Unlabeled Online Videos},
+  author    = {Baker, Bowen and Akkaya, Ilge and Zhokhov, Peter and Huizinga, Joost and
+               Tang, Jie and Ecoffet, Adrien and Houghton, Brandon and Sampedro, Raul and
+               Clune, Jeff},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2022},
+  url       = {https://arxiv.org/abs/2206.11795}
+}
+
+@inproceedings{lifshitz2024steve1,
+  title     = {{STEVE-1}: A Generative Model for Text-to-Behavior in {Minecraft}},
+  author    = {Lifshitz, Shalev and Paster, Keiran and Chan, Harris and
+               Ba, Jimmy and McIlraith, Sheila},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023},
+  volume    = {36},
+  pages     = {69900--69929},
+  url       = {https://arxiv.org/abs/2306.00937}
+}
+
+@article{zhu2023gitm,
+  title   = {Ghost in the {Minecraft}: Generally Capable Agents for Open-World Environments via Large Language Models with Text-based Knowledge and Memory},
+  author  = {Zhu, Xizhou and Chen, Yuntao and Tian, Hao and Tao, Chenxin and Su, Weijie and
+             Yang, Chenyu and Huang, Gao and Li, Bin and Lu, Lewei and Wang, Xiaogang and
+             Qiao, Yu and Zhang, Zhaoxiang and Dai, Jifeng},
+  year    = {2023},
+  journal = {arXiv preprint arXiv:2305.17144},
+  url     = {https://arxiv.org/abs/2305.17144}
+}
+
+% DEPS: NeurIPS'23 version carries Guanzhou Chen; the arXiv v1 snapshot cited by
+% Voyager/GITM omits him (5 authors). Pages to be filled from the official
+% NeurIPS proceedings BibTeX.
+@inproceedings{wang2023deps,
+  title     = {Describe, Explain, Plan and Select: Interactive Planning with {LLMs}
+               Enables Open-World Multi-Task Agents},
+  author    = {Wang, Zihao and Cai, Shaofei and Chen, Guanzhou and Liu, Anji and
+               Ma, Xiaojian and Liang, Yitao},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023},
+  volume    = {36},
+  url       = {https://arxiv.org/abs/2302.01560}
+}
+
+@article{hafner2023dreamerv3,
+  title   = {Mastering Diverse Domains through World Models},
+  author  = {Hafner, Danijar and Pasukonis, Jurgis and Ba, Jimmy and Lillicrap, Timothy},
+  year    = {2023},
+  journal = {arXiv preprint arXiv:2301.04104},
+  url     = {https://arxiv.org/abs/2301.04104}
+}
+
+@inproceedings{anokhin2024arigraph,
+  title     = {{AriGraph}: Learning Knowledge Graph World Models with Episodic Memory for {LLM} Agents},
+  author    = {Anokhin, Petr and Semenov, Nikita and Sorokin, Artyom and Evseev, Dmitry and
+               Kravchenko, Andrey and Burtsev, Mikhail and Burnaev, Evgeny},
+  booktitle = {Proceedings of the Thirty-Fourth International Joint Conference on
+               Artificial Intelligence (IJCAI)},
+  year      = {2025},
+  pages     = {12--20},
+  url       = {https://arxiv.org/abs/2407.04363}
+}
+
+@inproceedings{wang2019poet,
+  title     = {Paired Open-Ended Trailblazer ({POET}): Endlessly Generating Increasingly Complex
+               and Diverse Learning Environments and Their Solutions},
+  author    = {Wang, Rui and Lehman, Joel and Clune, Jeff and Stanley, Kenneth O.},
+  booktitle = {Proceedings of the Genetic and Evolutionary Computation Conference (GECCO)},
+  year      = {2019},
+  pages     = {142--151},
+  url       = {https://arxiv.org/abs/1901.01753}
+}
+
+@article{parisi2019lifelong,
+  title   = {Continual Lifelong Learning with Neural Networks: A Review},
+  author  = {Parisi, German I. and Kemker, Ronald and Part, Jose L. and Kanan, Christopher and Wermter, Stefan},
+  journal = {Neural Networks},
+  volume  = {113},
+  pages   = {54--71},
+  year    = {2019},
+  url     = {https://arxiv.org/abs/1802.07569}
+}
+
+% ---------------------------------------------------------------------
+% 2b. FEDERATED CONTINUAL LEARNING (cross-agent knowledge fusion)
+%     (parameter-resident, privacy-driven cross-client consolidation —
+%      the closest existing paradigm to our collective knowledge evolution,
+%      but symbolic-graph vs. parameter-level; cited for demarcation)
+% ---------------------------------------------------------------------
+
+@article{dong2023fcl,
+  title   = {Federated Continual Learning via Knowledge Fusion: A Survey},
+  author  = {Yang, Xin and Yu, Hao and Gao, Xin and Wang, Hao and Zhang, Junbo and Li, Tianrui},
+  journal = {IEEE Transactions on Knowledge and Data Engineering},
+  volume  = {36},
+  number  = {8},
+  pages   = {3832--3850},
+  year    = {2024},
+  url     = {https://arxiv.org/abs/2312.16475}
+}
+
+% ---------------------------------------------------------------------
+% 3. LLM-AGENT & MEMORY CLASSICS
+%    (the lineage: ReAct / Reflexion — referenced throughout the primary refs)
+% ---------------------------------------------------------------------
+
+@inproceedings{yao2023react,
+  title     = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
+  author    = {Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and
+               Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023},
+  url       = {https://arxiv.org/abs/2210.03629}
+}
+
+@inproceedings{shinn2023reflexion,
+  title     = {Reflexion: Language Agents with Verbal Reinforcement Learning},
+  author    = {Shinn, Noah and Cassano, Federico and Gopinath, Ashwin and
+               Narasimhan, Karthik and Yao, Shunyu},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2023},
+  volume    = {36},
+  pages     = {8634--8652},
+  url       = {https://arxiv.org/abs/2303.11366}
+}
+
+% AutoGPT（2026-09-25 补）：Voyager 用作基线的三个单智能体 LLM 智能体之一
+% （ReAct / Reflexion / AutoGPT），本文基线段按该族定位时引用。
+@misc{autogpt2023,
+  title        = {{AutoGPT}},
+  author       = {{Significant Gravitas}},
+  year         = {2023},
+  howpublished = {https://github.com/Significant-Gravitas/AutoGPT},
+  note         = {Autonomous LLM agent loop; accessed 2026-09-25}
+}
+
+@inproceedings{lewis2020rag,
+  title     = {Retrieval-Augmented Generation for Knowledge-Intensive {NLP} Tasks},
+  author    = {Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and
+               Petroni, Fabio and Karpukhin, Vladimir and Goyal, Naman and
+               K{\"u}ttler, Heinrich and Lewis, Mike and Yih, Wen-tau and
+               Rockt{\"a}schel, Tim and Riedel, Sebastian and Kiela, Douwe},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2020},
+  url       = {https://arxiv.org/abs/2005.11401}
+}
+
+@article{edge2024graphrag,
+  title   = {From Local to Global: A Graph {RAG} Approach to Query-Focused Summarization},
+  author  = {Edge, Darren and Trinh, Ha and Cheng, Newman and Bradley, Joshua and
+             Chao, Alex and Mody, Apurva and Truitt, Steven and Larson, Jonathan},
+  year    = {2024},
+  journal = {arXiv preprint arXiv:2404.16130},
+  url     = {https://arxiv.org/abs/2404.16130}
+}
+
+@inproceedings{park2023generative,
+  title     = {Generative Agents: Interactive Simulacra of Human Behavior},
+  author    = {Park, Joon Sung and O'Brien, Joseph and Cai, Carrie Jun and
+               Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S.},
+  booktitle = {Proceedings of the 36th Annual ACM Symposium on User Interface Software and Technology (UIST)},
+  year      = {2023},
+  url       = {https://arxiv.org/abs/2304.03442}
+}
+
+% ---------------------------------------------------------------------
+% 4. COGNITIVE-SCIENCE / THEORY
+%    (complementary learning systems — the basis for the memory/experience split)
+% ---------------------------------------------------------------------
+
+@article{mcclelland1995cls,
+  title   = {Why There Are Complementary Learning Systems in the Hippocampus and Neocortex:
+             Insights from the Successes and Failures of Connectionist Models of Learning and Memory},
+  author  = {McClelland, James L. and McNaughton, Bruce L. and O'Reilly, Randall C.},
+  journal = {Neural Computation},
+  volume  = {7},
+  number  = {2},
+  pages   = {247--277},
+  year    = {1995}
+}
+
+@article{kumaran2016cls,
+  title   = {What Learning Systems do Intelligent Agents Need? Complementary
+             Learning Systems Theory Updated},
+  author  = {Kumaran, Dharshan and Hassabis, Demis and McClelland, James L.},
+  journal = {Trends in Cognitive Sciences},
+  volume  = {20},
+  number  = {7},
+  pages   = {512--534},
+  year    = {2016}
+}
+
+% =====================================================================
+% Retained placeholder entries from the ICLR template shell.
+% (goodfellow2016deep is referenced by the template's notation section;
+%  Hinton06 / Bengio+chapter2007 are template citation examples.)
+% =====================================================================
+
+@incollection{Bengio+chapter2007,
+  author = {Bengio, Yoshua and LeCun, Yann},
+  booktitle = {Large Scale Kernel Machines},
+  publisher = {MIT Press},
+  title = {Scaling Learning Algorithms Towards {AI}},
+  year = {2007}
+}
+
+@article{Hinton06,
+  author = {Hinton, Geoffrey E. and Osindero, Simon and Teh, Yee Whye},
+  journal = {Neural Computation},
+  pages = {1527--1554},
+  title = {A Fast Learning Algorithm for Deep Belief Nets},
+  volume = {18},
+  year = {2006}
+}
+
+@book{goodfellow2016deep,
+  title={Deep learning},
+  author={Goodfellow, Ian and Bengio, Yoshua and Courville, Aaron and Bengio, Yoshua},
+  volume={1},
+  year={2016},
+  publisher={MIT Press}
+}
+
+% KaLM-Embedding-V2（2026-09-25 补）：octopus 用的文本嵌入模型，
+% 服务侧 model_id 15049 = HF 的 KaLM-embedding-multilingual-mini-instruct-v2.5
+% （494M、输入 1024、多语、MRL 推荐维度 896）。技术报告即本文。
+@article{zhao2025kalm,
+  title   = {{KaLM-Embedding-V2}: Superior Training Techniques and Data Inspire a
+             Versatile Embedding Model},
+  author  = {Zhao, Xinping and Hu, Xinshuo and Shan, Zifei and Huang, Shouzheng and
+             Zhou, Yao and Zhang, Xin and Sun, Zetian and Liu, Zhenyu and
+             Li, Dongfang and Wei, Xinyuan and Pan, Youcheng and Xiang, Yang},
+  year    = {2025},
+  journal = {arXiv preprint arXiv:2506.20923},
+  url     = {https://arxiv.org/abs/2506.20923}
+}
+
+@inproceedings{zhang2025gmemory,
+  title     = {{G-Memory}: Tracing Hierarchical Memory for Multi-Agent Systems},
+  author    = {Zhang, Guibin and Fu, Muxin and Wan, Guancheng and Yu, Miao and
+               Wang, Kun and Yan, Shuicheng},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {38},
+  year      = {2025},
+  url       = {https://arxiv.org/abs/2506.07398}
+}
+
+@article{wu2026llmamem,
+  title   = {Scaling Teams or Scaling Time? Memory Enabled Lifelong Learning in
+             {LLM} Multi-Agent Systems},
+  author  = {Wu, Shanglin and Luo, Yuyang and Liang, Yueqing and Shi, Kaiwen and
+             Ye, Yanfang and Payani, Ali and Shu, Kai},
+  year    = {2026},
+  journal = {arXiv preprint arXiv:2604.03295},
+  url     = {https://arxiv.org/abs/2604.03295}
+}
+
+@article{zhang2023omni,
+  title   = {{OMNI}: Open-endedness via Models of human Notions of Interestingness},
+  author  = {Zhang, Jenny and Lehman, Joel and Stanley, Kenneth and Clune, Jeff},
+  year    = {2023},
+  journal = {arXiv preprint arXiv:2306.01711},
+  url     = {https://arxiv.org/abs/2306.01711}
+}
+
+@inproceedings{gerstgrasser2023seps,
+  title     = {Selectively Sharing Experiences Improves Multi-Agent Reinforcement Learning},
+  author    = {Gerstgrasser, Matthias and Danino, Tom and Keren, Sarah},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  year      = {2023},
+  url       = {https://arxiv.org/abs/2311.00865}
+}
+
+@inproceedings{nath2026policy,
+  title     = {Policy Search, Retrieval, and Composition via Task Similarity in
+               Collaborative Agentic Systems},
+  author    = {Nath, Saptarshi and Peridis, Christos and Benjamin, Eseoghene and
+               Liu, Xinran and Kolouri, Soheil and Kinnell, Peter and Li, Zexin and
+               Liu, Cong and Dora, Shirin and Soltoggio, Andrea},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2026},
+  url       = {https://arxiv.org/abs/2506.05577}
+}
+
+@inproceedings{yang2025damcs,
+  title     = {{LLM}-Powered Decentralized Generative Agents with Adaptive Hierarchical
+               Knowledge Graph for Cooperative Planning},
+  author    = {Yang, Hanqing and Chen, Jingdi and Siew, Marie and
+               Lorido-Botran, Tania and Joe-Wong, Carlee},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2025},
+  url       = {https://arxiv.org/abs/2502.05453}
+}

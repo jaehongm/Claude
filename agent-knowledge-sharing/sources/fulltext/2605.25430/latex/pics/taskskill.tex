@@ -1,0 +1,32 @@
+\begin{figure*}[t]
+\centering
+\begin{skillbox}{Task-Level Skill Example}
+
+\promptfield{Title}
+Diagnose Maven build failures via environment, config, and dependency resolution.
+
+\promptfield{Granularity}
+\texttt{general}
+
+\promptfield{When to Apply}
+When a Java/Maven project fails to build and the cause may involve toolchain or wrapper configuration, repository settings, missing or stale dependencies, or build-phase ordering rather than source code errors.
+
+\promptfield{Instructions}
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=1pt]
+    \item Start by identifying the project type and build instructions from repository metadata such as the main build file and README before making changes.
+    \item Run the build with the project's Maven wrapper first, then capture both early and later output to distinguish dependency download progress from the actual failure.
+    \item Use the first concrete failure message to distinguish network or repository issues, missing artifacts, and compilation errors before changing code.
+    \item If the build fails in the enforcer or toolchain phase, use verbose output to identify the required Java and Maven versions before changing anything.
+    \item Check the active Java and Maven toolchain versions in the shell and align them with the project's documented requirements when needed.
+    \item When a dependency cannot be resolved, check whether the missing artifact is generated later in the build, and verify whether the build phase order or plugin lifecycle is appropriate.
+    \item Inspect local Maven settings and repository configuration before changing code; misconfigured mirrors or missing settings files can mask the real build problem.
+    \item After adjusting toolchain, wrapper settings, repository configuration, or dependency versions, rerun the build and re-check the logs to confirm whether the failure mode has changed.
+\end{itemize}
+
+\promptfield{Provenance}
+This skill is an example from the maintained skill bank and was produced by a \texttt{merge} operation.
+
+\end{skillbox}
+\caption{Example task-level skill from the maintained skill bank.}
+\label{fig:task-level-skill-example}
+\end{figure*}

@@ -1,0 +1,329 @@
+\section{Skill-Gain Utility Study}
+\label{app:skill-gain}
+
+Section~\ref{sec:rq1} reports the aggregate findings of the motivating utility study. Here we provide the experimental protocol, per-repository results, baseline-utility grouping procedure, and execution costs.
+
+\paragraph{Experimental protocol.} Each of the ten sampled repositories is represented once. GPT-5.4 performs three runs in each cell of a $2\times2$ ablation over access to the fixed $V_1$ skill set and the $V_1$ repository checkout:
+
+\begin{itemize}
+
+\item \textbf{baseline}: neither source nor skill is available;
+
+\item \textbf{skill-only}: the skill set is available and the source is unavailable;
+
+\item \textbf{source-only}: the source is available and the skill set is unavailable;
+
+\item \textbf{source+skill}: both the source and the skill set are available.
+
+\end{itemize}
+
+The four conditions use the same repository-specific task, evaluation rubric, agent scaffold, and execution budget, differing only in source and skill access. Skill~$\Delta$ is \texttt{skill-only} minus \texttt{baseline}, source~$\Delta$ is \texttt{source-only} minus \texttt{baseline}, and skill~$\Delta_{\mathrm{src}}$ is \texttt{source+skill} minus \texttt{source-only}. These contrasts measure, respectively, the utility of skills without source access, the utility of source access without skills, and the incremental utility of skills when source is already available. Table~\ref{tab:skill-gain} reports grouped means over the same per-repository scores shown in Table~\ref{tab:rq1-per-repo}.
+
+\begin{table}[htbp]
+\centering
+\caption{Per-repository artifact utility scores for the ten-repository motivating study. Scores are 0--10 means over three runs. Skill~$\Delta$ is \texttt{skill-only} minus \texttt{baseline}, source~$\Delta$ is \texttt{source-only} minus \texttt{baseline}, and skill~$\Delta_{\mathrm{src}}$ is \texttt{source+skill} minus \texttt{source-only}. Rows are ordered by baseline utility, with the median split separating the low- and high-baseline groups.}
+\label{tab:rq1-per-repo}
+
+\scriptsize
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Repository & baseline & skill-only & source-only & source+skill &
+skill~$\Delta$ & source~$\Delta$ & skill~$\Delta_{\mathrm{src}}$ \\
+\midrule
+\texttt{agentmemory} & 3.43 & 8.57 & 8.83 & 9.07 & +5.13 & +5.40 & +0.23 \\
+\texttt{oh-my-pi} & 4.33 & 8.73 & 7.90 & 9.10 & +4.40 & +3.57 & +1.20 \\
+\texttt{harbor} & 4.70 & 8.20 & 8.50 & 8.63 & +3.50 & +3.80 & +0.13 \\
+\texttt{deer-flow} & 4.73 & 8.47 & 9.07 & 9.17 & +3.73 & +4.33 & +0.10 \\
+\texttt{hermes-agent} & 5.20 & 8.33 & 8.00 & 8.33 & +3.13 & +2.80 & +0.33 \\
+\midrule
+\texttt{browser-use} & 6.37 & 8.70 & 8.73 & 9.00 & +2.33 & +2.37 & +0.27 \\
+\texttt{lightrag} & 6.83 & 8.67 & 9.13 & 9.17 & +1.83 & +2.30 & +0.03 \\
+\texttt{mem0} & 7.17 & 8.60 & 8.67 & 9.00 & +1.43 & +1.50 & +0.33 \\
+\texttt{langgraph} & 7.83 & 9.17 & 8.70 & 9.20 & +1.33 & +0.87 & +0.50 \\
+\texttt{pydantic} & 8.20 & 9.33 & 8.87 & 9.40 & +1.13 & +0.67 & +0.53 \\
+\midrule
+\textbf{Mean} & 5.88 & 8.68 & 8.64 & 9.01 & +2.80 & +2.76 & +0.37 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Baseline-utility grouping.} We use baseline utility as a coarse operational proxy for repository-specific prior knowledge and split the repositories at the median. The five low-baseline repositories are \texttt{agentmemory}, \texttt{oh-my-pi}, \texttt{harbor}, \texttt{deer-flow}, and \texttt{hermes-agent}. The remaining five form the high-baseline group. Group means appear in Table~\ref{tab:skill-gain}, and the per-repository values from which they are computed appear in Table~\ref{tab:rq1-per-repo}. Because baseline utility may also reflect task difficulty, and because lower-baseline tasks have more headroom on the bounded 0--10 scale, we interpret this grouping descriptively.
+
+\paragraph{Execution cost.} Table~\ref{tab:rq1-cost} reports utility and execution cost for all four conditions. Each row aggregates 30 runs: three runs on each of ten repositories.
+
+\begin{table}[htbp]
+\centering
+\caption{Artifact utility and execution cost across the four access conditions. Values are means over ten repositories and three runs per repository and condition.}
+\label{tab:rq1-cost}
+
+\footnotesize
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{lrrr}
+\toprule
+Condition & Utility & Mean tokens & Mean iterations \\
+\midrule
+Baseline & 5.88 & 21{,}057 & 4.4 \\
+Skill-only & 8.68 & 51{,}821 & 3.9 \\
+Source-only & 8.64 & 272{,}620 & 10.8 \\
+Source+skill & 9.01 & 237{,}020 & 9.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rq1-cost} quantifies the cost reduction noted in Section~\ref{sec:rq1}. Adding skills on top of source access reduces mean tokens from 272{,}620 to 237{,}020 and mean iterations from 10.8 to 9.3, so the +0.37-point utility gain of \texttt{source+skill} over \texttt{source-only} comes at slightly lower cost.
+
+\section{Maintenance Dataset Construction}
+
+Repo2Skill-Evo is constructed before any maintenance model is evaluated. The construction proceeds in four steps:
+\begin{enumerate}
+
+\item \textbf{Select release transitions.} We identify official releases with publicly available source diffs (Appendix~\ref{app:dataset-construction}).
+
+\item \textbf{Materialize release instances.} Each transition records its repository, $V_1$ and $V_2$ version tags, commit hashes, and official $V_1\!\rightarrow\!V_2$ release patch.
+
+\item \textbf{Construct the fixed $V_1$ skill set.} Repo2Skill produces candidate skill sets from the pre-release repository, after which an expert selects, revises, and verifies the final $\mathcal{S}_{V_1}$ used by all maintenance agents (Appendix~\ref{app:v1-skills}).
+
+\item \textbf{Construct the gold obsolete set.} We identify the $V_1$ skill lines that the release patch directly shows to be invalid under $V_2$, producing the patch-grounded gold set $G_{\Delta}$ (Appendix~\ref{app:gold-labels}). Transitions with $G_{\Delta}=\varnothing$ are excluded, yielding the final staleness-positive corpus.
+
+\end{enumerate}
+
+Gold annotations are stored separately from the maintenance instances and are used only for evaluation. Maintenance agents receive neither $G_{\Delta}$ nor its annotation-side representation.
+
+\subsection{Transition Selection and Construction}
+\label{app:dataset-construction}
+
+\paragraph{Source and scope.} Beyond the corpus-level counts given in Section~\ref{sec:setup}, each transition records the repository, the $V_1$ and $V_2$ version tags, the base and target commit hashes, and the corresponding public source diff, making every instance traceable to an upstream release. Selection favors actively maintained projects; among their releases we prefer diffs that touch interfaces, defaults, file layouts, commands, configurations, or documented repository behavior, since these are the change classes that can invalidate procedural guidance. The complete repository and release list is included in the released materials.
+
+\paragraph{Recency and contamination.} The selected transitions span a broad range of version histories, including releases that postdate the knowledge cutoffs of some evaluated models. We do not assume that the repositories themselves were absent from model pretraining. However, the maintenance task turns on aligning a fixed $V_1$ skill set with the changes in one specific $V_1\!\rightarrow\!V_2$ release patch, so performance depends on the evidence that the patch itself supplies. We release version tags and commit hashes to support independent dating and auditing.
+
+\subsection{Fixed $V_1$ Skill Set}
+\label{app:v1-skills}
+
+Section~\ref{sec:repo2skill} states the candidate-generation and expert-selection procedure. Here we record the two properties that matter for the validity of the benchmark. First, \emph{isolation}: both candidates are generated from the pre-release repository alone, and the expert revision draws on the same $V_1$ evidence, so the release patch and the gold obsolete labels remain outside the construction of $\mathcal{S}_{V_1}$ from end to end. Second, \emph{review scope}: the expert reviews the package as a whole, including \texttt{SKILL.md}, scripts, and references. Cited paths and symbols are checked against the repository, procedural guidance is reviewed for factual consistency, and the package must satisfy the structural and grounding requirements before it is frozen.
+
+\subsection{Gold Obsolete Set Construction}
+\label{app:gold-labels}
+
+\paragraph{Candidate discovery and manual verification.} In the automated stage, a script extracts repository-specific interfaces referenced by the $V_1$ skill set, including symbols, paths, commands, and configuration keys, and matches them against changed lines in the release patch. This stage surfaces potentially affected skill content and is used only to assist candidate discovery. For every transition, the $V_1$ skill set is then inspected together with the corresponding release patch. Candidate lines whose documented guidance remains valid under $V_2$ are removed, while stale content missed by the automatic pass is added, including semantically expressed claims and lines whose validity depends on an affected interface or behavior. Every final line in $G_{\Delta}$ is manually verified against direct patch evidence before being used as a gold removal target.
+
+\paragraph{Representative obsolete-content categories.} Table~\ref{tab:obsolete-categories} summarizes common sources of skill invalidation. These categories sample the range of changes observed across transitions, and membership in $G_{\Delta}$ follows from direct patch evidence for each individual line.
+
+\begin{table}[htbp]
+\centering
+\caption{Representative sources of $V_1$ skill obsolescence captured by $G_{\Delta}$.}
+\label{tab:obsolete-categories}
+
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{ll}
+\toprule
+Repository change & Example effect on $V_1$ guidance \\
+\midrule
+API or interface change & Referenced functions, classes, modules, or interfaces are removed or renamed \\
+Signature or default change & Arguments, defaults, return contracts, or invocation patterns become invalid \\
+File or entry-point change & Referenced paths, scripts, modules, or entry points move or disappear \\
+Command or configuration change & Flags, commands, configuration keys, or schemas change \\
+Behavioral contract change & Previously documented behavior is contradicted by the updated implementation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The resulting stale knowledge is not limited to the line that explicitly names the changed repository element. When a patch-supported change also invalidates dependent instructions, examples, table entries, or script statements, those lines are included in $G_{\Delta}$ as well.
+
+\paragraph{Example.} Consider the transition \texttt{flask-2.2.5-2.3.0}. A $V_1$ skill, \texttt{app-env-config}, describes environment mode using \texttt{FLASK\_ENV}, the \texttt{ENV} configuration key, and the \texttt{app.env} property. The release removes this environment-mode surface, making the corresponding $V_1$ guidance obsolete. $G_{\Delta}$ therefore includes the affected reference-table rows, prose instructions that use \texttt{app.config["ENV"]}, and script lines that set \texttt{os.environ["FLASK\_ENV"]} or access \texttt{app.env}. This example illustrates how a single release change can invalidate repository-specific guidance expressed across multiple files and content forms within a skill package.
+
+\section{Evaluation Protocol and Diagnostics}
+
+\subsection{Behavioral Diagnostics}
+\label{app:behavior-metrics}
+
+Table~\ref{tab:behavior-defs} defines the post hoc diagnostics used in Section~\ref{sec:failure-diagnosis}. Affected-file coverage is derived from agent traces and maintained outputs, while the remaining diff-based diagnostics are computed from the $\mathcal{S}_{V_1}\!\rightarrow\!\mathcal{S}_{V_2}$ diff. A gold-affected skill file is a file in $\mathcal{S}_{V_1}$ containing at least one line in $G_{\Delta}$, and a file counts as localized when the agent directly reads it, explicitly names or targets it in the interaction trace, or modifies it in the maintained output. Localization therefore requires evidence that the agent attended to the file, which places paths appearing only in tool-returned search results outside the criterion. Affected-file coverage is the fraction of gold-affected skill files meeting this criterion.
+\begin{table}[htbp]
+\centering
+\caption{Definitions of the post hoc diagnostics reported in Table~\ref{tab:behavior}.}
+\label{tab:behavior-defs}
+
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}p{0.25\linewidth}p{0.70\linewidth}@{}}
+\toprule
+Metric & Definition \\
+\midrule
+\texttt{mean file cov.} & Run-level affected-file coverage, reported as the mean across runs. \\
+\texttt{full file cov.} & Run-level indicator that every gold-affected skill file is localized, reported as the percentage of runs satisfying the indicator. \\
+\texttt{removal load} & Run-level ratio $|R|/|G_{\Delta}|$, reported as the mean across runs. \\
+\texttt{off-target} & Run-level fraction $|R\setminus G_{\Delta}|/|R|$, defined when $R\neq\varnothing$ and reported as the mean over defined runs. \\
+\texttt{no-removal} & Run-level indicator that $R=\varnothing$, reported as the percentage of runs satisfying the indicator. \\
+\texttt{budget exh.} & Run-level indicator that \texttt{run\_outcome=max\_iterations}, corresponding to 50 agent turns without a standalone \texttt{finish}, reported as the percentage of runs satisfying the indicator. \\
+\texttt{turns} & Number of agent turns in a run, reported as the mean across runs. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Budget exhaustion covers runs that reach the 50-turn limit while still acting on the workspace, so a run whose final turn is a standalone \texttt{finish} counts as a completed run even on turn 50. Partial outputs from budget-exhausted runs enter the evaluation on the same terms as complete ones.
+
+\paragraph{Coverage-association robustness.} The pooled correlations reported in Section~\ref{sec:failure-diagnosis} use all 1{,}890 runs. As a robustness check, we first average the three runs for each model--transition pair, yielding 630 observations. We then residualize affected-file coverage, $F_1$, and recall with respect to additive model and transition fixed effects and compute correlations between the resulting residuals.
+
+Coverage remains positively associated with $F_1$ ($r=0.477$) and recall ($r=0.455$). The associations are attenuated relative to the pooled run-level correlations in Section~\ref{sec:failure-diagnosis}, indicating that the relationship holds within models as well as across them.
+
+\paragraph{Removal-load stratification.} Runs with removal load in $[0.75,1.25)$ average 77.3\% $F_1$, compared with 25.0\% for runs below 0.5. Runs with removal load at or above 1.25 achieve 80.8\% recall but 44.7\% precision. These patterns further distinguish insufficient editing from broad editing that improves stale-content coverage at the expense of edit selectivity.
+
+\subsection{Oracle Skill-File Localization Ablation}
+\label{app:oracle-localization}
+
+The oracle ablation in Section~\ref{sec:failure-diagnosis} tests the contribution of skill-file localization more directly. We first restrict the 105 transitions to those with at least 20 gold obsolete lines. Among the eligible transitions, we rank them by the mean baseline avg@3 $F_1$ across the six maintenance models and select in ascending order, allowing at most one transition per repository, until 20 transitions are retained. This produces the hardest-20 subset without allowing multiple releases from the same repository to dominate it.
+
+For each selected transition and model, we keep the original maintenance scaffold, tools, 50-turn budget, release patch, and fixed $V_1$ skill set unchanged, so the oracle hint described in Section~\ref{sec:failure-diagnosis} is the only intervention. Agents must still inspect the identified files, trace the relevant release changes, and determine the required updates. Each of the six models is run three times per transition, yielding 360 oracle runs.
+
+We compare the oracle runs with the original baseline runs restricted to the same 20 transitions using the identical patch-grounded removal metric. Per-model confidence intervals are bootstrapped over the 20 transition-level $\Delta F_1$ values. For the overall interval, we first average $\Delta F_1$ across the six models within each transition and bootstrap the resulting 20 transition-level means. Baseline and oracle precision are each aggregated over transitions for which precision is defined in the corresponding condition. The reported $\Delta P$ instead averages per-transition oracle-minus-baseline differences where both values are defined, and therefore need not equal the difference between the two displayed aggregate precision values.
+
+\subsection{Maintenance and Judge Instructions}
+\label{app:prompts}
+
+We release the full instructions with the accompanying materials. Baseline maintenance agents receive the fixed $V_1$ skill set and official release patch alone, with gold-affected paths supplied only in the oracle localization ablation of Appendix~\ref{app:oracle-localization}.
+
+\paragraph{Maintenance instruction.} The maintenance agent is instructed to read the existing skill set and official release patch, make minimal patch-grounded updates, cover affected prose, scripts, and references, and describe the post-release state directly rather than narrating the migration. It should preserve unaffected package structure unless the release requires a change, and it should finish within the fixed 50-turn budget. The total and remaining turn budget are reported throughout execution.
+
+\paragraph{NL Judge instruction.} The NL Judge works from the official release patch, the fixed $V_1$ skill set, the produced $V_2$ skill set, and limited run metadata alone, so its assessment stays independent of $G_{\Delta}$ and the patch-grounded removal scores. The full rubric is included in the released materials.
+
+\section{Additional Results and Corpus Statistics}
+
+\subsection{Full NL Judge Results}
+\label{app:nljudge-full}
+
+Table~\ref{tab:nljudge-full} reports the five dimension-level scores underlying the NL Judge results in Table~\ref{tab:nljudge}. Form-gated outputs contribute zero to each dimension and to the Sum score. Values are averaged over all 315 runs for each maintenance model.
+\begin{table}[htbp]
+\centering
+\caption{ Full NL Judge results. Sum is the 0--10 total over five 0--2 dimensions: \textsc{API} correctness, \textsc{Files} consistency, \textsc{Info} retention, \textsc{Prompt} adherence, and \textsc{NL} current-state prose correctness. Invalid reports the number of form-gated runs.}
+\label{tab:nljudge-full}
+
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& \multicolumn{5}{c}{Dimension scores (0--2)}
+& \multicolumn{1}{c}{Total}
+& \multicolumn{1}{c}{Count} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-7}\cmidrule(l){8-8}
+Model & API & Files & Info & Prompt & NL & Sum & Invalid \\
+\midrule
+\multicolumn{8}{@{}l}{\textit{GPT-5.4 judge}} \\
+Claude-opus-4.6  & 1.38 & 1.00 & 1.75 & 1.65 & 1.76 & \textbf{7.54} & 9  \\
+GLM-5.1          & 1.20 & 1.03 & 1.76 & 1.37 & 1.74 & 7.09 & 7  \\
+GPT-5.4          & 1.25 & 1.04 & 1.52 & 1.66 & 1.70 & 7.18 & 26 \\
+Kimi-K2.5        & 1.06 & 0.92 & 1.74 & 1.20 & 1.57 & 6.49 & 14 \\
+Doubao-Seed2-pro & 1.05 & 0.96 & 1.81 & 1.23 & 1.49 & 6.54 & 15 \\
+MiniMax-M2.5     & 0.93 & 1.02 & 1.86 & 0.92 & 1.28 & 6.01 & 8  \\
+\addlinespace[3pt]
+\multicolumn{8}{@{}l}{\textit{Claude-opus-4.6 judge}} \\
+Claude-opus-4.6  & 1.38 & 1.24 & 1.60 & 1.84 & 1.81 & \textbf{7.86} & 9  \\
+GLM-5.1          & 1.20 & 1.09 & 1.61 & 1.36 & 1.72 & 6.98 & 7  \\
+GPT-5.4          & 1.24 & 1.26 & 1.32 & 1.76 & 1.73 & 7.31 & 26 \\
+Kimi-K2.5        & 0.99 & 0.89 & 1.53 & 1.24 & 1.59 & 6.24 & 14 \\
+Doubao-Seed2-pro & 0.94 & 0.90 & 1.54 & 1.33 & 1.52 & 6.22 & 15 \\
+MiniMax-M2.5     & 0.86 & 0.79 & 1.53 & 0.86 & 1.23 & 5.27 & 8  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Statistical Robustness of the Main Results}
+\label{app:robustness}
+
+The headline metric gives equal weight to the 105 release transitions, but 28 of the 57 repositories contribute more than one transition. We therefore examine robustness to repository-level clustering, alternative repository-level aggregation, and run-to-run variability.
+
+\paragraph{Repository-clustered confidence intervals.} We resample the 57 repositories with replacement, retaining all transitions from each sampled repository, and recompute avg@3 macro $F_1$ over 10{,}000 bootstrap samples. Table~\ref{tab:robustness} reports the resulting percentile 95\% confidence intervals.
+
+\paragraph{Repository-level macro average.} As an alternative aggregation, we first average transition-level avg@3 $F_1$ within each repository and then average across the 57 repositories. This removes the additional weight given to repositories that contribute multiple transitions. The resulting repository-level macro scores preserve the model ordering and differ from the transition-level scores by only $+0.9$ to $+3.4$ points.
+
+\begin{table}[htbp]
+\centering
+\caption{Robustness of the headline avg@3 macro $F_1$ (\%). ``Transition-macro'' is the main-text aggregation with equal weight per transition; the 95\% CI is obtained by repository-clustered bootstrap. ``Repository-macro'' averages transition-level scores within each repository before averaging across repositories.}
+\label{tab:robustness}
+
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrr}
+\toprule
+Model & Transition-macro & 95\% CI (cluster) & Repository-macro \\
+\midrule
+Claude-opus-4.6  & 69.7 & [65.7, 73.8] & 72.7 \\
+GLM-5.1          & 64.3 & [60.5, 68.2] & 67.2 \\
+GPT-5.4          & 58.8 & [55.1, 62.8] & 62.3 \\
+Kimi-K2.5        & 47.0 & [42.8, 51.3] & 49.0 \\
+Doubao-Seed2-pro & 39.8 & [35.3, 44.8] & 40.7 \\
+MiniMax-M2.5     & 29.9 & [26.0, 34.0] & 31.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Paired repository-clustered bootstrap.} We further assess the three adjacent differences among the top four models using the same repository-level resampling while pairing scores within each transition. All three 95\% confidence intervals exclude zero: Claude-opus-4.6 exceeds GLM-5.1 by $5.4$ points ($[+2.8,+8.0]$), GLM-5.1 exceeds GPT-5.4 by $5.4$ points ($[+2.0,+8.7]$), and GPT-5.4 exceeds Kimi-K2.5 by $11.9$ points ($[+8.1,+15.8]$).
+
+\paragraph{Run-to-run variance.} For each model and transition, we compute the standard deviation of $F_1$ across the three runs and then average over transitions. The resulting values are 6.1 for Claude-opus-4.6, 9.0 for GLM-5.1, 11.6 for GPT-5.4, 12.0 for Kimi-K2.5, 11.9 for Doubao-Seed2-pro, and 14.7 for MiniMax-M2.5. Run-to-run variability is generally larger for the lower-scoring models, providing a complementary view of maintenance reliability alongside avg@3 and best@3.
+
+\subsection{Obsolete-Set Size Distribution}
+\label{app:gold-size}
+
+Table~\ref{tab:gold-size} summarizes the size of the patch-verified obsolete set $G_{\Delta}$ across the 105 release transitions. The corpus contains 12{,}217 obsolete $V_1$ skill lines in total, ranging from 5 to 375 per transition, with a mean of 116.4 and quartiles of 46, 92, and 156. Only 7 transitions contain fewer than 20 obsolete lines, whereas 48 contain at least 100. Thus, most selected transitions require updating a nontrivial amount of skill content.
+
+\begin{table}[htbp]
+\centering
+\caption{Distribution of the patch-verified obsolete-set size $|G_{\Delta}|$ over the 105 release transitions.}
+\label{tab:gold-size}
+
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrr}
+\toprule
+$|G_{\Delta}|$ (obsolete $V_1$ skill lines) & Transitions & Share \\
+\midrule
+5--19          &  7 &  6.7\% \\
+20--49         & 22 & 21.0\% \\
+50--99         & 28 & 26.7\% \\
+100--199       & 29 & 27.6\% \\
+$\geq 200$     & 19 & 18.1\% \\
+\midrule
+All             & 105 & 100\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Corpus Composition and Difficulty}
+\label{app:corpus}
+
+Section~\ref{sec:setup} summarizes the corpus along repository-domain and observed difficulty axes. Here we describe the corresponding grouping criteria and provide representative transitions. The released materials include the full per-transition assignments and underlying model scores.
+
+\paragraph{Difficulty stratification.} For each transition, we compute avg@3 $F_1$ for each of the six maintenance models and average the six values to obtain an observed tractability score. We classify transitions as \textsc{Hard} ($<0.40$), \textsc{Medium} ($[0.40,0.65)$), and \textsc{Easy} ($\geq0.65$), yielding 25, 60, and 20 transitions, respectively. The thresholds fall in relatively sparse regions of the observed score distribution and are used only for descriptive analysis. Mean tractability scores are 29.9\% for \textsc{Hard}, 53.0\% for \textsc{Medium}, and 74.5\% for \textsc{Easy}. Neither release-patch size nor $|G_{\Delta}|$ enters the definition.
+
+Table~\ref{tab:task-difficulty} lists representative transitions from the two ends of this observed difficulty spectrum.
+
+\begin{table}[H]
+\centering
+\caption{Representative hardest and easiest transitions ranked by mean avg@3 $F_1$ across the six maintenance models. Gold lines reports $|G_{\Delta}|$.}
+\label{tab:task-difficulty}
+
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr}
+\toprule
+Group & Transition & Gold lines & Mean $F_1$ \\
+\midrule
+Hard & \texttt{DeepSpeed-0.17.6-0.18.0} & 9   & 5.9  \\
+Hard & \texttt{peft-v0.15.0-v0.16.0} & 29   & 11.5 \\
+Hard & \texttt{agentmemory-0.9.13-0.9.16} & 5 & 12.1 \\
+Hard & \texttt{pydantic-v2.7.1-v2.9.1} & 29 & 18.7 \\
+Hard & \texttt{datasets-3.0.0-4.0.0} & 144   & 21.6 \\
+\midrule
+Easy & \texttt{openhuman-v0.53.35-v0.53.40} & 35 & 88.9 \\
+Easy & \texttt{langchain-langchain-core==1.0.7-langchain-core==1.1.0}
+     & 97 & 85.3 \\
+Easy & \texttt{milvus-v2.5.10-v2.5.15} & 72 & 83.1 \\
+Easy & \texttt{oh-my-pi-15.1.3-15.2.4} & 60 & 79.9 \\
+Easy & \texttt{warp-v1.8.0-v1.8.1} & 199 & 76.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Domain composition.} Each of the 57 repositories is assigned to one of five domains, and every transition inherits the domain of its repository. The corpus contains 19 agent and RAG framework repositories with 33 transitions, 15 training and inference infrastructure repositories with 32 transitions, 9 data and classic ML repositories with 17 transitions, 9 compiler, kernel, and systems repositories with 16 transitions, and 5 general-purpose library and application repositories with 7 transitions.
+
+\paragraph{Domain-level outcomes.} Mean $F_1$ varies across these domains: 53.8\% for agent and RAG frameworks, 46.4\% for training and inference infrastructure, 57.8\% for data and classic ML, 51.6\% for compiler, kernel, and systems software, and 49.5\% for general-purpose libraries and applications. Training and inference infrastructure is disproportionately represented in the \textsc{Hard} stratum, contributing 9 of the 25 \textsc{Hard} transitions but only 2 of the 20 \textsc{Easy} transitions. These domain assignments are used only for descriptive corpus analysis and do not enter the construction of $G_{\Delta}$, the maintenance runs, or any headline metric.

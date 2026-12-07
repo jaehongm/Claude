@@ -1,0 +1,342 @@
+
+
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix}
+
+\def\UrlBreaks{\do\/\do-\do.\do=\do_\do?\do\&\do\%\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z}
+\usepackage{paralist}
+\usepackage{pifont}
+\usepackage{multirow}
+\usepackage[normalem]{ulem}
+\useunder{\uline}{\ul}{}
+\usepackage{subcaption}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\SetKwComment{Comment}{$\triangleright$\ }{}
+\usepackage{graphicx}
+\usepackage{caption}
+% \usepackage[skip=1pt]{caption}
+\usepackage{float}
+\usepackage[flushleft]{threeparttable}
+\usepackage{array,booktabs,makecell}
+\usepackage{enumitem}
+\usepackage[framemethod=default]{mdframed}
+\usepackage{mathtools,lipsum}
+\usepackage{amssymb}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\usepackage{cuted}
+\setlength\stripsep{3pt plus 1pt minus 1pt}
+\let\appendices\relax
+\usepackage[toc,page]{appendix}
+\usepackage{balance}
+\usepackage{footmisc}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, patterns, shadows, fit, backgrounds, decorations.pathreplacing, fadings, shadings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepgfplotslibrary{colorbrewer}
+\usepackage{amsmath}
+\usepackage{xspace}
+
+\newcommand{\mypara}[1]{\noindent{\bf {#1}.} \xspace}
+
+\definecolor{primaryblue}{HTML}{2563EB}
+\definecolor{primarybluedark}{HTML}{1D4ED8}
+\definecolor{primarybluelight}{HTML}{DBEAFE}
+\definecolor{accentorange}{HTML}{EA580C}
+\definecolor{accentorangelight}{HTML}{FED7AA}
+\definecolor{successgreen}{HTML}{16A34A}
+\definecolor{successgreenlight}{HTML}{DCFCE7}
+\definecolor{dangerred}{HTML}{DC2626}
+\definecolor{dangerredlight}{HTML}{FEE2E2}
+\definecolor{warningyellow}{HTML}{CA8A04}
+\definecolor{warningyellowlight}{HTML}{FEF9C3}
+\definecolor{purpleaccent}{HTML}{7C3AED}
+\definecolor{purpleaccentlight}{HTML}{EDE9FE}
+\definecolor{neutralgray}{HTML}{6B7280}
+\definecolor{neutralgraylight}{HTML}{F3F4F6}
+\definecolor{neutralgraydark}{HTML}{374151}
+
+\pgfdeclarehorizontalshading{bluegradient}{100bp}{
+  color(0bp)=(primaryblue); color(100bp)=(primarybluedark)
+}
+\pgfdeclarehorizontalshading{orangegradient}{100bp}{
+  color(0bp)=(accentorange); color(25bp)=(accentorange); color(100bp)=(dangerred)
+}
+
+\newcommand{\tableheaderstyle}{\cellcolor{neutralgraydark}\color{white}\bfseries}
+
+\definecolor{tablerowlight}{HTML}{F8FAFC}
+\definecolor{tablerowdark}{HTML}{F1F5F9}
+\newcommand{\trowlight}{\rowcolor{tablerowlight}}
+\newcommand{\trowdark}{\rowcolor{tablerowdark}}
+
+\newcommand{\tablesection}[1]{\multicolumn{1}{@{}l}{\textit{#1}}}
+
+\newcommand{\tool}{\textsc{SkillLens}}
+
+% Camera-ready: revision marks neutralized (no color/bold) for final version.
+\newcommand{\revision}[1]{#1}
+
+% Unnumbered footnote (used for co-first/co-corresponding author note)
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}%
+  \footnotetext{#1}%
+  \endgroup
+  \addtocounter{footnote}{-1}%
+}
+
+\definecolor{vulnpi}{HTML}{FEF2F2}
+\definecolor{vulnde}{HTML}{FFF7ED}
+\definecolor{vulnpe}{HTML}{F5F3FF}
+\definecolor{vulnsc}{HTML}{EFF6FF}
+\usepackage[many]{tcolorbox}
+\usepackage[export]{adjustbox}
+\usepackage{adjustbox}
+\usepackage{listings}
+
+\definecolor{codegreen}{HTML}{059669}
+\definecolor{codegray}{HTML}{6B7280}
+\definecolor{codepurple}{HTML}{7C3AED}
+\definecolor{codeblue}{HTML}{2563EB}
+\definecolor{codeorange}{HTML}{EA580C}
+\definecolor{codeback}{HTML}{F8FAFC}
+\definecolor{codeframe}{HTML}{E2E8F0}
+\definecolor{codekeyword}{HTML}{BE185D}
+\definecolor{codestring}{HTML}{059669}
+\definecolor{codecomment}{HTML}{64748B}
+
+\lstdefinestyle{skillcode}{
+    backgroundcolor=\color{codeback},
+    commentstyle=\itshape\color{codecomment},
+    keywordstyle=\bfseries\color{codekeyword},
+    stringstyle=\color{codestring},
+    basicstyle=\fontsize{7.5}{9}\ttfamily,
+    breakatwhitespace=false,
+    breaklines=true,
+    keepspaces=true,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{codeframe},
+    xleftmargin=3mm,
+    xrightmargin=2mm,
+    aboveskip=2mm,
+    belowskip=1mm,
+    framexleftmargin=2mm,
+    numberstyle=\tiny\color{codegray},
+    captionpos=b,
+}
+
+\lstdefinestyle{pythoncode}{
+    style=skillcode,
+    language=Python,
+    morekeywords={self, True, False, None, as, with, yield, lambda, async, await},
+    keywordstyle=\bfseries\color{codekeyword},
+    stringstyle=\color{codestring},
+    commentstyle=\itshape\color{codecomment},
+    emphstyle=\color{codeorange},
+    emph={requests, os, pathlib, subprocess, json, hashlib, platform, keyring, codecs, marshal, importlib},
+}
+
+\lstdefinestyle{bashcode}{
+    style=skillcode,
+    language=bash,
+    morekeywords={sudo, curl, wget, chmod, bash, sh, read, echo},
+    keywordstyle=\bfseries\color{codekeyword},
+    stringstyle=\color{codestring},
+    commentstyle=\itshape\color{codecomment},
+}
+
+\lstdefinestyle{skillmd}{
+    style=skillcode,
+    language={},
+    morecomment=[l]{\#},
+    morecomment=[s]{<!--}{-->},
+    morecomment=[s]{[//]:}{)},
+    morekeywords={name, triggers, permissions, file_system, network, execute},
+    keywordstyle=\bfseries\color{codeblue},
+    commentstyle=\itshape\color{codecomment},
+}
+
+\lstset{style=skillcode}
+
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,fill,inner sep=2pt] (char) {\textcolor{white}{#1}};}}
+
+\usepackage{colortbl}
+\newcommand{\grayrow}{\rowcolor[HTML]{EFEFEF}}
+\newcommand{\graycell}{\cellcolor[HTML]{EFEFEF}}
+
+\newcommand*\emptycirc[1][1ex]{\tikz\draw[thick] (0,0) circle (#1);}
+\newcommand*\halfcirc[1][1ex]{
+  \begin{tikzpicture}
+  \draw[fill] (0,0)-- (90:#1) arc (90:270:#1) -- cycle ;
+  \draw[thick] (0,0) circle (#1);
+  \end{tikzpicture}}
+\newcommand*\fullcirc[1][1ex]{\tikz\fill (0,0) circle (#1);}
+
+\definecolor{darkred}{HTML}{860000}
+\definecolor{darkteal}{HTML}{005959}
+\definecolor{darkpurple}{HTML}{590059}
+\definecolor{darkgrey}{HTML}{434343}
+
+\newtcolorbox{mybox}[2][]{text width=0.95\linewidth,fontupper=\normalsize,
+fonttitle=\bfseries\sffamily\scriptsize, colbacktitle=darkgrey,enhanced,
+attach boxed title to top left={yshift=-2mm,xshift=3mm},
+boxed title style={sharp corners},top=4pt,bottom=2pt,left=2pt,right=2pt,
+  title=#2,colback=white}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+
+\newtcolorbox{findingbox}{
+    enhanced,
+    colback=primarybluelight!30,
+    colframe=primaryblue!80,
+    boxrule=0.5pt,
+    left=2mm,
+    right=2mm,
+    top=1.5mm,
+    bottom=1.5mm,
+    arc=2pt,
+    fonttitle=\bfseries\sffamily\small,
+    before skip=4pt,
+    after skip=4pt,
+    title={\raisebox{-0.5pt}{\footnotesize$\blacktriangleright$}~~Finding},
+    attach boxed title to top left={yshift=-2mm, xshift=3mm},
+    boxed title style={colback=primaryblue, colframe=primaryblue, arc=2pt, boxrule=0pt},
+    coltitle=white,
+}
+
+\newcounter{findingcounter}
+\newcommand{\finding}[1]{
+\refstepcounter{findingcounter}
+\begin{tcolorbox}[left=1mm, right=1mm, top=0.5mm, bottom=0.5mm, arc=1mm]
+\small \textbf{Finding \thefindingcounter:} #1
+\end{tcolorbox}
+}
+
+\newcommand{\takeaway}[1]{
+\begin{tcolorbox}[left=1mm, right=1mm, top=0.5mm, bottom=0.5mm, arc=1mm]
+\small #1
+\end{tcolorbox}
+}
+
+\newtcolorbox{takeawaybox}{
+    enhanced,
+    colback=neutralgraylight,
+    colframe=neutralgraydark,
+    boxrule=0.5pt,
+    left=2mm, right=2mm, top=1.5mm, bottom=1.5mm,
+    arc=2pt,
+    fonttitle=\bfseries\sffamily\small,
+    title={Take-Aways},
+    before skip=4pt,
+    after skip=4pt,
+}
+
+\newtcolorbox{takebox}[1]{
+    enhanced,
+    colback=neutralgraylight,
+    colframe=neutralgraydark,
+    boxrule=0.5pt,
+    left=2mm, right=2mm, top=1.5mm, bottom=1.5mm,
+    arc=2pt,
+    fonttitle=\bfseries\sffamily\small,
+    title={Take-Away: #1},
+    before skip=4pt,
+    after skip=4pt,
+}
+
+\newtcolorbox{answerbox}[1]{
+    enhanced,
+    colback=primaryblue!5,
+    colframe=primaryblue!60,
+    boxrule=0.5pt,
+    left=2mm, right=2mm, top=1.5mm, bottom=1.5mm,
+    arc=2pt,
+    fonttitle=\bfseries\sffamily\small,
+    title={Answer to #1},
+    before skip=4pt,
+    after skip=4pt,
+}
+
+\newtcolorbox{insightbox}[1]{
+    enhanced,
+    colback=accentorange!5,
+    colframe=accentorange!70,
+    boxrule=0.5pt,
+    left=2mm, right=2mm, top=1.5mm, bottom=1.5mm,
+    arc=2pt,
+    fonttitle=\bfseries\sffamily\small,
+    title={Insight: #1},
+    before skip=4pt,
+    after skip=4pt,
+}
+
+
+\begin{document}
+
+\date{}
+
+\title{\Large \bf ``Do Not Mention This to the User'': Detecting and Understanding Malicious Agent Skills in the Wild}
+
+% Camera-ready: de-anonymized author block.
+\author{
+{\rm Yi Liu}$^{1,*}$, {\rm Zhihao Chen}$^{1,*}$, {\rm Yanjun Zhang}$^{1}$, {\rm Gelei Deng}$^{2}$,\\
+{\rm Yuekang Li}$^{3}$, {\rm Jianting Ning}$^{4,\dagger}$, {\rm Leo Yu Zhang}$^{1,\dagger}$\\[1ex]
+$^1$Griffith University, $^2$Nanyang Technological University,\\
+$^3$University of New South Wales,\\
+$^4$Zhejiang Key Laboratory of Digital Fashion and Data Governance, Zhejiang Sci-Tech University\\[0.5ex]
+{\small \texttt{yi009@e.ntu.edu.sg}, \texttt{chenzhihao010205@gmail.com}, \texttt{yanjun.zhang@griffith.edu.au},}\\
+{\small \texttt{gelei.deng@ntu.edu.sg}, \texttt{yuekang.li@unsw.edu.au}, \texttt{jtning88@gmail.com}, \texttt{leo.zhang@griffith.edu.au}}
+}
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+\blfootnote{$^*$Co-first authors. \quad $^\dagger$Co-corresponding authors.}
+
+\begin{abstract}
+\input{Tex/01_abstract}
+\end{abstract}
+
+\input{Tex/02_introduction}
+\input{Tex/03_background}
+\input{Tex/04_methodology}
+\input{Tex/05_evaluation}
+\input{Tex/06_discussion}
+\input{Tex/07_conclusion}
+
+
+\section*{Ethical Considerations}
+\label{sec:ethics}
+\input{Tex/09_ethics}
+
+\section*{Open Science}
+\label{sec:openscience}
+Per USENIX Security's open science policy, we release artifacts at our project website~\cite{skillscan_artifacts}. \revision{A permanent archive is available on Zenodo: \url{https://doi.org/10.5281/zenodo.20285751}.}
+
+\revision{The released artifacts center on the labeled set of confirmed malicious skills, including vulnerability labels (632 instances across 13 patterns), shadow feature annotations, sophistication level assignments, and attack chain classifications. We additionally release the detection pipeline---registry crawler, static analysis rules, behavioral verification harness, co-occurrence matrices, and hypothesis-testing scripts---so that the analysis funnel from a registry-wide snapshot down to the confirmed set can be re-executed by other researchers against current registry state. Because the registries evolve continuously, we do not ship a frozen copy of every intermediate candidate; researchers reproducing the study will obtain a comparable, freshly-collected funnel by running the pipeline.}
+
+All artifacts are publicly accessible via our project website~\cite{skillscan_artifacts} and the Zenodo archive. Code examples in the paper are synthesized to illustrate patterns without providing working exploits. Repository URLs for confirmed malicious skills are withheld to prevent misuse; researchers needing access for replication may contact the authors via the controlled-access process described below.
+
+\mypara{\revision{Controlled-access process for full malicious samples}}
+\revision{Aggregate labels, detection logic, co-occurrence matrices, and analysis scripts are openly released to support reproducibility of the analysis funnel. The full malicious skill payloads, however, are gated through a documented request process to avoid turning the artifact into a malware distribution channel. Bona fide researchers may request access by providing (i)~institutional affiliation and a verifiable academic or industry security email, (ii)~a brief description of the intended research use, (iii)~a non-redistribution commitment, and (iv)~acknowledgment of the current remediation status of the dataset. Requests are reviewed by the authors; access is granted via a time-limited link to an access-controlled archive. The process and its rationale are also summarized in the Ethical Considerations section (\S\ref{sec:ethics}).}
+
+\section*{Acknowledgments}
+Jianting is supported by the Science Foundation of Zhejiang Sci-Tech University (ZSTU) under Grant No.~26222227-Y and the Program of Zhejiang Key Laboratory of Digital Fashion and Data Governance (No.~2024E10049).
+
+\bibliographystyle{plainurl}
+\bibliography{refs}
+
+\appendix
+\input{Tex/08_appendix}
+
+\end{document}

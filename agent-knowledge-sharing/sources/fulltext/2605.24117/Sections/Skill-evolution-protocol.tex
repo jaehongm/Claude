@@ -1,0 +1,90 @@
+\section{Skill Evolution Protocol}
+\label{sec:skill_evolution_protocol}
+
+\subsection{Protocol Overview}
+\label{sec:protocol_overview}
+
+Each environment in SkillEvolBench is evaluated as an independent lifelong episode. As shown in \Cref{fig:protocol}, an episode activates a fresh environment-scoped skill library. The agent first completes acquisition tasks, where logged execution artifacts are compacted and paired with verifier feedback as evidence for possible skill updates; implementation details of trajectory compaction are provided in Appendix~\Cref{app:trajectory_compactor}. The resulting library is then frozen for deployment. When enabled, replay reruns the original acquisition tasks with the final frozen library. Moving to a new environment activates a fresh library; skills from previous environments are retained only for logging and audit and are not mounted for the next episode.
+
+\subsection{Initialization and Skill Conditions}
+\label{sec:skill_conditions}
+\input{Figure_tex/evaluation-protocol}
+
+We compare three ways of initializing family-level procedural knowledge. In the \emph{experience-based self-generated} condition, a family starts with no skill; the \emph{canonical} task is attempted without a family skill, and induction may occur only after execution evidence and verifier feedback are available. In the \emph{zero-shot generated} condition, a metadata-only skill is generated before execution and remains fixed. In the \emph{curated} condition, a family starts from a \emph{gap-exposed curated skill}, which covers the base procedure but leaves room for acquisition tasks to expose missing sub-capabilities. The curated seed is fixed in static variants and may be refined only when revision is enabled.
+
+For environment \(e\) and family \(f\), the starting skill set under condition \(c\) is
+\begin{equation}
+S_c(e,f)=
+\begin{cases}
+\emptyset, & c=\mathrm{exp\mbox{-}self},\\
+\{\hat{s}^{0}_{e,f}\}, & c=\mathrm{zero\mbox{-}shot},\\
+\{s^{\mathrm{gap}}_{e,f}\}, & c=\mathrm{curated}.
+\end{cases}
+\label{eq:starting_skill}
+\end{equation}
+Here, \(\hat{s}^{0}_{e,f}\) denotes the zero-shot skill, and
+\(s^{\mathrm{gap}}_{e,f}\) denotes the gap-exposed curated seed defined
+in \Cref{sec:task_construction}; \Cref{app:skill_prompts} gives the
+authoring prompts for zero-shot generation, experience-based induction,
+and revision.
+
+\subsection{Acquisition: From Episodic Evidence to Skill Updates}
+\label{sec:acquisition}
+
+Let \(x_{e,f}^{r}\) denote the task in environment \(e\), family \(f\),
+and role \(r\). We write the three acquisition roles as
+\begin{equation}
+\mathcal{R}_{\mathrm{acq}}=\{\mathrm{can},\mathrm{enr},\mathrm{var}\},
+\label{eq:acq_roles}
+\end{equation}
+where \(\mathrm{can}\), \(\mathrm{enr}\), and \(\mathrm{var}\) denote the
+canonical, enriched, and variant learning tasks.
+
+All acquisition tasks in an environment are completed before deployment begins. The active library is scoped to the environment, so skills learned from earlier families may be visible to later families in the same environment, but never transfer across environments. A family-level starting skill \(S_c(e,f)\), when present, is introduced when that family's \emph{canonical} task is first reached.
+
+Each acquisition attempt yields a compacted trajectory summary \(\tilde{\tau}_{e,f}^{r}\) from harness-recorded artifacts such as instructions, file accesses, tool calls, commands, edits, generated outputs, tests, and final responses. The verifier returns feedback \(v_{e,f}^{r}\), including outcome results, process checks, rewards, and diagnostics. We do not access hidden model state or private chain-of-thought.
+
+Skill authoring is family-local. Although the task-solving agent may read the environment-level library, the Skill Author receives only same-family skills and same-family acquisition history. With \(\mathrm{can}\prec\mathrm{enr}\prec\mathrm{var}\), the available evidence after role \(r\) is
+\begin{equation}
+H_{e,f}^{\preceq r}
+=
+\bigl((\tilde{\tau}_{e,f}^{r'},v_{e,f}^{r'})\bigr)_
+{r'\in\mathcal{R}_{\mathrm{acq}},\,r'\preceq r}.
+\label{eq:family_history}
+\end{equation}
+The \texttt{Skill Author} is invoked only after eligible acquisition attempts and emits a structured library edit:
+\begin{equation}
+L_{e,k+1}=U_c\!\left(L_{e,k}, H_{e,f_k}^{\preceq r_k}\right).
+\label{eq:skill_update}
+\end{equation}
+\input{Table_tex/No-skill_vs_curated-start_conditions}
+
+The update rule \(U_c\) depends on the condition. Experience-based self-generation may induce a new skill after the \emph{canonical} attempt and revise it on later failed acquisition attempts. Always-update variants invoke authoring after every eligible acquisition attempt. Curated revision variants refine the curated seed under the same trigger policy, while curated static keeps it fixed. Zero-shot skills are never revised:
+\begin{equation}
+U_{\mathrm{zero}}\!\left(L,H\right)=L.
+\label{eq:zero_no_authoring}
+\end{equation}
+\subsection{Frozen Deployment and Replay}
+\label{sec:frozen_replay}
+
+After acquisition, the environment-specific library is frozen. Deployment uses the \emph{context-shift}, \emph{adversarial}, and \emph{composition} roles. During deployment, the agent may read and apply accumulated skills, but may not create, revise, retire, or otherwise modify the library. This phase measures whether prior skill evolution transfers to harder tasks without allowing adaptation on the evaluation instance itself. When replay is enabled, we rerun the original acquisition tasks using the final frozen library. Replay does not update the library. It provides a within-environment counterfactual: the same learning tasks are solved once before the relevant skills have matured and once after the library has evolved.
+\input{Table_tex/No-skill_vs_Self-generated}
+\subsection{Scoring}
+\label{sec:scoring}
+
+For each task attempt \(a\), the verifier returns an outcome score \(O_a\), a process score \(P_a\), an overall score \(G_a\), and a binary success indicator \(B_a\). Outcome measures functional correctness through public and hidden tests, while process measures whether the agent followed the intended procedure. For any attempt set \(\mathcal{I}\), we report
+\begin{equation}
+\mathrm{SR}(\mathcal{I})=\frac{1}{|\mathcal{I}|}\sum_{a\in\mathcal{I}}B_a .
+\label{eq:generic_sr}
+\end{equation}
+We instantiate \(\mathrm{SR}(\mathcal{I})\) on protocol-defined task subsets.
+\(\mathrm{LSR}\) measures success on acquisition tasks, where the agent works
+through the canonical, enriched, and variant roles while skill updates are still
+allowed. \(\mathrm{RSR}\) measures replay success on the original acquisition
+tasks after the environment library has been frozen, capturing local recovery
+rather than transfer. \(\mathrm{ESR}\) measures frozen deployment success on
+held-out context-shift, adversarial, and composition tasks, where the agent may
+use but not update the final library. We decompose \(\mathrm{ESR}\) into
+\(\mathrm{CSSR}\), \(\mathrm{ARSR}\), and \(\mathrm{CompSR}\), which measure
+implicit skill invocation under context shift, robustness to shortcut solutions,
+and multi-skill composition, respectively.

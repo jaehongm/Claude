@@ -1,0 +1,66 @@
+\pdfminorversion=7
+
+
+\documentclass{article}
+
+\PassOptionsToPackage{x11names}{xcolor}
+\PassOptionsToPackage{numbers, compress, sort, square}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage{xcolor}
+
+\input{headers/math_commands.tex}
+\input{headers/header-lqa}
+\input{headers/header}
+\input{headers/header-lqa-tail}
+
+\pgfplotsset{compat=1.18}
+
+
+
+
+\title{Evaluating AGENTS.md:\\ Are Repository-Level Context Files Helpful for Coding Agents?}
+
+\author{%
+  Thibaud Gloaguen \\
+  Department of Computer Science\\
+  ETH Zurich\\
+  \texttt{thibaud.gloaguen@inf.ethz.ch}
+  \And
+  Niels M{\"u}ndler-Sasahara \\
+  Department of Computer Science\\
+  ETH Zurich\\
+  \texttt{niels.muendler@inf.ethz.ch}
+  \And
+  Mark Niklas Müller \\
+  LogicStar.ai
+  \And
+  Veselin Raychev \\
+  LogicStar.ai
+  \And
+  Martin Vechev \\
+  Department of Computer Science\\
+  ETH Zurich
+}
+
+\begin{document}
+
+\maketitle
+
+
+\input{sections/abstract.tex}
+
+\input{sections/introduction.tex}
+\input{sections/background.tex}
+\input{sections/prequel.tex}
+\input{sections/methods.tex}
+\input{sections/experiments.tex}
+\input{sections/related.tex}
+\input{sections/conclusion.tex}
+
+\newpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\input{sections/appendix}
+
+\end{document}

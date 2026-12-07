@@ -1,0 +1,424 @@
+\begin{abstract}
+Agent working memory is heterogeneous. Objects such as instructions, artifacts, tool outputs, and agent-generated state play different semantic roles and exhibit different size, retention, and representation profiles. Recent work has begun to explore memory-management mechanisms that account for such heterogeneity. This work focuses on semantic heterogeneity and studies how it should shape the management and evaluation of working memory in coding agents.
+Across 55 archived coding-agent trajectories, we find that semantically different working-memory objects exhibit distinct retention and compression behavior. This heterogeneity motivates semantically informed memory management.
+We study two semantically informed strategies: an object-aware compression policy and a retrieval-based policy. Their evaluation shows that calibration gains may not transfer to held-out tasks, and that equal token budgets do not imply equal delivered context or management cost. A real-system replay further exposes serving limits that nominal budgets alone do not capture.
+Together, these results show why semantic structure matters for agent working memory and why evaluating memory-management strategies requires more than a nominal token budget. We organize these lessons into four levels: stored state, delivered context, management work, and task or process outcome.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Agent working memory is heterogeneous. During a coding trajectory, instructions,
+source artifacts, tool outputs, and agent-generated state play different semantic
+roles and evolve differently over time. Their size, persistence, representation,
+and lifecycle characteristics need not follow the same pattern. Yet
+memory-management mechanisms commonly center on retention, compression,
+eviction, or retrieval rules that may treat this heterogeneous state uniformly.
+Whether and how semantic heterogeneity should shape the management of agent
+working memory---and how such management should be evaluated---remains unclear.
+
+We study these questions in coding agents. We first characterize working memory
+at the level of typed objects, asking how different kinds of state differ in
+size, retention, representation, and compression behavior. We then examine two
+semantically informed management strategies: a calibration-informed
+object-aware compression policy and a retrieval-based policy adapted from prior
+work. Our goal is not to identify a universally winning policy, but to understand
+what these strategies reveal about heterogeneous working memory and what
+evidence is required to evaluate them reliably. Specifically, we ask:
+\emph{(1) how does semantic heterogeneity manifest in coding-agent working
+memory, and (2) what must be measured before attributing a benefit to a
+memory-management strategy?}
+
+Our contributions are threefold. First, we characterize semantic heterogeneity
+in coding-agent working memory through typed-object accounting of size,
+retention, representation, and compression behavior across 55 archived
+trajectories. Second, we examine two semantically informed management
+strategies---an object-aware compression policy and a retrieval-based
+policy---as case studies of how heterogeneous working memory is managed in
+practice. Their results illustrate how apparent gains may not transfer to
+held-out tasks and how nominally equal budgets can still leave delivered context
+and management work unequal. Third, we synthesize these observations into a
+four-level evaluation framework that separates stored state, delivered context,
+management work, and task or process outcome.
+
+\paragraph{Relation to existing work.}
+Memory hierarchies and retrieval are established agent design ideas. MemGPT
+manages movement between memory tiers for document analysis and multi-session
+conversation \citep{packer2023memgpt}; Generative Agents combines memory
+retrieval with reflection and planning in a social simulation
+\citep{park2023generative}; and SWE-agent shows that the agent--computer
+interface affects software-engineering behavior and performance
+\citep{yang2024sweagent}. These works motivate mechanisms relevant to our
+setting, but are not the systems evaluated here.
+
+Prior work has also studied the evaluation and cost of agent memory.
+\citet{lindenbauer2025complexity} compare observation masking and LLM
+summarization on SWE-bench Verified; \citet{chintalapati2026condensation}
+compare memory condensers on scientific-discovery tasks, reporting quality and
+token costs; and \citet{omri2026agent} characterize construction, retrieval,
+and generation costs across agent-memory systems. We do not claim novelty in
+memory hierarchies, retrieval, summarization, or agent-memory profiling itself.
+Our focus is narrower: task-local working memory in coding agents and how its
+semantic heterogeneity should be measured, managed, and evaluated. We combine
+typed-object residency accounting with explicit controls for calibration,
+delivered context, management work, and outcome interpretation within a single
+coding-agent archive. The empirical scope and outcome validation remain
+deliberately limited.
+
+\section{Working-Memory Model and Study Design}
+\label{sec:setup}
+\paragraph{Objects and agent interface.}
+The host maintains an ordered message plan referencing the typed working-memory
+objects. Instructions hold protected system/task text; artifacts include
+source-code views; tool outputs hold execution feedback; agent state holds
+model-generated text, not verified reasoning. Records include object ID, size, creation step,
+representation, and optional path/version/dependencies. Compression policies
+use raw, compressed, summary, and pointer representations; a pointer retains an
+ID recoverable through \texttt{recall\_object}, so eviction need not be
+irreversible deletion.
+
+The policy studies use a 25-step ceiling and recorded model alias
+\texttt{claude-opus-4.8}, with the gateway prefix anonymized; the served
+revision is unpinned. Agents receive issue text, repository state, and
+read/edit/search/list/test/command/recall tools, not a gold patch. Historical
+requests, retries, and outside human supervision are incompletely
+reconstructable, so we claim neither a wholly unattended workflow nor identical
+historical serving conditions; auxiliary requests omit temperature, which does
+not establish deterministic decoding.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Study populations and comparison units. These samples must not be
+added together as independent replications. The retrieval study reuses
+development tasks rather than providing another held-out test.}
+\label{tab:study_design}
+\begin{tabularx}{\linewidth}{@{}l r Y@{}}
+\toprule
+Study & Tasks & Evidence and conditioning \\
+\midrule
+Object characterization & 55 & One archived full-context trajectory per task;
+eight repositories; descriptive object accounting. \\
+Policy calibration & 15 & SymPy; task-level averages over nominal-budget
+conditions at most 15\%. \\
+Policy held-out & 8 & Five other repositories; one run per task--arm in a
+separate 15\%-labelled sweep. \\
+Retrieval follow-up & 24 & SymPy development tasks; eight blocks completed
+all six arms once, yielding 48 paired-analysis cells. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Populations and outcomes.}
+Table~\ref{tab:study_design} summarizes the study populations and comparison
+units. Tasks derive from SWE-bench Lite \citep{jimenez2024swebench}, but the earlier
+policy population was selected for full-context solvability under a local,
+Docker-free evaluator checking \texttt{FAIL\_TO\_PASS} and only the first 20
+\texttt{PASS\_TO\_PASS} tests, so its verdicts are not official SWE-bench
+scores; the later 48 complete task--arm cells lack valid formal repair
+evaluation. Our primary endpoint is therefore explicitly a level-4 \emph{process
+metric}: each tool invocation whose tool name and sorted-key JSON arguments
+match a previous invocation contributes one repeated call. A test after an edit
+can legitimately repeat, so this metric measures process regularity rather than
+repair success or total unnecessary work; an agent finish signal does not fill
+that gap.
+
+\paragraph{Content accounting.}
+We deduplicate object IDs within each characterization run and exclude
+disk-only records. For object $o$, let $s_o$ be its recorded proxy-token size,
+$c_o$ its creation step, $e_o$ its first eviction, and $T$ the trajectory
+endpoint ($e_o=T$ when no eviction is recorded):
+\begin{equation}
+r_o=\max(0,\min(e_o,T)-c_o),\qquad
+V_c=\sum_{o\in c}s_o,\qquad R_c=\sum_{o\in c}s_or_o .
+\label{eq:accounting}
+\end{equation}
+Content volume $V_c$ counts each retained record once; retention-weighted cost
+$R_c$ weights it by recorded residency. The earlier host uses
+\texttt{cl100k\_base} proxy accounting. Both are accounting quantities: neither
+is a provider bill, a KV-cache footprint, or a measure of causal utility, and
+equal-content records with different IDs are not deduplicated
+(Appendix~\ref{app:setup} gives task composition and archive boundaries);
+serving-side quantities were measured separately (Section~\ref{sec:resources}).
+
+\section{Semantic Heterogeneity in Agent Working Memory}
+\label{sec:characterization}
+\input{figures_regular/volume_residency}
+
+\paragraph{Object types differ in volume and residency.}
+The 55 trajectories contain 1,350 in-context objects after excluding 306
+disk-only records: 585 tool outputs, 165 artifacts, 110 instructions, and
+490 agent-state objects. Tool outputs account for 55.5\% of pooled content
+volume and 40.2\% of retention-weighted cost; artifacts account for 28.3\%
+and 38.9\%, respectively (Figure~\ref{fig:volume_residency}). Artifacts'
+median recorded size is 624 proxy tokens versus 73 for tool outputs, and their
+mean recorded residency is 10.71 versus 8.61 steps. Artifacts thus nearly reach
+tool outputs' retention-cost share without reversing the ordering, so a
+volume-only profile understates their contribution once residency is taken into
+account.
+
+\paragraph{The pooled average is not a typical task.}
+Weighting tasks equally gives a mean tool-output volume share of 50.8\% rather
+than the pooled 55.5\%, with a task-level P10--P90 range of 23.0--78.1\%: these
+are different estimands, not inconsistent results. An additional 18-trajectory
+Terminal-Bench probe has a 64.7\% mean tool-output share and 4.5\% artifact
+share, versus 50.8\% and 29.1\% in SWE tasks; it is a descriptive boundary
+check, not a policy-transfer experiment. Temporal summaries also change
+population: all 55 trajectories contribute at step 5 but only nine have an LLM
+step at step 25, so their changing composition cannot establish a within-task
+trend over the corpus.
+
+\paragraph{Object types also differ in representation behavior.}
+A separate structural probe covers 156 sampled objects, with 468
+raw/compressed/pointer rows. The mean compressed/raw size ratio is 0.150 for
+artifacts and 0.673 for tool outputs, so a single stored-token figure hides how
+much state each representation carries. These ratios are properties of the
+implemented type-specific rules and sampled objects rather than intrinsic
+compressibility, and the probe lacks task IDs, so it supports neither
+task-clustered inference nor semantic-preservation claims. The archived
+literal-string retention metric assigns 1 to empty fact sets; restricting to
+nonempty sets changes the instruction mean from 0.862 to 0.311
+(Appendix~\ref{app:characterization}). No stored-state quantity identifies
+which object is safe to discard.
+
+\section{Managing Heterogeneous Working Memory}
+\label{sec:policies}
+This heterogeneity suggests two semantically informed responses: change object
+representations by type, or select objects by retrieval score. We examine each
+as a case study of how semantic structure can inform working-memory
+management, while using their evaluation to identify where apparent policy
+gains can be misleading. We do not treat either as a universally superior
+policy, and we do not pool them because the studies differ in budget, host
+mechanism, and population.
+
+\subsection{Object-Aware Compression}
+\label{sec:calibration}
+The object-aware policy (OA) is a hand-specified heuristic, not a learned
+utility predictor. Its score combines type/subtype weights, recorded age and
+access count, stale/supersession penalties, and inverse square-root rendered
+size. At most four rounds demote low-score candidates through raw, compressed,
+summary, and pointer forms; instructions and newly created objects are
+protected. Calibration informed the recorded defaults, but a complete
+parameter-search ledger is unavailable (Appendix~\ref{app:calibration} gives
+the equation and coefficients).
+
+FIFO evicts by creation time; the earlier LRU uses the host's inherited access
+clock. Uniform compression (UC) applies an age threshold of three steps and
+then FIFO eviction, sharing the same type-specific structural renderers: it is
+the decision rule, not the codec, that is uniform. One instrumentation limit
+matters throughout: automatic prompt inclusion updates the inherited access
+clock, including for pointers, so LRU can collapse toward creation order and
+OA's age/reuse inputs are not clean demand signals. Version-derived penalties
+have a further limitation (Section~\ref{sec:resources}).
+
+\begin{table}[!ht]
+\centering\small
+\caption{Task-paired repeated-call contrasts: OA--baseline for calibration and
+held-out; GA--baseline for retrieval. Negative $\Delta$ favors OA or GA
+respectively; $n/m$: tasks/nonzero differences. CIs are post-hoc task
+bootstraps; exact two-sided signed-rank tests omit zero differences; Holm
+correction is separate for each of the three comparison families. The rows are
+not a cross-study ranking.}
+\label{tab:policy_effects}
+\begin{tabular}{@{}llrrlrr@{}}
+\toprule
+Study & Baseline & $n/m$ & Mean $\Delta$ & 95\% CI & Exact $p$ & Holm $p$ \\
+\midrule
+\inputtablerows{generated/main_policy_contrasts}
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the original nominal-budget analysis, runs at fractions at most 15\% are
+averaged within task before pairing OA with each baseline. Six calibration
+tasks contribute two budget-labelled runs and nine contribute one; held-out has
+eight tasks with one run per arm. We enumerate sign assignments with midranks
+for tied absolute differences and drop zero differences; Holm correction covers
+three baselines within each split. Post-hoc 95\% CIs use 10,000 task bootstrap
+samples and seed 20260828, describing task variation rather than
+repeated-generation variability; repositories can induce further dependence.
+
+OA's calibration contrast with FIFO is $-1.633$ repeated calls, whereas its
+held-out contrast is $-0.500$ with only
+two nonzero pairs (Table~\ref{tab:policy_effects}), and no held-out contrast
+survives Holm correction. The held-out split changes the evidentiary status of
+the calibration result: a policy tuned on development tasks can show a sizable
+development contrast on the repeated-call metric that its own held-out sweep
+does not confirm. A non-significant held-out result is not equivalence, and the
+pattern neither proves that calibration caused overfitting nor shows that OA
+matches a baseline. A held-out OA--UC bootstrap interval excludes zero while
+its exact test does not reject; the interval is not an inversion of that test,
+and sparse discrete outcomes make the distinction matter.
+
+Budget floors further qualify the nominal analysis. A post-hoc calibration
+subset restricted to actual budget/reference-peak ratios at most 30\% contains
+eight tasks; all three Holm-adjusted $p$ values equal 0.09375. This changes
+both the sample and the conditioning rule, so it neither replaces the original
+analysis nor identifies budget mismatch as the cause of unconfirmed transfer.
+
+\subsection{Retrieval-Based Memory Management}
+\label{sec:retrieval}
+The later study adapts Generative Agents' recency/relevance/importance
+components \citep{park2023generative}, not its reflection, planning, or
+social environment. The score is
+\begin{equation}
+S_o^{\mathrm{GA}}=0.5\,\widetilde{0.99^{\,s-\ell_o}}
+  +3.0\,\widetilde{\cos(e_o,e_q)}+2.0\,\widetilde{I_o},
+\label{eq:retrieval}
+\end{equation}
+where each component is min--max normalized over candidates, with constants
+mapped to 0.5, and the clock $\ell_o$ updates on admission, not automatic
+prompt inclusion. Local \texttt{BAAI/bge-small-en-v1.5} embeddings compare
+candidate content with issue text and latest agent state, and importance uses a
+separate model request for a 1--10 rating, cached within a run. These
+coefficients, step-based decay, and coding inputs define an adaptation, not a
+replication.
+
+The six arms are an uncapped full-context reference, FIFO, LRU-demand (LRU-D),
+adapted retrieval (GA), UC, and OA. FIFO, LRU-D, and GA share a raw/pointer
+packer and may restore old pointer objects; LRU-D observes READ/RETRIEVE/UPDATE
+demand events instead of automatic prompt inclusion. UC and OA retain inherited
+compression ladders under a common-budget adapter that rejects
+non-decreasing-cost transitions; their candidate sets exclude currently evicted
+objects. The design holds the cap fixed while varying priority score,
+representation, and restoration mechanism together---a deployment-style
+comparison, not a score ablation. Of 24 task blocks, eight completed all six
+arms, 13 stopped under a greedy floor rule, and three stopped after OA
+exhausted its allowed transitions; of 77 started trajectories, 61 completed and
+16 were interrupted, and only 48 belong to the paired six-arm blocks. The floor is a state-dependent construction, not a proven
+global minimum, and its recorded excesses range from 1 to 78 tokens. Stops are
+neither evidence of task infeasibility nor formal repair failures; later unrun
+arms are not assigned zero outcomes.
+
+Across the eight complete blocks, GA's mean repeated-call difference from FIFO
+is $-0.375$ (95\% CI $[-1.250,0.375]$); none of four baseline contrasts
+survives Holm correction. Each task--arm runs once, and an LRU-D count of seven
+on one task and OA's only nonzero count of two on another show how few cases
+drive arm means. The analysis is conditional on completion and does not
+establish a stable ranking over all 24 tasks (Appendix~\ref{app:retrieval}).
+
+\section{Lessons for Evaluating Agent Working Memory}
+\label{sec:resources}
+Both studies were run under nominal token budgets and summarized by process
+metrics. Examining what those comparisons actually controlled yields the
+following lessons for evaluating working-memory management.
+
+\paragraph{Nominal budget labels need not reflect effective budgets.}
+A budget label is a three-part quantity---nominal fraction, absolute cap, and
+measurement unit---whose parts move independently. Earlier sweeps use
+$B=\max(\lfloor fP\rfloor,B_{\min})$, with reference peak $P$ and a minimum
+budget; the wide sweep's 6,000-token floor makes all 25\%/50\% pairs identical
+absolute-budget conditions, and subsequent sweeps in that study use a
+1,200-token floor, so such labels are sweep coordinates rather than distinct
+pressure levels or independent tasks. The retrieval study freezes
+$B_t=\max(\lfloor0.15P_t\rfloor,\lfloor F_t/0.8\rfloor+1)$ from archived
+reference-peak and floor statistics, and 18 of 24 caps exceed the nominal 15\%
+anchor. All five constrained arms share this task-specific cap, measured by
+tokenizing the joined rendered message plan with a frozen Qwen tokenizer; that
+unit differs from earlier proxy accounting and excludes some full-request
+overhead, and API prompt usage is recorded separately. Conflicting archived
+narrative and cell-derived medians remain distinguished
+(Appendix~\ref{app:resources}).
+
+\paragraph{Shared caps control admissible state but not delivered context.}
+For each task--arm, take the median managed-state token count across steps, and
+call a pair matched if the larger median is at most 1.10 times the smaller.
+None of the ten constrained-arm pairs matches on all eight complete tasks;
+FIFO--GA matches on six of eight, with a largest gap of 18.7\%. On these eight
+tasks, with one run per arm, a contrast at a common cap is therefore partly a
+contrast in delivered context.
+
+The distinction also appears at the serving boundary. In an exploratory replay
+on an NVIDIA GB10 serving Qwen2.5-Coder-32B under a frozen 32,768-token limit,
+the unconstrained arm reached 37,883 tokens on one task, so 6 of its 25 steps
+exceeded that limit, while every constrained arm stayed at or below 16,643
+tokens: a hard feasibility boundary on delivered context, not a hardware-memory
+advantage for any policy (Appendix~\ref{app:hardware}).
+
+\begin{table}[!ht]
+\centering\small
+\caption{Measured resources in the eight complete retrieval-study blocks. Main
+calls count recorded agent LLM steps; input is summed main-agent API prompt
+usage, excluding auxiliary requests; wall time is median whole-run seconds;
+ceiling counts runs reaching 25 steps, not successful repairs.}
+\label{tab:main_resources}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Arm & Main calls & Importance & Summary & Input tokens & Wall (s) & Ceiling \\
+\midrule
+\inputtablerows{generated/app_resources}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Management work is part of the comparison.}
+GA adds 285 importance calls and OA 169 summary calls
+(Table~\ref{tab:main_resources}); CPU embedding work is additional and
+uncounted. GA--FIFO whole-run wall-time differences are positive on all eight
+tasks (mean $+67.45$ seconds), though they include changed tool paths and
+cannot isolate rating latency. The archive's two full-run dollar estimates,
+\$213.52 and \$235.99, conflict and use preset prices, so neither is a billed
+measurement nor a cost total for this table.
+
+\paragraph{Lifecycle instrumentation must preserve the meaning of signals.}
+In one saved SymPy trajectory, reading unchanged source creates a new disk
+artifact version and triggers five tool-output invalidations, while equal
+full-source hashes establish that the content did not change; a version event
+can therefore be a rendering event rather than semantic staleness, although one
+case does not estimate prevalence. Separately, prompt inclusion refreshes the
+inherited access clock, conflating rendering with demand. Both can affect OA;
+later LRU-D changes the clock mechanism but is not a corrected-OA experiment,
+and the archive holds no corrected-system trajectories
+(Appendix~\ref{app:validity}).
+
+\section{A Framework for Evaluating Agent Working Memory}
+\label{sec:lessons}
+Table~\ref{tab:framework} synthesizes these lessons into what to report at each
+level when evaluating agent working memory; it is development-informed,
+synthesized from the case studies rather than specified in advance. Two
+qualifications do not fit it:
+calibration is development evidence, so a development contrast needs its own
+held-out assessment; and mechanism defects such as the access-clock and version
+signals qualify a comparison rather than explain it.
+
+\begin{table}[!ht]
+\centering\footnotesize
+\caption{The four reporting levels, synthesized post-hoc from
+Sections~\ref{sec:characterization}--\ref{sec:resources}.}
+\label{tab:framework}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.16\linewidth} Y Y@{}}
+\toprule
+Level & Report & Reading it guards against \\
+\midrule
+Stored state & Type, size, representation, residency; pooled and task-level
+shares & Volume as the whole stored-state profile \\
+Delivered context & Nominal fraction, absolute cap, unit, delivered state per
+arm & A shared cap as matched delivered context \\
+Management work & Auxiliary calls by type, embeddings, wall time & A same-cap
+comparison as same compute \\
+Task/process outcome & Process metrics with valid task outcomes; stopping
+outcomes, paired units, uncertainty & Repeated calls or finish signals as
+repair success \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Scope and limitations.}
+The evidence base is small, repository-clustered, conditional on completion,
+and limited to eight complete six-arm retrieval blocks with one run per
+task--arm; the later study has no valid repair-success evaluation. The served
+model revision is unpinned, the request and intervention history is
+incompletely reconstructable, the OA lifecycle signals are defective, and no
+corrected-OA trajectories exist. Policy repairs, cache benefits, serving
+speedups, and semantic-utility claims are outside the evidence, and
+Appendix~\ref{app:validity} states what the archive does and does not
+reproduce.
+
+\paragraph{Conclusion.}
+Coding-agent working memory is not a uniform token pool: semantically
+different objects exhibit distinct retention and representation behavior,
+motivating management mechanisms that account for this structure. Our two case
+studies also show that apparent policy gains depend on what is actually
+delivered and what management work is required. Evaluating such strategies
+therefore requires four measurements: stored state, delivered context,
+management work, and task or process outcome. Measure before you manage.
+\label{body:end}

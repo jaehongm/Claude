@@ -1,0 +1,79 @@
+\setlength{\textfloatsep}{5pt plus 1pt minus 2pt}
+\begin{figure*}[t]
+ \centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=\columnwidth,
+    height=3.8cm,
+    bar width=4pt,
+    ylabel={\footnotesize Matched runs (\%)},
+    symbolic x coords={
+        Haiku-4.5, Sonnet-5,
+        DeepSeek-V3.2, DeepSeek-V4-Pro, All Models
+    },
+    xtick=data,
+    x tick label style={rotate=20,anchor=east,font=\scriptsize},
+    ymin=0, ymax=40,
+    ytick={0,10,20,30,40},
+    enlarge x limits=0.12,
+    legend style={
+        at={(0.5,1.03)},anchor=south,
+        legend columns=4,font=\scriptsize,draw=none
+    },
+    tick label style={font=\scriptsize},
+    nodes near coords,
+    nodes near coords style={
+        font=\tiny,
+        /pgf/number format/fixed,
+        /pgf/number format/precision=1
+    }
+]
+
+\addplot coordinates {
+    (Haiku-4.5,20.73)
+    (Sonnet-5,26.49)
+    (DeepSeek-V3.2,15.59)
+    (DeepSeek-V4-Pro,34.76)
+    (All Models,24.39)
+};
+
+\addplot coordinates {
+    (Haiku-4.5,14.73)
+    (Sonnet-5,18.73)
+    (DeepSeek-V3.2,10.68)
+    (DeepSeek-V4-Pro,28.86)
+    (All Models,18.25)
+};
+
+\addplot coordinates {
+    (Haiku-4.5,9.03)
+    (Sonnet-5,15.30)
+    (DeepSeek-V3.2,11.38)
+    (DeepSeek-V4-Pro,27.03)
+    (All Models,15.68)
+};
+
+\addplot coordinates {
+    (Haiku-4.5,5.54)
+    (Sonnet-5,12.78)
+    (DeepSeek-V3.2,5.76)
+    (DeepSeek-V4-Pro,20.19)
+    (All Models,11.07)
+};
+
+\legend{
+    Function,
+    Function + Statement,
+    CWE,
+    Fully Correct
+}
+
+\end{axis}
+\end{tikzpicture}
+\vspace{-0.4cm}
+  \caption{Performance across localization and vulnerability identification. 
+  For each model, the bars show the percentage of runs that identify the correct function, identify both the correct function and responsible statement, the correct vulnerable class,  and the percentage that satisfy all three criteria (fully correct).}
+
+  \label{fig:localization}
+\end{figure*}

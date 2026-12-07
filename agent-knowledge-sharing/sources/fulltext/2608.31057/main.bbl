@@ -1,0 +1,69 @@
+\begin{thebibliography}{7}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Chintalapati et~al.(2026)Chintalapati, Raskar, Acharya, Willard,
+  Emami, and Horawalavithana]{chintalapati2026condensation}
+Renuka Chintalapati, Sid Raskar, Anurag Acharya, Jared Willard, Patrick Emami,
+  and Sameera Horawalavithana.
+\newblock Evaluating memory condensation strategies for coding agents in
+  data-driven scientific discovery.
+\newblock \emph{arXiv preprint arXiv:2605.18854}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2605.18854}.
+
+\bibitem[Jimenez et~al.(2024)Jimenez, Yang, Wettig, Yao, Pei, Press, and
+  Narasimhan]{jimenez2024swebench}
+Carlos~E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir
+  Press, and Karthik Narasimhan.
+\newblock {SWE-bench}: Can language models resolve real-world {GitHub} issues?
+\newblock In \emph{International Conference on Learning Representations}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2310.06770}.
+
+\bibitem[Lindenbauer et~al.(2025)Lindenbauer, Slinko, Felder, Bogomolov, and
+  Zharov]{lindenbauer2025complexity}
+Tobias Lindenbauer, Igor Slinko, Ludwig Felder, Egor Bogomolov, and Yaroslav
+  Zharov.
+\newblock The complexity trap: Simple observation masking is as efficient as
+  {LLM} summarization for agent context management.
+\newblock \emph{arXiv preprint arXiv:2508.21433}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2508.21433}.
+
+\bibitem[Omri et~al.(2026)Omri, Gan, Broveak, Geens, He, Pentland, Verhelst,
+  Weissman, and Tambe]{omri2026agent}
+Yasmine Omri, Ziyu Gan, Zachary Broveak, Robin Geens, Zexue He, Alex Pentland,
+  Marian Verhelst, Tsachy Weissman, and Thierry Tambe.
+\newblock Agent memory: Characterization and system implications of stateful
+  long-horizon workloads.
+\newblock \emph{arXiv preprint arXiv:2606.06448}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2606.06448}.
+
+\bibitem[Packer et~al.(2023)Packer, Wooders, Lin, Fang, Patil, Stoica, and
+  Gonzalez]{packer2023memgpt}
+Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir~G. Patil, Ion
+  Stoica, and Joseph~E. Gonzalez.
+\newblock {MemGPT}: Towards {LLMs} as operating systems.
+\newblock \emph{arXiv preprint arXiv:2310.08560}, 2023.
+\newblock URL \url{https://arxiv.org/abs/2310.08560}.
+
+\bibitem[Park et~al.(2023)Park, O'Brien, Cai, Morris, Liang, and
+  Bernstein]{park2023generative}
+Joon~Sung Park, Joseph~C. O'Brien, Carrie~J. Cai, Meredith~Ringel Morris, Percy
+  Liang, and Michael~S. Bernstein.
+\newblock Generative agents: Interactive simulacra of human behavior.
+\newblock In \emph{Proceedings of the ACM Symposium on User Interface Software
+  and Technology}, 2023.
+\newblock URL \url{https://arxiv.org/abs/2304.03442}.
+
+\bibitem[Yang et~al.(2024)Yang, Jimenez, Wettig, Lieret, Yao, Narasimhan, and
+  Press]{yang2024sweagent}
+John Yang, Carlos~E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao,
+  Karthik Narasimhan, and Ofir Press.
+\newblock {SWE-agent}: Agent-computer interfaces enable automated software
+  engineering.
+\newblock \emph{arXiv preprint arXiv:2405.15793}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2405.15793}.
+
+\end{thebibliography}

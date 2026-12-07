@@ -1,0 +1,802 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{99}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{} and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[rep(2025)]%
+        {replication_package}
+ \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{Replication Package}.
+\newblock
+\urldef\tempurl%
+\url{https://github.com/cynthia247/MSR-2026/}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Agrawal et~al\mbox{.}(2018)]%
+        {agrawal2018we}
+\bibfield{author}{\bibinfo{person}{Amritanshu Agrawal}, \bibinfo{person}{Akond Rahman}, \bibinfo{person}{Rahul Krishna}, \bibinfo{person}{Alexander Sobran}, {and} \bibinfo{person}{Tim Menzies}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{We don't need another hero? the impact of" heroes" on software development}. In \bibinfo{booktitle}{\emph{Proceedings of the 40th international conference on software engineering: software engineering in practice}}. \bibinfo{pages}{245--253}.
+\newblock
+
+
+\bibitem[Ahmed et~al\mbox{.}(2025)]%
+        {ahmed2025can}
+\bibfield{author}{\bibinfo{person}{Toufique Ahmed}, \bibinfo{person}{Premkumar Devanbu}, \bibinfo{person}{Christoph Treude}, {and} \bibinfo{person}{Michael Pradel}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Can llms replace manual annotation of software engineering artifacts?}. In \bibinfo{booktitle}{\emph{2025 IEEE/ACM 22nd International Conference on Mining Software Repositories (MSR)}}. IEEE, \bibinfo{pages}{526--538}.
+\newblock
+
+
+\bibitem[Arefeen and Schiller(2019)]%
+        {arefeen2019continuous}
+\bibfield{author}{\bibinfo{person}{Mohammed~Shamsul Arefeen} {and} \bibinfo{person}{Michael Schiller}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Continuous integration using GitLab}.
+\newblock \bibinfo{journal}{\emph{Undergraduate Research in Natural and Clinical Science and Technology Journal}}  \bibinfo{volume}{3} (\bibinfo{year}{2019}), \bibinfo{pages}{1--6}.
+\newblock
+
+
+\bibitem[Argote and Miron-Spektor(2011)]%
+        {argote2011organizational}
+\bibfield{author}{\bibinfo{person}{Linda Argote} {and} \bibinfo{person}{Ella Miron-Spektor}.} \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{Organizational learning: From experience to knowledge}.
+\newblock \bibinfo{journal}{\emph{Organization science}} \bibinfo{volume}{22}, \bibinfo{number}{5} (\bibinfo{year}{2011}), \bibinfo{pages}{1123--1137}.
+\newblock
+
+
+\bibitem[Aslina and Nugraha(2024)]%
+        {aslina2024exploring}
+\bibfield{author}{\bibinfo{person}{Yasya~Rusyda Aslina} {and} \bibinfo{person}{I~Gusti Bagus~Baskara Nugraha}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Exploring Potential AI Use Cases in Internal Developer Portals: A Path to Enhanced Developer Experience}. In \bibinfo{booktitle}{\emph{2024 IEEE International Conference on Data and Software Engineering (ICoDSE)}}. IEEE, \bibinfo{pages}{143--148}.
+\newblock
+
+
+\bibitem[Baek and Kim(2023)]%
+        {baek2023chatgpt}
+\bibfield{author}{\bibinfo{person}{Tae~Hyun Baek} {and} \bibinfo{person}{Minseong Kim}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Is ChatGPT scary good? How user motivations affect creepiness and trust in generative artificial intelligence}.
+\newblock \bibinfo{journal}{\emph{Telematics and Informatics}}  \bibinfo{volume}{83} (\bibinfo{year}{2023}), \bibinfo{pages}{102030}.
+\newblock
+
+
+\bibitem[Banh et~al\mbox{.}(2025)]%
+        {banh2025copiloting}
+\bibfield{author}{\bibinfo{person}{Leonardo Banh}, \bibinfo{person}{Florian Holldack}, {and} \bibinfo{person}{Gero Strobel}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Copiloting the future: How generative AI transforms Software Engineering}.
+\newblock \bibinfo{journal}{\emph{Information and Software Technology}}  \bibinfo{volume}{183} (\bibinfo{year}{2025}), \bibinfo{pages}{107751}.
+\newblock
+
+
+\bibitem[Barke et~al\mbox{.}(2023)]%
+        {barke2023grounded}
+\bibfield{author}{\bibinfo{person}{Shraddha Barke}, \bibinfo{person}{Michael~B James}, {and} \bibinfo{person}{Nadia Polikarpova}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Grounded copilot: How programmers interact with code-generating models}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the ACM on Programming Languages}} \bibinfo{volume}{7}, \bibinfo{number}{OOPSLA1} (\bibinfo{year}{2023}), \bibinfo{pages}{85--111}.
+\newblock
+
+
+\bibitem[Beller et~al\mbox{.}(2014)]%
+        {beller2014modern}
+\bibfield{author}{\bibinfo{person}{Moritz Beller}, \bibinfo{person}{Alberto Bacchelli}, \bibinfo{person}{Andy Zaidman}, {and} \bibinfo{person}{Elmar Juergens}.} \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{Modern code reviews in open-source projects: Which problems do they fix?}. In \bibinfo{booktitle}{\emph{Proceedings of the 11th working conference on mining software repositories}}. \bibinfo{pages}{202--211}.
+\newblock
+
+
+\bibitem[Bird et~al\mbox{.}(2022)]%
+        {bird2022taking}
+\bibfield{author}{\bibinfo{person}{Christian Bird}, \bibinfo{person}{Denae Ford}, \bibinfo{person}{Thomas Zimmermann}, \bibinfo{person}{Nicole Forsgren}, \bibinfo{person}{Eirini Kalliamvakou}, \bibinfo{person}{Travis Lowdermilk}, {and} \bibinfo{person}{Idan Gazit}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Taking Flight with Copilot: Early insights and opportunities of AI-powered pair-programming tools}.
+\newblock \bibinfo{journal}{\emph{Queue}} \bibinfo{volume}{20}, \bibinfo{number}{6} (\bibinfo{year}{2022}), \bibinfo{pages}{35--57}.
+\newblock
+
+
+\bibitem[Bouzenia et~al\mbox{.}(2024)]%
+        {bouzenia2024repairagent}
+\bibfield{author}{\bibinfo{person}{Islem Bouzenia}, \bibinfo{person}{Premkumar Devanbu}, {and} \bibinfo{person}{Michael Pradel}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Repairagent: An autonomous, llm-based agent for program repair}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2403.17134}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\bibitem[Brynjolfsson et~al\mbox{.}(2017)]%
+        {brynjolfsson2017artificial}
+\bibfield{author}{\bibinfo{person}{Erik Brynjolfsson}, \bibinfo{person}{Daniel Rock}, {and} \bibinfo{person}{Chad Syverson}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Artificial intelligence and the modern productivity paradox: A clash of expectations and statistics}}.
+\newblock \bibinfo{type}{{T}echnical {R}eport}. \bibinfo{institution}{National Bureau of Economic Research}.
+\newblock
+
+
+\bibitem[Campos et~al\mbox{.}(2022)]%
+        {campos2022empirical}
+\bibfield{author}{\bibinfo{person}{Denivan Campos}, \bibinfo{person}{Luana Martins}, {and} \bibinfo{person}{Ivan Machado}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{An empirical study on the influence of developers’ experience on software test code quality}. In \bibinfo{booktitle}{\emph{Proceedings of the XXI Brazilian Symposium on Software Quality}}. \bibinfo{pages}{1--10}.
+\newblock
+
+
+\bibitem[Chen et~al\mbox{.}(2025)]%
+        {chen2025code}
+\bibfield{author}{\bibinfo{person}{Valerie Chen}, \bibinfo{person}{Ameet Talwalkar}, \bibinfo{person}{Robert Brennan}, {and} \bibinfo{person}{Graham Neubig}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Code with Me or for Me? How Increasing AI Automation Transforms Developer Workflows}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2507.08149}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Choudhuri et~al\mbox{.}(2025)]%
+        {choudhuri2025needs}
+\bibfield{author}{\bibinfo{person}{Rudrajit Choudhuri}, \bibinfo{person}{Bianca Trinkenreich}, \bibinfo{person}{Rahul Pandita}, \bibinfo{person}{Eirini Kalliamvakou}, \bibinfo{person}{Igor Steinmacher}, \bibinfo{person}{Marco Gerosa}, \bibinfo{person}{Christopher Sanchez}, {and} \bibinfo{person}{Anita Sarma}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{What Needs Attention? Prioritizing Drivers of Developers' Trust and Adoption of Generative AI}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2505.17418}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Chretien(2025)]%
+        {jellyfishAnalyzed146000}
+\bibfield{author}{\bibinfo{person}{Lena Chretien}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{We Analyzed 146,000 Jira tickets for Copilot Users. Here's What We Found. - Jellyfish --- jellyfish.co}.
+\newblock \bibinfo{howpublished}{\url{https://jellyfish.co/blog/we-analyzed-146000-jira-tickets-for-copilot-users-heres-what-we-found/}}.
+\newblock
+
+
+\bibitem[Company(2023)]%
+        {mckinsey}
+\bibfield{author}{\bibinfo{person}{McKinsey~\& Company}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \bibinfo{title}{Unleashing developer productivity with generative AI}.
+\newblock \bibinfo{howpublished}{\url{https://www.mckinsey.com/capabilities/mckinsey-digital/our-insights/unleashing-developer-productivity-with-generative-ai}}.
+\newblock
+
+
+\bibitem[Crowston and Bolici(2025)]%
+        {crowston2025deskilling}
+\bibfield{author}{\bibinfo{person}{Kevin Crowston} {and} \bibinfo{person}{Francesco Bolici}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Deskilling and upskilling with AI systems}.
+\newblock \bibinfo{journal}{\emph{Information Research an international electronic journal}} \bibinfo{volume}{30}, \bibinfo{number}{iConf} (\bibinfo{year}{2025}), \bibinfo{pages}{1009--1023}.
+\newblock
+
+
+\bibitem[Crowston et~al\mbox{.}(2006)]%
+        {crowston2006core}
+\bibfield{author}{\bibinfo{person}{Kevin Crowston}, \bibinfo{person}{Kangning Wei}, \bibinfo{person}{Qing Li}, {and} \bibinfo{person}{James Howison}.} \bibinfo{year}{2006}\natexlab{}.
+\newblock \showarticletitle{Core and periphery in free/libre and open source software team communications}. In \bibinfo{booktitle}{\emph{Proceedings of the 39th annual Hawaii international conference on system sciences (HICSS'06)}}, Vol.~\bibinfo{volume}{6}. IEEE, \bibinfo{pages}{118a--118a}.
+\newblock
+
+
+\bibitem[Cui et~al\mbox{.}(2025)]%
+        {cui2025effects}
+\bibfield{author}{\bibinfo{person}{Zheyuan~Kevin Cui}, \bibinfo{person}{Mert Demirer}, \bibinfo{person}{Sonia Jaffe}, \bibinfo{person}{Leon Musolff}, \bibinfo{person}{Sida Peng}, {and} \bibinfo{person}{Tobias Salz}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{The effects of generative {AI} on high-skilled work: Evidence from three field experiments with software developers}.
+\newblock \bibinfo{journal}{\emph{Available at SSRN 4945566}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Dakhel et~al\mbox{.}(2023)]%
+        {dakhel2023github}
+\bibfield{author}{\bibinfo{person}{Arghavan~Moradi Dakhel}, \bibinfo{person}{Vahid Majdinasab}, \bibinfo{person}{Amin Nikanjam}, \bibinfo{person}{Foutse Khomh}, \bibinfo{person}{Michel~C Desmarais}, {and} \bibinfo{person}{Zhen Ming~Jack Jiang}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Github copilot ai pair programmer: Asset or liability?}
+\newblock \bibinfo{journal}{\emph{Journal of Systems and Software}}  \bibinfo{volume}{203} (\bibinfo{year}{2023}), \bibinfo{pages}{111734}.
+\newblock
+
+
+\bibitem[Dey and Mockus(2020)]%
+        {dey2020effect}
+\bibfield{author}{\bibinfo{person}{Tapajit Dey} {and} \bibinfo{person}{Audris Mockus}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Effect of technical and social factors on pull request quality for the npm ecosystem}. In \bibinfo{booktitle}{\emph{Proceedings of the 14th ACM/IEEE International Symposium on Empirical Software Engineering and Measurement (ESEM)}}. \bibinfo{pages}{1--11}.
+\newblock
+
+
+\bibitem[Dohmke(2023)]%
+        {thomas}
+\bibfield{author}{\bibinfo{person}{Thomas Dohmke}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \bibinfo{title}{GitHub Copilot is generally available to all developers.}
+\newblock \bibinfo{howpublished}{\url{https://github.blog/2022- 06- 21- github- copilot- is- generally- available- to- all- developers}}.
+\newblock
+
+
+\bibitem[Epperson et~al\mbox{.}(2025)]%
+        {epperson2025interactive}
+\bibfield{author}{\bibinfo{person}{Will Epperson}, \bibinfo{person}{Gagan Bansal}, \bibinfo{person}{Victor~C Dibia}, \bibinfo{person}{Adam Fourney}, \bibinfo{person}{Jack Gerrits}, \bibinfo{person}{Erkang Zhu}, {and} \bibinfo{person}{Saleema Amershi}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Interactive debugging and steering of multi-agent {AI} systems}. In \bibinfo{booktitle}{\emph{Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems}}. \bibinfo{pages}{1--15}.
+\newblock
+
+
+\bibitem[Erlenhov et~al\mbox{.}(2020)]%
+        {erlenhov2020empirical}
+\bibfield{author}{\bibinfo{person}{Linda Erlenhov}, \bibinfo{person}{Francisco Gomes De~Oliveira Neto}, {and} \bibinfo{person}{Philipp Leitner}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{An empirical study of bots in software development: Characteristics and challenges from a practitioner’s perspective}. In \bibinfo{booktitle}{\emph{Proceedings of the 28th ACM joint meeting on european software engineering conference and symposium on the foundations of software engineering}}. \bibinfo{pages}{445--455}.
+\newblock
+
+
+\bibitem[Eyolfson et~al\mbox{.}(2011)]%
+        {eyolfson2011time}
+\bibfield{author}{\bibinfo{person}{Jon Eyolfson}, \bibinfo{person}{Lin Tan}, {and} \bibinfo{person}{Patrick Lam}.} \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{Do time of day and developer experience affect commit bugginess?}. In \bibinfo{booktitle}{\emph{Proceedings of the 8th Working Conference on Mining Software Repositories}}. \bibinfo{pages}{153--162}.
+\newblock
+
+
+\bibitem[Fay and Proschan(2010)]%
+        {fay2010wilcoxon}
+\bibfield{author}{\bibinfo{person}{Michael~P Fay} {and} \bibinfo{person}{Michael~A Proschan}.} \bibinfo{year}{2010}\natexlab{}.
+\newblock \showarticletitle{Wilcoxon-Mann-Whitney or t-test? On assumptions for hypothesis tests and multiple interpretations of decision rules}.
+\newblock \bibinfo{journal}{\emph{Statistics surveys}}  \bibinfo{volume}{4} (\bibinfo{year}{2010}), \bibinfo{pages}{1}.
+\newblock
+
+
+\bibitem[Fowler and Foemmel(2006)]%
+        {fowler2006continuous}
+\bibfield{author}{\bibinfo{person}{Martin Fowler} {and} \bibinfo{person}{Matthew Foemmel}.} \bibinfo{year}{2006}\natexlab{}.
+\newblock \bibinfo{title}{Continuous integration}.
+\newblock
+
+
+\bibitem[Fu et~al\mbox{.}(2025)]%
+        {fu2025security}
+\bibfield{author}{\bibinfo{person}{Yujia Fu}, \bibinfo{person}{Peng Liang}, \bibinfo{person}{Amjed Tahir}, \bibinfo{person}{Zengyang Li}, \bibinfo{person}{Mojtaba Shahin}, \bibinfo{person}{Jiaxin Yu}, {and} \bibinfo{person}{Jinfu Chen}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Security weaknesses of copilot-generated code in github projects: An empirical study}.
+\newblock \bibinfo{journal}{\emph{ACM Transactions on Software Engineering and Methodology}} \bibinfo{volume}{34}, \bibinfo{number}{8} (\bibinfo{year}{2025}), \bibinfo{pages}{1--34}.
+\newblock
+
+
+\bibitem[Gallaba(2019)]%
+        {gallaba2019improving}
+\bibfield{author}{\bibinfo{person}{Keheliya Gallaba}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Improving the robustness and efficiency of continuous integration and deployment}. In \bibinfo{booktitle}{\emph{2019 IEEE International Conference on Software Maintenance and Evolution (ICSME)}}. IEEE, \bibinfo{pages}{619--623}.
+\newblock
+
+
+\bibitem[Gao and Cui(2020)]%
+        {gao2020deep}
+\bibfield{author}{\bibinfo{person}{Yan Gao} {and} \bibinfo{person}{Yan Cui}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Deep transfer learning for reducing health care disparities arising from biomedical data inequality}.
+\newblock \bibinfo{journal}{\emph{Nature communications}} \bibinfo{volume}{11}, \bibinfo{number}{1} (\bibinfo{year}{2020}), \bibinfo{pages}{5131}.
+\newblock
+
+
+\bibitem[Golzadeh et~al\mbox{.}(2022)]%
+        {golzadeh2022accuracy}
+\bibfield{author}{\bibinfo{person}{Mehdi Golzadeh}, \bibinfo{person}{Alexandre Decan}, {and} \bibinfo{person}{Natarajan Chidambaram}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{On the accuracy of bot detection techniques}. In \bibinfo{booktitle}{\emph{Proceedings of the Fourth International Workshop on Bots in Software Engineering}}. \bibinfo{pages}{1--5}.
+\newblock
+
+
+\bibitem[Golzadeh et~al\mbox{.}(2021)]%
+        {golzadeh2021ground}
+\bibfield{author}{\bibinfo{person}{Mehdi Golzadeh}, \bibinfo{person}{Alexandre Decan}, \bibinfo{person}{Damien Legay}, {and} \bibinfo{person}{Tom Mens}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{A ground-truth dataset and classification model for detecting bots in GitHub issue and PR comments}.
+\newblock \bibinfo{journal}{\emph{Journal of Systems and Software}}  \bibinfo{volume}{175} (\bibinfo{year}{2021}), \bibinfo{pages}{110911}.
+\newblock
+
+
+\bibitem[Gousios et~al\mbox{.}(2014)]%
+        {gousios2014exploratory}
+\bibfield{author}{\bibinfo{person}{Georgios Gousios}, \bibinfo{person}{Martin Pinzger}, {and} \bibinfo{person}{Arie~van Deursen}.} \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{An exploratory study of the pull-based software development model}. In \bibinfo{booktitle}{\emph{Proceedings of the 36th international conference on software engineering}}. \bibinfo{pages}{345--355}.
+\newblock
+
+
+\bibitem[Guglielmi et~al\mbox{.}(2025)]%
+        {guglielmi2025copilot}
+\bibfield{author}{\bibinfo{person}{Emanuela Guglielmi}, \bibinfo{person}{Venera Arnoudova}, \bibinfo{person}{Gabriele Bavota}, \bibinfo{person}{Rocco Oliveto}, {and} \bibinfo{person}{Simone Scalabrino}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{How do Copilot Suggestions Impact Developers' Frustration and Productivity?}
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2504.06808}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Guo et~al\mbox{.}(2024)]%
+        {guo2024exploring}
+\bibfield{author}{\bibinfo{person}{Qi Guo}, \bibinfo{person}{Junming Cao}, \bibinfo{person}{Xiaofei Xie}, \bibinfo{person}{Shangqing Liu}, \bibinfo{person}{Xiaohong Li}, \bibinfo{person}{Bihuan Chen}, {and} \bibinfo{person}{Xin Peng}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Exploring the potential of chatgpt in automated code refinement: An empirical study}. In \bibinfo{booktitle}{\emph{Proceedings of the 46th IEEE/ACM International Conference on Software Engineering}}. \bibinfo{pages}{1--13}.
+\newblock
+
+
+\bibitem[Hilton et~al\mbox{.}(2017)]%
+        {hilton2017trade}
+\bibfield{author}{\bibinfo{person}{Michael Hilton}, \bibinfo{person}{Nicholas Nelson}, \bibinfo{person}{Timothy Tunnell}, \bibinfo{person}{Darko Marinov}, {and} \bibinfo{person}{Danny Dig}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Trade-offs in continuous integration: assurance, security, and flexibility}. In \bibinfo{booktitle}{\emph{Proceedings of the 2017 11th Joint Meeting on Foundations of Software Engineering}}. \bibinfo{pages}{197--207}.
+\newblock
+
+
+\bibitem[Jergensen et~al\mbox{.}(2011)]%
+        {jergensen2011onion}
+\bibfield{author}{\bibinfo{person}{Corey Jergensen}, \bibinfo{person}{Anita Sarma}, {and} \bibinfo{person}{Patrick Wagstrom}.} \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{The onion patch: migration in open source ecosystems}. In \bibinfo{booktitle}{\emph{Proceedings of the 19th ACM SIGSOFT symposium and the 13th European conference on Foundations of software engineering}}. \bibinfo{pages}{70--80}.
+\newblock
+
+
+\bibitem[Jiang et~al\mbox{.}(2021)]%
+        {jiang2021developers}
+\bibfield{author}{\bibinfo{person}{Jing Jiang}, \bibinfo{person}{Jiangfeng Lv}, \bibinfo{person}{Jiateng Zheng}, {and} \bibinfo{person}{Li Zhang}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{How developers modify pull requests in code review}.
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Reliability}} \bibinfo{volume}{71}, \bibinfo{number}{3} (\bibinfo{year}{2021}), \bibinfo{pages}{1325--1339}.
+\newblock
+
+
+\bibitem[Jimenez et~al\mbox{.}(2024)]%
+        {jimenez2024swebench}
+\bibfield{author}{\bibinfo{person}{Carlos~E Jimenez}, \bibinfo{person}{John Yang}, \bibinfo{person}{Alexander Wettig}, \bibinfo{person}{Shunyu Yao}, \bibinfo{person}{Kexin Pei}, \bibinfo{person}{Ofir Press}, {and} \bibinfo{person}{Karthik~R Narasimhan}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{SWE-bench: Can Language Models Resolve Real-world Github Issues?}. In \bibinfo{booktitle}{\emph{The Twelfth International Conference on Learning Representations}}.
+\newblock
+\urldef\tempurl%
+\url{https://openreview.net/forum?id=VTF8yNQM66}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Kahol et~al\mbox{.}(2025)]%
+        {kahol2025oss}
+\bibfield{author}{\bibinfo{person}{Aditya Kahol}, \bibinfo{person}{Anka~Chandrahas Tummepalli}, {and} \bibinfo{person}{Preethu~Rose Anish}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{OSS-LCAF: Open-Source Software License Conflict Analysis Framework}. In \bibinfo{booktitle}{\emph{2025 IEEE/ACM 47th International Conference on Software Engineering: Companion Proceedings (ICSE-Companion)}}. IEEE, \bibinfo{pages}{303--314}.
+\newblock
+
+
+\bibitem[Kalliamvakou et~al\mbox{.}(2014)]%
+        {kalliamvakou2014promises}
+\bibfield{author}{\bibinfo{person}{Eirini Kalliamvakou}, \bibinfo{person}{Georgios Gousios}, \bibinfo{person}{Kelly Blincoe}, \bibinfo{person}{Leif Singer}, \bibinfo{person}{Daniel~M German}, {and} \bibinfo{person}{Daniela Damian}.} \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{The promises and perils of mining github}. In \bibinfo{booktitle}{\emph{Proceedings of the 11th working conference on mining software repositories}}. \bibinfo{pages}{92--101}.
+\newblock
+
+
+\bibitem[Kerzazi and El~Asri(2016)]%
+        {kerzazi2016can}
+\bibfield{author}{\bibinfo{person}{Noureddine Kerzazi} {and} \bibinfo{person}{Ikram El~Asri}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{Who can help to review this piece of code?}. In \bibinfo{booktitle}{\emph{Working Conference on Virtual Enterprises}}. Springer, \bibinfo{pages}{289--301}.
+\newblock
+
+
+\bibitem[Khatami and Zaidman(2024)]%
+        {khatami2024state}
+\bibfield{author}{\bibinfo{person}{Ali Khatami} {and} \bibinfo{person}{Andy Zaidman}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{State-of-the-practice in quality assurance in Java-based open source software development}.
+\newblock \bibinfo{journal}{\emph{Software: Practice and Experience}} \bibinfo{volume}{54}, \bibinfo{number}{8} (\bibinfo{year}{2024}), \bibinfo{pages}{1408--1446}.
+\newblock
+
+
+\bibitem[Kim et~al\mbox{.}(2019)]%
+        {kim2019study}
+\bibfield{author}{\bibinfo{person}{Jin~W Kim}, \bibinfo{person}{Hye~I Jo}, {and} \bibinfo{person}{Bong~G Lee}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{The study on the factors influencing on the behavioral intention of chatbot service for the financial sector: Focusing on the UTAUT model}.
+\newblock \bibinfo{journal}{\emph{Journal of Digital Contents Society}} \bibinfo{volume}{20}, \bibinfo{number}{1} (\bibinfo{year}{2019}), \bibinfo{pages}{41--50}.
+\newblock
+
+
+\bibitem[Kononenko et~al\mbox{.}(2016)]%
+        {kononenko2016code}
+\bibfield{author}{\bibinfo{person}{Oleksii Kononenko}, \bibinfo{person}{Olga Baysal}, {and} \bibinfo{person}{Michael~W Godfrey}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{Code review quality: How developers see it}. In \bibinfo{booktitle}{\emph{Proceedings of the 38th international conference on software engineering}}. \bibinfo{pages}{1028--1038}.
+\newblock
+
+
+\bibitem[Krippendorff(2018)]%
+        {krippendorff2018content}
+\bibfield{author}{\bibinfo{person}{Klaus Krippendorff}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Content analysis: An introduction to its methodology}}.
+\newblock \bibinfo{publisher}{Sage publications}.
+\newblock
+
+
+\bibitem[Kumar et~al\mbox{.}(2025)]%
+        {kumar2025time}
+\bibfield{author}{\bibinfo{person}{Sukrit Kumar}, \bibinfo{person}{Drishti Goel}, \bibinfo{person}{Thomas Zimmermann}, \bibinfo{person}{Brian Houck}, \bibinfo{person}{B Ashok}, {and} \bibinfo{person}{Chetan Bansal}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Time Warp: The Gap Between Developers' Ideal vs Actual Workweeks in an AI-Driven Era}.
+\newblock \bibinfo{journal}{\emph{2025 IEEE/ACM 47th International Conference on Software Engineering: Software Engineering in Practice (ICSE-SEIP)}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Laukkanen et~al\mbox{.}(2018)]%
+        {Laukkanen2018ComparisonORA}
+\bibfield{author}{\bibinfo{person}{E. Laukkanen}, \bibinfo{person}{M. Paasivaara}, \bibinfo{person}{Juha Itkonen}, {and} \bibinfo{person}{C. Lassenius}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Comparison of release engineering practices in a large mature company and a startup}.
+\newblock \bibinfo{journal}{\emph{Empirical Software Engineering}}  \bibinfo{volume}{23} (\bibinfo{year}{2018}), \bibinfo{pages}{3535 -- 3577}.
+\newblock
+\urldef\tempurl%
+\url{https://api.semanticscholar.org/CorpusId:4450768}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Leinonen et~al\mbox{.}(2023)]%
+        {leinonen2023comparing}
+\bibfield{author}{\bibinfo{person}{Juho Leinonen}, \bibinfo{person}{Paul Denny}, \bibinfo{person}{Stephen MacNeil}, \bibinfo{person}{Sami Sarsa}, \bibinfo{person}{Seth Bernstein}, \bibinfo{person}{Joanne Kim}, \bibinfo{person}{Andrew Tran}, {and} \bibinfo{person}{Arto Hellas}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Comparing code explanations created by students and large language models}. In \bibinfo{booktitle}{\emph{Proceedings of the 2023 Conference on Innovation and Technology in Computer Science Education V. 1}}. \bibinfo{pages}{124--130}.
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2025)]%
+        {li2025rise}
+\bibfield{author}{\bibinfo{person}{Hao Li}, \bibinfo{person}{Haoxiang Zhang}, {and} \bibinfo{person}{Ahmed~E Hassan}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{The Rise of AI Teammates in Software Engineering (SE) 3.0: How Autonomous Coding Agents Are Reshaping Software Engineering}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2507.15003}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Liu et~al\mbox{.}(2024b)]%
+        {liu2024empirical}
+\bibfield{author}{\bibinfo{person}{Chao Liu}, \bibinfo{person}{Xindong Zhang}, \bibinfo{person}{Hongyu Zhang}, \bibinfo{person}{Zhiyuan Wan}, \bibinfo{person}{Zhan Huang}, {and} \bibinfo{person}{Meng Yan}.} \bibinfo{year}{2024}\natexlab{b}.
+\newblock \showarticletitle{An empirical study of code search in intelligent coding assistant: Perceptions, expectations, and directions}. In \bibinfo{booktitle}{\emph{Companion Proceedings of the 32nd ACM International Conference on the Foundations of Software Engineering}}. \bibinfo{pages}{283--293}.
+\newblock
+
+
+\bibitem[Liu et~al\mbox{.}(2024a)]%
+        {liu2024refining}
+\bibfield{author}{\bibinfo{person}{Yue Liu}, \bibinfo{person}{Thanh Le-Cong}, \bibinfo{person}{Ratnadira Widyasari}, \bibinfo{person}{Chakkrit Tantithamthavorn}, \bibinfo{person}{Li Li}, \bibinfo{person}{Xuan-Bach~D Le}, {and} \bibinfo{person}{David Lo}.} \bibinfo{year}{2024}\natexlab{a}.
+\newblock \showarticletitle{Refining chatgpt-generated code: Characterizing and mitigating code quality issues}.
+\newblock \bibinfo{journal}{\emph{ACM Transactions on Software Engineering and Methodology}} \bibinfo{volume}{33}, \bibinfo{number}{5} (\bibinfo{year}{2024}), \bibinfo{pages}{1--26}.
+\newblock
+
+
+\bibitem[Liu et~al\mbox{.}(2019)]%
+        {liu2019automatic}
+\bibfield{author}{\bibinfo{person}{Zhongxin Liu}, \bibinfo{person}{Xin Xia}, \bibinfo{person}{Christoph Treude}, \bibinfo{person}{David Lo}, {and} \bibinfo{person}{Shanping Li}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Automatic generation of pull request descriptions}. In \bibinfo{booktitle}{\emph{2019 34th IEEE/ACM International Conference on Automated Software Engineering (ASE)}}. IEEE, \bibinfo{pages}{176--188}.
+\newblock
+
+
+\bibitem[Lyons and Coyle(2007)]%
+        {lyons2021analysing}
+\bibfield{author}{\bibinfo{person}{Evanthia Lyons} {and} \bibinfo{person}{Adrian Coyle}.} \bibinfo{year}{2007}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Analysing qualitative data in psychology}}.
+\newblock \bibinfo{publisher}{Sage Publications}.
+\newblock
+
+
+\bibitem[M{\"a}ntyl{\"a} and Lassenius(2008)]%
+        {mantyla2008types}
+\bibfield{author}{\bibinfo{person}{Mika~V M{\"a}ntyl{\"a}} {and} \bibinfo{person}{Casper Lassenius}.} \bibinfo{year}{2008}\natexlab{}.
+\newblock \showarticletitle{What types of defects are really discovered in code reviews?}
+\newblock \bibinfo{journal}{\emph{IEEE Transactions on Software Engineering}} \bibinfo{volume}{35}, \bibinfo{number}{3} (\bibinfo{year}{2008}), \bibinfo{pages}{430--448}.
+\newblock
+
+
+\bibitem[Masetty and Vallamulla(2025)]%
+        {masetty2025enhancing}
+\bibfield{author}{\bibinfo{person}{Sai Veda~Prakash Masetty} {and} \bibinfo{person}{Sreeja Vallamulla}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Enhancing Novice Programming Education through AI-Driven Mentorship and Project-Based Learning}. In \bibinfo{booktitle}{\emph{2025 IEEE Integrated STEM Education Conference (ISEC)}}. IEEE, \bibinfo{pages}{1--7}.
+\newblock
+
+
+\bibitem[Masood et~al\mbox{.}(2022)]%
+        {masood2022like}
+\bibfield{author}{\bibinfo{person}{Zainab Masood}, \bibinfo{person}{Rashina Hoda}, \bibinfo{person}{Kelly Blincoe}, {and} \bibinfo{person}{Daniela Damian}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Like, dislike, or just do it? How developers approach software development tasks}.
+\newblock \bibinfo{journal}{\emph{Information and Software Technology}}  \bibinfo{volume}{150} (\bibinfo{year}{2022}), \bibinfo{pages}{106963}.
+\newblock
+
+
+\bibitem[McHugh(2012)]%
+        {mchugh2012interrater}
+\bibfield{author}{\bibinfo{person}{Mary~L McHugh}.} \bibinfo{year}{2012}\natexlab{}.
+\newblock \showarticletitle{Interrater reliability: the kappa statistic}.
+\newblock \bibinfo{journal}{\emph{Biochemia medica}} \bibinfo{volume}{22}, \bibinfo{number}{3} (\bibinfo{year}{2012}), \bibinfo{pages}{276--282}.
+\newblock
+
+
+\bibitem[McHugh(2013)]%
+        {mchugh2013chi}
+\bibfield{author}{\bibinfo{person}{Mary~L McHugh}.} \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{The chi-square test of independence}.
+\newblock \bibinfo{journal}{\emph{Biochemia medica}} \bibinfo{volume}{23}, \bibinfo{number}{2} (\bibinfo{year}{2013}), \bibinfo{pages}{143--149}.
+\newblock
+
+
+\bibitem[McIntosh et~al\mbox{.}(2014)]%
+        {mcintosh2014impact}
+\bibfield{author}{\bibinfo{person}{Shane McIntosh}, \bibinfo{person}{Yasutaka Kamei}, \bibinfo{person}{Bram Adams}, {and} \bibinfo{person}{Ahmed~E Hassan}.} \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{The impact of code review coverage and code review participation on software quality: A case study of the qt, vtk, and itk projects}. In \bibinfo{booktitle}{\emph{Proceedings of the 11th working conference on mining software repositories}}. \bibinfo{pages}{192--201}.
+\newblock
+
+
+\bibitem[McIntosh et~al\mbox{.}(2016)]%
+        {mcintosh2016empirical}
+\bibfield{author}{\bibinfo{person}{Shane McIntosh}, \bibinfo{person}{Yasutaka Kamei}, \bibinfo{person}{Bram Adams}, {and} \bibinfo{person}{Ahmed~E Hassan}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{An empirical study of the impact of modern code review practices on software quality}.
+\newblock \bibinfo{journal}{\emph{Empirical Software Engineering}} \bibinfo{volume}{21}, \bibinfo{number}{5} (\bibinfo{year}{2016}), \bibinfo{pages}{2146--2189}.
+\newblock
+
+
+\bibitem[Mockus(2010)]%
+        {mockus2010organizational}
+\bibfield{author}{\bibinfo{person}{Audris Mockus}.} \bibinfo{year}{2010}\natexlab{}.
+\newblock \showarticletitle{Organizational volatility and its effects on software defects}. In \bibinfo{booktitle}{\emph{Proceedings of the eighteenth ACM SIGSOFT international symposium on Foundations of software engineering}}. \bibinfo{pages}{117--126}.
+\newblock
+
+
+\bibitem[Mockus et~al\mbox{.}(2002)]%
+        {mockus2002two}
+\bibfield{author}{\bibinfo{person}{Audris Mockus}, \bibinfo{person}{Roy~T Fielding}, {and} \bibinfo{person}{James~D Herbsleb}.} \bibinfo{year}{2002}\natexlab{}.
+\newblock \showarticletitle{Two case studies of open source software development: Apache and Mozilla}.
+\newblock \bibinfo{journal}{\emph{ACM Transactions on Software Engineering and Methodology (TOSEM)}} \bibinfo{volume}{11}, \bibinfo{number}{3} (\bibinfo{year}{2002}), \bibinfo{pages}{309--346}.
+\newblock
+
+
+\bibitem[Nejati et~al\mbox{.}(2023)]%
+        {nejati2023code}
+\bibfield{author}{\bibinfo{person}{Mahtab Nejati}, \bibinfo{person}{Mahmoud Alfadel}, {and} \bibinfo{person}{Shane McIntosh}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Code review of build system specifications: Prevalence, purposes, patterns, and perceptions}. In \bibinfo{booktitle}{\emph{2023 IEEE/ACM 45th International Conference on Software Engineering (ICSE)}}. IEEE, \bibinfo{pages}{1213--1224}.
+\newblock
+
+
+\bibitem[Ortu et~al\mbox{.}(2020)]%
+        {ortu2020you}
+\bibfield{author}{\bibinfo{person}{Marco Ortu}, \bibinfo{person}{Giuseppe Destefanis}, \bibinfo{person}{Daniel Graziotin}, \bibinfo{person}{Michele Marchesi}, {and} \bibinfo{person}{Roberto Tonelli}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{How do you propose your code changes? Empirical analysis of affect metrics of pull requests on github}.
+\newblock \bibinfo{journal}{\emph{IEEE access}}  \bibinfo{volume}{8} (\bibinfo{year}{2020}), \bibinfo{pages}{110897--110907}.
+\newblock
+
+
+\bibitem[Pearce et~al\mbox{.}(2025)]%
+        {pearce2025asleep}
+\bibfield{author}{\bibinfo{person}{Hammond Pearce}, \bibinfo{person}{Baleegh Ahmad}, \bibinfo{person}{Benjamin Tan}, \bibinfo{person}{Brendan Dolan-Gavitt}, {and} \bibinfo{person}{Ramesh Karri}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Asleep at the keyboard? assessing the security of github copilot’s code contributions}.
+\newblock \bibinfo{journal}{\emph{Commun. ACM}} \bibinfo{volume}{68}, \bibinfo{number}{2} (\bibinfo{year}{2025}), \bibinfo{pages}{96--105}.
+\newblock
+
+
+\bibitem[Peng et~al\mbox{.}(2023)]%
+        {peng2023impact}
+\bibfield{author}{\bibinfo{person}{Sida Peng}, \bibinfo{person}{Eirini Kalliamvakou}, \bibinfo{person}{Peter Cihon}, {and} \bibinfo{person}{Mert Demirer}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{The impact of {AI} on developer productivity: Evidence from github copilot}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2302.06590}} (\bibinfo{year}{2023}).
+\newblock
+
+
+\bibitem[Posnett et~al\mbox{.}(2013)]%
+        {posnett2013dual}
+\bibfield{author}{\bibinfo{person}{Daryl Posnett}, \bibinfo{person}{Raissa D'Souza}, \bibinfo{person}{Premkumar Devanbu}, {and} \bibinfo{person}{Vladimir Filkov}.} \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{Dual ecological measures of focus in software development}. In \bibinfo{booktitle}{\emph{2013 35th International Conference on Software Engineering (ICSE)}}. IEEE, \bibinfo{pages}{452--461}.
+\newblock
+
+
+\bibitem[Prather et~al\mbox{.}(2023)]%
+        {prather2023s}
+\bibfield{author}{\bibinfo{person}{James Prather}, \bibinfo{person}{Brent~N Reeves}, \bibinfo{person}{Paul Denny}, \bibinfo{person}{Brett~A Becker}, \bibinfo{person}{Juho Leinonen}, \bibinfo{person}{Andrew Luxton-Reilly}, \bibinfo{person}{Garrett Powell}, \bibinfo{person}{James Finnie-Ansley}, {and} \bibinfo{person}{Eddie~Antonio Santos}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{“It’s weird that it knows what i want”: Usability and interactions with copilot for novice programmers}.
+\newblock \bibinfo{journal}{\emph{ACM transactions on computer-human interaction}} \bibinfo{volume}{31}, \bibinfo{number}{1} (\bibinfo{year}{2023}), \bibinfo{pages}{1--31}.
+\newblock
+
+
+\bibitem[Prather et~al\mbox{.}(2024)]%
+        {prather2024widening}
+\bibfield{author}{\bibinfo{person}{James Prather}, \bibinfo{person}{Brent~N Reeves}, \bibinfo{person}{Juho Leinonen}, \bibinfo{person}{Stephen MacNeil}, \bibinfo{person}{Arisoa~S Randrianasolo}, \bibinfo{person}{Brett~A Becker}, \bibinfo{person}{Bailey Kimmel}, \bibinfo{person}{Jared Wright}, {and} \bibinfo{person}{Ben Briggs}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{The widening gap: The benefits and harms of generative {AI} for novice programmers}. In \bibinfo{booktitle}{\emph{Proceedings of the 2024 ACM Conference on International Computing Education Research-Volume 1}}. \bibinfo{pages}{469--486}.
+\newblock
+
+
+\bibitem[Robbes and R{\"o}thlisberger(2013)]%
+        {robbes2013using}
+\bibfield{author}{\bibinfo{person}{Romain Robbes} {and} \bibinfo{person}{David R{\"o}thlisberger}.} \bibinfo{year}{2013}\natexlab{}.
+\newblock \showarticletitle{Using developer interaction data to compare expertise metrics}. In \bibinfo{booktitle}{\emph{2013 10th Working Conference on Mining Software Repositories (MSR)}}. IEEE, \bibinfo{pages}{297--300}.
+\newblock
+
+
+\bibitem[Rondon et~al\mbox{.}(2025)]%
+        {rondon2025evaluating}
+\bibfield{author}{\bibinfo{person}{Pat Rondon}, \bibinfo{person}{Renyao Wei}, \bibinfo{person}{Jos{\'e} Cambronero}, \bibinfo{person}{J{\"u}rgen Cito}, \bibinfo{person}{Aaron Sun}, \bibinfo{person}{Siddhant Sanyam}, \bibinfo{person}{Michele Tufano}, {and} \bibinfo{person}{Satish Chandra}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Evaluating agent-based program repair at google}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2501.07531}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Schiff et~al\mbox{.}(2020)]%
+        {schiff2020s}
+\bibfield{author}{\bibinfo{person}{Daniel Schiff}, \bibinfo{person}{Justin Biddle}, \bibinfo{person}{Jason Borenstein}, {and} \bibinfo{person}{Kelly Laas}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{What's next for {AI} ethics, policy, and governance? a global overview}. In \bibinfo{booktitle}{\emph{Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society}}. \bibinfo{pages}{153--158}.
+\newblock
+
+
+\bibitem[Sergeyuk et~al\mbox{.}(2025)]%
+        {sergeyuk2025using}
+\bibfield{author}{\bibinfo{person}{Agnia Sergeyuk}, \bibinfo{person}{Yaroslav Golubev}, \bibinfo{person}{Timofey Bryksin}, {and} \bibinfo{person}{Iftekhar Ahmed}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Using AI-based coding assistants in practice: State of affairs, perceptions, and ways forward}.
+\newblock \bibinfo{journal}{\emph{Information and Software Technology}}  \bibinfo{volume}{178} (\bibinfo{year}{2025}), \bibinfo{pages}{107610}.
+\newblock
+
+
+\bibitem[Sheth et~al\mbox{.}(1991)]%
+        {sheth1991we}
+\bibfield{author}{\bibinfo{person}{Jagdish~N Sheth}, \bibinfo{person}{Bruce~I Newman}, {and} \bibinfo{person}{Barbara~L Gross}.} \bibinfo{year}{1991}\natexlab{}.
+\newblock \showarticletitle{Why we buy what we buy: A theory of consumption values}.
+\newblock \bibinfo{journal}{\emph{Journal of business research}} \bibinfo{volume}{22}, \bibinfo{number}{2} (\bibinfo{year}{1991}), \bibinfo{pages}{159--170}.
+\newblock
+
+
+\bibitem[Shibu(2025)]%
+        {shibu2025anthropic}
+\bibfield{author}{\bibinfo{person}{Sherin Shibu}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{{'I do have a fair amount of concern.': The CEO of \$61 billion Anthropic says AI will take over a crucial part of software engineers’ jobs within a year}}.
+\newblock \bibinfo{howpublished}{\url{https://www.entrepreneur.com/business-news/anthropic-ceo-predicts-ai-will-take-over-coding-in-12-months/488533}}.
+\newblock
+\newblock
+\shownote{Accessed: 2025-10-13}.
+
+
+\bibitem[Soares et~al\mbox{.}(2022)]%
+        {soares2022effects}
+\bibfield{author}{\bibinfo{person}{Eliezio Soares}, \bibinfo{person}{Gustavo Sizilio}, \bibinfo{person}{Jadson Santos}, \bibinfo{person}{Daniel~Alencar Da~Costa}, {and} \bibinfo{person}{Uir{\'a} Kulesza}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{The effects of continuous integration on software development: a systematic literature review}.
+\newblock \bibinfo{journal}{\emph{Empirical Software Engineering}} \bibinfo{volume}{27}, \bibinfo{number}{3} (\bibinfo{year}{2022}), \bibinfo{pages}{78}.
+\newblock
+
+
+\bibitem[Stray et~al\mbox{.}(2025)]%
+        {stray2025generative}
+\bibfield{author}{\bibinfo{person}{Viktoria Stray}, \bibinfo{person}{Nils~Brede Moe}, \bibinfo{person}{Nivethika Ganeshan}, {and} \bibinfo{person}{Simon Kobbenes}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Generative {AI} and developer workflows: How github {Copilot} and {Chatgpt} influence solo and pair programming}. In \bibinfo{booktitle}{\emph{Proceedings of the 58th Hawaii International Conference on System Sciences}}.
+\newblock
+
+
+\bibitem[Subramonyam et~al\mbox{.}(2025)]%
+        {subramonyam2025prototyping}
+\bibfield{author}{\bibinfo{person}{Hari Subramonyam}, \bibinfo{person}{Divy Thakkar}, \bibinfo{person}{Andrew Ku}, \bibinfo{person}{Juergen Dieber}, {and} \bibinfo{person}{Anoop~K Sinha}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Prototyping with prompts: Emerging approaches and challenges in generative {AI} design for collaborative software teams}. In \bibinfo{booktitle}{\emph{Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems}}. \bibinfo{pages}{1--22}.
+\newblock
+
+
+\bibitem[Takerngsaksiri et~al\mbox{.}(2025)]%
+        {takerngsaksiri2025human}
+\bibfield{author}{\bibinfo{person}{Wannita Takerngsaksiri}, \bibinfo{person}{Jirat Pasuksmit}, \bibinfo{person}{Patanamon Thongtanunam}, \bibinfo{person}{Chakkrit Tantithamthavorn}, \bibinfo{person}{Ruixiong Zhang}, \bibinfo{person}{Fan Jiang}, \bibinfo{person}{Jing Li}, \bibinfo{person}{Evan Cook}, \bibinfo{person}{Kun Chen}, {and} \bibinfo{person}{Ming Wu}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Human-in-the-loop software development agents}. In \bibinfo{booktitle}{\emph{2025 IEEE/ACM 47th International Conference on Software Engineering: Software Engineering in Practice (ICSE-SEIP)}}. IEEE, \bibinfo{pages}{342--352}.
+\newblock
+
+
+\bibitem[Terragni et~al\mbox{.}(2025)]%
+        {terragni2025future}
+\bibfield{author}{\bibinfo{person}{Valerio Terragni}, \bibinfo{person}{Annie Vella}, \bibinfo{person}{Partha Roop}, {and} \bibinfo{person}{Kelly Blincoe}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{The future of AI-driven software engineering}.
+\newblock \bibinfo{journal}{\emph{ACM Transactions on Software Engineering and Methodology}} \bibinfo{volume}{34}, \bibinfo{number}{5} (\bibinfo{year}{2025}), \bibinfo{pages}{1--20}.
+\newblock
+
+
+\bibitem[Thongtanunam et~al\mbox{.}(2016)]%
+        {thongtanunam2016revisiting}
+\bibfield{author}{\bibinfo{person}{Patanamon Thongtanunam}, \bibinfo{person}{Shane McIntosh}, \bibinfo{person}{Ahmed~E Hassan}, {and} \bibinfo{person}{Hajimu Iida}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{Revisiting code ownership and its relationship with software quality in the scope of modern code review}. In \bibinfo{booktitle}{\emph{Proceedings of the 38th international conference on software engineering}}. \bibinfo{pages}{1039--1050}.
+\newblock
+
+
+\bibitem[Tsay et~al\mbox{.}(2014)]%
+        {tsay2014let}
+\bibfield{author}{\bibinfo{person}{Jason Tsay}, \bibinfo{person}{Laura Dabbish}, {and} \bibinfo{person}{James Herbsleb}.} \bibinfo{year}{2014}\natexlab{}.
+\newblock \showarticletitle{Let's talk about it: evaluating contributions through discussion in GitHub}. In \bibinfo{booktitle}{\emph{Proceedings of the 22nd ACM SIGSOFT international symposium on foundations of software engineering}}. \bibinfo{pages}{144--154}.
+\newblock
+
+
+\bibitem[Tufano et~al\mbox{.}(2021)]%
+        {tufano2021towards}
+\bibfield{author}{\bibinfo{person}{Rosalia Tufano}, \bibinfo{person}{Luca Pascarella}, \bibinfo{person}{Michele Tufano}, \bibinfo{person}{Denys Poshyvanyk}, {and} \bibinfo{person}{Gabriele Bavota}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Towards automating code review activities}. In \bibinfo{booktitle}{\emph{2021 IEEE/ACM 43rd International Conference on Software Engineering (ICSE)}}. IEEE, \bibinfo{pages}{163--174}.
+\newblock
+
+
+\bibitem[Turzo and Bosu(2024)]%
+        {turzo2024makes}
+\bibfield{author}{\bibinfo{person}{Asif~Kamal Turzo} {and} \bibinfo{person}{Amiangshu Bosu}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{What makes a code review useful to opendev developers? an empirical investigation}.
+\newblock \bibinfo{journal}{\emph{Empirical Software Engineering}} \bibinfo{volume}{29}, \bibinfo{number}{1} (\bibinfo{year}{2024}), \bibinfo{pages}{6}.
+\newblock
+
+
+\bibitem[Vaithilingam et~al\mbox{.}(2022)]%
+        {vaithilingam2022expectation}
+\bibfield{author}{\bibinfo{person}{Priyan Vaithilingam}, \bibinfo{person}{Tianyi Zhang}, {and} \bibinfo{person}{Elena~L Glassman}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Expectation vs. experience: Evaluating the usability of code generation tools powered by large language models}. In \bibinfo{booktitle}{\emph{Chi conference on human factors in computing systems extended abstracts}}. \bibinfo{pages}{1--7}.
+\newblock
+
+
+\bibitem[Wang et~al\mbox{.}(2023)]%
+        {wang2023fork}
+\bibfield{author}{\bibinfo{person}{Liang Wang}, \bibinfo{person}{Zhiwen Zheng}, \bibinfo{person}{Xiangchen Wu}, \bibinfo{person}{Baihui Sang}, \bibinfo{person}{Jierui Zhang}, {and} \bibinfo{person}{Xianping Tao}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Fork entropy: Assessing the diversity of open source software projects' forks}. In \bibinfo{booktitle}{\emph{2023 38th IEEE/ACM International Conference on Automated Software Engineering (ASE)}}. IEEE, \bibinfo{pages}{204--216}.
+\newblock
+
+
+\bibitem[Watanabe et~al\mbox{.}(2025)]%
+        {watanabe2025use}
+\bibfield{author}{\bibinfo{person}{Miku Watanabe}, \bibinfo{person}{Hao Li}, \bibinfo{person}{Yutaro Kashiwa}, \bibinfo{person}{Brittany Reid}, \bibinfo{person}{Hajimu Iida}, {and} \bibinfo{person}{Ahmed~E Hassan}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{On the Use of Agentic Coding: An Empirical Study of Pull Requests on GitHub}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2509.14745}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Xia et~al\mbox{.}(2024)]%
+        {xia2024agentless}
+\bibfield{author}{\bibinfo{person}{Chunqiu~Steven Xia}, \bibinfo{person}{Yinlin Deng}, \bibinfo{person}{Soren Dunn}, {and} \bibinfo{person}{Lingming Zhang}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Agentless: Demystifying llm-based software engineering agents}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2407.01489}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\bibitem[Yang et~al\mbox{.}(2025)]%
+        {yang2025survey}
+\bibfield{author}{\bibinfo{person}{Boyang Yang}, \bibinfo{person}{Zijian Cai}, \bibinfo{person}{Fengling Liu}, \bibinfo{person}{Bach Le}, \bibinfo{person}{Lingming Zhang}, \bibinfo{person}{Tegawend{\'e}~F Bissyand{\'e}}, \bibinfo{person}{Yang Liu}, {and} \bibinfo{person}{Haoye Tian}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{A Survey of LLM-based Automated Program Repair: Taxonomies, Design Paradigms, and Applications}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2506.23749}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Yang et~al\mbox{.}(2024)]%
+        {yang2024swe}
+\bibfield{author}{\bibinfo{person}{John Yang}, \bibinfo{person}{Carlos~E Jimenez}, \bibinfo{person}{Alexander Wettig}, \bibinfo{person}{Kilian Lieret}, \bibinfo{person}{Shunyu Yao}, \bibinfo{person}{Karthik Narasimhan}, {and} \bibinfo{person}{Ofir Press}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Swe-agent: Agent-computer interfaces enable automated software engineering}.
+\newblock \bibinfo{journal}{\emph{Advances in Neural Information Processing Systems}}  \bibinfo{volume}{37} (\bibinfo{year}{2024}), \bibinfo{pages}{50528--50652}.
+\newblock
+
+
+\bibitem[Zabardast et~al\mbox{.}(2023)]%
+        {Zabardast2023ExploringTRA}
+\bibfield{author}{\bibinfo{person}{Ehsan Zabardast}, \bibinfo{person}{J. Gonzalez-Huerta}, \bibinfo{person}{Francis Palma}, {and} \bibinfo{person}{Panagiota Chatzipetrou}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Exploring the Relationship Between Ownership and Contribution Alignment and Code Technical Debt}.
+\newblock
+\urldef\tempurl%
+\url{https://api.semanticscholar.org/CorpusId:257952678}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Zampetti et~al\mbox{.}(2019)]%
+        {zampetti2019study}
+\bibfield{author}{\bibinfo{person}{Fiorella Zampetti}, \bibinfo{person}{Gabriele Bavota}, \bibinfo{person}{Gerardo Canfora}, {and} \bibinfo{person}{Massimiliano Di~Penta}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{A study on the interplay between pull request review and continuous integration builds}. In \bibinfo{booktitle}{\emph{2019 IEEE 26th international conference on software analysis, evolution and reengineering (SANER)}}. IEEE, \bibinfo{pages}{38--48}.
+\newblock
+
+
+\bibitem[Zeng et~al\mbox{.}(2024)]%
+        {zeng2024first}
+\bibfield{author}{\bibinfo{person}{Qunhong Zeng}, \bibinfo{person}{Yuxia Zhang}, \bibinfo{person}{Zhiqing Qiu}, {and} \bibinfo{person}{Hui Liu}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{A First Look at Conventional Commits Classification}. In \bibinfo{booktitle}{\emph{2025 IEEE/ACM 47th International Conference on Software Engineering (ICSE)}}. IEEE Computer Society, \bibinfo{pages}{127--139}.
+\newblock
+
+
+\bibitem[Zhang et~al\mbox{.}(2024)]%
+        {zhang2024autocoderover}
+\bibfield{author}{\bibinfo{person}{Yuntong Zhang}, \bibinfo{person}{Haifeng Ruan}, \bibinfo{person}{Zhiyu Fan}, {and} \bibinfo{person}{Abhik Roychoudhury}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Autocoderover: Autonomous program improvement}. In \bibinfo{booktitle}{\emph{Proceedings of the 33rd ACM SIGSOFT International Symposium on Software Testing and Analysis}}. \bibinfo{pages}{1592--1604}.
+\newblock
+
+
+\bibitem[Zhou et~al\mbox{.}(2019)]%
+        {zhou2019fork}
+\bibfield{author}{\bibinfo{person}{Shurui Zhou}, \bibinfo{person}{Bogdan Vasilescu}, {and} \bibinfo{person}{Christian K{\"a}stner}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{What the fork: a study of inefficient and efficient forking practices in social coding}. In \bibinfo{booktitle}{\emph{Proceedings of the 2019 27th ACM joint meeting on european software engineering conference and symposium on the foundations of software engineering}}. \bibinfo{pages}{350--361}.
+\newblock
+
+
+\bibitem[Ziegler et~al\mbox{.}(2024)]%
+        {ziegler2024measuring}
+\bibfield{author}{\bibinfo{person}{Albert Ziegler}, \bibinfo{person}{Eirini Kalliamvakou}, \bibinfo{person}{X~Alice Li}, \bibinfo{person}{Andrew Rice}, \bibinfo{person}{Devon Rifkin}, \bibinfo{person}{Shawn Simister}, \bibinfo{person}{Ganesh Sittampalam}, {and} \bibinfo{person}{Edward Aftandilian}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Measuring github copilot's impact on productivity}.
+\newblock \bibinfo{journal}{\emph{Commun. ACM}} \bibinfo{volume}{67}, \bibinfo{number}{3} (\bibinfo{year}{2024}), \bibinfo{pages}{54--63}.
+\newblock
+
+
+\end{thebibliography}

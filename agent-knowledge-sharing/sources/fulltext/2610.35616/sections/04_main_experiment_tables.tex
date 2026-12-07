@@ -1,0 +1,43 @@
+\begin{table}[!t]
+\caption{Resolved rate (\%) for fixed HSE packs across harnesses. No Skills
+and in-harness HSE use the corresponding means from Table~\ref{tab:main-results}.
+$\Delta_{\mathrm{NS}}$ and $\Delta_{\mathrm{in}}$ subtract the row's
+transfer-harness No Skills and in-harness HSE scores from transfer-harness HSE,
+respectively.}
+\label{tab:transfer}
+\begin{center}
+
+\begin{tabular}{@{}l cc ccccc@{}}
+\toprule
+& \multicolumn{2}{c}{In-harness} & \multicolumn{5}{c}{Transfer harness} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-8}
+Benchmark & Harness & HSE & Harness & No Skills & HSE & $\Delta_{\mathrm{NS}}$ & $\Delta_{\mathrm{in}}$ \\
+\midrule
+\multirow{2}{*}{SWE-bench Verified} & Pi & 75.4 & CC & 76.1 & 79.2 & $+3.1$ & $+3.8$ \\
+& CC & 80.6 & Pi & 73.5 & 80.4 & $+6.9$ & $-0.2$ \\
+\cmidrule(l){2-8}
+\multirow{2}{*}{DeepSWE} & Pi & 48.7 & CC & 44.8 & 49.6 & $+4.8$ & $+0.9$ \\
+& CC & 52.5 & Pi & 43.1 & 50.4 & $+7.3$ & $-2.1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{table}[!t]
+\caption{Cross-model resolved rate (\%) with the Pi harness.}
+\label{tab:additional-models}
+\begin{center}
+\small
+\begin{tabular}{@{}l l c c@{}}
+\toprule
+Model & Method & SWE-bench Verified & DeepSWE \\
+\midrule
+\multirow{2}{*}{GPT-5.5} & No Skills & 82.6 & 67.2 \\
+& HSE & 85.4 & 73.5 \\
+\cmidrule(l){2-4}
+\multirow{2}{*}{Opus 4.8} & No Skills & 88.6 & 59.3 \\
+& HSE & 90.2 & 61.1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}

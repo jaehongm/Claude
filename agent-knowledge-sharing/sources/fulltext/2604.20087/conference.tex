@@ -1,0 +1,98 @@
+\documentclass{article} %
+\usepackage[preprint]{conference}
+
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{graphicx} 
+\usepackage{enumitem}
+\usepackage{wrapfig}
+\usepackage{graphicx} 
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{etoc}
+\usepackage{titletoc}
+\usepackage{lineno}
+\usepackage[table]{xcolor}  
+\usepackage{soul}       
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{soul}
+\usepackage{longtable} 
+\usepackage{tcolorbox}
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable,skins, listings}
+\definecolor{highlight}{RGB}{255,255,180}
+\definecolor{darkhighlight}{RGB}{255,230,130}
+\definecolor{redacted}{RGB}{0,0,0}
+\definecolor{tablegray}{RGB}{245,245,245}
+\newcommand{\hltext}[1]{{\sethlcolor{highlight}\hl{#1}}}
+\newcommand{\dhltext}[1]{{\sethlcolor{redacted}\hl{#1}}}
+\newtcolorbox{NewBoxFloat}[2]{%
+  width=\linewidth,
+  colback=red!1, colframe=red!55!black,
+  colbacktitle=red!6, coltitle=black,
+  fonttitle=\bfseries,
+  boxrule=1.0pt,
+  leftupper=0.5em, rightupper=0.5em,
+  title={#1},
+  label={#2},
+}
+
+
+\definecolor{darkblue}{rgb}{0, 0, 0.5}
+\hypersetup{colorlinks=true, citecolor=darkblue, linkcolor=darkblue, urlcolor=darkblue}
+
+\title{SkillLearnBench: Benchmarking Continual Learning Methods for Agent Skill Generation on Real-World Tasks}
+
+
+\author{%
+\vspace{1pt}%
+\textbf{Shanshan Zhong\textsuperscript{1}, Yi Lu\textsuperscript{1}, Jingjie Ning\textsuperscript{1}, Yibing Wan\textsuperscript{1}, Lihan Feng\textsuperscript{1}, Yuyi Ao\textsuperscript{1},} \\
+\vspace{3pt}%
+\textbf{Leonardo F. R. Ribeiro\textsuperscript{2}, Markus Dreyer\textsuperscript{2}, Sean Ammirati\textsuperscript{1}, Chenyan Xiong\textsuperscript{1}}\\
+\vspace{3pt}%
+\textsuperscript{1}Carnegie Mellon University, \textsuperscript{2}Amazon AGI \\
+\texttt{\{szhong2, yilu4, jening, yibingwa, elainefe, yuyia\}@cs.cmu.edu}, \\
+\texttt{\{mddreyer, leonribe\}@amazon.com}, \\
+\texttt{ammirati@andrew.cmu.edu, cx@cs.cmu.edu} 
+}
+
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+\begin{document}
+
+\ifsubmission
+  \linenumbers
+\fi
+
+\maketitle
+
+
+\input{sections/1_abstract}
+\input{sections/2_introduction}
+\input{sections/3_related_work}
+\input{sections/4_framework}
+\input{sections/5_experiments}
+\input{sections/6_conclusion}
+
+
+\bibliography{conference}
+\bibliographystyle{conference}
+
+\appendix
+
+\input{sections/7_appendix}
+
+
+\end{document}

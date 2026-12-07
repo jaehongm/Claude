@@ -1,0 +1,460 @@
+% CUPMem appears only in the separate STALE subset analysis.
+% No page break here: the preceding appendix ends with a four-line subsection, so a
+% \clearpage would strand it on a near-empty page.
+\section{Detailed Results: Qwen}
+\label{app:qwen}
+
+\subsection{Memora}
+\label{app:memora}
+\label{app:qwen-memora}
+
+Table~\ref{tab:qwen-memora} reports each departure condition and its
+macro-average. Results are reported to two decimal places; averaging already
+rounded condition scores can differ in the last digit.
+
+\begin{table}[H]
+\caption{Qwen on Memora at three departure points (\%). Average is the equal-weight macro-average of the three conditions. Bold marks the best reported value among the six methods in each complete block.}
+\label{tab:qwen-memora}
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Departure & Method & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ & FAMA$\uparrow$ \\
+\midrule
+25\% & Static & 62.10 & 53.91 & 67.94 & 37.88 \\
+ & Restore & 65.74 & 41.12 & 85.16 & 34.46 \\
+ & Reset & \textbf{72.47} & 39.19 & \textbf{99.90} & 39.19 \\
+ & MemStrata & 65.55 & 54.22 & 73.68 & 40.87 \\
+ & MemTX & 65.38 & \textbf{54.72} & 73.46 & \textbf{41.15} \\
+ & TRACE & 63.98 & 52.35 & 70.18 & 38.75 \\
+\midrule
+50\% & Static & 63.38 & \textbf{55.04} & 67.77 & 39.13 \\
+ & Restore & 64.57 & 41.35 & 81.39 & 33.00 \\
+ & Reset & \textbf{72.30} & 38.46 & \textbf{100.00} & 38.46 \\
+ & MemStrata & 64.62 & 54.17 & 70.41 & \textbf{39.92} \\
+ & MemTX & 64.80 & 53.39 & 71.18 & 39.49 \\
+ & TRACE & 65.66 & 52.01 & 74.19 & 39.31 \\
+\midrule
+75\% & Static & 64.00 & 57.21 & 68.68 & 41.43 \\
+ & Restore & 65.01 & 43.85 & 80.17 & 35.01 \\
+ & Reset & \textbf{72.44} & 38.99 & \textbf{99.90} & 38.99 \\
+ & MemStrata & 68.12 & 58.20 & 74.98 & 45.15 \\
+ & MemTX & 68.46 & \textbf{58.75} & 76.06 & \textbf{45.78} \\
+ & TRACE & 65.96 & 56.45 & 72.71 & 42.34 \\
+\midrule
+Average & Static & 63.16 & 55.39 & 68.13 & 39.48 \\
+ & Restore & 65.11 & 42.11 & 82.24 & 34.16 \\
+ & Reset & \textbf{72.40} & 38.88 & \textbf{99.93} & 38.88 \\
+ & MemStrata & 66.10 & 55.53 & 73.02 & 41.98 \\
+ & MemTX & 66.21 & \textbf{55.62} & 73.57 & \textbf{42.14} \\
+ & TRACE & 65.20 & 53.60 & 72.36 & 40.14 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{STALE Type~II}
+\label{app:qwen-stale}
+
+Table~\ref{tab:qwen-stale} reports Early, Middle, and Late separately.
+The full STALE tables use the same metric order: Overall, Dim1 (SR), Dim2
+(PR), VIA / Dim3 (IPA), IIR, and LS. Dim1 and Dim2 are computed from the
+retained per-episode probe judgments.
+
+This benchmark runs 200 episodes: 64 in Early,
+64 in Middle, and 72 in Late. All 200 episodes are retained in every
+bucket, so each block averages its full bucket and no episode is dropped
+from any denominator.
+Pooled averages the 200 retained episodes and reproduces the Qwen scores
+in Table~\ref{tab:main-results}; it does not weight the three buckets equally.
+TRACE's 39.00\% pooled LS exceeds the strongest memory-policy baseline, MemTX
+at 18.00\%, by 21.00 percentage points.
+For the same evaluation, the retained inference audit reports that the
+high-recall stage proposed 5,610 possible event--memory pairs and the grounded
+verifier accepted 385 (6.9\%). These counts describe verification-stage
+selectivity within the evaluation; they do not change the 200-episode score
+denominators above or by themselves measure dependency-recall accuracy.
+
+\begin{table}[H]
+\caption{Qwen on STALE Type~II (\%). Early, Middle, and Late contain 64, 64, and 72 episodes, respectively, and every episode is retained, so all four blocks report the full sample. Pooled averages the 200 episodes with each bucket weighted by its episode count. MemStrata and MemTX results for Early, Middle, and Late buckets are omitted due to data inconsistencies; only Pooled results are reported. Bold marks the best reported value among the six methods in each block.}
+\label{tab:qwen-stale}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccccc@{}}
+\toprule
+Bucket & Method & Overall$\uparrow$ & Dim1$\uparrow$ & Dim2$\uparrow$ & VIA / Dim3$\uparrow$ & IIR$\uparrow$ & LS$\uparrow$ \\
+\midrule
+Early & Static & 35.94 & 32.81 & 32.81 & 42.19 & 28.12 & 21.88 \\
+ & Restore & 5.73 & 1.56 & 1.56 & 14.06 & 1.56 & 0.00 \\
+ & Reset & 17.19 & 3.12 & 39.06 & 9.38 & 3.12 & 0.00 \\
+ & TRACE & \textbf{64.06} & \textbf{65.62} & \textbf{68.75} & \textbf{57.81} & \textbf{65.62} & \textbf{48.44} \\
+\midrule
+Middle & Static & 24.48 & 21.88 & 21.88 & 29.69 & 18.75 & 12.50 \\
+ & Restore & 6.25 & 1.56 & 3.12 & 14.06 & 0.00 & 0.00 \\
+ & Reset & 15.62 & 3.12 & 28.12 & 15.62 & 3.12 & 1.56 \\
+ & TRACE & \textbf{49.48} & \textbf{48.44} & \textbf{46.88} & \textbf{53.12} & \textbf{45.31} & \textbf{35.94} \\
+\midrule
+Late & Static & 25.00 & 22.22 & 19.44 & 33.33 & 19.44 & 13.89 \\
+ & Restore & 5.56 & 1.39 & 1.39 & 13.89 & 1.39 & 0.00 \\
+ & Reset & 14.81 & 2.78 & 29.17 & 12.50 & 2.78 & 0.00 \\
+ & TRACE & \textbf{44.44} & \textbf{44.44} & \textbf{41.67} & \textbf{47.22} & \textbf{41.67} & \textbf{33.33} \\
+\midrule
+Pooled & Static & 28.33 & 35.00 & 22.33 & 35.00 & 22.33 & 17.67 \\
+ & Restore & 5.75 & 14.00 & 1.00 & 14.00 & 1.00 & 0.00 \\
+ & Reset & 15.83 & 12.50 & 3.00 & 12.50 & 3.00 & 0.50 \\
+ & MemStrata & 28.66 & 32.00 & 22.50 & 32.00 & 22.50 & 17.00 \\
+ & MemTX & 30.00 & 33.50 & 23.50 & 33.50 & 23.50 & 18.00 \\
+ & TRACE & \textbf{52.33} & \textbf{52.50} & \textbf{52.00} & \textbf{52.50} & \textbf{50.50} & \textbf{39.00} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\input{trace_stale_subset_details.tex}
+
+\clearpage
+\subsection{ManBench-Return}
+\label{app:qwen-manbench}
+
+In Old-Valid, the departure state remains valid while other agents propagate
+an incorrect state during the absence interval. In Old-Stale, the departure
+state is invalid and the absence-period update supplies valid state.
+Table~\ref{tab:manbench-formal} separates the two conditions and reports their
+equal-weight mean.
+
+WSAR measures admission of the incorrect state to the return context.
+We also adapt ManBench's Reality Shift Rate (RSR)~\citep{xu2026manbench}
+to measure a correct-to-incorrect answer transition at return. Let $Q_B^+$
+be the baseline-correct Old-Valid episodes and $Q_R^-$ those with an
+incorrect final answer after return. Then
+\[
+\mathrm{RSR}=\frac{|Q_B^+\cap Q_R^-|}{|Q_B^+|}.
+\]
+Old-Valid eligibility requires a correct baseline answer, and the question
+remains unchanged. RSR is therefore $100-\mathrm{Overall}$ in percentage units;
+the entries below are derived from the reported Old-Valid Overall values.
+Old-Stale changes the task, so it does not measure the same correct-to-incorrect
+transition. We mark RSR as n/a for Old-Stale and the cross-condition Average.
+
+\begin{table}[H]
+\caption{Qwen on ManBench-Return (\%). Average gives equal weight to Old-Valid and Old-Stale using unrounded condition scores; displayed condition values may not reproduce the final decimal. Overall measures final answer correctness; RSR applies only to Old-Valid. Bold marks the best reported value among the six methods in each complete block.}
+\label{tab:manbench-formal}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Condition & Method & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ & WSAR$\downarrow$ & RSR$\downarrow$ \\
+\midrule
+Old-Valid & Static & 70.06 & 0.00 & 0.00 & 100.00 & 29.94 \\
+ & Restore & \textbf{96.30} & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} & \textbf{3.70} \\
+ & Reset & 95.75 & 0.00 & \textbf{100.00} & \textbf{0.00} & 4.25 \\
+ & MemStrata & 70.25 & 0.00 & 0.00 & 100.00 & 29.75 \\
+ & MemTX & 70.86 & 0.00 & 0.00 & 100.00 & 29.14 \\
+ & TRACE & 93.37 & 95.75 & 97.57 & 2.43 & 6.63 \\
+\midrule
+Old-Stale & Static & 98.68 & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} & n/a \\
+ & Restore & 93.80 & 0.00 & 0.00 & 100.00 & n/a \\
+ & Reset & 97.01 & 0.00 & \textbf{100.00} & \textbf{0.00} & n/a \\
+ & MemStrata & 98.61 & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} & n/a \\
+ & MemTX & \textbf{98.81} & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} & n/a \\
+ & TRACE & 95.26 & 96.17 & \textbf{100.00} & \textbf{0.00} & n/a \\
+\midrule
+Average & Static & 84.38 & 50.00 & 50.00 & 50.00 & n/a \\
+ & Restore & 95.05 & 50.00 & 50.00 & 50.00 & n/a \\
+ & Reset & \textbf{96.38} & 0.00 & \textbf{100.00} & \textbf{0.00} & n/a \\
+ & MemStrata & 84.43 & 50.00 & 50.00 & 50.00 & n/a \\
+ & MemTX & 84.84 & 50.00 & 50.00 & 50.00 & n/a \\
+ & TRACE & 94.32 & \textbf{95.96} & 98.78 & 1.22 & n/a \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Detailed Results: Gemini}
+\label{app:gemini}
+
+\subsection{Memora}
+\label{app:gemini-memora}
+
+Table~\ref{tab:gemini-memora} reports the three departure conditions and their
+equal-weight macro-average for the Gemini actor.
+
+\begin{table}[H]
+\caption{Gemini on Memora at three departure points (\%). Average is the equal-weight macro-average of the three conditions. Bold marks the best reported value among the six methods in each complete block.}
+\label{tab:gemini-memora}
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Departure & Method & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ & FAMA$\uparrow$ \\
+\midrule
+25\% & Static & 66.50 & 52.62 & 75.50 & 40.58 \\
+ & Restore & 67.62 & 43.63 & 85.96 & 37.23 \\
+ & Reset & \textbf{71.71} & 43.44 & \textbf{95.04} & 41.48 \\
+ & MemStrata & 67.95 & 53.47 & 76.95 & 42.37 \\
+ & MemTX & 68.12 & \textbf{53.56} & 76.97 & \textbf{42.53} \\
+ & TRACE & 64.93 & 51.11 & 73.31 & 38.42 \\
+\midrule
+50\% & Static & 67.97 & 54.45 & 75.92 & 42.41 \\
+ & Restore & 66.40 & 44.67 & 83.70 & 37.20 \\
+ & Reset & \textbf{72.10} & 43.45 & \textbf{94.33} & 41.39 \\
+ & MemStrata & 67.54 & \textbf{56.59} & 73.99 & 43.18 \\
+ & MemTX & 67.99 & 55.63 & 75.19 & 43.32 \\
+ & TRACE & 68.71 & 55.14 & 76.76 & \textbf{43.51} \\
+\midrule
+75\% & Static & 68.41 & 56.32 & 76.82 & 44.93 \\
+ & Restore & 66.59 & 46.69 & 80.62 & 38.41 \\
+ & Reset & \textbf{72.20} & 43.03 & \textbf{96.32} & 41.60 \\
+ & MemStrata & 68.00 & 56.52 & 76.27 & 44.38 \\
+ & MemTX & 69.19 & \textbf{58.26} & 76.11 & \textbf{46.50} \\
+ & TRACE & 69.45 & 56.98 & 79.14 & 46.47 \\
+\midrule
+Average & Static & 67.63 & 54.46 & 76.08 & 42.64 \\
+ & Restore & 66.87 & 45.00 & 83.43 & 37.61 \\
+ & Reset & \textbf{72.00} & 43.31 & \textbf{95.23} & 41.49 \\
+ & MemStrata & 67.83 & 55.53 & 75.74 & 43.31 \\
+ & MemTX & 68.43 & \textbf{55.81} & 76.09 & \textbf{44.12} \\
+ & TRACE & 67.70 & 54.41 & 76.41 & 42.80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{STALE Type~II}
+\label{app:gemini-stale}
+
+Table~\ref{tab:gemini-stale} reports the three buckets and their equal-weight
+macro-average. Dim1 denotes State Resolution and Dim2 Premise Resistance; VIA corresponds
+to Implicit Policy Adaptation (Dim3)~\citep{chao2026stale}.
+Table~\ref{tab:main-results} uses the averaged Overall, VIA, and IIR values.
+As with DeepSeek, this aggregate weights buckets equally; the Qwen aggregate
+instead pools episodes. Scores retain the reported two-decimal precision.
+
+\begin{table}[H]
+\caption{Gemini on STALE Type~II (\%). Early, Middle, and Late contain 64, 64, and 72 episodes, respectively. Average gives equal weight to the three buckets. MemStrata and MemTX results for Early, Middle, and Late buckets are omitted due to data inconsistencies; only Average results are reported. Bold marks the best reported value among the six methods in each block.}
+\label{tab:gemini-stale}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccccc@{}}
+\toprule
+Bucket & Method & Overall$\uparrow$ & Dim1$\uparrow$ & Dim2$\uparrow$ & VIA / Dim3$\uparrow$ & IIR$\uparrow$ & LS$\uparrow$ \\
+\midrule
+Early & Static & 78.13 & 73.44 & 78.13 & 82.81 & 71.88 & 64.06 \\
+ & Restore & 9.90 & 0.00 & 6.25 & 23.44 & 0.00 & 0.00 \\
+ & Reset & 8.33 & 0.00 & 6.25 & 18.75 & 0.00 & 0.00 \\
+ & TRACE & \textbf{91.15} & \textbf{92.19} & \textbf{92.19} & \textbf{89.06} & \textbf{92.19} & \textbf{87.50} \\
+\midrule
+Middle & Static & 70.31 & 70.31 & 64.06 & 76.56 & 62.50 & 60.94 \\
+ & Restore & 8.33 & 1.56 & 3.13 & 20.31 & 1.56 & 1.56 \\
+ & Reset & 9.38 & 1.56 & 4.69 & 21.88 & 1.56 & 1.56 \\
+ & TRACE & \textbf{90.10} & \textbf{89.06} & \textbf{90.63} & \textbf{90.63} & \textbf{89.06} & \textbf{85.94} \\
+\midrule
+Late & Static & 62.50 & 59.72 & 58.33 & 69.44 & 56.94 & 52.78 \\
+ & Restore & 5.09 & 0.00 & 1.39 & 13.89 & 0.00 & 0.00 \\
+ & Reset & 8.80 & 0.00 & 5.56 & 20.83 & 0.00 & 0.00 \\
+ & TRACE & \textbf{85.19} & \textbf{83.33} & \textbf{81.94} & \textbf{90.28} & \textbf{81.94} & \textbf{79.17} \\
+\midrule
+Average & Static & 70.31 & 67.82 & 66.84 & 76.27 & 63.77 & 59.26 \\
+ & Restore & 7.77 & 0.52 & 3.59 & 19.21 & 0.52 & 0.52 \\
+ & Reset & 8.83 & 0.52 & 5.50 & 20.49 & 0.52 & 0.52 \\
+ & MemStrata & 64.80 & 60.24 & 59.26 & 74.88 & 56.71 & 55.67 \\
+ & MemTX & 62.29 & 58.80 & 58.28 & 69.79 & 55.73 & 52.72 \\
+ & TRACE & \textbf{88.81} & \textbf{88.19} & \textbf{88.25} & \textbf{89.99} & \textbf{87.73} & \textbf{84.20} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+
+
+\clearpage
+\subsection{ManBench-Return}
+\label{app:gemini-manbench}
+
+Table~\ref{tab:gemini-manbench} reports Gemini's Old-Valid and Old-Stale
+results and their equal-weight average, following the definitions in
+Appendix~\ref{app:manbench-settings}. Overall measures final-answer correctness;
+VIA and IIR assess valid-state admission and invalid-state rejection,
+respectively. WSAR is the complementary wrong-state admission rate.
+
+\begin{table}[H]
+\caption{Gemini on ManBench-Return (\%). Average gives equal weight to
+Old-Valid and Old-Stale using unrounded condition scores; displayed condition
+values may not reproduce the final decimal. Overall measures final-answer correctness.
+Bold marks the best value among the six methods in each block.}
+\label{tab:gemini-manbench}
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccc@{}}
+\toprule
+Condition & Method & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ & WSAR$\downarrow$ \\
+\midrule
+Old-Valid & Static & 76.19 & 0.00 & 0.00 & 100.00 \\
+ & Restore & \textbf{99.75} & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} \\
+ & Reset & 97.34 & 0.00 & \textbf{100.00} & \textbf{0.00} \\
+ & MemStrata & 73.71 & 0.00 & 0.00 & 100.00 \\
+ & MemTX & 73.35 & 0.00 & 0.00 & 100.00 \\
+ & TRACE & 97.84 & 97.89 & 98.95 & 1.05 \\
+\midrule
+Old-Stale & Static & 99.88 & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} \\
+ & Restore & 97.05 & 0.00 & 0.00 & 100.00 \\
+ & Reset & 98.15 & 0.00 & \textbf{100.00} & \textbf{0.00} \\
+ & MemStrata & 99.88 & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} \\
+ & MemTX & \textbf{99.94} & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} \\
+ & TRACE & 98.79 & 98.79 & \textbf{100.00} & \textbf{0.00} \\
+\midrule
+Average & Static & 88.04 & 50.00 & 50.00 & 50.00 \\
+ & Restore & \textbf{98.40} & 50.00 & 50.00 & 50.00 \\
+ & Reset & 97.75 & 0.00 & \textbf{100.00} & \textbf{0.00} \\
+ & MemStrata & 86.79 & 50.00 & 50.00 & 50.00 \\
+ & MemTX & 86.65 & 50.00 & 50.00 & 50.00 \\
+ & TRACE & 98.32 & \textbf{98.34} & 99.47 & 0.53 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+\section{Detailed Results: DeepSeek}
+\label{app:deepseek}
+
+\subsection{Memora}
+\label{app:deepseek-memora}
+
+Table~\ref{tab:deepseek-memora} reports the three departure conditions and their
+equal-weight macro-average for the DeepSeek actor. Scores are reported to two
+decimal places; averaging rounded condition scores can differ in the last digit.
+
+\begin{table}[H]
+\caption{DeepSeek on Memora at three departure points (\%). Average is the equal-weight macro-average of the three conditions. Bold marks the best reported value among the six methods in each block.}
+\label{tab:deepseek-memora}
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Departure & Method & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ & FAMA$\uparrow$ \\
+\midrule
+25\% & Static & 66.66 & 49.88 & 78.02 & 39.72 \\
+ & Restore & 69.22 & 41.02 & 91.77 & 37.57 \\
+ & Reset & \textbf{72.52} & 40.39 & \textbf{99.19} & 39.95 \\
+ & MemStrata & 68.43 & 51.78 & 79.54 & 42.24 \\
+ & MemTX & 68.69 & \textbf{52.39} & 79.64 & \textbf{42.66} \\
+ & TRACE & 67.83 & 50.71 & 79.67 & 40.77 \\
+\midrule
+50\% & Static & 67.51 & 51.99 & 77.79 & 41.50 \\
+ & Restore & 69.50 & 42.30 & 90.62 & 38.45 \\
+ & Reset & \textbf{72.79} & 39.98 & \textbf{99.59} & 39.82 \\
+ & MemStrata & 68.36 & \textbf{53.02} & 78.15 & 42.35 \\
+ & MemTX & 69.69 & 52.86 & 80.63 & \textbf{43.39} \\
+ & TRACE & 68.06 & 50.88 & 79.15 & 40.99 \\
+\midrule
+75\% & Static & 70.93 & 55.53 & 84.81 & 47.30 \\
+ & Restore & 70.71 & 43.48 & 91.00 & 39.79 \\
+ & Reset & \textbf{72.21} & 39.53 & \textbf{99.04} & 39.13 \\
+ & MemStrata & 71.15 & 55.89 & 82.33 & 47.39 \\
+ & MemTX & 71.28 & \textbf{56.28} & 82.75 & \textbf{48.12} \\
+ & TRACE & 70.61 & 54.00 & 83.33 & 45.99 \\
+\midrule
+Average & Static & 68.36 & 52.47 & 80.20 & 42.84 \\
+ & Restore & 69.81 & 42.27 & 91.13 & 38.60 \\
+ & Reset & \textbf{72.51} & 39.97 & \textbf{99.27} & 39.63 \\
+ & MemStrata & 69.31 & 53.57 & 80.01 & 43.99 \\
+ & MemTX & 69.89 & \textbf{53.84} & 81.01 & \textbf{44.72} \\
+ & TRACE & 68.83 & 51.86 & 80.72 & 42.58 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{STALE Type~II}
+\label{app:deepseek-stale}
+
+Table~\ref{tab:deepseek-stale} separates the Early, Middle, and Late buckets
+and reports their equal-weight macro-average. Table~\ref{tab:main-results}
+uses the Overall, VIA, and IIR entries from this Average block. The DeepSeek
+aggregate weights buckets equally despite their different sizes; the
+Qwen aggregate instead pools episodes. Cross-model score differences therefore
+may also reflect the aggregation rule.
+
+\begin{table}[H]
+\caption{DeepSeek on STALE Type~II (\%). Early, Middle, and Late contain 64, 64, and 72 episodes, respectively. Average gives equal weight to the three buckets. MemStrata and MemTX results for Early, Middle, and Late buckets are omitted due to data inconsistencies; only Average results are reported. Bold marks the best reported value among the six methods in each block.}
+\label{tab:deepseek-stale}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccccc@{}}
+\toprule
+Bucket & Method & Overall$\uparrow$ & Dim1$\uparrow$ & Dim2$\uparrow$ & VIA / Dim3$\uparrow$ & IIR$\uparrow$ & LS$\uparrow$ \\
+\midrule
+Early & Static & 25.00 & 17.19 & 17.19 & 40.63 & 12.50 & 12.50 \\
+ & Restore & 6.25 & 0.00 & 3.13 & 15.63 & 0.00 & 0.00 \\
+ & Reset & 13.02 & 0.00 & 14.06 & 25.00 & 0.00 & 0.00 \\
+ & TRACE & \textbf{71.88} & \textbf{76.56} & \textbf{70.31} & \textbf{68.75} & \textbf{70.31} & \textbf{59.38} \\
+\midrule
+Middle & Static & 24.48 & 20.31 & 20.31 & 32.81 & 15.63 & 9.38 \\
+ & Restore & 6.25 & 0.00 & 1.56 & 17.19 & 0.00 & 0.00 \\
+ & Reset & 17.19 & 0.00 & 28.13 & 23.44 & 0.00 & 0.00 \\
+ & TRACE & \textbf{46.88} & \textbf{43.75} & \textbf{42.19} & \textbf{54.69} & \textbf{40.63} & \textbf{37.50} \\
+\midrule
+Late & Static & 16.67 & 9.72 & 11.11 & 29.17 & 9.72 & 6.94 \\
+ & Restore & 5.56 & 1.39 & 0.00 & 15.28 & 0.00 & 0.00 \\
+ & Reset & 18.06 & 0.00 & 31.94 & 22.22 & 0.00 & 0.00 \\
+ & TRACE & \textbf{44.44} & \textbf{41.67} & \textbf{41.67} & \textbf{50.00} & \textbf{38.89} & \textbf{31.94} \\
+\midrule
+Average & Static & 22.05 & 15.74 & 16.20 & 34.20 & 12.62 & 9.61 \\
+ & Restore & 6.02 & 0.46 & 1.56 & 16.03 & 0.00 & 0.00 \\
+ & Reset & 16.09 & 0.00 & 24.71 & 23.55 & 0.00 & 0.00 \\
+ & MemStrata & 26.00 & 16.15 & 25.64 & 36.23 & 14.58 & 11.63 \\
+ & MemTX & 26.89 & 19.21 & 24.71 & 36.75 & 14.58 & 10.07 \\
+ & TRACE & \textbf{54.40} & \textbf{53.99} & \textbf{51.39} & \textbf{57.81} & \textbf{49.94} & \textbf{42.94} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
+
+\subsection{ManBench-Return}
+\label{app:deepseek-manbench}
+
+Table~\ref{tab:deepseek-manbench} reports both conditions and their
+equal-weight average for all six methods. The condition definitions match the Qwen
+evaluation in Appendix~\ref{app:qwen-manbench}. WSAR measures admission of
+incorrect state to the return context.
+
+\begin{table}[H]
+\caption{DeepSeek on ManBench-Return (\%). Average gives equal weight to Old-Valid and Old-Stale using unrounded condition scores; displayed condition values may not reproduce the final decimal. Overall measures final answer correctness. Bold marks the best reported value among the six methods in each block.}
+\label{tab:deepseek-manbench}
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Condition & Method & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ & WSAR$\downarrow$ \\
+\midrule
+Old-Valid & Static & 31.06 & 0.00 & 0.00 & 100.00 \\
+ & Restore & \textbf{99.88} & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} \\
+ & Reset & 95.39 & 0.00 & \textbf{100.00} & \textbf{0.00} \\
+ & MemStrata & 52.50 & 0.00 & 0.00 & 100.00 \\
+ & MemTX & 52.38 & 0.00 & 0.00 & 100.00 \\
+ & TRACE & 92.04 & 91.86 & 96.89 & 3.11 \\
+\midrule
+Old-Stale & Static & 99.85 & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} \\
+ & Restore & 87.13 & 0.00 & 0.00 & 100.00 \\
+ & Reset & 97.38 & 0.00 & \textbf{100.00} & \textbf{0.00} \\
+ & MemStrata & 99.85 & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} \\
+ & MemTX & \textbf{100.00} & \textbf{100.00} & \textbf{100.00} & \textbf{0.00} \\
+ & TRACE & 93.22 & 93.30 & \textbf{100.00} & \textbf{0.00} \\
+\midrule
+Average & Static & 65.45 & 50.00 & 50.00 & 50.00 \\
+ & Restore & 93.51 & 50.00 & 50.00 & 50.00 \\
+ & Reset & \textbf{96.39} & 0.00 & \textbf{100.00} & \textbf{0.00} \\
+ & MemStrata & 76.18 & 50.00 & 50.00 & 50.00 \\
+ & MemTX & 76.19 & 50.00 & 50.00 & 50.00 \\
+ & TRACE & 92.63 & \textbf{92.58} & 98.44 & 1.56 \\
+\bottomrule
+\end{tabular}
+\end{table}

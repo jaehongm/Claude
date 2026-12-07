@@ -1,0 +1,52 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{Main results on SWE-related benchmarks. Success is task pass rate. Issues denotes the average issue count on EnvBench, and Steps denotes the average reasoning steps on solved instances. Avg. reports macro-average success and reasoning steps across benchmarks.}
+\label{tab:main-results}
+\resizebox{0.95\textwidth}{!}{
+\begin{tabular}{llcccccccccc|cc}
+\toprule
+\multirow{2}{*}{Method} & \multirow{2}{*}{Skill Backbone}
+& \multicolumn{3}{c}{EnvBench-Python}
+& \multicolumn{3}{c}{EnvBench-Java}
+& \multicolumn{2}{c}{SWE-Bench-Verified}
+& \multicolumn{2}{c|}{Terminal-Bench 2}
+& \multicolumn{2}{c}{Average} \\
+\cmidrule(lr){3-5}
+\cmidrule(lr){6-8}
+\cmidrule(lr){9-10}
+\cmidrule(lr){11-12}
+\cmidrule(lr){13-14}
+& & Succ. $\uparrow$ & Issues $\downarrow$ & Steps $\downarrow$
+& Succ. $\uparrow$ & Issues $\downarrow$ & Steps $\downarrow$
+& Succ. $\uparrow$ & Steps $\downarrow$
+& Succ. $\uparrow$ & Steps $\downarrow$
+& Succ. $\uparrow$ & Steps $\downarrow$ \\
+\midrule
+\multicolumn{12}{c|}{\textit{Frozen coding policy: Qwen3.5-35B-A3B}}
+& \multicolumn{2}{c}{} \\
+\midrule
+No-skill baseline & -- & 6.98 & 81.70 & 30.00 & 27.10 & 6.10 & 14.03  & 57.33 & 88.41 & 25.88 & 44.05 & 29.32 & 44.12 \\
+Subtask Memory & GPT-5.4-mini &  9.30 & 86.33 & 26.50 & 32.71 & \textbf{4.25} & 13.34 & 61.33 & 81.31 & 30.59 & 37.88 & 33.48 & 39.76 \\
+Prompt Skill Mgmt. & Qwen3.5-4B & 4.65 & 91.95 & 26.80 & 30.84 & 4.67 & \textbf{13.09} & 58.67 & 76.69 & 24.71 & 39.73& 29.72 & 39.08 \\
+Prompt Skill Mgmt. & GPT-5.4-mini & 11.63 & \textbf{31.58} & 25.00 & 36.45 &  5.49& 13.72 & 64.67 & 75.97 & 28.24 & 33.38& 35.25 & 37.02\\
+\cdashline{1-14}
+SFT-\Name & Qwen3.5-4B & 13.95& 88.60 & 25.25 & 35.51 &  7.85&13.65 & 64.00 & 78.65 & 24.71 & \textbf{34.62} & 34.54 & 38.04 \\
+\Name & Qwen3.5-4B & \textbf{18.60} & 62.74 & \textbf{24.33} & \textbf{38.32} & 5.35 &  14.00& \textbf{68.00} & \textbf{70.94} & \textbf{36.47} & 34.69 & \textbf{40.35} & \textbf{35.99} \\
+\midrule
+\multicolumn{12}{c|}{\textit{Frozen coding policy: GPT-5.4-mini}}
+& \multicolumn{2}{c}{} \\
+\midrule
+No-skill baseline & - &4.65 & 70.72 & 13.00 & 15.89 & 3.62 & 9.76 & 46.67 & 7.56 & 20.00 & 8.23 & 21.80 & 9.64 \\
+Subtask Memory & GPT-5.4-mini & 9.30 & 66.77 & 11.81 & 25.23 & 3.49 & 9.64 & 52.67 & 6.73 & 22.35 & \textbf{6.06} & 27.39 & 8.56 \\
+Prompt Skill Mgmt. & Qwen3.5-4B & 6.98 & 31.19 & 10.67 & 22.43 & 2.56 & 9.25 & 50.67 & \textbf{6.32} & 23.53 & 6.25 & 25.90 & 8.12 \\
+Prompt Skill Mgmt. & GPT-5.4-mini & 9.30 & 79.60 & 10.50 & 24.30 & 2.27 & 9.35 & \textbf{56.67} & 6.53 & 21.18 & \textbf{6.06} & 27.86 & 8.11 \\
+\cdashline{1-14}
+SFT-\Name & Qwen3.5-4B & 6.98 & 70.77 & 10.50 & 23.36 & 2.21 & \textbf{8.25} & 54.67 & 6.66 & 23.53 & 6.50 & 27.14 & \textbf{7.98} \\
+\Name & Qwen3.5-4B & \textbf{13.95} & \textbf{25.05}& \textbf{9.00}& \textbf{27.10} & \textbf{1.79} & 9.10 & 56.00 & 6.43 & \textbf{29.41} & 7.58 & \textbf{31.62} & 8.03 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}

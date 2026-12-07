@@ -1,0 +1,179 @@
+\begin{thebibliography}{35}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Acikgoz et~al.(2026)Acikgoz, Qian, Ji, Hakkani-T{\"u}r, and Tur}]{acikgoz2025self}
+Emre~Can Acikgoz, Cheng Qian, Heng Ji, Dilek Hakkani-T{\"u}r, and Gokhan Tur. 2026.
+\newblock \href {https://doi.org/10.18653/v1/2026.findings-acl.462} {{{TT}-{SI}: Self-Improving {LLM} Agents with Test-Time Training}}.
+\newblock In \emph{Findings of the {A}ssociation for {C}omputational {L}inguistics: {ACL} 2026}, pages 9483--9508, San Diego, California, United States. Association for Computational Linguistics.
+
+\bibitem[{Bhattacharyya et~al.(2026)Bhattacharyya, Borah, Singla, Shah, Chen, and Krishnamurthy}]{bhattacharyya2026social}
+Aanisha Bhattacharyya, Abhilekh Borah, Yaman~Kumar Singla, Rajiv~Ratn Shah, Changyou Chen, and Balaji Krishnamurthy. 2026.
+\newblock {Social Agents: Collective Intelligence Improves LLM Predictions}.
+\newblock In \emph{The Fourteenth International Conference on Learning Representations}.
+
+\bibitem[{Fang et~al.(2025)Fang, Peng, Zhang, Wang, Yi, Zhang, Xu, Wu, Liu, Li et~al.}]{fang2025comprehensive}
+Jinyuan Fang, Yanwen Peng, Xi~Zhang, Yingxu Wang, Xinhao Yi, Guibin Zhang, Yi~Xu, Bin Wu, Siwei Liu, Zihao Li, et~al. 2025.
+\newblock {A Comprehensive Survey of Self-Evolving AI Agents: A New Paradigm Bridging Foundation Models and Lifelong Agentic Systems}.
+\newblock \emph{arXiv preprint arXiv:2508.07407}.
+
+\bibitem[{{Harbor Framework Team}(2026)}]{Harbor_Framework}
+{Harbor Framework Team}. 2026.
+\newblock \href {https://doi.org/10.5281/zenodo.20953922} {{Harbor: A framework for evaluating and optimizing agents and models in container environments}}.
+
+\bibitem[{Henrich(2015)}]{henrich2015secret}
+Joseph Henrich. 2015.
+\newblock \emph{{The Secret of Our Success: How Culture Is Driving Human Evolution, Domesticating Our Species, and Making Us Smarter}}.
+\newblock Princeton University Press.
+
+\bibitem[{Hu et~al.(2026)Hu, Zhao, Jia, Chen, Zhao, Duan, and Liu}]{hu2026learningothersactingyou}
+Jinming Hu, Haodong Zhao, Qi~Jia, Die Chen, Tianhang Zhao, Sufeng Duan, and Gongshen Liu. 2026.
+\newblock \href {https://arxiv.org/abs/2609.32511} {{Learning from Others, Acting for You: Cross-User Memory Sharing for LLM Agents}}.
+\newblock \emph{Preprint}, arXiv:2609.32511.
+
+\bibitem[{Johnson et~al.(2026)Johnson, Kumankumah, Chatterjee, Sathyamurthi, Chen, Li, Wang, Gelchie, Lin, Hasan, and Vesal}]{johnson2026aimprivacyawareinteroperablememory}
+Zachary Johnson, Nigel~Boachie Kumankumah, Somya Chatterjee, Tejas Sathyamurthi, Min Chen, Xinyi~Alice Li, Xiao Wang, Emily~Morgan Gelchie, Jessica Lin, Sadid~A. Hasan, and Sulaiman Vesal. 2026.
+\newblock \href {https://arxiv.org/abs/2609.12320} {{AIM: A Privacy-Aware Interoperable Memory Framework for Multi-Agent Multi-User LLM Systems}}.
+\newblock \emph{Preprint}, arXiv:2609.12320.
+
+\bibitem[{Lee et~al.(2026)Lee, Nair, Zhang, Lee, Khattab, and Finn}]{lee2026meta}
+Yoonho Lee, Roshen~Sanjay Nair, Qizheng Zhang, Kangwook Lee, Omar Khattab, and Chelsea Finn. 2026.
+\newblock \href {https://openreview.net/forum?id=tmbOUyFx3R} {{Meta-Harness: End-to-End Optimization of Model Harnesses}}.
+\newblock In \emph{Third Conference on Language Modeling}.
+
+\bibitem[{Lin et~al.(2026)Lin, Li, Song, Jiang, and Zhang}]{lin2026muse}
+Huawei Lin, Peng Li, Jie Song, Fuxin Jiang, and Tieying Zhang. 2026.
+\newblock {MUSE-Autoskill: Self-Evolving Agents via Skill Creation, Memory, Management, and Evaluation}.
+\newblock \emph{arXiv preprint arXiv:2605.27366}.
+
+\bibitem[{Ma et~al.(2024)Ma, Zhang, Zhang, Yu, Zhang, Zhang, Luo, Wang, and Tang}]{ma2024spreadsheetbench}
+Zeyao Ma, Bohan Zhang, Jing Zhang, Jifan Yu, Xiaokang Zhang, Xiaohan Zhang, Sijia Luo, Xi~Wang, and Jie Tang. 2024.
+\newblock \href {https://doi.org/10.52202/079017-3007} {{SpreadsheetBench: Towards Challenging Real World Spreadsheet Manipulation}}.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume~37, pages 94871--94908. Curran Associates, Inc.
+
+\bibitem[{Ma et~al.(2026)Ma, Yang, Ji, Wang, Wang, Hu, Huang, and Chu}]{ma2026skillclaw}
+Ziyu Ma, Shidong Yang, Yuxiang Ji, Xucong Wang, Yong Wang, Yiming Hu, Tongwen Huang, and Xiangxiang Chu. 2026.
+\newblock {SkillClaw: Let Skills Evolve Collectively with Agentic Evolver}.
+\newblock \emph{arXiv preprint arXiv:2604.08377}.
+
+\bibitem[{Madden(2014)}]{madden2014privacy}
+Mary Madden. 2014.
+\newblock \href {https://www.pewresearch.org/internet/2014/11/12/public-privacy-perceptions/} {{Public Perceptions of Privacy and Security in the Post-Snowden Era}}.
+\newblock Technical report, Pew Research Center.
+
+\bibitem[{Merrill et~al.(2026)Merrill, Shaw, Carlini, Li, Raj, Bercovich, Shi, Shin, Walshe, Buchanan, Shen, Ye, Lin, Poulos, Wang, Nezhurina, Lu, Mastromichalakis, Xu, Chen, Liu, Zhang, Chen, Kashyap, Uslu, Li, Wu, Yan, Bian, Sharma, Sun, Dillmann, Anand, Lanpouthakoun, Koopah, Hu, Guha, Dreiman, Zhu, Krauth, Zhong, Muennighoff, Amanfu, Tan, Pimpalgaonkar, Aggarwal, Lin, Lan, Zhao, Liang, Wang, Wang, Zhou, Heineman, Liu, Trivedi, Yang, Lin, Shetty, Yang, Omi, Raoof, Li, Zhuo, Lin, Dai, Wang, Chai, Zhou, Wahdany, She, Hu, Dong, Zhu, Cui, Saiyed, Kolbeinsson, Rytting, Marten, Wang, Jitsev, Dimakis, Konwinski, and Schmidt}]{merrill2026terminal}
+Mike~A Merrill, Alexander~Glenn Shaw, Nicholas Carlini, Boxuan Li, Harsh Raj, Ivan Bercovich, Lin Shi, Jeong~Yeon Shin, Thomas Walshe, E.~Kelly Buchanan, Junhong Shen, Guanghao Ye, Haowei Lin, Jason Poulos, Maoyu Wang, Marianna Nezhurina, Di~Lu, Orfeas~Menis Mastromichalakis, Zhiwei Xu, and 65 others. 2026.
+\newblock \href {https://openreview.net/forum?id=a7Qa4CcHak} {{Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces}}.
+\newblock In \emph{The Fourteenth International Conference on Learning Representations}.
+
+\bibitem[{M\"{u}ndler et~al.(2024)M\"{u}ndler, M\"{u}ller, He, and Vechev}]{mundler2024swtbench}
+Niels M\"{u}ndler, Mark~Niklas M\"{u}ller, Jingxuan He, and Martin Vechev. 2024.
+\newblock \href {https://doi.org/10.52202/079017-2601} {{SWT-Bench: Testing and Validating Real-World Bug-Fixes with Code Agents}}.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume~37, pages 81857--81887. Curran Associates, Inc.
+
+\bibitem[{Ning et~al.(2026)Ning, Tieu, Fu, Wei, Li, Bei, Zou, Ai, Liu, Li et~al.}]{ning2026code}
+Xuying Ning, Katherine Tieu, Dongqi Fu, Tianxin Wei, Zihao Li, Yuanchen Bei, Jiaru Zou, Mengting Ai, Zhining Liu, Ting-Wei Li, et~al. 2026.
+\newblock {Code as Agent Harness}.
+\newblock \emph{arXiv preprint arXiv:2605.18747}.
+
+\bibitem[{Packer et~al.(2023)Packer, Fang, Patil, Lin, Wooders, and Gonzalez}]{packer2023memgpt}
+Charles Packer, Vivian Fang, Shishir~G. Patil, Kevin Lin, Sarah Wooders, and Joseph~E. Gonzalez. 2023.
+\newblock {MemGPT: Towards LLMs as Operating Systems}.
+\newblock \emph{arXiv preprint arXiv:2310.08560}.
+
+\bibitem[{{Pew Research Center}(2014)}]{pew2014privacypanel}
+{Pew Research Center}. 2014.
+\newblock \href {https://www.pewresearch.org/dataset/january-2014-privacy-panel-1/} {{January 10--27, 2014 -- Privacy Panel \#1}}.
+\newblock Dataset, Pew Research Center: Internet, Science \& Tech.
+
+\bibitem[{Ren et~al.(2026)Ren, Yang, Chen, Zhao, Fu, Shu, Zhang, Xu, Guo, and Yan}]{ren2026gatemem}
+Zhe Ren, Yibo Yang, Yimeng Chen, Zijun Zhao, Benshuo Fu, Zhihao Shu, Bingjie Zhang, Yangyang Xu, Dandan Guo, and Shuicheng Yan. 2026.
+\newblock {GateMem: Benchmarking Memory Governance in Multi-Principal Shared-Memory Agents}.
+\newblock \emph{arXiv preprint arXiv:2606.18829}.
+
+\bibitem[{Rezazadeh et~al.(2025)Rezazadeh, Li, Lou, Zhao, Wei, and Bao}]{rezazadeh2025collaborative}
+Alireza Rezazadeh, Zichao Li, Ange Lou, Yuying Zhao, Wei Wei, and Yujia Bao. 2025.
+\newblock {Collaborative Memory: Multi-User Memory Sharing in LLM Agents with Dynamic Access Control}.
+\newblock \emph{arXiv preprint arXiv:2505.18279}.
+
+\bibitem[{Ruzzetti et~al.(2026)Ruzzetti, Emde, Yun, Oh, and Gubri}]{ruzzetti2026muppet}
+Elena~Sofia Ruzzetti, Cornelius Emde, Sangdoo Yun, Seong~Joon Oh, and Martin Gubri. 2026.
+\newblock {MuPPET: A Benchmark for Contextual Privacy of LLM Assistants in Multi-Party Conversations}.
+\newblock \emph{arXiv preprint arXiv:2606.23217}.
+
+\bibitem[{Shi et~al.(2024)Shi, Tang, Narasimhan, and Yao}]{shi2024usaco}
+Ben Shi, Michael Tang, Karthik~R Narasimhan, and Shunyu Yao. 2024.
+\newblock \href {https://openreview.net/forum?id=kGa4fMtP9l} {{Can Language Models Solve Olympiad Programming?}}
+\newblock In \emph{First Conference on Language Modeling}.
+
+\bibitem[{Tomasello(2009)}]{tomasello2009cultural}
+Michael Tomasello. 2009.
+\newblock \emph{{The Cultural Origins of Human Cognition}}.
+\newblock Harvard University Press.
+
+\bibitem[{{VMax AI}(2026)}]{vmax2026tasks}
+{VMax AI}. 2026.
+\newblock {VMax Tasks: Validated Real-World JavaScript Bug-Fixing Tasks}.
+\newblock GitHub repository.
+\newblock \url{https://github.com/VmaxAI/tasks}.
+
+\bibitem[{Wang et~al.(2024)Wang, Xie, Jiang, Mandlekar, Xiao, Zhu, Fan, and Anandkumar}]{wang2023voyager}
+Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu, Linxi Fan, and Anima Anandkumar. 2024.
+\newblock \href {https://openreview.net/forum?id=ehfRiF0R3a} {{Voyager: An Open-Ended Embodied Agent with Large Language Models}}.
+\newblock \emph{Transactions on Machine Learning Research}.
+
+\bibitem[{Wang and Chen(2025)}]{wang2025mirixmultiagentmemoryllmbased}
+Yu~Wang and Xi~Chen. 2025.
+\newblock \href {https://arxiv.org/abs/2507.07957} {{MIRIX: Multi-Agent Memory System for LLM-Based Agents}}.
+\newblock \emph{Preprint}, arXiv:2507.07957.
+
+\bibitem[{Wu et~al.(2025)Wu, Wang, Yu, Zhang, Chang, and Yu}]{wu2025longmemeval}
+Di~Wu, Hongwei Wang, Wenhao Yu, Yuwei Zhang, Kai-Wei Chang, and Dong Yu. 2025.
+\newblock {LongMemEval}: Benchmarking chat assistants on long-term interactive memory.
+\newblock In \emph{The Thirteenth International Conference on Learning Representations}.
+
+\bibitem[{Xu et~al.(2025)Xu, Liang, Mei, Gao, Tan, and Zhang}]{NEURIPS2025_19909c36}
+Wujiang Xu, Zujie Liang, Kai Mei, Hang Gao, Juntao Tan, and Yongfeng Zhang. 2025.
+\newblock \href {https://doi.org/10.52202/085713-0593} {{A-Mem: Agentic Memory for LLM Agents}}.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume 38, Main Conference, pages 17577--17604. Curran Associates, Inc.
+
+\bibitem[{Yang et~al.(2026{\natexlab{a}})Yang, Yao, Zhang, Kompella, Liu, and Chang}]{yang2026federatedskill}
+Jingbo Yang, Guanyu Yao, Yang Zhang, Ramana~Rao Kompella, Gaowen Liu, and Shiyu Chang. 2026{\natexlab{a}}.
+\newblock {FederatedSkill: Federated Learning for Agentic Skill Evolution}.
+\newblock \emph{arXiv preprint arXiv:2606.03143}.
+
+\bibitem[{Yang et~al.(2026{\natexlab{b}})Yang, Zhu, Zhu, Enr{\'\i}quez, Wang, Pentland, Bakker, and Pei}]{yang2026multi}
+Shu Yang, Shenzhe Zhu, Hao Zhu, Jos{\'e}~Ram{\'o}n Enr{\'\i}quez, Di~Wang, Alex Pentland, Michiel~A Bakker, and Jiaxin Pei. 2026{\natexlab{b}}.
+\newblock {Multi-User Large Language Model Agents}.
+\newblock \emph{arXiv preprint arXiv:2604.08567}.
+
+\bibitem[{Yang et~al.(2026{\natexlab{c}})Yang, Gong, Huang, Yang, Zhou, Huang, Li, Gao, Dai, Liu et~al.}]{yang2026skillopt}
+Yifan Yang, Ziyang Gong, Weiquan Huang, Qihao Yang, Ziwei Zhou, Zisu Huang, Yan Li, Xuemei Gao, Qi~Dai, Bei Liu, et~al. 2026{\natexlab{c}}.
+\newblock {SkillOpt: Executive Strategy for Self-Evolving Agent Skills}.
+\newblock \emph{arXiv preprint arXiv:2605.23904}.
+
+\bibitem[{Yin et~al.(2025)Yin, Wang, Pan, Lin, Wan, and Wang}]{yin2025godel}
+Xunjian Yin, Xinyi Wang, Liangming Pan, Li~Lin, Xiaojun Wan, and William~Yang Wang. 2025.
+\newblock {G{\"o}del Agent: A Self-Referential Agent Framework for Recursively Self-Improvement}.
+\newblock In \emph{Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)}, pages 27890--27913.
+
+\bibitem[{Zhang et~al.(2025)Zhang, Fu, Wang, Wan, Yu, and Yan}]{NEURIPS2025_136a45cd}
+Guibin Zhang, Muxin Fu, Kun Wang, Frank Wan, Miao Yu, and Shuicheng Yan. 2025.
+\newblock \href {https://doi.org/10.52202/085713-0439} {{G-Memory: Tracing Hierarchical Memory for Multi-Agent Systems}}.
+\newblock In \emph{Advances in Neural Information Processing Systems}, volume 38, Main Conference, pages 12988--13018. Curran Associates, Inc.
+
+\bibitem[{Zhang et~al.(2026)Zhang, Fan, Zou, Chen, Wang, Zhou, Li, Huang, Yao, Zheng, Liu, Li, and Yu}]{zhang2026coevoskills}
+Hanrong Zhang, Shicheng Fan, Henry~Peng Zou, Yankai Chen, Zhenting Wang, Jiayu Zhou, Chengze Li, Wei-Chieh Huang, Yifei Yao, Kening Zheng, Xue Liu, Xiaoxiao Li, and Philip~S. Yu. 2026.
+\newblock \href {https://openreview.net/forum?id=gQjmJIichQ} {{CoEvoSkills: Self-Evolving Agent Skills via Co-Evolutionary Verification}}.
+\newblock In \emph{Third Conference on Language Modeling}.
+
+\bibitem[{Zhou et~al.(2026{\natexlab{a}})Zhou, Liu, Deng, Zeng, Zhang, Zhu, Cai, Mao, Zhang, Tan, Xu, Zhai, Liu, Zhu, Zhou, and Lian}]{chou2025autocodebench}
+Changzhi Zhou, Ao~Liu, Yuchi Deng, Zhiying Zeng, Tao Zhang, Haotian Zhu, Jianwei Cai, Yue Mao, Chenchen Zhang, Lingyun Tan, Ziyan Xu, Bohui Zhai, Hengyi Liu, Speed Zhu, Wiggin Zhou, and Fengzong Lian. 2026{\natexlab{a}}.
+\newblock \href {https://openreview.net/forum?id=fN0MED2Idq} {{AutoCodeBench: Large Language Models are Automatic Code Benchmark Generators}}.
+\newblock In \emph{The Fourteenth International Conference on Learning Representations}.
+
+\bibitem[{Zhou et~al.(2026{\natexlab{b}})Zhou, Zhang, Wang, Hao, Wang, Han, Yang, Wu, Pan, Fan, Tu, and Zhang}]{zhou2026featurebench}
+Qixing Zhou, JiaCheng Zhang, Haiyang Wang, Rui Hao, Jiahe Wang, Minghao Han, Yuxue Yang, Shuzhe Wu, Feiyang Pan, Lue Fan, Dandan Tu, and Zhaoxiang Zhang. 2026{\natexlab{b}}.
+\newblock \href {https://openreview.net/forum?id=41xrZ3uGuI} {{FeatureBench: Benchmarking Agentic Coding for Complex Feature Development}}.
+\newblock In \emph{The Fourteenth International Conference on Learning Representations}.
+
+\end{thebibliography}

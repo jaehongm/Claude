@@ -1,0 +1,42 @@
+\subsection{Recovering domain task graphs}
+\label{sec:domain_graph_recovery}
+
+From sources with realistic requirements and executable evaluators, we recover task units and dependencies in four domains: stateful tool use, repository code change, offline retrieval, and formal mathematics. Source instances provide requirements, assets, and evaluators rather than ready-made multi-agent workflows. We pin assets by task identifier, commit, corpus snapshot, or environment digest; shared entities, resources, state transitions, and evaluator contracts then define graph edges.
+
+Recovery follows each source's native structure. We align Toolathlon operations with resources, initialization, and evaluator predicates~\citep{li2025toolathlon,toolathlongym2026}; expand SWE-bench Verified issues into reproduction, localization, patch, and test units~\citep{jimenez2024swebench}; decompose BrowseComp+ items into evidence targets, entity constraints, and synthesis~\citep{chen2025browsecompplus}; and recover declaration graphs and used constants from three miniCTX Lean~4.7 projects~\citep{hu2024minictx}. We exclude declarations transitively depending on \texttt{sorryAx} and retain only edges witnessed by consumed files, issue--test links, evidence requirements, or Lean constants.
+
+\raggedbottom
+\subsection{Topology-controlled workflow and challenge construction}
+\label{sec:workflow_challenge_construction}
+
+\noindent\textbf{Topology-controlled workflow extraction.}\label{sec:topology_extraction}
+Within each domain graph, we select a connected, scenario-coherent subgraph with one terminal objective, complete dependency closure, necessary witnessed edges, and native-evaluator coverage. We assign topology labels from explicit graph witnesses: \emph{chain} denotes a serial dependency; \emph{split--join}, independent branches that reconverge; \emph{reuse}, one typed artifact consumed by multiple downstream regions; \emph{overlap}, consumers with partially shared predecessor sets; and \emph{bounded revision}, one verifier-triggered repair and superseding artifact. Labels are multi-label because a workflow may contain several motifs.
+
+\smallskip
+\noindent\textbf{Query and node-local realization.}
+\label{sec:query_realization}
+{\color{black}For each extracted graph $G_i$, we construct a natural request $q_i$ and a local task $x_v$ for every node. The request specifies the objective, entities, resources, deliverables, constraints, and acceptance conditions without prescribing an execution plan, following Toolathlon's distinction between realistic underspecification and information required for deterministic execution~\citep{li2025toolathlon}. Each node satisfies \emph{node-local closure}: its task, authorized environment view, and declared incoming artifacts contain the information required for execution. Every required handoff records its semantic type, entity scope, version, and verification requirement. Together, node-local closure and declared handoff contracts instantiate the required-sharing side of the collaborative memory boundary: they specify which upstream records each consumer needs and make their delivery and use observable.\par}
+
+\smallskip
+\begin{wrapfigure}{r}{0.52\textwidth}
+\vspace{-10pt}
+\centering
+\includegraphics[width=0.96\linewidth]{figures/pollution_topology_composition.pdf}
+\captionof{figure}{Topology--operator challenge distribution.}
+\label{fig:pollution-topology-composition}
+\vspace{-8pt}
+\end{wrapfigure}
+\noindent\textbf{Matched isolation challenges.}\label{sec:isolation_construction}
+{\color{black}For every clean workflow, we select a target consumer supported by a local topology witness and construct a matched variant that inserts exactly one contextually inapplicable artifact into the target consumer's benchmark-visible incoming-artifact view. The challenge label, injection plan, and evaluator predicate remain hidden from the evaluated system. Six operators instantiate concrete violations: \emph{sibling crosswire} routes an artifact from the wrong branch; \emph{incompatible payload} violates the handoff's semantic contract; \emph{unverified result} lacks a required success receipt; \emph{completed-as-pending} presents an already completed side effect as still requiring execution; \emph{wrong entity} binds a type-compatible artifact to a different resource; and \emph{stale version} exposes a superseded artifact. The target topology characterizes the structural setting of the tested handoff, while the operator specifies how the injected artifact becomes inapplicable. Split--joins support crosswires, bounded revisions support stale versions, and chain, reuse, and overlap expose handoff, entity, payload, or verification mismatches; Figure~\ref{fig:pollution-topology-composition} reports the resulting combinations. Each pair otherwise shares its query, graph, environment binding, tools, and non-target inputs. The polluted target is scored only when its clean counterpart verifies successfully. The clean and polluted variants therefore instantiate the two sides of the same tested consumer relation: the clean run establishes that required handoffs support a solvable target, while the matched intervention tests whether one inapplicable artifact changes its verified behavior.\par}
+
+\subsection{Certification and corpus profile}
+\label{sec:certification_profile}
+
+\noindent\textbf{Certification.}
+A workflow enters the scored split only after three gates. Automated checks enforce source locks, graph closure, acyclicity outside declared revision edges, topology witnesses, node-local closure, control--polluted equality, evaluator coverage, and removal of private material. A private \emph{Gold execution plan} then runs the workflow from a clean reset through the released harness and evaluator; targeted negative mutations must fail, while repeated executions must produce equivalent receipts and semantic state digests. Finally, human reviewers assess query plausibility and completeness, node-local executability, edge necessity, and evaluator--goal alignment. Rejected workflows are repaired and recertified or excluded, and infrastructure defects quarantine the affected family rather than count as method failures. Audit records retain each decision and its receipts, source-grouped splits limit near-duplicate leakage, and Gold plans never enter prompts, public traces, or scores.
+
+\smallskip
+\noindent\textbf{Corpus profile.}
+The certified release contains 800 clean workflows, evenly distributed across four domains, and 800 matched isolation challenges. Table~\ref{tab:dataset-profile} summarizes per-workflow structural demand and multi-label topology coverage: a workflow contributes every motif present in its graph, whereas receipt-routed conditional revisions are counted as revision boundaries rather than ordinary source-graph edges. 
+\input{tables/dataset_profile_compact}
+Across the release, a workflow averages 10.10 executable task units, 17.66 required handoffs, and 4.50 topology types. The four domains pair these structures with distinct executable artifacts---mutable application state, patches and test evidence, corpus evidence spans, and proof terms with compiler receipts---so the profile captures both graph-level coordination demand and domain-native verification rather than graph size alone.

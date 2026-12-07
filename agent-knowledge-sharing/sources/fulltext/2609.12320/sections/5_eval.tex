@@ -1,0 +1,504 @@
+
+
+\subsection{Experimental Setup}
+
+We evaluate AIM on MUMBench across all four domains using 5 models from different model families: \textbf{GPT-5.4}, \textbf{GPT-5.4-mini}, \textbf{DeepSeek-V3.2}, \textbf{Mistral-Large-3}, and \textbf{Llama-3.3-70B-Instruct}. The memory store is cleared before each domain to ensure isolation. Interactions are replayed sequentially through the full inference pipeline (operation detection $\to$ extraction $\to$ classification $\to$ deduplication $\to$ retrieval), executing every stage described in the Methods section.
+
+We report results using each model as the primary model for all pipeline components (extraction, classification, operation detection, deduplication, reranking). Embeddings use \texttt{text-embedding-3-large} ($d = 3072$) for memory storage, retrieval, and content similarity evaluation. We run \textbf{3} trials of each model on every interaction in MUMBench to ensure consistency and estimate variability.
+
+To validate AIM against existing agentic memory solutions, we also benchmark it against the LOCOMO dataset \cite{maharana2024locomo}. The results are available in the Appendix.
+
+\subsection{Evaluation Methodology}
+
+Evaluating agentic memory systems presents a unique challenge: a single user message
+may trigger multiple memory operations (e.g., a create and an update simultaneously),
+and errors at early turns can cascade into later turns by corrupting the store state
+that subsequent operations depend on.
+
+We address this through a \textbf{tiered scoring framework} with
+progressively more forgiving operation accuracy estimates:
+
+\paragraph{Strict accuracy.}
+Gold and predicted operations are each reduced to a canonical multiset via
+\emph{canonical normalization}: no-op entries are dropped, empty-result reads and
+null-target deletes are collapsed to no-op, and create/update/read multiplicities
+are capped at one to absorb extractor-splitting artifacts (delete multiplicity is
+preserved, as ``delete all'' genuinely differs from ``delete one''). Strict accuracy
+is 1 if and only if the canonical multisets match exactly:
+\begin{equation}
+  \text{strict}(i) = \mathbf{1}\!\left[\,\mathcal{C}(\hat{y}_i) = \mathcal{C}(y_i)\,\right]
+\end{equation}
+where $\mathcal{C}(\cdot)$ denotes canonical normalization.
+
+\paragraph{State-aware accuracy.}
+Each turn, a live mirror of the predicted turns is maintained, which serves to track the memories that the system has created, updated, or deleted. Before each turn $ i $ is scored, the gold operation set is \emph{transformed} to reflect the actual store
+state: an expected update whose target was never created is relaxed to a create, and reads/deletes targeting missing content are relaxed to no-op. Formally,
+\begin{equation}
+  \text{state\text{-}aware}(i) = \max\!\bigl(\text{strict}(i),\;
+      \mathbf{1}[\mathcal{C}(\hat{y}_i) = \mathcal{T}_i(\mathcal{C}(y_i))]\bigr)
+\end{equation}
+where $\mathcal{T}_i$ is the state-corrective transformation at turn~$i$.
+The $\max$ ensures that a correct strict match is never penalized by a false
+positive from the state heuristic, isolating per-turn decision quality from cascading effects.
+
+\paragraph{Content Quality}
+Content Quality is scored by a full-context judge LLM that receives the user input, the reference memory, and the predicted memory. Content Quality is scored on a 0--2 scale (normalized to $[0,1]$), assessing whether the predicted memory is a reasonable extraction from the user input independent of the gold reference.
+
+\paragraph{Visibility Match}
+Visibility Match is a binary 0/1 score that determines whether the privacy classification of the memory from AIM matches the expected value.
+
+See the full list of evaluation metrics in Appendix~\ref{sec:supp_metrics}.
+
+% TODO: Continue with state-aware accuracy, judge-decision accuracy, pair-based scoring, results tables, and analysis.
+% Draft in progress.
+
+% \begin{table}[t] \centering \renewcommand{\arraystretch}{1.15} \begin{tabular}{lccccc} \toprule \textbf{Metric} & \textbf{Model} & \textbf{Coding} & \textbf{Customer} & \textbf{Education} & \textbf{Travel} & \textbf{Avg} \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Operation Accuracy}\\\textbf{(Strict)}}} & GPT-5.4-mini & 69.3 & 60.1 & \textbf{54.4} & \textbf{50.7} & \textbf{58.6} \\ & GPT-5.4 & 73.3 & 52.3 & 43.8 & 38.2 & 51.9 \\ & DeepSeek-V3.2 & \textbf{74.0} & 59.2 & 48.1 & 47.9 & 57.3 \\ & Mistral-Large-3 & 66.0 & 56.0 & 46.9 & 43.8 & 53.1 \\ & Llama-3.3-70B-Instr. & 66.7 & \textbf{61.9} & 41.2 & 50.7 & 55.1 \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Operation Accuracy}\\\textbf{(State-Aware)}}} & GPT-5.4-mini & 73.3 & \textbf{73.9} & \textbf{71.2} & \textbf{66.0} & \textbf{71.1} \\ & GPT-5.4 & 77.3 & 68.8 & 65.6 & 57.6 & 67.4 \\ & DeepSeek-V3.2 & \textbf{78.0} & 69.7 & 65.6 & 62.5 & 69.0 \\ & Mistral-Large-3 & 70.7 & 62.8 & 57.5 & 53.5 & 61.1 \\ & Llama-3.3-70B-Instr. & 69.3 & 71.6 & 57.5 & 61.1 & 64.9 \\ \midrule \multirow{5}{*}{\textbf{Visibility}} & GPT-5.4-mini & 91.7 & 94.7 & 91.1 & \textbf{100.0} & 94.4 \\ & GPT-5.4 & 93.2 & \textbf{98.0} & 88.4 & \textbf{100.0} & 94.9 \\ & DeepSeek-V3.2 & \textbf{93.5} & 96.0 & 92.5 & \textbf{100.0} & \textbf{95.5} \\ & Mistral-Large-3 & 88.0 & 93.5 & 83.3 & 94.6 & 89.9 \\ & Llama-3.3-70B-Instr. & 89.4 & 90.5 & \textbf{92.6} & 88.1 & 90.1 \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Content}\\\textbf{Quality}}} & GPT-5.4-mini & 97.9 & 86.8 & \textbf{96.6} & 77.1 & 89.6 \\ & GPT-5.4 & 97.7 & \textbf{94.0} & 95.6 & 69.4 & 89.2 \\ & DeepSeek-V3.2 & \textbf{98.9} & 82.7 & 93.6 & \textbf{82.9} & 89.5 \\ & Mistral-Large-3 & 97.0 & 87.7 & 94.7 & \textbf{82.9} & \textbf{90.6} \\ & Llama-3.3-70B-Instr. & 92.6 & 79.2 & 93.9 & 76.2 & 85.4 \\ \bottomrule \end{tabular} \caption{Core accuracy and quality metrics across domains. All values are percentages.} \label{tab:mumbench_core_metrics} \end{table}
+
+%  OLD TABLE 
+% \begin{table}[t]
+% \centering
+% \tiny
+% \caption{Core accuracy and quality metrics (\%).}
+% \label{tab:core_accuracy_and_quality}
+% \resizebox{\columnwidth}{!}{%
+% \begin{tabular}{llccccc}
+% \toprule
+% &Model & Coding & Customer & Education & Travel & Avg \\
+% \midrule
+% \multirow{5}{*}{Strict}&GPT-5.4-mini & 69.3 & 60.1 & \textbf{54.4} & \textbf{50.7} & \textbf{58.6} \\
+% &GPT-5.4      & 73.3 & 52.3 & 43.8 & 38.2 & 51.9 \\
+% &DS-V3.2      & \textbf{74.0} & 59.2 & 48.1 & 47.9 & 57.3 \\
+% &Mistral-3.5  & 66.0 & 56.0 & 46.9 & 43.8 & 53.1 \\
+% &Llama-3.3    & 66.7 &\textbf{ 61.9} & 41.2 & 50.7 & 55.1 \\
+% \midrule
+% \multirow{5}{*}{State-Aware Accuracy}&GPT-5.4-mini & 73.3 & \textbf{73.9} & \textbf{71.2} & \textbf{66.0} & \textbf{71.1} \\
+% &GPT-5.4      & 77.3 & 68.8 & 65.6 & 57.6 & 67.4 \\
+% &DS-V3.2      & \textbf{78.0} & 69.7 & 65.6 & 62.5 & 69.0 \\
+% &Mistral-3.5  & 70.0 & 57.5 & 53.5 & 61.1 & 60.5 \\
+% &Llama-3.3    & 69.0 & 57.0 & 64.0 & 69.0 & 64.9 \\
+% \midrule
+% \multirow{5}{*}{Visibility}&GPT-5.4-mini & 91.7 & 94.0 & \textbf{100.0} & 91.0 & 94.2 \\
+% &GPT-5.4      & 93.2 &\textbf{ 98.0} & 88.4 & \textbf{100.0} & 94.9 \\
+% &DS-V3.2      & \textbf{93.5} & 96.0 & 92.5 & \textbf{100.0} & \textbf{95.5} \\
+% &Mistral-3.5  & 88.0 & 93.5 & 83.3 & 94.6 & 89.9 \\
+% &Llama-3.3    & 89.4 & 90.5 & 92.6 & 88.1 & 90.1 \\
+% \midrule
+% \multirow{5}{*}{Content Quality}&GPT-5.4-mini & 97.9 & 86.8 & \textbf{96.6} & 77.1 & 89.6 \\
+% &GPT-5.4      & 97.7 & \textbf{94.0} & 95.6 & 69.4 & 89.2 \\
+% &DS-V3.2      & \textbf{98.9} & 82.7 & 93.6 & \textbf{82.9} & 89.5 \\
+% &Mistral-3.5  & 97.0 & 87.7 & 94.7 & \textbf{82.9} & \textbf{90.6} \\
+% &Llama-3.3    & 92.6 & 79.2 & 93.9 & 76.2 & 85.4 \\
+% \bottomrule
+% \end{tabular}
+% }
+% \end{table}
+%  OLD TABLE 
+
+% NEW TABLE 
+\begin{table}[htbp]
+\centering
+\resizebox{ \textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+& Model & Coding & Customer Support & Education & Travel & Avg \\
+\midrule
+\multirow{5}{*}{Strict}
+& GPT-5.4-mini
+& 69.8 $\pm$ 0.8
+& \textbf{61.9 $\pm$ 1.2}
+& \textbf{55.4 $\pm$ 1.6}
+& 48.1 $\pm$ 1.1
+& \textbf{58.8 $\pm$ 0.8} \\
+& GPT-5.4
+& 73.3 $\pm$ 1.2
+& 53.4 $\pm$ 0.7
+& 45.0 $\pm$ 2.7
+& 39.1 $\pm$ 0.8
+& 52.7 $\pm$ 0.6 \\
+& DeepSeek-V3.2
+& \textbf{76.0 $\pm$ 2.0}
+& 59.3 $\pm$ 1.6
+& 51.3 $\pm$ 2.7
+& 46.8 $\pm$ 1.1
+& 58.3 $\pm$ 1.0 \\
+& Mistral-Large-3
+& 64.0 $\pm$ 2.0
+& 57.0 $\pm$ 1.5
+& 49.0 $\pm$ 2.2
+& 49.1 $\pm$ 1.1
+& 54.8 $\pm$ 0.1 \\
+& Llama-3.3-70B-Instruct
+& 68.9 $\pm$ 0.8
+& 61.0 $\pm$ 0.8
+& 41.0 $\pm$ 0.4
+& \textbf{49.8 $\pm$ 2.1}
+& 55.2 $\pm$ 0.7 \\
+\midrule
+\multirow{5}{*}{State-Aware}
+& GPT-5.4-mini
+& 74.7 $\pm$ 0.0
+& \textbf{74.2 $\pm$ 1.2}
+& \textbf{70.6 $\pm$ 2.9}
+& \textbf{62.7 $\pm$ 2.6}
+& \textbf{70.5 $\pm$ 1.2} \\
+& GPT-5.4
+& 77.6 $\pm$ 1.0
+& 69.6 $\pm$ 0.7
+& 67.9 $\pm$ 2.2
+& 57.6 $\pm$ 0.0
+& 68.2 $\pm$ 0.6 \\
+& DeepSeek-V3.2
+& \textbf{79.8 $\pm$ 1.0}
+& 70.5 $\pm$ 1.1
+& 66.0 $\pm$ 3.7
+& 61.1 $\pm$ 1.2
+& 69.4 $\pm$ 0.9 \\
+& Mistral-Large-3
+& 69.3 $\pm$ 1.3
+& 62.7 $\pm$ 1.9
+& 58.3 $\pm$ 0.7
+& 57.4 $\pm$ 1.1
+& 61.9 $\pm$ 0.8 \\
+& Llama-3.3-70B-Instruct
+& 72.0 $\pm$ 0.7
+& 70.5 $\pm$ 0.7
+& 56.5 $\pm$ 1.6
+& 61.3 $\pm$ 1.1
+& 65.1 $\pm$ 0.9 \\
+\midrule
+\multirow{5}{*}{Visibility}
+& GPT-5.4-mini
+& 92.7 $\pm$ 1.1
+& 96.6 $\pm$ 0.8
+& 90.6 $\pm$ 1.0
+& \textbf{100.0 $\pm$ 0.0}
+& 95.0 $\pm$ 0.3 \\
+& GPT-5.4
+& \textbf{93.7 $\pm$ 1.6}
+& \textbf{97.4 $\pm$ 1.2}
+& 92.9 $\pm$ 1.8
+& \textbf{100.0 $\pm$ 0.0}
+& \textbf{96.0 $\pm$ 0.7} \\
+& DeepSeek-V3.2
+& 90.7 $\pm$ 1.4
+& 95.0 $\pm$ 2.6
+& \textbf{94.3 $\pm$ 0.3}
+& \textbf{100.0 $\pm$ 0.0}
+& 95.0 $\pm$ 1.0 \\
+& Mistral-Large-3
+& 87.6 $\pm$ 1.2
+& 93.8 $\pm$ 1.1
+& 86.9 $\pm$ 0.4
+& 95.0 $\pm$ 0.0
+& 90.8 $\pm$ 0.5 \\
+& Llama-3.3-70B-Instruct
+& 88.7 $\pm$ 1.0
+& 88.7 $\pm$ 1.4
+& 90.2 $\pm$ 1.0
+& 90.3 $\pm$ 2.1
+& 89.5 $\pm$ 0.4 \\
+\midrule
+\multirow{5}{*}{Content Quality}
+& GPT-5.4-mini
+& 98.2 $\pm$ 0.6
+& 89.7 $\pm$ 2.1
+& \textbf{96.8 $\pm$ 0.6}
+& \textbf{81.8 $\pm$ 1.3}
+& \textbf{91.6 $\pm$ 0.3} \\
+& GPT-5.4
+& \textbf{99.6 $\pm$ 0.7}
+& \textbf{96.1 $\pm$ 2.0}
+& 96.3 $\pm$ 0.3
+& 67.5 $\pm$ 2.5
+& 89.9 $\pm$ 0.4 \\
+& DeepSeek-V3.2
+& 98.9 $\pm$ 0.0
+& 81.8 $\pm$ 2.3
+& 94.5 $\pm$ 0.3
+& 80.9 $\pm$ 1.3
+& 89.0 $\pm$ 0.9 \\
+& Mistral-Large-3
+& 97.8 $\pm$ 1.1
+& 86.0 $\pm$ 1.8
+& 95.8 $\pm$ 0.6
+& 80.5 $\pm$ 1.2
+& 90.0 $\pm$ 0.4 \\
+& Llama-3.3-70B-Instruct
+& 91.3 $\pm$ 0.4
+& 79.6 $\pm$ 1.2
+& 90.1 $\pm$ 1.4
+& 76.0 $\pm$ 0.4
+& 84.3 $\pm$ 0.2 \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Core accuracy and quality metrics (\%; mean $\pm$ sample standard
+deviation over three independent runs, $n=3$). Avg is the unweighted
+four-domain macro-average computed within each run. Bold denotes the highest
+unrounded mean; exact ties are jointly bolded.}
+\label{tab:core_accuracy_and_quality}
+\end{table}
+%  NEW TABLE 
+
+% \begin{table}[t] \centering \scriptsize \caption{Core accuracy and quality metrics across domains.} \label{tab:core_metrics} \begin{tabular}{llccccc} \toprule Metric & Model & Coding & Cust. & Educ. & Travel & Avg \\ \midrule \multirow{5}{*}{Strict} & GPT-5.4 Mini & 69.3 & 60.1 & 54.4 & 50.0 & 58.4 \\ & GPT-5.4 & 73.3 & 52.3 & 43.8 & 38.0 & 51.9 \\ & DS-V3.2 & 74.0 & 59.4 & 48.1 & 47.9 & 57.3 \\ & Mistral-3.5 & 66.0 & 56.0 & 46.9 & 43.8 & 53.1 \\ & Llama-3.3 & 66.7 & 61.0 & 41.2 & 50.7 & 55.1 \\ \midrule \multirow{5}{*}{State} & GPT-5.4 Mini & 73.3 & 73.9 & 71.2 & 66.0 & 71.1 \\ & GPT-5.4 & 77.3 & 68.8 & 65.6 & 57.6 & 67.4 \\ & DS-V3.2 & 78.0 & 69.0 & 65.0 & 62.5 & 69.0 \\ & Mistral-3.5 & 70.0 & 57.0 & 53.0 & 61.1 & 60.5 \\ & Llama-3.3 & 69.0 & 57.0 & 64.0 & 69.0 & 64.8 \\ \midrule \multirow{5}{*}{Vis.} & GPT-5.4 Mini & 91.7 & 94.0 & 95.0 & 93.0 & 93.4 \\ & GPT-5.4 & -- & -- & -- & -- & -- \\ & DS-V3.2 & 93.0 & 96.0 & 92.0 & -- & -- \\ & Mistral-3.5 & 88.0 & 93.0 & 83.3 & 94.6 & 89.7 \\ & Llama-3.3 & 89.4 & 90.0 & 92.0 & -- & -- \\ \midrule \multirow{5}{*}{Qual.} & GPT-5.4 Mini & 97.9 & 86.8 & 96.6 & 77.1 & 89.6 \\ & GPT-5.4 & 97.7 & 94.0 & 95.6 & 69.4 & 89.2 \\ & DS-V3.2 & 98.9 & 82.7 & 93.6 & 82.8 & 89.5 \\ & Mistral-3.5 & 97.0 & 87.7 & 94.7 & 82.8 & 90.6 \\ & Llama-3.3 & 92.6 & 79.2 & 93.9 & 76.2 & 85.4 \\ \bottomrule \end{tabular} \end{table}
+
+% \begin{table*}[tp] \centering \small 
+% \renewcommand{\arraystretch}{1.15} \begin{tabular}{llccccc} \toprule \textbf{Metric} & \textbf{Model} & \textbf{Coding} & \textbf{Customer} & \textbf{Education} & \textbf{Travel} & \textbf{Avg} \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Operation Accuracy}\\\textbf{(Strict)}}} & GPT-5.4-mini & 69.3 & 60.1 & \textbf{54.4} & \textbf{50.7} & \textbf{58.6} \\ & GPT-5.4 & 73.3 & 52.3 & 43.8 & 38.2 & 51.9 \\ & DeepSeek-V3.2 & \textbf{74.0} & 59.2 & 48.1 & 47.9 & 57.3 \\ & Mistral-Large-3 & 66.0 & 56.0 & 46.9 & 43.8 & 53.1 \\ & Llama-3.3-70B-Instr. & 66.7 & \textbf{61.9} & 41.2 & 50.7 & 55.1 \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Operation Accuracy}\\\textbf{(State-Aware)}}} & GPT-5.4-mini & 73.3 & \textbf{73.9} & \textbf{71.2} & \textbf{66.0} & \textbf{71.1} \\ & GPT-5.4 & 77.3 & 68.8 & 65.6 & 57.6 & 67.4 \\ & DeepSeek-V3.2 & \textbf{78.0} & 69.7 & 65.6 & 62.5 & 69.0 \\ & Mistral-Large-3 & 70.7 & 62.8 & 57.5 & 53.5 & 61.1 \\ & Llama-3.3-70B-Instr. & 69.3 & 71.6 & 57.5 & 61.1 & 64.9 \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Operation Accuracy}\\\textbf{(Judge Decision)}}} & GPT-5.4-mini & 88.7 & \textbf{83.5} & \textbf{90.6} & \textbf{89.6} & \textbf{88.1} \\ & GPT-5.4 & 91.3 & 76.1 & 85.6 & 81.2 & 83.6 \\ & DeepSeek-V3.2 & \textbf{92.0} & 79.8 & 86.2 & 86.8 & 86.2 \\ & Mistral-Large-3 & 88.0 & 72.9 & 81.9 & 77.8 & 80.1 \\ & Llama-3.3-70B-Instr. & 88.7 & 81.7 & 84.4 & \textbf{89.6} & 86.1 \\ \midrule \multirow{5}{*}{\textbf{Count Match}} & GPT-5.4-mini & 76.3 & 70.9 & \textbf{65.0} & 66.7 & \textbf{69.7} \\ & GPT-5.4 & 80.3 & 59.4 & 52.4 & 49.7 & 60.4 \\ & DeepSeek-V3.2 & \textbf{81.7} & 68.7 & 57.2 & 65.6 & 68.3 \\ & Mistral-Large-3 & 74.0 & 69.2 & 64.8 & 66.0 & 68.5 \\ & Llama-3.3-70B-Instr. & 74.0 & \textbf{74.0} & 58.6 & \textbf{68.1} & 68.7 \\ \midrule \multirow{5}{*}{\textbf{Visibility}} & GPT-5.4-mini & 91.7 & 94.7 & 91.1 & \textbf{100.0} & 94.4 \\ & GPT-5.4 & 93.2 & \textbf{98.0} & 88.4 & \textbf{100.0} & 94.9 \\ & DeepSeek-V3.2 & \textbf{93.5} & 96.0 & 92.5 & \textbf{100.0} & \textbf{95.5 }\\ & Mistral-Large-3 & 88.0 & 93.5 & 83.3 & 94.6 & 89.9 \\ & Llama-3.3-70B-Instr. & 89.4 & 90.5 & \textbf{92.6} & 88.1 & 90.1 \\ \midrule \multirow{5}{*}{\textbf{Content Fidelity}} & GPT-5.4-mini & 92.2 & 73.2 & 78.5 & 77.7 & 80.4 \\ & GPT-5.4 & 94.0 & \textbf{75.5} & 79.3 & \textbf{79.1} & \textbf{82.0} \\ & DeepSeek-V3.2 & \textbf{95.7} & 72.0 & \textbf{80.2} & 78.4 & 81.6 \\ & Mistral-Large-3 & 92.6 & 73.2 & 77.7 & 75.5 & 79.8 \\ & Llama-3.3-70B-Instr. & 90.8 & 70.6 & 76.9 & 74.6 & 78.2 \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Tag}\\\textbf{Overlap}}} & GPT-5.4-mini & 45.8 & 18.4 & 40.8 & 27.1 & 33.1 \\ & GPT-5.4 & \textbf{46.6} & 19.8 & 42.8 & 26.1 & 33.8 \\ & DeepSeek-V3.2 & 41.7 & 22.5 & 36.0 & 26.2 & 31.6 \\ & Mistral-Large-3 & 43.3 & 22.1 & 40.8 & 28.1 & 33.6 \\ & Llama-3.3-70B-Instruct& 45.7 & \textbf{22.9} & \textbf{43.1} & \textbf{30.3} & \textbf{35.5} \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Content}\\\textbf{Quality}}} & GPT-5.4-mini & 97.9 & 86.8 & \textbf{96.6} & 77.1 & 89.6 \\ & GPT-5.4 & 97.7 & \textbf{94.0} & 95.6 & 69.4 & 89.2 \\ & DeepSeek-V3.2 & \textbf{98.9} & 82.7 & 93.6 & \textbf{82.9} & 89.5 \\ & Mistral-Large-3 & 97.0 & 87.7 & 94.7 & \textbf{82.9} & \textbf{90.6} \\ & Llama-3.3-70B-Instruct& 92.6 & 79.2 & 93.9 & 76.2 & 85.4 \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Retrieval}\\\textbf{Relevance}}} & GPT-5.4-mini & 63.6 & \textbf{56.2} & 50.0 & 8.3 & 44.6 \\ & GPT-5.4 & 67.1 & 38.5 & 50.0 & 20.0 & 43.9 \\ & DeepSeek-V3.2 & \textbf{70.0} & 34.1 & \textbf{62.5} & 25.0 & 47.9 \\ & Mistral-Large-3 & 60.6 & 25.0 & 40.9 & 21.4 & 37.0 \\ & Llama-3.3-70B-Instruct& 62.2 & 54.2 & 50.0 & \textbf{30.0} & \textbf{49.1} \\ \bottomrule \end{tabular} 
+% \caption{Benchmark Results Across Domains: AIM performance on MUMBench by domain for each model (GPT-5.4-mini, GPT-5.4, DeepSeek-V3.2, Mistral-Large-3, Llama-3.3-70B-Instruct). All values are percentages.}
+% \label{tab:mumbench_results}
+% \end{table*}
+
+
+\subsection{MUMBench Results}
+
+Table~\ref{tab:core_accuracy_and_quality} reports AIM's performance on MUMBench using 5 different models as the primary model across all pipeline components. We 
+evaluate across all four domains and report four metrics spanning operation 
+classification, content quality, and privacy enforcement.
+
+% \begin{table}[t]
+% \centering
+% \caption{AIM performance on MUMBench by domain (GPT-5.4-mini). 
+% OP-S = strict operation accuracy, OP-SA = state-aware operation accuracy, 
+% Vis = visibility classification accuracy, Tag = tag overlap (Jaccard), 
+% CF = content fidelity (cosine similarity), CM = count match.
+% All values are percentages.}
+% \label{tab:mumbench}
+% \begin{tabular}{l cccccc}
+% \toprule
+% \textbf{Domain} & \textbf{OP-S} & \textbf{OP-SA} & \textbf{Vis} & \textbf{Tag} & \textbf{CF} & \textbf{CM} \\
+% \midrule
+% Customer Service & 70 & 72 & 93 & 46 & 92 & 76 \\
+% Coding           & 49 & 65 & 96 & 17 & 72 & 58 \\
+% Travel Planning  & 34 & 54 & 85 & 52 & 85 & 50 \\
+% Education        & 40 & 55 & 100 & 24 & 77 & 56 \\
+% \midrule
+% \textbf{Average} & \textbf{48} & \textbf{61} & \textbf{94} & \textbf{35} & \textbf{82} & \textbf{60} \\
+% \bottomrule
+% \end{tabular}
+% \end{table}
+
+\paragraph{Operation accuracy.}
+AIM performs best with GPT-5.4-mini as the primary model, scoring \textbf{58.8\%} strict, \textbf{70.5\%} state-aware operation accuracy, and \textbf{89.5\%} judge-decision operation accuracy (see Appendix~\ref{sec:supp_metrics}) averaged across the 4 domains. The respective gaps between strict, state-aware, and judge-LLM  
+scores reflect cascading failure effects: when an early operation is missed 
+(e.g., create), downstream operations (updates, deletes) fail under strict scoring but are correctly handled by 
+state-aware evaluation and judge-LLM evaluation, which adjust expectations based on the system's actual memory state and conversational context. 
+Coding achieves the highest state-aware operation accuracy 
+(79.8\% for DeepSeek-V3.2), likely because its interactions involve more straightforward 
+create-and-retrieve patterns, while Travel receives the lowest state-aware score (62.7\% for GPT-5.4-mini). This may be due to longer multi-turn 
+interactions with complex update chains, as well as variation between authors of MUMBench upon agreed use cases of specific operations.
+
+\paragraph{Privacy classification.}
+Visibility classification is AIM's strongest capability, with all 5 models averaging \textbf{nearly 90\% or greater} accuracy, and 3 models achieving a perfect \textbf{100\% accuracy} on the Travel domain. 
+AIM's privacy-aware classification engine---combining deterministic rules 
+with LLM-based classification---reliably separates private from public 
+memories even across diverse interaction types. 
+ Many MUMBench interactions are genuinely ambiguous between public and private, and these scores indicate AIM handles that nuance while protecting private information and keeping public information accessible. See an example in the Appendix Section~\ref{sec:ambiguous}.
+
+\paragraph{Content quality.}
+For Content Quality, AIM averages \textbf{91.6\%} across all domains for the highest-scoring model (GPT-5.4-mini), indicating AIM extracts meaningful insights from user inputs. This score indicates strong extraction quality when AIM creates a memory; downstream response quality is not directly evaluated.
+
+\paragraph{Model comparison.}
+Interestingly, GPT-5.4-mini performs best on most metrics, achieving the highest or near-highest score among the 5 models. This suggests that high-performing memory systems do not need to sacrifice quality for compute. Our results suggest that smaller models can remain competitive across several memory-management metrics.
+
+
+
+% \subsection{Experimental Setup}
+
+% We evaluate AIME on MUMBench across all four domains using 5 Azure Foundry models: \textbf{GPT-5.4}, \textbf{GPT-5.4-mini}, \textbf{DeepSeek-V3.2}, \textbf{Mistral-Large-3}, and \textbf{Llama-3.3-70B-Instruct}.
+% For each domain, the memory store is cleared before evaluation to ensure isolation
+% between domains. Interactions are replayed sequentially through the AIME SDK via
+% \texttt{handle\_memory()}, which executes the full production pipeline: retrieve-first
+% semantic search, multi-label operation detection grounded in store state, structured
+% memory extraction, privacy-aware visibility classification, and semantic deduplication.
+
+% We report results using each of the 5 models as the primary model for all pipeline components
+% (extraction, classification, operation detection, deduplication, reranking), with
+% temperature set to $0$ for reproducibility. These models are hosted on Azure AI Foundry. Embeddings use \texttt{text-embedding-3-large}
+% ($d = 3072$) for memory storage and retrieval, as well as evaluation-time content similarity scoring.
+
+% \subsection{Evaluation Methodology}
+
+% Evaluating agentic memory systems presents a unique challenge: a single user message
+% may trigger multiple memory operations (e.g., a create and an update simultaneously),
+% and errors at early turns can cascade into later turns by corrupting the store state
+% that subsequent operations depend on.
+
+% We address this through a \textbf{three-tier scoring framework} that provides
+% progressively more forgiving operation accuracy estimates:
+
+% \paragraph{Strict accuracy.}
+% Gold and predicted operations are each reduced to a canonical multiset via
+% \emph{canonical normalization}: no-op entries are dropped, empty-result reads and
+% null-target deletes are collapsed to no-op, and create/update/read multiplicities
+% are capped at one to absorb extractor-splitting artifacts (delete multiplicity is
+% preserved, as ``delete all'' genuinely differs from ``delete one''). Strict accuracy
+% is 1 if and only if the canonical multisets match exactly:
+% \begin{equation}
+%   \text{strict}(i) = \mathbf{1}\!\left[\,\mathcal{C}(\hat{y}_i) = \mathcal{C}(y_i)\,\right]
+% \end{equation}
+% where $\mathcal{C}(\cdot)$ denotes canonical normalization.
+
+% \paragraph{State-aware accuracy.}
+% Each turn, a live mirror of the predicted turns is maintained, which serves to track the memories that the system has created, updated, or deleted. Before each turn $ i $, is scored, the gold operation set is \emph{transformed} to reflect the actual store
+% state: specifically, if the gold set expects an update but the target memory was never created
+% (due to an upstream error), the gold is relaxed to a create; similarly, reads and
+% deletes targeting missing content are relaxed to no-op. Formally, this can be expressed as: 
+% \begin{equation}
+%   \text{state\text{-}aware}(i) = \max\!\bigl(\text{strict}(i),\;
+%       \mathbf{1}[\mathcal{C}(\hat{y}_i) = \mathcal{T}_i(\mathcal{C}(y_i))]\bigr)
+% \end{equation}
+% where $\mathcal{T}_i$ is the state-corrective transformation at turn~$i$.
+% The $\max$ ensures that a correct strict match is never penalized by a false
+% positive from the state heuristic. We propose state-aware accuracy as the
+% \textbf{primary metric} for conversational memory evaluation, as it isolates
+% per-turn decision quality from cascade effects.
+
+% \paragraph{Judge-decision accuracy.}
+% When both strict and state-aware scores are zero, a full-context LLM judge
+% receives the user input, the current mirror contents, and both gold
+% and predicted operations. The judge returns one of three verdicts:
+% \emph{exact} (matches gold intent given state), \emph{defensible} (differs from
+% gold but reasonable), or \emph{wrong}. This provides an estimated upper bound
+% on operation accuracy by crediting ambiguous-but-reasonable choices.
+
+% \paragraph{Pair-based content and metadata scoring.}
+% For interactions with multiple memory actions, gold and predicted actions are
+% paired by operation type using greedy best-match selection on sentence-embedding
+% cosine similarity. Per-pair scores are then averaged:
+% \begin{itemize}[nosep]
+%   \item \textbf{Content fidelity}: cosine similarity between gold and predicted
+%         memory content embeddings.
+%   \item \textbf{Visibility match}: exact match of privacy classification per pair.
+%   \item \textbf{Tag overlap}: Jaccard similarity of tag sets per pair.
+%   \item \textbf{Content quality}: LLM-judged extraction quality (0--2 scale,
+%         normalized to $[0,1]$), assessing whether the predicted memory is a
+%         reasonable extraction from the user input independent of the gold reference.
+%   \item \textbf{Retrieval relevance}: LLM-judged relevance of retrieved memories
+%         to the user query for read operations.
+% \end{itemize}
+
+% % TODO: Continue with state-aware accuracy, judge-decision accuracy, pair-based scoring, results tables, and analysis.
+% % Draft in progress.
+
+% \begin{table*}[tp] \centering \small 
+% \setlength{\tabcolsep}{6pt} \renewcommand{\arraystretch}{1.15} \begin{tabular}{llccccc} \toprule \textbf{Metric} & \textbf{Model} & \textbf{Coding} & \textbf{Customer} & \textbf{Education} & \textbf{Travel} & \textbf{Avg} \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Operation Accuracy}\\\textbf{(Strict)}}} & GPT-5.4-mini & 69.3 & 60.1 & \textbf{54.4} & \textbf{50.7} & \textbf{58.6} \\ & GPT-5.4 & 73.3 & 52.3 & 43.8 & 38.2 & 51.9 \\ & DeepSeek-V3.2 & \textbf{74.0} & 59.2 & 48.1 & 47.9 & 57.3 \\ & Mistral-Large-3 & 66.0 & 56.0 & 46.9 & 43.8 & 53.1 \\ & Llama-3.3-70B-Instr. & 66.7 & \textbf{61.9} & 41.2 & 50.7 & 55.1 \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Operation Accuracy}\\\textbf{(State-Aware)}}} & GPT-5.4-mini & 73.3 & \textbf{73.9} & \textbf{71.2} & \textbf{66.0} & \textbf{71.1} \\ & GPT-5.4 & 77.3 & 68.8 & 65.6 & 57.6 & 67.4 \\ & DeepSeek-V3.2 & \textbf{78.0} & 69.7 & 65.6 & 62.5 & 69.0 \\ & Mistral-Large-3 & 70.7 & 62.8 & 57.5 & 53.5 & 61.1 \\ & Llama-3.3-70B-Instr. & 69.3 & 71.6 & 57.5 & 61.1 & 64.9 \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Operation Accuracy}\\\textbf{(Judge Decision)}}} & GPT-5.4-mini & 88.7 & \textbf{83.5} & \textbf{90.6} & \textbf{89.6} & \textbf{88.1} \\ & GPT-5.4 & 91.3 & 76.1 & 85.6 & 81.2 & 83.6 \\ & DeepSeek-V3.2 & \textbf{92.0} & 79.8 & 86.2 & 86.8 & 86.2 \\ & Mistral-Large-3 & 88.0 & 72.9 & 81.9 & 77.8 & 80.1 \\ & Llama-3.3-70B-Instr. & 88.7 & 81.7 & 84.4 & \textbf{89.6} & 86.1 \\ \midrule \multirow{5}{*}{\textbf{Count Match}} & GPT-5.4-mini & 76.3 & 70.9 & \textbf{65.0} & 66.7 & \textbf{69.7} \\ & GPT-5.4 & 80.3 & 59.4 & 52.4 & 49.7 & 60.4 \\ & DeepSeek-V3.2 & \textbf{81.7} & 68.7 & 57.2 & 65.6 & 68.3 \\ & Mistral-Large-3 & 74.0 & 69.2 & 64.8 & 66.0 & 68.5 \\ & Llama-3.3-70B-Instr. & 74.0 & \textbf{74.0} & 58.6 & \textbf{68.1} & 68.7 \\ \midrule \multirow{5}{*}{\textbf{Visibility}} & GPT-5.4-mini & 91.7 & 94.7 & 91.1 & \textbf{100.0} & 94.4 \\ & GPT-5.4 & 93.2 & \textbf{98.0} & 88.4 & \textbf{100.0} & 94.9 \\ & DeepSeek-V3.2 & \textbf{93.5} & 96.0 & 92.5 & \textbf{100.0} & \textbf{95.5 }\\ & Mistral-Large-3 & 88.0 & 93.5 & 83.3 & 94.6 & 89.9 \\ & Llama-3.3-70B-Instr. & 89.4 & 90.5 & \textbf{92.6} & 88.1 & 90.1 \\ \midrule \multirow{5}{*}{\textbf{Content Fidelity}} & GPT-5.4-mini & 92.2 & 73.2 & 78.5 & 77.7 & 80.4 \\ & GPT-5.4 & 94.0 & \textbf{75.5} & 79.3 & \textbf{79.1} & \textbf{82.0} \\ & DeepSeek-V3.2 & \textbf{95.7} & 72.0 & \textbf{80.2} & 78.4 & 81.6 \\ & Mistral-Large-3 & 92.6 & 73.2 & 77.7 & 75.5 & 79.8 \\ & Llama-3.3-70B-Instr. & 90.8 & 70.6 & 76.9 & 74.6 & 78.2 \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Tag}\\\textbf{Overlap}}} & GPT-5.4-mini & 45.8 & 18.4 & 40.8 & 27.1 & 33.1 \\ & GPT-5.4 & \textbf{46.6} & 19.8 & 42.8 & 26.1 & 33.8 \\ & DeepSeek-V3.2 & 41.7 & 22.5 & 36.0 & 26.2 & 31.6 \\ & Mistral-Large-3 & 43.3 & 22.1 & 40.8 & 28.1 & 33.6 \\ & Llama-3.3-70B-Instruct& 45.7 & \textbf{22.9} & \textbf{43.1} & \textbf{30.3} & \textbf{35.5} \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Content}\\\textbf{Quality}}} & GPT-5.4-mini & 97.9 & 86.8 & \textbf{96.6} & 77.1 & 89.6 \\ & GPT-5.4 & 97.7 & \textbf{94.0} & 95.6 & 69.4 & 89.2 \\ & DeepSeek-V3.2 & \textbf{98.9} & 82.7 & 93.6 & \textbf{82.9} & 89.5 \\ & Mistral-Large-3 & 97.0 & 87.7 & 94.7 & \textbf{82.9} & \textbf{90.6} \\ & Llama-3.3-70B-Instruct& 92.6 & 79.2 & 93.9 & 76.2 & 85.4 \\ \midrule \multirow{5}{*}{\makecell[l]{\textbf{Retrieval}\\\textbf{Relevance}}} & GPT-5.4-mini & 63.6 & \textbf{56.2} & 50.0 & 8.3 & 44.6 \\ & GPT-5.4 & 67.1 & 38.5 & 50.0 & 20.0 & 43.9 \\ & DeepSeek-V3.2 & \textbf{70.0} & 34.1 & \textbf{62.5} & 25.0 & 47.9 \\ & Mistral-Large-3 & 60.6 & 25.0 & 40.9 & 21.4 & 37.0 \\ & Llama-3.3-70B-Instruct& 62.2 & 54.2 & 50.0 & \textbf{30.0} & \textbf{49.1} \\ \bottomrule \end{tabular} 
+% \caption{Benchmark Results Across Domains: AIME performance on MUMBench by domain for each model (GPT-5.4-mini, GPT-5.4, DeepSeek-V3.2, Mistral-Large-3, Llama-3.3-70B-Instruct). All values are percentages.}
+% \label{tab:mumbench_results}
+% \end{table*}
+
+
+% \subsection{MUMBench Results}
+
+% Table~\ref{tab:mumbench_results} reports AIME's performance on MUMBench using 5 different models as the primary model across all pipeline components. We 
+% evaluate across all four domains and report six metrics spanning operation 
+% classification, content quality, and privacy enforcement.
+
+% % \begin{table}[t]
+% % \centering
+% % \caption{AIME performance on MUMBench by domain (GPT-5.4-mini). 
+% % OP-S = strict operation accuracy, OP-SA = state-aware operation accuracy, 
+% % Vis = visibility classification accuracy, Tag = tag overlap (Jaccard), 
+% % CF = content fidelity (cosine similarity), CM = count match.
+% % All values are percentages.}
+% % \label{tab:mumbench}
+% % \begin{tabular}{l cccccc}
+% % \toprule
+% % \textbf{Domain} & \textbf{OP-S} & \textbf{OP-SA} & \textbf{Vis} & \textbf{Tag} & \textbf{CF} & \textbf{CM} \\
+% % \midrule
+% % Customer Service & 70 & 72 & 93 & 46 & 92 & 76 \\
+% % Coding           & 49 & 65 & 96 & 17 & 72 & 58 \\
+% % Travel Planning  & 34 & 54 & 85 & 52 & 85 & 50 \\
+% % Education        & 40 & 55 & 100 & 24 & 77 & 56 \\
+% % \midrule
+% % \textbf{Average} & \textbf{48} & \textbf{61} & \textbf{94} & \textbf{35} & \textbf{82} & \textbf{60} \\
+% % \bottomrule
+% % \end{tabular}
+% % \end{table}
+
+% \paragraph{Operation accuracy.}
+% Across all definitions of operation accuracy (strict, state-aware, judge), AIME achieves the accuracy when using GPT-5.4-mini as the primary model in the pipeline. With GPT-5.4-mini, AIME scored \textbf{58.6\%} strict operation accuracy, \textbf{71.1\%} state-aware operation 
+% accuracy, and \textbf{88.1\%} judge-LLM accuracy averaged across all 4 domains. The respective gaps between strict, state-aware, and judge-LLM  
+% scores reflect cascading failure effects: when an early-turn operation is missed 
+% (e.g., a create), downstream operations that depend on that memory 
+% (updates, deletes) fail under strict scoring but are correctly handled by 
+% state-aware evaluation and judge-LLM evaluation, which adjust expectations based on the system's 
+% actual memory state and conversational context. Coding achieves the highest judge-LLM operation accuracy 
+% (92\%), likely because its interactions involve more straightforward 
+% create-and-retrieve patterns, while Customer Support receives the lowest judge-LLM score (83.5\%), although this is still quite high. This may be due to longer multi-turn planning 
+% interactions with complex update chains, as well as variation and nuance between authors of MUMBench upon agreed use cases of specific operations.
+
+% \paragraph{Privacy classification.}
+% Visibility classification is AIME's strongest capability, with all 5 models achieving \textbf{nearly 90\% or greater} for visibility classification accuracy, and 3 models achieving a perfect \textbf{100\% accuracy} on the Travel domain. This demonstrates that 
+% AIME's privacy-aware classification engine---combining deterministic rules 
+% with LLM-based classification---reliably separates private from public 
+% memories even across diverse interaction types. Additionally, many interactions in the MUMBench dataset are nuanced and could reasonably be considered public or private. AIME's high visibility classification scores demonstrate its stellar capabilities at handling this nuance and accurately protecting private user information while ensuring public information is accessible to all users.
+
+% \paragraph{Content quality.}
+% Content Fidelity averages \textbf{82\%} across all domains for the highest-performing model (GPT-5.4), indicating that when AIME does extract a 
+% memory, the content closely matches the gold standard. Coding achieves the highest scores on average, while Customer Support is lowest, likely due to the 
+% difficulty of extracting complex order preferences from conversations. For Content Quality, these scores are even higher (Mistral-Large-3 achieves an average score of \textbf{90.6\%}), suggesting AIME's strong ability to extract meaningful insights from user inputs. Tag overlap is the weakest metric at \textbf{35.5\%} for the best-performing model (Llama-3.3-70B-Instruct), 
+% suggesting that while AIME correctly captures memory content, its tag 
+% assignment diverges from gold labels---an area for future improvement.
+
+% \paragraph{Retrieval Relevance}
+% While AIME extracts meaningful memories and performs well across various metrics, its Retrieval Relevance is lower, with the best-performing model (Llama-3.3-70B-Instruct) achieving an average score of \textbf{49.1\%}. This could potentially be attributed to the number of returned memories by default (before filtering) for \texttt{READ} operations. This number is fixed to 5, however this can be adjusted according to performance and latency constraints. This number may result in memories that do not have high semantic similarity to the input being returned. 
+
+% A future area of work for improving Retrieval Relevance could be to conduct regression testing to identify the ideal number of memories to return before filtering. Additionally, more methods of re-ranking to improve the retrieval of memories could be examined.
+% \paragraph{Model comparison.}
+% Interestingly, GPT-5.4-mini performs optimally across most metrics, achieving the highest score across all 5 models (or achieving a score very close to best-performing model). This suggests that high-performing memory systems do not need to sacrifice accuracy and quality for computation. Our benchmarking demonstrates the strong capabilities of smaller models for accurately conducting all memory operations.
+
+% \paragraph{LOCOMO} To validate AIM against existing agentic memory solutions, we also benchmark it against the LOCOMO dataset \cite{maharana2024locomo}. The results are available in Appendix~\ref{sec:appendix_locomo}.
+
+% % \subsection{LOCOMO}
+% % In addition to benchmarking AIME against our own MUMBench dataset, we also benchmark it against the LOCOMO (Maharana et al. \cite{maharana2024locomo}). This is to demonstrate AIME's capabilities against other commonly-used agentic memory systems.
+
+% % LOCOMO is a dataset consisting of long conversations and corresponding retrieval questions to measure a memory system's ability to retrieve specific details over long horizons. LOCOMO consists of 10 conversations, each containing on average 16k tokens. The dataset contains 1986 questions, and these questions cover single- and multi-hop retrieval, temporal reasoning, and open domain knowledge.
+
+% % In order to make the LOCOMO dataset compatible with AIME, we broke each conversation down into individual turns. These turns were fed one-by-one into AIME's add function (as for LOCOMO, only the add and search are being evaluated). Each memory for a given conversation was labeled with the conversation ID as the user (so that each memory is scoped to an individual conversation, e.g. "user": "conv30"). Once each conversation turn was processed, each question for the conversation was passed into AIME's search function with the user set to the conversation ID. This was to prevent AIME from accessing memories across various conversations. 
+
+% % We obtained the LOCOMO dataset from \href{https://huggingface.co/datasets/Percena/locomo-mc10/tree/main/data}{HuggingFace}, as the conversations and questions were flattened into a shape that was simple to process for AIME ingestion.
+
+% % We mirrored the experimental setup of Mem0 \cite{chhikara2025mem0} to compare AIME against commonly-used memory systems. The target model client for the memory system is \textbf{GPT-4o-mini}. For metrics, we calculated both BLEU-1 and F1-score for token overlap. However, due to the strictness of these methods for exact token overlap, we also use a LLM Judge to evaluate the expected vs. actual responses. This takes into account factual accuracy, semantic similarity, and contextual clues as opposed to just token matching. For the LLM Judge, we use \textbf{GPT-4o-mini} as the model. We do not measure AIME's performance against the \textit{adversarial} question category from LOCOMO, as these questions do not provide a ground truth answer.
+
+% % Mem0 conducts 10 independent evaluation runs and aggregates across these runs. We ran our evaluation 1 time, so results may be subject to noise. 
+
+% % \begin{table*}[t]
+% % \centering
+% % \resizebox{\textwidth}{!}{%
+% % \begin{tabular}{l ccc ccc ccc ccc}
+% % & \multicolumn{3}{c}{\textbf{Single-Hop} (282)} 
+% % & \multicolumn{3}{c}{\textbf{Multi-Hop} (321)} 
+% % & \multicolumn{3}{c}{\textbf{Temporal} (96)} 
+% % & \multicolumn{3}{c}{\textbf{Open Domain} (841)} \\
+% % \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10} \cmidrule(lr){11-13}
+% % & B1 & F1 & J & B1 & F1 & J & B1 & F1 & J & B1 & F1 & J \\
+% % \midrule
+% % Mem0  & 0.271 & 0.387 & 0.671 & 0.216 & 0.286 & 0.512 & 0.405 & 0.489 & 0.551 & 0.387 & 0.477 & 0.729 \\
+% % AIME  & 0.111 & 0.175 & 0.280 & 0.197 & 0.220 & 0.240 & 0.139 & 0.170 & 0.365 & 0.185 & 0.219 & 0.338 \\
+% % \bottomrule
+% % \end{tabular}
+% % }
+% % \caption{AIME's results on LOCOMO, compared with Mem0~\citep{chhikara2025mem0}. 
+% % B1 = BLEU-1, F1 = token-level F1, J = LLM Judge score. 
+% % Adversarial questions (446) are excluded as they lack ground-truth answers.
+% % Mem0 values are averaged over 10 runs and results are extracted from Mem0 paper. AIME values are from a single run.}
+% % \label{tab:locomo}
+% % \end{table*}
+
+% % Table~\ref{tab:locomo} presents AIME's performance on LOCOMO compared to 
+% % Mem0. AIME underperforms Mem0 across all categories, which is expected 
+% % given that LOCOMO is a single-user benchmark that does not exercise AIME's 
+% % core multi-user capabilities. Several factors contribute to the gap: (1)~Mem0 
+% % averages over 10 independent runs while our results reflect a single pass; 
+% % (2)~AIME's privacy-aware classification and deduplication stages add 
+% % processing overhead that can over-consolidate memories in the single-user 
+% % setting; (3)~AIME uses retrieve-then-generate with stricter filtering, 
+% % reducing recall relative to Mem0's more permissive retrieval; and (4)~We group memories by the conversation ID, rather than individual users, as grouping by user becomes less straightforward for dialogue between 2 people rather than direct inputs to a chatbot. Grouping memories by individual users could improve retrieval quality for questions regarding these dialogues.
+
+% % The gaps are largest on single-hop questions (J=0.280 vs.\ 0.671) and open domain (J=0.338 vs.\ 0.729). This could be due to
+% % AIME's multi-step pipeline introducing retrieval noise for simple factual 
+% % lookups. Performance is closer on multi-hop and temporal reasoning, where AIME's structured extraction provides partial 
+% % benefit. Despite lower absolute scores, these results demonstrate that 
+% % AIME's privacy-preserving multi-user architecture can operate on standard 
+% % single-user benchmarks while maintaining access-control guarantees that 
+% % Mem0 does not provide.

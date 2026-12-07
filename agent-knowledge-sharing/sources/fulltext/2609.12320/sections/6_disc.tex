@@ -1,0 +1,20 @@
+\subsection{Limitations}
+% Our evaluation has several limitations. 
+% First, tag overlap (35.5\%; see Appendix) is notably lower than other content metrics, suggesting that AIM's tag extraction strategy needs refinement. 
+% Additionally, retrieval relevance is low (49.1\%; see Appendix). 
+% Lastly, as seen in the Appendix, our LOCOMO evaluation uses a single pass, whereas Mem0 reports averages over 10 runs. This could reduce statistical significance of claims. Additionally, LOCOMO is a single-user benchmark and does not exercise AIM's multi-user privacy classification or cross-agent synchronization---the features that most differentiate it from existing systems. 
+% Further work must be conducted to improve memory retrieval, such as changing the number of retrieved memories before filtering. 
+
+Our evaluation has several limitations. 
+First, tag overlap (35.5\% on the best model; full results in Table~\ref{tab:mumbench_supplementary_metrics}) is notably lower than other content metrics, suggesting that AIM's tag extraction strategy needs refinement. 
+Additionally, retrieval relevance peaks at 45.0\% (Table~\ref{tab:mumbench_supplementary_metrics}). 
+Lastly, our LOCOMO evaluation (Table~\ref{tab:locomo}) uses a single pass, whereas Mem0 reports averages over 10 runs. This could reduce statistical significance of claims. Additionally, LOCOMO is a single-user benchmark and does not exercise AIM's multi-user privacy classification or cross-agent synchronization---the features that most differentiate it from existing systems. 
+Further work must be conducted to improve memory retrieval, such as changing the number of retrieved memories before filtering. 
+
+In terms of security, another limitation is the ability of users to create or alter public memories with factually incorrect information. The current scope of public memories is all users, and thus any individual can add or edit public memories with information that is not factual. 
+
+\subsection{Future Work}
+Several directions emerge from our evaluation. First, improving tag extraction through few-shot prompting or domain-specific tag ontologies could address the 35.5\% tag overlap observed on MUMBench. 
+Second, conducting a regression test to find the optimal number of memories returned during a \texttt{READ} operation, along with exploring hybrid keyword-semantic search methods, could improve the 45.0\% Retrieval Relevance and narrow the gap with Mem0. Third, incorporating factual checks at memory-creation time would reduce the risk of misinformation in public memories. It may also be beneficial to scope public memories to specific subsets of users based on privacy preferences. Finally, AIM’s conflict‑resolution mechanisms and user‑initiated auditing will be validated and reported as part of future work.
+
+% **Commented out because MUMBench does in fact cover this** Finally, extending MUMBench with adversarial privacy probing---testing whether AIM correctly blocks unauthorized access to private memories---would validate the security guarantees that motivate the system's design.

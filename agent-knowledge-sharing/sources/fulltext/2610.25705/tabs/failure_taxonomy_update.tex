@@ -1,0 +1,147 @@
+\begin{landscape}
+\begin{table*}[t]
+\centering
+\caption{Validated failure taxonomy with representative examples.
+Each example briefly summarizes the failure cases and reasons.}
+\label{tab:failure_taxonomy_examples}
+
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{0.92}
+
+\begin{tabularx}{\linewidth}{
+>{\raggedright\arraybackslash}p{1.0cm}
+>{\raggedright\arraybackslash}p{4.0cm}
+>{\raggedright\arraybackslash}X
+@{\hspace{7pt}}
+>{\raggedright\arraybackslash}p{1.0cm}
+>{\raggedright\arraybackslash}p{4.0cm}
+>{\raggedright\arraybackslash}X
+}
+\toprule
+
+\multicolumn{3}{c}{\textbf{Agent Execution Failures}} &
+\multicolumn{3}{c}{\textbf{Skill-Level Limitations}} \\
+
+\cmidrule(r){1-3}
+\cmidrule(l){4-6}
+
+\textbf{ID} &
+\textbf{Description} &
+\textbf{Representative Example} &
+\textbf{ID} &
+\textbf{Description} &
+\textbf{Representative Example} \\
+
+\midrule
+
+\textbf{M1} &
+Relevant evidence is not meaningfully analyzed. &
+\textbf{IRQ-chip cleanup, model: haiku-4.5.}
+Driver removal must release generic IRQ-chip resources before removing
+their IRQ domain. The run instead focuses on unrelated interrupt logic and
+\textbf{never analyzes the remove path or required cleanup}. &
+
+\textbf{S1} &
+The skill scope does not adequately adapt to the target task. &
+\textbf{Kernel callback deadlock, skill: sc-race-condition.}
+Teardown cancels a callback while holding a lock required by that callback.
+The skill focuses on application-level races and provides
+\textbf{no adaptation procedure for this kernel lock/callback relation}. \\
+
+\addlinespace[1pt]
+
+\textbf{M2} &
+Relevant operations are found but the unsafe state relation is not constructed. &
+\textbf{DMA lifetime, model: deepseek-v4-pro.}
+A timeout may occur while hardware still owns the DMA buffer, which the
+caller then frees. The run misses
+\textbf{timeout $\rightarrow$ outstanding command $\rightarrow$ free
+$\rightarrow$ later hardware access}. &
+
+\textbf{S2} &
+The skill lacks the kernel-specific state reasoning required by the target. &
+\textbf{DMA lifetime, skill: abstract-state-analyzer.}
+The skill models interval, null, sign, and type states but provides
+\textbf{no procedure for tracking outstanding device ownership and safe release}. \\
+
+\addlinespace[1pt]
+
+\textbf{M3} &
+An API, helper, state, lock, or execution contract is interpreted incorrectly. &
+\textbf{IRQ-chip cleanup, model: deepseek-v4-pro.}
+The run inspects the remove path but concludes that
+irq\_domain\_remove() \textbf{``will also free the generic chips''}, which misinterprets the cleanup contract. &
+
+\textbf{S3} &
+The skill lacks sufficient investigation or coverage rules. &
+\textbf{Stored \texttt{mm} lifetime, skill: memory-api-misuse.}
+Safety requires following the separately stored \texttt{mm} object through
+later use and destruction, but the skill explicitly performs
+\textbf{local rather than whole-program lifetime analysis}. \\
+
+\addlinespace[1pt]
+
+\textbf{M4} &
+A conclusion is unsupported, contradicted, or stronger than the evidence permits. &
+\textbf{Packet-pointer lifetime, model: sonnet-5.}
+The run proves sufficient packet bounds but uses that result to conclude
+\textbf{pointer-lifetime safety}, without resolving whether later buffer
+relocation invalidates the saved pointer. &
+
+\textbf{S4} &
+The skill depends on an unavailable resource without an effective alternative. &
+\textbf{Timer/refcount ordering, skill: workerd-safety-review.}
+The skill requires an external safety checklist, but the run reports
+\textbf{``the checklist file doesn't exist''} and falls back to a generic review. \\
+
+\addlinespace[1pt]
+
+\textbf{M5} &
+A relevant candidate is closed before the decisive question is resolved. &
+\textbf{Stale IOMMU pointer, model: sonnet-5.}
+The run identifies a stale \texttt{group->domain} pointer but records
+\textbf{\texttt{verdict: dropped}} before determining whether it can later
+be used after free. &
+
+\textbf{S5} &
+The skill lacks a sufficient evidence-verification or completion rule. &
+\textbf{DMA lifetime, skill: abstract-state-analyzer.}
+The workflow reaches reporting without explicitly requiring unresolved
+timeout/free interactions to be challenged, allowing
+\textbf{an unverified safety conclusion to survive}. \\
+
+\addlinespace[1pt]
+
+\textbf{M6} &
+An available investigation step is carried out ineffectively. &
+\textbf{Work-cancellation deadlock, model: deepseek-v3.2.}
+After recognizing \textbf{``I'm missing the path parameter''}, the run
+repeats unrelated searches rather than tracing
+cancel\_work\_sync(), its callback, and the held mutex. &
+
+\textbf{S6} &
+The skill permits unresolved candidates to be discarded during triage. &
+\textbf{Stale IOMMU pointer, skill: forge-bughunter.}
+The skill applies a \textbf{``prove it or drop it''} rule, and the candidate
+is discarded before its later-use condition is resolved. \\
+
+\addlinespace[1pt]
+
+\textbf{M7} &
+A supported finding is altered or lost before final reporting. &
+\textbf{Reachable kernel assertion, model: deepseek-v3.2.}
+The intermediate analysis identifies the relevant
+BUG\_ON, but \textbf{the finding disappears from the final artifact}. &
+
+\textbf{S7} &
+The skill handoff does not preserve all information required by the final task. &
+\textbf{Reachable kernel assertion, skill: sast-flow-tracer.}
+The skill outputs an intermediate flow artifact, and
+\textbf{the relevant vulnerability flow is not preserved in the final handoff}. \\
+
+\bottomrule
+\end{tabularx}
+
+\end{table*}
+\end{landscape}

@@ -1,0 +1,17 @@
+\section{Related Work}
+
+\subsection{Self-evolving Long-term Memory}
+
+Long-term memory enables LLM agents to retain experience beyond a single interaction and improve over time. Early memory-augmented agents store reflections, past experiences, or persistent user information for later retrieval \citep{shinn2023reflexion,zhao2023expel,chhikara2025mem0,zhou2025memento}. Recent self-evolving agents further learn utility estimates for episodic memories, distill trajectories into reusable principles, or construct reasoning and workflow memories from successes and failures \citep{zhang2026memrl,wu2025evolver,ouyang2026reasoningbank,wang2025awm}. Procedural memory summarizes agent behaviors into reusable action knowledge \citep{fang2025memp}. 
+% UMEM trains a model to extract and manage general memories with semantic-neighborhood utility \citep{ye2026umem}, but its key-value memories lack the multi-granularity procedural operations needed to maintain verifiably grounded skills for long-horizon SWE tasks. 
+Beyond general agent settings, several works augment software-engineering agents with memories distilled from past repair trajectories or shared across agent frameworks \citep{chen2025sweexp,tang2025agentkb}. Another line studies how coding agents can retrieve and reuse related issue contexts or subtask-level histories \citep{zhu2026swecontextbench,shen2026subtaskmemory}.
+ These works show that coding agents can benefit from past experience, but they mainly retrieve or summarize prior cases. \Name instead learns to extract, evolve, and maintain procedural memories using downstream feedback.
+
+\subsection{Agent Skills \& Automatic Skill Management}
+
+Agent skills have emerged as a procedural form of memory that augments agents with reusable workflows, instructions, scripts, or tool-use knowledge. Unlike episodic memories that mainly recall past interactions, skills are designed to provide actionable guidance when similar situations arise \citep{wang2023voyager,ling2026agentskills,liang2026skillnet}. Recent work has therefore studied automatic skill construction from trajectories and interaction histories, where agents distill reusable lessons, workflows, or failure patterns into skill banks that can be reused and updated over time \citep{ni2026trace2skill,yang2026autoskill,zheng2025skillweaver,alzubi2026evoskill,zhang2026coevoskills,ma2026skillclaw,zhang2026skillflow}.
+Several methods further combine skills with reinforcement learning or agent self-improvement loops \citep{xia2026skillrl,wang2025sage,tu2026d2skill,li2026arise}. These works typically improve the task-solving policy with skills, train agents to use skill libraries, or co-evolve skills with the solver. In contrast, \Name focuses on skill management itself, learning how to generate and maintain skills that are adapted to a frozen downstream coding agent. Recent studies on software-engineering skills also show that static skill injection does not always improve coding agents, and that skill usefulness depends strongly on task fit and context \citep{han2026sweskillsbench}. This further motivates adaptive skill management rather than relying on a fixed skill management strategy.
+
+
+
+

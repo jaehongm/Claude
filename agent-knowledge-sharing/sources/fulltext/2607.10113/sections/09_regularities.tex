@@ -1,0 +1,107 @@
+\section{Seven Evidence-Graded Patterns}
+\label{sec:regularities}
+
+Building on the evaluation audit in \S\ref{sec:evaluation}, the primary dynamic-skill cluster within the \CorpusTotal{}-paper modern audit set surfaces seven recurring patterns across methods, benchmarks, and artifact types. They should not be read as pooled effects. Evidence is strongest for within-paper ablations, moderate for convergent benchmark behavior, and weakest for architectural corroboration without ablation.
+
+Table~\ref{tab:regularities} summarizes the evidence for the section and assigns each pattern the evidence grade defined in \S\ref{sec:protocol:evidence}; \S~\ref{sec:open} uses these patterns to frame the open-problem agenda.
+
+\input{tables/tab08_regularities}
+
+If the analysis is restricted to the primary dynamic-skill systems and excludes memory-only, registry-only, and purely parametric boundary cases, the strongest patterns are admission, verifier quality, and maintenance/repair. Retrieval scaling remains moderately supported because it has both a controlled size sweep and registry-scale corroboration, but it still lacks a shared benchmark across storage designs. Weaker-backbone gains, focused-library advantage, and write-time abstraction are useful cross-system signals rather than settled effects; they are retained because they describe recurring design pressure, not because they support a pooled effect size.
+
+\subsection{Curated skills outperform unverified self-generated skills}
+\label{sec:r1}
+
+One of the clearest within-paper findings in the surveyed corpus is that \emph{admission matters}. Libraries whose write-time verifier is stronger than ``the agent proposed it'' usually beat libraries that admit any proposal, and the evidence spans methods at both ends of the verification spectrum. \paper{EvoSkill}~\citep{evoskill_2026} reports that its Pareto-front selection over held-out validation performance avoids the redundant/conflicting-skill accumulation seen under greedy acceptance and yields $+7.3$ absolute points on OfficeQA (Table~1 / Figure~2) and $+12.1$ points on SealQA; \paper{CoEvoSkills}~\citep{evoskills_2026} provides the cleanest verifier ablation in the corpus, with Table~B1 showing that removal of the surrogate verifier drops SkillsBench pass rate from $71.1\%$ to $41.1\%$; \paper{SkillWeaver}~\citep{skillweaver_2025} reports that removing the ``practice + verify'' phases of PPVH (leaving only propose+hone) drops benchmark performance below the no-skill-library baseline on its hardest web tasks; and \paper{Trace2Skill}~\citep{trace2skill_2026} reports that prevalence-weighted consolidation is useful only when consolidation also filters on a judge score. New executable web and GUI systems strengthen the same point: \paper{ASI}~\citep{asi_2025} gains over text skills partly because induced programs are execution-verified before becoming actions, \paper{WebXSkill}~\citep{webxskill_2026} reports that validation and curation are necessary for its grounded/guided web-skill gains, and \paper{ContractSkill}~\citep{contractskill_2026} improves self-generated web skills by turning failure into verifier-localized patch admission. Late-May optimization papers sharpen the same mechanism: \paper{SkillGen} selects candidate skills by net interventional effect, \paper{SkillOpt} accepts text edits only when held-out validation improves, and \paper{SkillMaster} trains skill edits with counterfactual utility rewards~\citep{skillgen_2026,skillopt_2026,skillmaster_2026}. Additional 2026 systems strengthen the same point from new domains: \paper{SkillFoundry}~\citep{skillfoundry_2026} only admits scientific packages after contract/provenance/test validation, \paper{SkillsVote}~\citep{skillsvote_2026} admits only successful reusable discoveries after skill-linked credit assignment, and \paper{SkillForge}~\citep{skillforge_2026} improves deployed support skills through failure analysis, diagnosis, and optimization rather than blind rewriting. The pattern also appears in maintenance-heavy systems: \paper{AutoRefine}~\citep{autorefine_2026}'s pruning/merging gate and \paper{AgentSkillOS}~\citep{agentskillos_2026}'s audit-gated organization both report that disabling the gate erodes downstream task success.
+
+\paragraph{Caveats.}
+This pattern says that replacing no verification with some verification is usually valuable, not that more verification is always better. The main exception is the memory/trajectory family (\paper{SimpleMem}, parts of \paper{MUSE})~\citep{muse_2025}, where artifacts are episodic cases and admission is closer to relevance filtering than quality control.
+
+\subsection{Verification \emph{quality} is often decisive in skill-aware RL}
+\label{sec:r2}
+
+Inside skill-aware RL, the \emph{quality of the verifier or reward-shaping signal} is often one of the most load-bearing choices. \paper{CoEvoSkills}' Table~B1 surrogate-verifier ablation isolates a $30$-point verifier effect; \paper{CODE-SHARP} improves success from $24.30\%$ to $41.02\%$ through refinement mutations under a learned gate; \paper{Agentic-Proposing}'s verifier ensemble plus dynamic pruning improves problem validity from $68.7\%$ to $82.3\%$; \paper{Co-Evolving}~\citep{coevolving_2025} attributes substantial gain to hard-negative construction; and \paper{SELAUR}~\citep{selaur_2026} shows that uncertainty-aware reward shaping can matter as much as the RL algorithm. \paper{SkillMaster} adds the clearest new variant: skill edits receive counterfactual probe utility and separate advantage normalization from task actions~\citep{skillmaster_2026}. \paper{SkillFlow-Recursive}~\citep{skillflow_recursive_2026} is architectural corroboration from flow matching, where recursive skill evolution uses trajectory-balance diagnostics rather than direct prompt judgment. \paper{ASG-SI}~\citep{asgsi_2025} specifies the audited graph and verifiable-reward machinery a deployed system would need.
+
+\paragraph{Caveats.}
+This pattern is specific to skill-aware RL. In executable libraries, once execution verification exists, additional rollouts or tighter contracts may have diminishing returns relative to $\opPRUNE$ and $\opRERANK$.
+
+\subsection{Flat retrieval often degrades at moderate library sizes}
+\label{sec:r3}
+
+Flat skill libraries can show an accuracy drop at moderate sizes, consistent with a top-$k$ retrieval signal-to-noise collapse. \paper{Single-Agent-Skills}~\citep{singleagent_2026} gives the clearest controlled size sweep: selection remains high at 16--64 skills, degrades around 128 skills, and drops sharply at 256 skills unless hierarchical routing or disambiguating instructions are added. \paper{AgentSkillOS}~\citep{agentskillos_2026} motivates its capability tree with flat-invocation collapse, \paper{Wild-Skills}~\citep{wildskills_2026} shows the same mechanism under forced loading, autonomous selection, distractors, 34K-pool retrieval, and no curated task-specific skills, and \paper{SkillRouter}~\citep{skillrouter_2026} shows that 80K-scale registries need full-text retrieve-and-rerank because metadata-only routing loses implementation-level signals. \paper{SRA}~\citep{skillretrievalaugmentation_2026} adds a decomposed 26K-corpus benchmark: better retrieval helps, but incorporation and need-aware loading remain separate bottlenecks. \paper{Graph of Skills}~\citep{graphofskills_2026} adds 200--2,000-skill evidence that dependency-aware graph retrieval can preserve reward while compressing token use. \paper{SkillsInjector} gives the read-time analogue: static all-injection can collapse as candidate pools grow, while adaptive budgeting and set-aware rendering improve downstream pass rates~\citep{skillsinjector_2026}.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.78\textwidth}{!}{%
+\begin{tikzpicture}[font=\sffamily, >=Latex]
+  \draw[->, thick, figNavy!70] (0,0) -- (8.4,0) node[below right, font=\scriptsize] {library size};
+  \draw[->, thick, figNavy!70] (0,0) -- (0,4.9) node[above, font=\scriptsize] {selection accuracy (\%)};
+  \node[anchor=east, font=\scriptsize, text=figNavy!80] at (-0.12,4.45) {97};
+  \node[anchor=east, font=\scriptsize, text=figNavy!80] at (-0.12,3.05) {78};
+  \node[anchor=east, font=\scriptsize, text=figNavy!80] at (-0.12,1.65) {64};
+  \foreach \x/\lab in {1/16,2.2/32,3.4/64,4.7/128,6.0/256} {
+    \draw[figNavy!25] (\x,0) -- (\x,-0.08);
+    \node[below, font=\scriptsize, text=figNavy!80] at (\x,-0.12) {\lab};
+  }
+  \draw[very thick, figBlue] (1,4.45) -- (2.2,4.35) -- (3.4,4.05) -- (4.7,3.05) -- (6.0,1.65);
+  \node[circle, fill=figBlue, inner sep=2pt] at (1,4.45) {};
+  \node[circle, fill=figBlue, inner sep=2pt] at (2.2,4.35) {};
+  \node[circle, fill=figBlue, inner sep=2pt] at (3.4,4.05) {};
+  \node[circle, fill=figBlue, inner sep=2pt] at (4.7,3.05) {};
+  \node[circle, fill=figBlue, inner sep=2pt] at (6.0,1.65) {};
+  \foreach \x/\y/\lab in {1/4.45/97,2.2/4.35/96,3.4/4.05/92,4.7/3.05/78,6.0/1.65/64} {
+    \node[above, font=\tiny, text=figBlue!80!black] at (\x,\y) {\lab};
+  }
+  \draw[very thick, figGreen, dashed] (3.4,4.05) -- (4.7,3.9) -- (6.0,3.55);
+  \node[anchor=west, font=\scriptsize, text=figGreen!65!black] at (6.2,3.55) {hierarchy / graph / rerank};
+  \draw[figRed, thick, dashed] (3.85,0.25) -- (3.85,4.55);
+  \node[anchor=west, font=\scriptsize, text=figRed!80!black] at (3.95,4.15) {$\kappa\!\approx\!50$--$100$};
+  \node[anchor=west, font=\scriptsize, text=figNavy] at (0.45,4.75) {controlled size sweep};
+  \node[draw=figTeal!45, rounded corners=4pt, fill=figTeal!7, align=left, font=\scriptsize, text=figNavy] at (6.5,4.45) {\paper{Wild-Skills}: 34K-pool\\distractor stress};
+  \node[draw=figTeal!45, rounded corners=4pt, fill=figTeal!7, align=left, font=\scriptsize, text=figNavy] at (7.0,2.65) {\paper{SkillRouter}: 80K\\full-text rerank};
+  \node[draw=figTeal!45, rounded corners=4pt, fill=figTeal!7, align=left, font=\scriptsize, text=figNavy] at (7.0,1.25) {\paper{Graph of Skills}:\\200--2,000 skills};
+\end{tikzpicture}%
+}
+\caption{\textbf{Retrieval-scaling evidence behind R3.} The blue curve plots the controlled \paper{Single-Agent-Skills} sweep reported in the paper: 16--32 skills remain around $96$--$98\%$, 64 skills at $92\%$, 128 skills at $78\%$, and 256 skills at $64\%$. The dashed green path summarizes the mitigation family rather than a pooled leaderboard: hierarchy, graph retrieval, and full-text reranking push the failure rightward in \paper{Single-Agent-Skills}, \paper{Wild-Skills}, \paper{SkillRouter}, and \paper{Graph of Skills}, but they are not yet comparable under one shared harness.}
+\label{fig:retrieval-scaling}
+\end{figure}
+
+\paragraph{Caveats.}
+The location of the drop depends on retriever quality, description length, skill orthogonality, and whether the corpus exposes full skill bodies. Hierarchical, DAG, and ontology storage can push the drop rightward (\paper{AgentSkillOS}, \paper{SkillX}, \paper{SkillOrchestra})~\citep{skillorchestra_2026}; full-text reranking (\paper{SkillRouter}) addresses the complementary registry-scale routing problem~\citep{skillrouter_2026}. The literature has not shown general removal.
+
+\subsection{Several studies report larger relative gains for weaker backbones}
+\label{sec:r4}
+
+Several studies report larger relative gains for weaker base models than for stronger ones, but the evidence is convergent rather than a controlled cross-paper effect. \paper{SkillWeaver}~\citep{skillweaver_2025} closes a larger fraction of the capability gap on weaker web-agent backbones; \paper{MetaClaw}~\citep{metaclaw_2026} reports larger relative two-timescale gains on weaker backbones in its setting; \paper{EvoSkill} reports analogous gap compression; and \paper{Agentic-Proposing}'s headline result is on a 30B model, with a smaller relative lift on the frontier teacher. Because these papers vary in harness, context budget, and gain definition, we treat the pattern as a deployment-facing hypothesis rather than as a comparable effect-size estimate.
+
+\paragraph{Caveats.}
+The effect depends on library content. Common-but-not-obvious heuristics help weaker models more; rare specializations can invert the pattern if weaker models cannot route to them reliably. \paper{XSkill}'s Qwen transfer results are the caution: transfer can raise Pass@$4$ by encouraging exploration while lowering Average@$4$.
+
+\subsection{Focused libraries often beat comprehensive ones}
+\label{sec:r5}
+
+A library curated to a narrow task distribution can outperform a more comprehensive library, even when the former is a subset of the latter. This is the content-level dual of retrieval degradation: the failure mechanism is distractor load. \paper{SkillX}~\citep{skillx_2026} reports that task-family-tuned hierarchies beat flat libraries; \paper{Wild-Skills} shows that retrieval-utility filtering beats skills that looked useful in isolation; and \paper{CASCADE}~\citep{cascade_2025} reports that consolidation beats pure growth at fixed compute. \paper{SkillMOO}~\citep{skillmoo_2026} optimizes pass rate and cost jointly, \paper{SkillLearnBench}~\citep{skilllearnbench_2026} shows that plausible skill text does not imply competence, \paper{SWE-Skills-Bench}~\citep{sweskillsbench_2026} reports only $+1.2\%$ average gain across public SWE skills with many zero-utility or negative cases, and \paper{SkillFlow-Bench}~\citep{skillflow_benchmark_2026} finds that stronger settings maintain compact revised skills while weaker settings often fragment into many low-utility files. \paper{SkillsInjector} and \paper{Raw-Experience} add the context and extraction views: a larger injected set can hurt, and a skill useful for one consumer can transfer negatively to another~\citep{skillsinjector_2026,rawexperience_skillconsumption_2026}. The single-skill analogue is the SKILL.md focused-prompt result: trimming L2 prose to task-relevant instructions improves use.
+
+\paragraph{Caveats.}
+In non-stationary deployments (\paper{SkillClaw}, \paper{AutoSkill}, \paper{MetaClaw}), focused libraries can become stale; the result then argues for fast $\opPRUNE$, not permanent narrowness.
+
+\subsection{At moderate-to-large library sizes, maintenance becomes load-bearing}
+\label{sec:r6}
+
+Systems with at least one negative or repair operator---$\opPRUNE$, $\opMERGE$, $\opREFINE$, or an equivalent---often beat monotonic-growth systems once distractor load matters. \paper{AutoRefine}~\citep{autorefine_2026} reports the headline ALFWorld result in its Table~1, but its maintenance-off evidence is the TravelPlanner validation ablation: removing periodic pruning and merging lowers final pass rate from $35.6\%$ to $31.1\%$, grows the repository by $4.5\times$, and reduces utilization from $0.71$ to $0.08$ (its Figures~2--3). \paper{SkillOps}~\citep{skillops_2026} gives a direct library-time variant: removing library-time maintenance drops standalone ALFWorld success to $71.9\%$, while the full system reports $79.5\%$ and plug-in gains of $+0.68$--$+2.90$ points for retrieval-heavy baselines. \paper{ContractSkill} shows the single-artifact analogue: local verifier-guided patch repair beats naive self-generated web skills on VisualWebArena~\citep{contractskill_2026}. \paper{SkillDroid} shows the repeated-use analogue: failure-count recompilation lets a mobile GUI skill library improve while a stateless baseline degrades under instruction variation~\citep{skilldroid_2026}. \paper{EmbodiSkill} adds an embodied repair caveat: the system must distinguish skill defects from execution lapses before rewriting valid guidance~\citep{embodiskill_2026}. \paper{AgentSkillOS} attributes scaling to periodic capability-tree audit; \paper{Wild-Skills} and \paper{EffiSkill}~\citep{effiskill_2026} find utility-based filtering can beat increased admission; and \paper{PSN}'s maturity gating loses its stated advantage when disabled. \paper{SkillFlow-Bench} adds that weaker settings often fail by skill inflation and incorrect-skill drift rather than inability to write skills. \paper{SkillGrad} and \paper{SkillOpt} frame repair as iterative text-space optimization rather than one-shot reflection~\citep{skillgrad_2026,skillopt_2026}. Parametric systems express the same point through distillation windows (\paper{MetaClaw}, \paper{SKILL0})~\citep{skill0_2026}: mistimed consolidation lets the fast-loop library grow without bound.
+
+\paragraph{Caveats.}
+The exception is very short horizons, where maintenance cost has no time to amortize.
+
+\subsection{Write-time abstraction is usually the stronger backbone than read-time abstraction alone}
+\label{sec:r7}
+
+The literature usually favors \emph{write-time} abstraction---retrospective induction, $\opABSTRACT$, or $\opDISTILL$ during skill authoring---over read-time summarization alone. \paper{Trace2Skill}~\citep{trace2skill_2026}'s prevalence-weighted consolidation beats a read-time summarizer baseline; \paper{CASCADE}'s write-time distillation beats a retrieval-plus-rerank control; and \paper{SimpleMem}~\citep{simplemem_2026} shows in Table~5 that removing write-time semantic compression drops LoCoMo average F1 from $43.24$ to $31.29$. \paper{XSkill}~\citep{xskill_2026} extends this finding to multimodal agents: its Table~3 ablation shows that removing the Experience Manager drops VisualToolBench Average@$4$ by $4.09$ points and removing the Skill Manager drops it by $3.62$, while read-time task-decomposition/adaptation ablations are smaller. \paper{SkillFlow-Bench} supports file-level write-time abstraction but is not a clean write-time-versus-read-time ablation; \paper{SkillGen}, \paper{SkillOpt}, and \paper{SkillGrad} add direct evidence that skill quality improves when success/failure evidence is converted into a persistent artifact before deployment; and \paper{Raw-Experience} shows that extraction quality and consumption quality must be evaluated separately~\citep{skillgen_2026,skillopt_2026,skillgrad_2026,rawexperience_skillconsumption_2026}. \paper{K2-Agent}~\citep{k2agent_2026}'s declarative-procedural split is architectural corroboration.
+
+\paragraph{Caveats.}
+The result is cleanest under reasonably stationary tasks. In non-stationary deployments and visually grounded multimodal settings, read-time adaptation layered on top of write-time abstraction can still be necessary. \paper{SkillTTA}~\citep{skilltta_2026} is the boundary case: it synthesizes task-specific transient skills at read time, improving several benchmarks without maintaining a persistent library.
+
+\subsection{Cross-pattern observations}
+\label{sec:r_cross}
+
+Three observations connect the patterns. Admission, verifier quality under RL, maintenance, and write-time abstraction are all forms of \emph{write-time discipline}. Retrieval scaling and focused-library effects both argue that smaller can be better, through different mechanisms: retrieval resolution and distractor load. Finally, lifecycle benchmarks warn that skill \emph{usage} is not skill \emph{utility}; \paper{Wild-Skills} shows this through retrieval realism, and \paper{SkillFlow-Bench} through high-use, low-gain settings. The open problems in \S\ref{sec:open} either exploit these patterns or ask why a method appears to violate one without visible cost.

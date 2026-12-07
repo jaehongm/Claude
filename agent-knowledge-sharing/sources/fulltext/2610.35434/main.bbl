@@ -1,0 +1,443 @@
+\begin{thebibliography}{53}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{{Agent Skills}(2025)}]{agentskillsspec2025}
+{Agent Skills}. 2025.
+\newblock {Agent Skills} specification.
+\newblock \url{https://agentskills.io/specification}.
+\newblock Accessed \mbox{2026-10-04}.
+
+\bibitem[{Agrawal et~al.(2026)Agrawal, Tan, Soylu, Ziems, Khare, Opsahl-Ong,
+  Singhvi, Shandilya, Ryan, Jiang, Potts, Sen, Dimakis, Stoica, Klein, Zaharia,
+  and Khattab}]{gepa2026}
+Lakshya~A Agrawal, Shangyin Tan, Dilara Soylu, Noah Ziems, Rishi Khare, Krista
+  Opsahl-Ong, Arnav Singhvi, Herumb Shandilya, Michael~J Ryan, Meng Jiang,
+  Christopher Potts, Koushik Sen, Alex Dimakis, Ion Stoica, Dan Klein, Matei
+  Zaharia, and Omar Khattab. 2026.
+\newblock \href {https://openreview.net/forum?id=RQm2KQTM5r} {{GEPA}:
+  Reflective prompt evolution can outperform reinforcement learning}.
+\newblock In \emph{The Fourteenth International Conference on Learning
+  Representations}.
+
+\bibitem[{Alzubi et~al.(2026)Alzubi, Provenzano, Bingham, Calvo, Chen, and
+  Vu}]{evoskill2026}
+Salaheddin Alzubi, Noah Provenzano, Jaydon Bingham, Christian~Alexander Calvo,
+  Weiyuan Chen, and Tu~Vu. 2026.
+\newblock \href {https://openreview.net/forum?id=tLvlDr1GWD} {{EvoSkill}:
+  Automated skill discovery for multi-agent systems}.
+\newblock In \emph{Third Conference on Language Modeling}.
+
+\bibitem[{{Anomaly}(2025)}]{opencode2025}
+{Anomaly}. 2025.
+\newblock {OpenCode}.
+\newblock \url{https://github.com/anomalyco/opencode}.
+\newblock Accessed \mbox{2026-10-07}.
+
+\bibitem[{{Anthropic}(2025{\natexlab{a}})}]{claudecode2025}
+{Anthropic}. 2025{\natexlab{a}}.
+\newblock {Claude Code}.
+\newblock \url{https://code.claude.com/docs/en/overview}.
+\newblock Accessed \mbox{2026-10-04}.
+
+\bibitem[{{Anthropic}(2025{\natexlab{b}})}]{agentskills2025}
+{Anthropic}. 2025{\natexlab{b}}.
+\newblock Equipping agents for the real world with {Agent Skills}.
+\newblock
+  \url{https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills}.
+\newblock Accessed \mbox{2026-10-04}.
+
+\bibitem[{{Anthropic}(2025{\natexlab{c}})}]{skillcreator2025}
+{Anthropic}. 2025{\natexlab{c}}.
+\newblock {skill-creator}.
+\newblock
+  \url{https://github.com/anthropics/skills/tree/main/skills/skill-creator}.
+\newblock Accessed \mbox{2026-10-12}.
+
+\bibitem[{Chen et~al.(2026)Chen, Wang, and Qu}]{rsisurvey2026}
+Mingguang Chen, Licheng Wang, and Bo~Qu. 2026.
+\newblock \href {https://doi.org/10.48550/arXiv.2607.07663} {Recursive
+  self-improvement in {AI}: From bounded self-refinement to autonomous research
+  loops}.
+\newblock \emph{Preprint}, arXiv:2607.07663.
+
+\bibitem[{Choi et~al.(2025)Choi, Baek, and Hwang}]{metaspo2025}
+Yumin Choi, Jinheon Baek, and Sung~Ju Hwang. 2025.
+\newblock \href {https://doi.org/10.52202/085713-1854} {System prompt
+  optimization with meta-learning}.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~38. Curran Associates, Inc.
+
+\bibitem[{Feng et~al.(2026)Feng, Chen, Zhao, Zhang, Wang, Lu, Wang, Xu, Li, and
+  Chen}]{skillhex2026}
+Yuru Feng, Yaoqi Chen, Beidi Zhao, Qianxi Zhang, Xinjiang Wang, Jianan Lu,
+  Zhirui Wang, Shusen Xu, Zengzhong Li, and Qi~Chen. 2026.
+\newblock \href {https://doi.org/10.48550/arXiv.2608.05628} {{SkillHEX}:
+  Improving agent skills via hypothesis-driven autonomous exploration and
+  exploitation}.
+\newblock \emph{Preprint}, arXiv:2608.05628.
+
+\bibitem[{Fernando et~al.(2024)Fernando, Banarse, Michalewski, Osindero, and
+  Rockt{\"a}schel}]{promptbreeder2024}
+Chrisantha Fernando, Dylan~Sunil Banarse, Henryk Michalewski, Simon Osindero,
+  and Tim Rockt{\"a}schel. 2024.
+\newblock \href {https://proceedings.mlr.press/v235/fernando24a.html}
+  {{Promptbreeder}: Self-referential self-improvement via prompt evolution}.
+\newblock In \emph{Proceedings of the 41st International Conference on Machine
+  Learning}, volume 235 of \emph{Proceedings of Machine Learning Research},
+  pages 13481--13544. PMLR.
+
+\bibitem[{Gao et~al.(2026)Gao, Geng, Hua, Hu, Juan, Liu, Liu, Qiu, Qi, Ren, Wu,
+  Wang, Xiao, Zhou, Zhang, Zhang, Xiang, Fang, Zhao, Liu, Qian, Wang, Hu, Wang,
+  Wu, Ji, and Wang}]{selfevolvingsurvey2025}
+Huan-ang Gao, Jiayi Geng, Wenyue Hua, Mengkang Hu, Xinzhe Juan, Hongzhang Liu,
+  Shilong Liu, Jiahao Qiu, Xuan Qi, Qihan Ren, Yiran Wu, Hongru Wang, Han Xiao,
+  Yuhang Zhou, Shaokun Zhang, Jiayi Zhang, Jinyu Xiang, Yixiong Fang, Qiwen
+  Zhao, and 8 others. 2026.
+\newblock \href {https://openreview.net/forum?id=CTr3bovS5F} {A survey of
+  self-evolving agents: What, when, how, and where to evolve on the path to
+  artificial super intelligence}.
+\newblock \emph{Transactions on Machine Learning Research}.
+
+\bibitem[{Good(1966)}]{good1966}
+Irving~John Good. 1966.
+\newblock \href {https://doi.org/10.1016/S0065-2458(08)60418-0} {Speculations
+  concerning the first ultraintelligent machine}.
+\newblock In \emph{Advances in Computers}, volume~6, pages 31--88. Elsevier.
+
+\bibitem[{Guo et~al.(2024)Guo, Wang, Guo, Li, Song, Tan, Liu, Bian, and
+  Yang}]{evoprompt2024}
+Qingyan Guo, Rui Wang, Junliang Guo, Bei Li, Kaitao Song, Xu~Tan, Guoqing Liu,
+  Jiang Bian, and Yujiu Yang. 2024.
+\newblock \href {https://openreview.net/forum?id=ZG3RaNIsO8} {Connecting large
+  language models with evolutionary algorithms yields powerful prompt
+  optimizers}.
+\newblock In \emph{The Twelfth International Conference on Learning
+  Representations}.
+
+\bibitem[{{Harbor Framework Team}(2026)}]{harbor2025}
+{Harbor Framework Team}. 2026.
+\newblock \href {https://doi.org/10.5281/zenodo.20953922} {{Harbor}: A
+  framework for evaluating and optimizing agents and models in container
+  environments}.
+\newblock \url{https://github.com/harbor-framework/harbor}.
+\newblock Accessed \mbox{2026-10-04}.
+
+\bibitem[{Hu et~al.(2025)Hu, Lu, and Clune}]{adas2025}
+Shengran Hu, Cong Lu, and Jeff Clune. 2025.
+\newblock \href {https://openreview.net/forum?id=t9U3LW7JVX} {Automated design
+  of agentic systems}.
+\newblock In \emph{The Thirteenth International Conference on Learning
+  Representations}.
+
+\bibitem[{Khattab et~al.(2024)Khattab, Singhvi, Maheshwari, Zhang, Santhanam,
+  A, Haq, Sharma, Joshi, Moazam, Miller, Zaharia, and Potts}]{dspy2024}
+Omar Khattab, Arnav Singhvi, Paridhi Maheshwari, Zhiyuan Zhang, Keshav
+  Santhanam, Sri~Vardhamanan A, Saiful Haq, Ashutosh Sharma, Thomas~T. Joshi,
+  Hanna Moazam, Heather Miller, Matei Zaharia, and Christopher Potts. 2024.
+\newblock \href {https://openreview.net/forum?id=sY5N0zY5Od} {{DSPy}: Compiling
+  declarative language model calls into state-of-the-art pipelines}.
+\newblock In \emph{The Twelfth International Conference on Learning
+  Representations}.
+
+\bibitem[{Li et~al.(2026{\natexlab{a}})Li, Liu, Chen, You, Di, He, Zheng, Choe,
+  Sun, Wang, Tao, Li, Zhao, Geng, Wu, Zhou, Chen, Xing, Li, Zeng, Wang, Wang,
+  Chaim, Jiang, Shen, Kong, Liu, Wang, Liu, Li, Lan, Lin, Ye, He, Li, Zhang,
+  Gao, Li, Ma, Jing, Wang, Li, Xue, Lyu, He, Tian, Wu, Wang, Gao, Chen, Liu,
+  Cheng, Bao, Tong, Xu, Zhuo, Ye, Qi, Li, Liao, Tan, Shi, Tang, Tankasala,
+  Yuan, Qian, Tu, Wang, Sun, Wang, Taylor, Yang, Guan, Dong, Zhang, Dillmann,
+  Lee, and Song}]{skillsbench2026}
+Xiangyi Li, Yimin Liu, Wenbo Chen, Bingran You, Zonglin Di, Yifeng He, Shenghan
+  Zheng, Kyoung~Whan Choe, Jiankai Sun, Shuyi Wang, Chujun Tao, Binxu Li,
+  Xuandong Zhao, Hejia Geng, Xiaojun Wu, Junwei Zhou, Xiaokun Chen, Hanwen
+  Xing, Yubo Li, and 59 others. 2026{\natexlab{a}}.
+\newblock \href {https://doi.org/10.48550/arXiv.2602.12670} {{SkillsBench}:
+  Benchmarking how well agent skills work across diverse tasks}.
+\newblock \emph{Preprint}, arXiv:2602.12670.
+
+\bibitem[{Li et~al.(2026{\natexlab{b}})Li, Zheng, Zhao, Geng, Zhou, Zhu, Mi,
+  Shang, Huang, and Wang}]{hisme2026}
+Xujun Li, Kehan Zheng, Mingyuan Zhao, Yize Geng, Jinfeng Zhou, Qi~Zhu, Fei Mi,
+  Lifeng Shang, Minlie Huang, and Hongning Wang. 2026{\natexlab{b}}.
+\newblock \href {https://doi.org/10.48550/arXiv.2605.28390} {You live more than
+  once: Towards hierarchical skill meta-evolving}.
+\newblock \emph{Preprint}, arXiv:2605.28390.
+
+\bibitem[{Lin et~al.(2026{\natexlab{a}})Lin, Yang, and Qin}]{skillmas2026}
+Hehai Lin, Qi~Yang, and Chengwei Qin. 2026{\natexlab{a}}.
+\newblock \href {https://doi.org/10.48550/arXiv.2606.18837} {{Skill-MAS}:
+  Evolving meta-skill for automatic multi-agent systems}.
+\newblock \emph{Preprint}, arXiv:2606.18837.
+
+\bibitem[{Lin et~al.(2026{\natexlab{b}})Lin, Liu, Bai, Jin, Li, Zheng, and
+  Cao}]{skillboost2026}
+Hongqiang Lin, Chao Liu, Xiaofan Bai, Xuan Jin, Yuhong Li, Nenggan Zheng, and
+  Xipeng Cao. 2026{\natexlab{b}}.
+\newblock \href {https://doi.org/10.48550/arXiv.2607.26643} {Rethinking
+  self-evolution: A constrained exploration-exploitation process for mitigating
+  skill overfitting}.
+\newblock \emph{Preprint}, arXiv:2607.26643.
+
+\bibitem[{Ni et~al.(2026)Ni, Liu, Liu, Sun, Zhou, Cheng, Wang, Zhao, Jiang, and
+  Jiang}]{trace2skill2026}
+Jingwei Ni, Yihao Liu, Xinpeng Liu, Yutao Sun, Mengyu Zhou, Pengyu Cheng, Dexin
+  Wang, Erchao Zhao, Xiaoxi Jiang, and Guanjun Jiang. 2026.
+\newblock \href {https://doi.org/10.48550/arXiv.2603.25158} {{Trace2Skill}:
+  Distill trajectory-local lessons into transferable agent skills}.
+\newblock \emph{Preprint}, arXiv:2603.25158.
+
+\bibitem[{{OpenAI}(2025)}]{codexcli2025}
+{OpenAI}. 2025.
+\newblock {Codex CLI}.
+\newblock \url{https://github.com/openai/codex}.
+\newblock Accessed \mbox{2026-10-04}.
+
+\bibitem[{{OpenAI}(2026{\natexlab{a}})}]{gpt56luna}
+{OpenAI}. 2026{\natexlab{a}}.
+\newblock {GPT-5.6 Luna}.
+\newblock \url{https://developers.openai.com/api/docs/models/gpt-5.6-luna}.
+\newblock Accessed \mbox{2026-10-10}.
+
+\bibitem[{{OpenAI}(2026{\natexlab{b}})}]{gpt6luna}
+{OpenAI}. 2026{\natexlab{b}}.
+\newblock {GPT-6 Luna}.
+\newblock \url{https://developers.openai.com/api/docs/models/gpt-6-luna}.
+\newblock Accessed \mbox{2026-10-04}.
+
+\bibitem[{Ouyang et~al.(2025)Ouyang, Guo, Arora, Zhang, Hu, Re, and
+  Mirhoseini}]{kernelbench2025}
+Anne Ouyang, Simon Guo, Simran Arora, Alex~L Zhang, William Hu, Christopher Re,
+  and Azalia Mirhoseini. 2025.
+\newblock \href {https://proceedings.mlr.press/v267/ouyang25a.html}
+  {{KernelBench}: Can {LLMs} write efficient {GPU} kernels?}
+\newblock In \emph{Proceedings of the 42nd International Conference on Machine
+  Learning}, volume 267 of \emph{Proceedings of Machine Learning Research},
+  pages 47356--47415. PMLR.
+
+\bibitem[{Schmidhuber(2003)}]{godelmachine2003}
+Juergen Schmidhuber. 2003.
+\newblock \href {https://doi.org/10.48550/arXiv.cs/0309048} {{Goedel} machines:
+  Self-referential universal problem solvers making provably optimal
+  self-improvements}.
+\newblock \emph{Preprint}, arXiv:cs/0309048.
+
+\bibitem[{Suzgun et~al.(2026)Suzgun, Yuksekgonul, Bianchi, Jurafsky, and
+  Zou}]{dynamiccheatsheet2025}
+Mirac Suzgun, Mert Yuksekgonul, Federico Bianchi, Dan Jurafsky, and James Zou.
+  2026.
+\newblock \href {https://doi.org/10.18653/v1/2026.eacl-long.333} {Dynamic
+  cheatsheet: Test-time learning with adaptive memory}.
+\newblock In \emph{Proceedings of the 19th Conference of the {E}uropean Chapter
+  of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long
+  Papers)}, pages 7080--7106, Rabat, Morocco. Association for Computational
+  Linguistics.
+
+\bibitem[{Tan et~al.(2026)Tan, Sun, Shi, Liu, Wu, Brooks, Qian, Shang, Huang,
+  Ding, Liao, Li, Sun, Liu, Rong, Yu, Chen, Geng, Li, Wang, Tu, Tang, Zhan,
+  Jiang, Wu, Zhang, Liang, Wu, Zhang, Marlow, and Wan}]{metarsi2026}
+Zihan Tan, Leixin Sun, Zitong Shi, Yitao Liu, Jiajun Wu, Nathaniel Brooks,
+  Jiaru Qian, Xiaoran Shang, Suyuan Huang, Yi~Ding, Yangxu Liao, Mukai Li,
+  Qiushi Sun, Shudong Liu, Xuankun Rong, Xiaohang Yu, Zhuo Chen, Hejia Geng,
+  Chenxin Li, and 12 others. 2026.
+\newblock \href {https://doi.org/10.48550/arXiv.2609.06396} {{MetaRSI} /
+  {RSI2}: A meta-recursive self-improving system for recursive self-improving
+  systems themselves}.
+\newblock \emph{Preprint}, arXiv:2609.06396.
+
+\bibitem[{Tao et~al.(2026)Tao, Wu, and Wong}]{sepo2026}
+Wangcheng Tao, Han Wu, and Weng-Fai Wong. 2026.
+\newblock \href {https://doi.org/10.48550/arXiv.2606.04465} {{SePO}:
+  Self-evolving prompt agent for system prompt optimization}.
+\newblock \emph{Preprint}, arXiv:2606.04465.
+
+\bibitem[{Tian et~al.(2026)Tian, Chen, Zheng, Tao, Zeng, Yin, Su, and
+  Sun}]{skillscoach2026}
+Yu~Tian, Jiawei Chen, Lifan Zheng, Mingxiang Tao, Xinyi Zeng, Zhaoxia Yin, Hang
+  Su, and Xian Sun. 2026.
+\newblock \href {https://doi.org/10.48550/arXiv.2604.27488} {{Skills-Coach}: A
+  self-evolving skill optimizer via training-free {GRPO}}.
+\newblock \emph{Preprint}, arXiv:2604.27488.
+
+\bibitem[{Wang et~al.(2024)Wang, Xie, Jiang, Mandlekar, Xiao, Zhu, Fan, and
+  Anandkumar}]{voyager2024}
+Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu,
+  Linxi Fan, and Anima Anandkumar. 2024.
+\newblock \href {https://openreview.net/forum?id=ehfRiF0R3a} {{Voyager}: An
+  open-ended embodied agent with large language models}.
+\newblock \emph{Transactions on Machine Learning Research}.
+
+\bibitem[{Wang et~al.(2026{\natexlab{a}})Wang, Pi{\k{e}}kos, Nanbo, Laakom,
+  Chen, Ostaszewski, Zhuge, and Schmidhuber}]{hgm2026}
+Wenyi Wang, Piotr Pi{\k{e}}kos, Li~Nanbo, Firas Laakom, Yimeng Chen, Mateusz
+  Ostaszewski, Mingchen Zhuge, and J{\"u}rgen Schmidhuber. 2026{\natexlab{a}}.
+\newblock \href {https://openreview.net/forum?id=T0EiEuhOOL}
+  {{Huxley}-{G}{\"o}del machine: Human-level coding agent development by an
+  approximation of the optimal self-improving machine}.
+\newblock In \emph{The Fourteenth International Conference on Learning
+  Representations}.
+
+\bibitem[{Wang et~al.(2026{\natexlab{b}})Wang, Yan, Bi, Yan, Tresp, and
+  Ma}]{metaskillevolve2026}
+Zefeng Wang, Minxi Yan, Jinhe Bi, Sikuan Yan, Volker Tresp, and Yunpu Ma.
+  2026{\natexlab{b}}.
+\newblock \href {https://doi.org/10.48550/arXiv.2607.05297}
+  {{MetaSkill-Evolve}: Recursive self-improvement of {LLM} agents via
+  two-timescale meta-skill evolution}.
+\newblock \emph{Preprint}, arXiv:2607.05297.
+
+\bibitem[{Wang et~al.(2025{\natexlab{a}})Wang, Gandhi, Neubig, and
+  Fried}]{asi2025}
+Zora~Zhiruo Wang, Apurva Gandhi, Graham Neubig, and Daniel Fried.
+  2025{\natexlab{a}}.
+\newblock \href {https://openreview.net/forum?id=lsAY6fWsog} {Inducing
+  programmatic skills for agentic tasks}.
+\newblock In \emph{Second Conference on Language Modeling}.
+
+\bibitem[{Wang et~al.(2025{\natexlab{b}})Wang, Mao, Fried, and
+  Neubig}]{awm2025}
+Zora~Zhiruo Wang, Jiayuan Mao, Daniel Fried, and Graham Neubig.
+  2025{\natexlab{b}}.
+\newblock \href {https://proceedings.mlr.press/v267/wang25bx.html} {Agent
+  workflow memory}.
+\newblock In \emph{Proceedings of the 42nd International Conference on Machine
+  Learning}, volume 267 of \emph{Proceedings of Machine Learning Research},
+  pages 63897--63911. PMLR.
+
+\bibitem[{Xia et~al.(2026)Xia, Chen, Wang, Liu, Zeng, Wang, Han, Zhou, Zhao,
+  Chen, Zheng, Xie, and Yao}]{skillrl2026}
+Peng Xia, Jianwen Chen, Hanyang Wang, Jiaqi Liu, Kaide Zeng, Yu~Wang, Siwei
+  Han, Yiyang Zhou, Xujiang Zhao, Haifeng Chen, Zeyu Zheng, Cihang Xie, and
+  Huaxiu Yao. 2026.
+\newblock \href {https://doi.org/10.48550/arXiv.2602.08234} {{SkillRL}:
+  Evolving agents via recursive skill-augmented reinforcement learning}.
+\newblock \emph{Preprint}, arXiv:2602.08234.
+
+\bibitem[{Xu and Yan(2026)}]{skillsurvey2026}
+Renjun Xu and Yang Yan. 2026.
+\newblock \href {https://doi.org/10.48550/arXiv.2602.12430} {Agent skills for
+  large language models: Architecture, acquisition, security, and the path
+  forward}.
+\newblock \emph{Preprint}, arXiv:2602.12430.
+
+\bibitem[{Yang et~al.(2024)Yang, Wang, Lu, Liu, Le, Zhou, and Chen}]{opro2024}
+Chengrun Yang, Xuezhi Wang, Yifeng Lu, Hanxiao Liu, Quoc~V Le, Denny Zhou, and
+  Xinyun Chen. 2024.
+\newblock \href {https://openreview.net/forum?id=Bb4VGOWELI} {Large language
+  models as optimizers}.
+\newblock In \emph{The Twelfth International Conference on Learning
+  Representations}.
+
+\bibitem[{Yang et~al.(2026)Yang, Gong, Huang, Yang, Zhou, Huang, Li, Gao, Dai,
+  Liu, Qiu, Yang, Chen, Yang, and Luo}]{skillopt2026}
+Yifan Yang, Ziyang Gong, Weiquan Huang, Qihao Yang, Ziwei Zhou, Zisu Huang, Yan
+  Li, Xuemei Gao, Qi~Dai, Bei Liu, Kai Qiu, Yuqing Yang, Dongdong Chen, Xue
+  Yang, and Chong Luo. 2026.
+\newblock \href {https://doi.org/10.48550/arXiv.2605.23904} {{SkillOpt}:
+  Executive strategy for self-evolving agent skills}.
+\newblock \emph{Preprint}, arXiv:2605.23904.
+
+\bibitem[{Ye et~al.(2026)Ye, He, Arak, Dong, and Song}]{mce2026}
+Haoran Ye, Xuning He, Vincent Arak, Haonan Dong, and Guojie Song. 2026.
+\newblock \href {https://openreview.net/forum?id=P1jHroBS5E} {Meta context
+  engineering via agentic skill evolution}.
+\newblock In \emph{Forty-third International Conference on Machine Learning}.
+
+\bibitem[{Yin et~al.(2025)Yin, Wang, Pan, Lin, Wan, and Wang}]{godelagent2025}
+Xunjian Yin, Xinyi Wang, Liangming Pan, Li~Lin, Xiaojun Wan, and William~Yang
+  Wang. 2025.
+\newblock \href {https://doi.org/10.18653/v1/2025.acl-long.1354} {G{\"o}del
+  agent: A self-referential agent framework for recursively self-improvement}.
+\newblock In \emph{Proceedings of the 63rd Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 27890--27913,
+  Vienna, Austria. Association for Computational Linguistics.
+
+\bibitem[{Yudkowsky(2007)}]{yudkowsky2007}
+Eliezer Yudkowsky. 2007.
+\newblock \href {https://doi.org/10.1007/978-3-540-68677-4_12} {Levels of
+  organization in general intelligence}.
+\newblock In Ben Goertzel and Cassio Pennachin, editors, \emph{Artificial
+  General Intelligence}, Cognitive Technologies, pages 389--501. Springer.
+
+\bibitem[{Yuksekgonul et~al.(2025)Yuksekgonul, Bianchi, Boen, Liu, Lu, Huang,
+  Guestrin, and Zou}]{textgrad2025}
+Mert Yuksekgonul, Federico Bianchi, Joseph Boen, Sheng Liu, Pan Lu, Zhi Huang,
+  Carlos Guestrin, and James Zou. 2025.
+\newblock \href {https://doi.org/10.1038/s41586-025-08661-4} {Optimizing
+  generative {AI} by backpropagating language model feedback}.
+\newblock \emph{Nature}, 639(8055):609--616.
+
+\bibitem[{Zelikman et~al.(2024)Zelikman, Lorch, Mackey, and Kalai}]{stop2024}
+Eric Zelikman, Eliana Lorch, Lester Mackey, and Adam~Tauman Kalai. 2024.
+\newblock \href {https://openreview.net/forum?id=46Zgqo4QIU} {Self-taught
+  optimizer ({STOP}): Recursively self-improving code generation}.
+\newblock In \emph{First Conference on Language Modeling}.
+
+\bibitem[{Zhang et~al.(2026{\natexlab{a}})Zhang, Zhu, Zhou, Jia, and
+  Wang}]{skillevolver2026}
+Genrui Zhang, Erle Zhu, Jinfeng Zhou, Caiyan Jia, and Hongning Wang.
+  2026{\natexlab{a}}.
+\newblock \href {https://doi.org/10.48550/arXiv.2605.10500} {{SkillEvolver}:
+  Skill learning as a meta-skill}.
+\newblock \emph{Preprint}, arXiv:2605.10500.
+
+\bibitem[{Zhang et~al.(2026{\natexlab{b}})Zhang, Fan, Zou, Chen, Wang, Zhou,
+  Li, Huang, Yao, Zheng, Liu, Li, and Yu}]{coevoskills2026}
+Hanrong Zhang, Shicheng Fan, Henry~Peng Zou, Yankai Chen, Zhenting Wang, Jiayu
+  Zhou, Chengze Li, Wei-Chieh Huang, Yifei Yao, Kening Zheng, Xue Liu, Xiaoxiao
+  Li, and Philip~S. Yu. 2026{\natexlab{b}}.
+\newblock \href {https://openreview.net/forum?id=gQjmJIichQ} {{CoEvoSkills}:
+  Self-evolving agent skills via co-evolutionary verification}.
+\newblock In \emph{Third Conference on Language Modeling}.
+
+\bibitem[{Zhang et~al.(2026{\natexlab{c}})Zhang, Hu, Lu, Lange, and
+  Clune}]{dgm2026}
+Jenny Zhang, Shengran Hu, Cong Lu, Robert~Tjarko Lange, and Jeff Clune.
+  2026{\natexlab{c}}.
+\newblock \href {https://openreview.net/forum?id=pUpzQZTvGY} {{Darwin}
+  {G}{\"o}del machine: Open-ended evolution of self-improving agents}.
+\newblock In \emph{The Fourteenth International Conference on Learning
+  Representations}.
+
+\bibitem[{Zhang et~al.(2026{\natexlab{d}})Zhang, Zhao, Yang, Foerster, Clune,
+  Jiang, Devlin, and Shavrina}]{hyperagents2026}
+Jenny Zhang, Bingchen Zhao, Wannan Yang, Jakob Foerster, Jeff Clune, Minqi
+  Jiang, Sam Devlin, and Tatiana Shavrina. 2026{\natexlab{d}}.
+\newblock \href {https://doi.org/10.48550/arXiv.2603.19461} {{Hyperagents}}.
+\newblock \emph{Preprint}, arXiv:2603.19461.
+
+\bibitem[{Zhang et~al.(2026{\natexlab{e}})Zhang, Huang, Li, Wang, Lin, Tang,
+  and Shen}]{r2flow2026}
+Mingda Zhang, Qiang Huang, Yanjin Li, Zijia Wang, Qika Lin, Xiaoying Tang, and
+  Tiesunlong Shen. 2026{\natexlab{e}}.
+\newblock \href {https://doi.org/10.48550/arXiv.2609.33867} {{R$^2$ Flow}:
+  Recursive self-improvement via recursive skill evolution}.
+\newblock \emph{Preprint}, arXiv:2609.33867.
+
+\bibitem[{Zhang et~al.(2026{\natexlab{f}})Zhang, Hu, Upasani, Ma, Hong,
+  Kamanuru, Rainton, Wu, Ji, Li, Thakker, Zou, and Olukotun}]{ace2026}
+Qizheng Zhang, Changran Hu, Shubhangi Upasani, Boyuan Ma, Fenglu Hong,
+  Vamsidhar Kamanuru, Jay Rainton, Chen Wu, Mengmeng Ji, Hanchen Li, Urmish
+  Thakker, James Zou, and Kunle Olukotun. 2026{\natexlab{f}}.
+\newblock \href {https://openreview.net/forum?id=eC4ygDs02R} {Agentic context
+  engineering: Evolving contexts for self-improving language models}.
+\newblock In \emph{The Fourteenth International Conference on Learning
+  Representations}.
+
+\bibitem[{Zheng et~al.(2025)Zheng, Fatemi, Jin, Wang, Gandhi, Song, Gu,
+  Srinivasa, Liu, Neubig, and Su}]{skillweaver2025}
+Boyuan Zheng, Michael~Y. Fatemi, Xiaolong Jin, Zora~Zhiruo Wang, Apurva Gandhi,
+  Yueqi Song, Yu~Gu, Jayanth Srinivasa, Gaowen Liu, Graham Neubig, and Yu~Su.
+  2025.
+\newblock \href {https://doi.org/10.48550/arXiv.2504.07079} {{SkillWeaver}: Web
+  agents can self-improve by discovering and honing skills}.
+\newblock \emph{Preprint}, arXiv:2504.07079.
+
+\bibitem[{Zhou et~al.(2023)Zhou, Muresanu, Han, Paster, Pitis, Chan, and
+  Ba}]{ape2023}
+Yongchao Zhou, Andrei~Ioan Muresanu, Ziwen Han, Keiran Paster, Silviu Pitis,
+  Harris Chan, and Jimmy Ba. 2023.
+\newblock \href {https://openreview.net/forum?id=92gvk82DE-} {Large language
+  models are human-level prompt engineers}.
+\newblock In \emph{The Eleventh International Conference on Learning
+  Representations}.
+
+\end{thebibliography}

@@ -1,0 +1,35 @@
+% ------------------------------------------------------------
+% Table 8 : Benchmark coverage over lifecycle dimensions.
+% ------------------------------------------------------------
+\begin{table}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.8cm} c c c c >{\raggedright\arraybackslash}p{3.4cm} @{}}
+\toprule
+\textbf{Benchmark} & \textbf{Primary lifecycle coverage} & \textbf{Self-gen.} & \textbf{Revision} & \textbf{Trajectory} & \textbf{Usage utility} & \textbf{Main limitation for this survey} \\
+\midrule
+\paper{SkillsBench} & skill usefulness under provided or generated skills & \checkmark & -- & -- & -- & evaluates skill effectiveness more than longitudinal library management \\
+\paper{SWE-Skills-Bench} & marginal utility of public SWE skills under fixed repositories and deterministic tests & -- & -- & -- & \checkmark & strong paired utility evidence, but not a dynamic self-repair protocol \\
+\paper{Wild-Skills} & realistic retrieval, distractors, curation utility over a 34K pool & -- & -- & $\sim$ & \checkmark & strong retrieval realism, but not sequential self-repair \\
+\paper{SkillRouter} & full-text routing at scale over an 80K skill pool & -- & -- & -- & $\sim$ & measures retrieval accuracy/speed more than downstream lifecycle utility \\
+\paper{SRA-Bench} & retrieval, incorporation, and end-task utility over a 26K-skill corpus & -- & -- & -- & \checkmark & decomposes scalable retrieval but does not evaluate generation or maintenance \\
+\paper{Raw-Experience} & experience generation, skill extraction, and skill consumption across domains & \checkmark & -- & \checkmark & \checkmark & systematic lifecycle study, but not a deployed evolving store \\
+\paper{SkillGen} & net-effect verification of synthesized skills as interventions & \checkmark & \checkmark & $\sim$ & \checkmark & single-skill synthesis rather than large-library maintenance \\
+\paper{Graph of Skills} & dependency-aware retrieval over 200--2,000 skill libraries & -- & -- & -- & \checkmark & strong structural retrieval evidence, but no skill repair loop \\
+\paper{LifelongAgentBench} & lifelong task sequences and accumulation pressure & $\sim$ & $\sim$ & \checkmark & -- & adjacent lifelong-learning benchmark, not skill-artifact-specific \\
+\paper{ProEvolve} & programmable distribution shift for evolving agent benchmarks & -- & -- & \checkmark & -- & supplies drift protocol but not a skill-library protocol \\
+\paper{SkillFlow-Bench} & discovery, JSON skill patches, repair, reuse, and compactness across 166 tasks & \checkmark & \checkmark & \checkmark & \checkmark & family reset avoids global heterogeneous-library retrieval; model and harness are co-varied \\
+\paper{SkillsVote} & collection, recommendation, skill-linked credit, and evidence-gated evolution & \checkmark & \checkmark & \checkmark & \checkmark & reports governed evolution, but full open-ecosystem replication is hard \\
+\paper{SkillLearnBench} & continual skill generation on 20 verified skill-dependent tasks & \checkmark & \checkmark & \checkmark & \checkmark & evaluates generation quality, but task count is still small \\
+\paper{ClawSafety} & safety surfaces for skill injection in personal agents & -- & -- & -- & \checkmark & attack benchmark, not a defended dynamic-skill evaluation \\
+\paper{HarmfulSkillBench} & harmful skill prevalence and explicit/implicit unsafe invocation & -- & -- & -- & \checkmark & safety benchmark; not a repair or mitigation protocol \\
+\paper{MedSkillAudit} & domain-specific release-readiness audit for medical research skills & -- & \checkmark & -- & $\sim$ & reliability study over 75 skills, not downstream task benchmark \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Benchmark coverage over dynamic-skill lifecycle dimensions.} The table separates benchmark roles rather than ranking benchmarks. ``Self-gen.'' means the benchmark evaluates skills produced by the agent; ``Revision'' means skills can be patched or repaired over time; ``Trajectory'' means the protocol exposes a time-ordered library or task sequence; ``Usage utility'' means the benchmark can distinguish reading/calling a skill from actually improving task outcome.}
+\label{tab:lifecycle-benchmarks}
+\end{table}

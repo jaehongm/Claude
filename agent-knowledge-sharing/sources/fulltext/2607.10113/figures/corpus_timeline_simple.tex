@@ -1,0 +1,71 @@
+\begin{figure}[H]
+\centering
+\small
+\begin{tikzpicture}[
+  font=\sffamily,
+  timeline/.style={figNavy,line width=0.8pt,-{Latex[length=3mm]}},
+  tick/.style={figNavy,line width=0.8pt},
+  dot/.style={circle,draw=figTeal,fill=figTeal!18,line width=0.9pt,minimum size=7mm,inner sep=0pt},
+  phase/.style={rounded corners=2pt,draw=figTeal!45,fill=figTeal!7,inner xsep=5pt,inner ysep=3pt,align=center},
+  muted/.style={rounded corners=2pt,draw=black!18,fill=black!3,inner xsep=5pt,inner ysep=3pt,align=center},
+  cluster/.style={rounded corners=2pt,draw=figNavy!20,fill=figBlue!7,inner xsep=7pt,inner ysep=5pt,align=left}
+]
+\draw[timeline] (0,0) -- (12.8,0);
+\foreach \x in {0,3.5,7.0,10.5} {
+  \draw[tick] (\x,-0.12) -- (\x,0.12);
+}
+\draw[figTeal,line width=1.5pt,rounded corners=8pt]
+  (0,0.35) -- (3.5,0.35)
+  .. controls (5.2,0.38) and (6.2,0.48) .. (7.0,0.62)
+  .. controls (8.6,0.9) and (9.8,1.45) .. (10.5,2.45);
+
+\node[dot] (y2023) at (0,0.35) {};
+\node[dot] (y2024) at (3.5,0.35) {};
+\node[dot] (y2025) at (7.0,0.62) {};
+\node[dot,minimum size=8mm] (y2026) at (10.5,2.45) {};
+
+\node[font=\bfseries] at (0,-0.42) {2023};
+\node[text=black!58] at (0,-0.78) {$+\CorpusYTwentyThree$};
+\node[font=\bfseries] at (0,0.92) {\CorpusCumTwentyThree};
+\node[phase] at (0,1.55) {\textbf{early libraries}\\[-1pt]\scriptsize \paper{Voyager}, \paper{LATM}};
+
+\node[font=\bfseries] at (3.5,-0.42) {2024};
+\node[text=black!58] at (3.5,-0.78) {$+\CorpusYTwentyFour$};
+\node[font=\bfseries] at (3.5,0.92) {\CorpusCumTwentyFour};
+\node[muted] at (3.5,1.55) {\textbf{no primary}\\[-1pt]\textbf{counted papers}};
+
+\node[font=\bfseries] at (7.0,-0.42) {2025};
+\node[text=black!58] at (7.0,-0.78) {$+\CorpusYTwentyFive$};
+\node[font=\bfseries] at (7.0,1.08) {\CorpusCumTwentyFive};
+\node[phase] at (7.0,1.86) {\textbf{transition wave}\\[-1pt]\scriptsize \paper{SkillWeaver}, \paper{SkillFlow}};
+
+\node[font=\bfseries] at (10.5,-0.42) {2026};
+\node[text=black!58] at (10.5,-0.78) {$+\CorpusYTwentySix$};
+\node[phase,text width=4.15cm] at (8.6,3.38) {\textbf{lifecycle ecosystem}\\[-1pt]\scriptsize methods, benchmarks; infrastructure, safety};
+\node[font=\bfseries\Large,fill=white,inner sep=1.5pt] at (10.65,3.02) {\CorpusCumTwentySix};
+
+\draw[figRed,densely dashed,line width=0.8pt] (11.15,-0.35) -- (11.15,3.35);
+\node[anchor=west,text=figRed,font=\bfseries] at (11.28,3.15) {\CorpusCutoff{} cutoff};
+
+\node[cluster,anchor=west] at (11.55,1.35) {%
+\textbf{2026 cluster}\\[-1pt]
+\scriptsize Dynamic libraries\\
+\scriptsize Benchmarks\\
+\scriptsize Infrastructure\\
+\scriptsize Safety/governance};
+\end{tikzpicture}
+
+\vspace{2pt}
+\scriptsize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & 2023 & 2024 & 2025 & 2026 \\
+\midrule
+Annual additions & $+\CorpusYTwentyThree$ & $+\CorpusYTwentyFour$ & $+\CorpusYTwentyFive$ & $+\CorpusYTwentySix$ \\
+Cumulative audit set & \CorpusCumTwentyThree & \CorpusCumTwentyFour & \CorpusCumTwentyFive & \CorpusCumTwentySix \\
+Dominant role & early libraries & gap after filtering & transition wave & lifecycle ecosystem \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Temporal structure of the dynamic-skills audit set.} Counts summarize the \CorpusTotal{} modern papers covered by the survey and exclude only older classical-options and HRL background anchors; boundary/context papers are included for scope but are not treated as primary causal evidence in the evidence-graded patterns. The figure reports annual additions and cumulative coverage through the \CorpusCutoff{} cutoff. Representative work names are milestones rather than an exhaustive bibliography.}
+\label{fig:corpus-timeline}
+\end{figure}

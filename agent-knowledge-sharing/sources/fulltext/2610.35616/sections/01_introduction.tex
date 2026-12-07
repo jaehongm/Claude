@@ -1,0 +1,46 @@
+\section{Introduction}
+
+Skills allow coding agents to reuse experience from previous tasks without modifying the underlying model
+\citep{voyager2023,expel2024,awm2024,reasoningbank2026}. 
+This is particularly attractive for repository-level coding, where every attempt produces a rich trajectory of searches, code inspection, edits, tests, and recovery actions \citep{sweagent2024,openhands2025}. 
+Reusing these trajectories could prevent an agent from repeatedly rediscovering the same repair strategies. 
+A trajectory, however, is not yet a reusable skill.
+It is entangled with a particular issue, repository structure, file paths, and patch, whereas a useful skill should guide future decisions without assuming that these task-specific details transfer.
+
+Existing forms of agent experience expose both sides of this problem. 
+Raw trajectory retrieval preserves concrete evidence but can encourage agents to copy solutions that are specific to a previous task or repository \citep{sweexp2025}. 
+SWESkillsBench provides broadly applicable domain knowledge, but this guidance may not tell an agent how to localize a particular bug, constrain a patch, validate the affected behavior, or recover after an incorrect edit \citep{sweskillsbench2026}. 
+Methods that synthesize or optimize skills from trajectories demonstrate that experience can be converted into reusable instructions \citep{expel2024,awm2024,reasoningbank2026,trace2skill2024,skillopt2024,gepa2026}, but a central challenge remains: \emph{at what level should evidence be aggregated so that task-specific details are removed without also discarding the procedure that made the experience useful?}
+
+We address this challenge with \textbf{Hierarchical Skill Evolution (\method{})}, which uses repository structure as an intermediate level to progressively aggregate task-level evidence into repository-level patterns and cross-repository procedural skills. This hierarchy filters task- and repository-specific details while preserving transferable procedures.
+\method{} evolves successful evidence into procedural skills and recurring failure signatures into recovery skills for escaping unsuccessful repair directions. 
+An external writer--evaluator loop jointly evolves the skill library and the policies governing skill generation and assessment \citep{reflexion2023,reasoningbank2026,protegi2023,gepa2026}, while the coding model remains frozen and receives only the evolved skills.
+
+Figure~\ref{fig:motivation} illustrates this distinction on \texttt{django\_\_django-16950}. 
+A seemingly direct fix resolves the reported non-primary-key UUID failure but regresses the existing primary-key behavior, requiring the agent to discover the behavioral boundary rather than simply remove the offending operation. 
+In the selected No Skills and SWESkillsBench traces, the agents produce the incomplete repair.
+The HSE skill provides general guidance on minimal edits, focused validation, and re-localization.
+In the selected HSE trace, the agent re-examines field initialization and primary-key behavior, identifies the PK/non-PK distinction from the current code and tests, and produces a conditional repair that preserves both behaviors.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/motivating_example.pdf}
+\caption{Motivating example: \texttt{django\_\_django-16950}.
+Panels~1--4 show the failure and the required primary-key boundary, and Panel~5 compares No Skills, SWESkillsBench, and HSE. 
+Appendix~\ref{sec:motivation-study} provides the skill documents, patches, and trace evidence.}
+\label{fig:motivation}
+\end{figure}
+
+We evaluate HSE with GLM-5.2 under Pi and Claude Code on SWE-bench Verified and DeepSWE, with additional cross-model evaluation using GPT-5.5 and Opus~4.8 under Pi.
+Ten skills evolved solely on SWE-Gym consistently improve over No Skills and baselines across the target benchmarks and evaluated models, testing whether the learned procedures transfer beyond their source SWE-Gym environment.
+We further study target-benchmark adaptation by transferring the learned writer and evaluator policies and updating the skill library from trajectories of the target task set. 
+This experiment measures whether HSE can continue improving its skill library after exposure to target tasks without access to verifier feedback.
+
+\begin{itemize}
+    \item We formulate reusable skill evolution as a hierarchical process, progressing from task-level evidence through repository-conditioned patterns to reusable cross-repository procedures.
+    
+    \item We introduce a writer--evaluator framework that evolves successful and failed experience into procedural and recovery skills, while jointly updating the policies that govern subsequent skill construction and assessment.
+    
+    \item We evaluate frozen skill transfer, target-benchmark adaptation, component contributions, and cross-harness/model reuse across two coding benchmarks, two agent harnesses, and three underlying models.
+
+\end{itemize}

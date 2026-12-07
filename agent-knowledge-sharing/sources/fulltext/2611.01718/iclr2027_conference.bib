@@ -1,0 +1,538 @@
+# MemGPT
+@misc{packer2024memgptllmsoperatingsystems,
+      title={MemGPT: Towards LLMs as Operating Systems}, 
+      author={Charles Packer and Sarah Wooders and Kevin Lin and Vivian Fang and Shishir G. Patil and Ion Stoica and Joseph E. Gonzalez},
+      year={2024},
+      eprint={2310.08560},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2310.08560}, 
+}
+
+# mem0
+@misc{chhikara2025mem0buildingproductionreadyai,
+      title={Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory}, 
+      author={Prateek Chhikara and Dev Khant and Saket Aryan and Taranjeet Singh and Deshraj Yadav},
+      year={2025},
+      eprint={2504.19413},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2504.19413}, 
+}
+
+# fail when context going long
+@inproceedings{du-etal-2025-context,
+    title = "Context Length Alone Hurts {LLM} Performance Despite Perfect Retrieval",
+    author = "Du, Yufeng  and
+      Tian, Minyang  and
+      Ronanki, Srikanth  and
+      Rongali, Subendhu  and
+      Bodapati, Sravan Babu  and
+      Galstyan, Aram  and
+      Wells, Azton  and
+      Schwartz, Roy  and
+      Huerta, Eliu A  and
+      Peng, Hao",
+    editor = "Christodoulopoulos, Christos  and
+      Chakraborty, Tanmoy  and
+      Rose, Carolyn  and
+      Peng, Violet",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {EMNLP} 2025",
+    month = nov,
+    year = "2025",
+    address = "Suzhou, China",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2025.findings-emnlp.1264/",
+    doi = "10.18653/v1/2025.findings-emnlp.1264",
+    pages = "23281--23298",
+    ISBN = "979-8-89176-335-7",
+    abstract = "Large language models (LLMs) often fail to scale their performance on long-context tasks performance in line with the context lengths they support. This gap is commonly attributed to retrieval failures{---}the models' inability to identify information in the long inputs that is relevant to the task they are solving. Accordingly, recent efforts often focus on evaluating and improving LLMs' retrieval performance: if retrieval is perfect, a model should, in principle, perform just as well on a long input as it does on a short one{---}or should it? This paper presents findings that the answer to this question may be negative. Our systematic experiments across 5 open- and closed-source LLMs on math, question answering, and coding tasks reveal that, even when models can perfectly retrieve all relevant information, their performance still degrades substantially (13.9{\%}{--}85{\%}) as input length increases but remains well within their claimed context lengths. This failure occurs even when the irrelevant tokens are replaced with minimally distracting whitespace, and, more surprisingly, when they are all masked and the models are forced to attend only to the relevant tokens. A similar performance drop is observed when all relevant evidence is placed immediately before the question. Our findings reveal a previously-unrealized limitation: the sheer length of the input alone can hurt LLM performance, independent of retrieval quality and without any distraction. They motivate our simple, model-agnostic mitigation strategy that transforms a long-context task into a short-context one by prompting the model to recite the retrieved evidence before attempting to solve the problem. On RULER, we observe a consistent improvement of GPT-4o up to 4{\%} on an already strong baseline."
+}
+
+@misc{xia2026diagnosingmitigatingcontextrot,
+      title={Diagnosing and Mitigating Context Rot in Long-horizon Search}, 
+      author={Shijie Xia and Yikun Wang and Zhen Huang and Pengfei Liu},
+      year={2026},
+      eprint={2606.29718},
+      archivePrefix={arXiv},
+      primaryClass={cs.IR},
+      url={https://arxiv.org/abs/2606.29718}, 
+}
+
+# LongMemEval
+@inproceedings{
+wu2025longmemeval,
+title={LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory},
+author={Di Wu and Hongwei Wang and Wenhao Yu and Yuwei Zhang and Kai-Wei Chang and Dong Yu},
+booktitle={The Thirteenth International Conference on Learning Representations},
+year={2025},
+url={https://openreview.net/forum?id=pZiyCaVuti}
+}
+
+# VibeMemBench
+@misc{fan2026vibemembenchevaluatingmemorysystems,
+      title={VibeMemBench: Evaluating Memory Systems for Coding Agents on Real Repository Coding Tasks}, 
+      author={Liyang Fan and Yingcheng Shi and Yongbin Li and Chenghao Sun and Xin Chen and Xander Xu and Hu Wei and Shiwen Ni and Min Yang and Jieping Ye},
+      year={2026},
+      eprint={2609.23570},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2609.23570}, 
+}
+
+# locomo
+@inproceedings{maharana-etal-2024-evaluating,
+    title = "Evaluating Very Long-Term Conversational Memory of {LLM} Agents",
+    author = "Maharana, Adyasha  and
+      Lee, Dong-Ho  and
+      Tulyakov, Sergey  and
+      Bansal, Mohit  and
+      Barbieri, Francesco  and
+      Fang, Yuwei",
+    editor = "Ku, Lun-Wei  and
+      Martins, Andre  and
+      Srikumar, Vivek",
+    booktitle = "Proceedings of the 62nd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = aug,
+    year = "2024",
+    address = "Bangkok, Thailand",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.acl-long.747/",
+    doi = "10.18653/v1/2024.acl-long.747",
+    pages = "13851--13870",
+    abstract = "Existing works on long-term open-domain dialogues focus on evaluating model responses within contexts spanning no more than five chat sessions. Despite advancements in long-context large language models (LLMs) and retrieval augmented generation (RAG) techniques, their efficacy in very long-term dialogues remains unexplored. To address this research gap, we introduce a machine-human pipeline to generate high-quality, very long-term dialogues by leveraging LLM-based agent architectures and grounding their dialogues on personas and temporal event graphs. Moreover, we equip each agent with the capability of sharing and reacting to images. The generated conversations are verified and edited by human annotators for long-range consistency and grounding to the event graphs. Using this pipeline, we collect LoCoMo, a dataset of very long-term conversations, each encompassing 600 turns and 16K tokens on avg., over up to 32 sessions. Based on LoCoMo, we present a comprehensive evaluation benchmark to measure long-term memory in models, encompassing question answering, event summarization, and multi-modal dialogue generation tasks. Our experimental results indicate that LLMs exhibit challenges in understanding lengthy conversations and comprehending long-range temporal and causal dynamics within dialogues. Employing strategies like long-context LLMs or RAG can offer improvements but these models still substantially lag behind human performance."
+}
+
+
+@inproceedings{
+son2026persistentmemorymultiagentllm,
+title={Persistent Memory in Multi-Agent {LLM} Inference: What It Costs, What It Buys, and When You Can Tell},
+author={Hochan Son and Kyungdoe Han and Jaehan Koh and Xiaowu Dai and Wenlu Xu and Guang Cheng},
+booktitle={Machine Learning for Systems 2026},
+year={2026},
+url={https://openreview.net/forum?id=ieXZiUzCiL}
+}
+
+# memops
+@misc{hao2026memopsbenchmarkinglifecyclememory,
+      title={MemOps: Benchmarking Lifecycle Memory Operations in Long-Horizon Conversations}, 
+      author={Xixuan Hao and Zeyu Zhang and Zehao Lin and Yihang Sun and Ziliang Guo and Xichong Zhang and Yuxuan Liang and Feiyu Xiong and Zhiyu Li},
+      year={2026},
+      eprint={2607.12893},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2607.12893}, 
+}
+
+# MERIT
+@misc{mishra2026doesmemoryhelpcostaware,
+      title={When Does Memory Help? A Cost-Aware Evaluation of Long-Term Memory in Tool-Using LLM Agents}, 
+      author={Shweta Mishra and Shashank Mishra},
+      year={2026},
+      eprint={2609.05441},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2609.05441}, 
+}
+
+# ERP
+@misc{chen2026compliancetrapdiagnosingai,
+      title={The Compliance Trap: Diagnosing How AI Agents Consume Conflicting Memory}, 
+      author={Yixiong Chen and Xinyi Bai and Alan Yuille},
+      year={2026},
+      eprint={2607.10608},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2607.10608}, 
+}
+
+# hindsight
+@inproceedings{latimer-etal-2026-hindsight,
+    title = "Hindsight: Structured Agent Memory that Retains, Recalls, and Reflects",
+    author = "Latimer, Christopher  and
+      Boschi, Nicol{\`o}  and
+      Neeser, Andrew  and
+      Bartholomew, Chris  and
+      Srivastava, Gaurav  and
+      Wang, Xuan  and
+      Ramakrishnan, Naren",
+    editor = "Durrett, Greg  and
+      Jian, Ping",
+    booktitle = "Proceedings of the 64th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 3: System Demonstrations)",
+    month = jul,
+    year = "2026",
+    address = "San Diego, California, United States",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.acl-demo.27/",
+    doi = "10.18653/v1/2026.acl-demo.27",
+    pages = "275--285",
+    ISBN = "979-8-89176-392-0",
+    abstract = "We demonstrate Hindsight, a working memory system for AI agents that organizes long-term memory into four logical networks and exposes three core operations. The world, experience, observation, and opinion networks separate objective facts from subjective beliefs, giving developers visibility into what an agent knows versus what it believes. The retain, recall, and reflect operations handle ingestion, retrieval, and reasoning respectively, with a parallel pipeline that combines vector search, keyword matching, graph traversal, and temporal filtering, backed by PostgreSQL with pgvector. Unlike existing systems such as MemGPT, Zep, and Mem0, Hindsight is the only one that jointly provides fact-belief separation, temporal entity graphs, evolving opinions with confidence scores, and configurable behavioral profiles. On LongMemEval and LoCoMo, Hindsight with a 20B open-source model reaches 83.6{\%} and 83.2{\%} accuracy, outperforming full-context GPT-4o and all prior memory systems; with Gemini-3 Pro, LongMemEval accuracy reaches 91.4{\%}. Our interactive demo lets users build memory graphs through multi-session conversations, inspect how memories are classified, and watch opinions form and change. The system is \textbf{open-source under the MIT license}, available as a Python package (pip install hindsight-all) and Docker image, with \textbf{13.3K GitHub stars} and 763 forks to date, and in production use at Fortune 500 enterprises. Video demo: \url{https://youtu.be/4M2wS-yEmVA}."
+}
+
+# evermemos
+@inproceedings{hu-etal-2026-evermemos,
+    title = "{E}ver{M}em{OS}: A Self-Organizing Memory Operating System for Structured Long-Horizon Reasoning",
+    author = "Hu, Chuanrui  and
+      Gao, Xingze  and
+      Zhou, Zuyi  and
+      Xu, Dannong  and
+      Bai, Yi  and
+      Li, Xintong  and
+      Zhang, Hui  and
+      Li, Tong  and
+      Zhang, Chong  and
+      Bing, Lidong  and
+      Deng, Yafeng",
+    editor = "Liakata, Maria  and
+      Moreira, Viviane P.  and
+      Zhang, Jiajun  and
+      Jurgens, David",
+    booktitle = "Proceedings of the 64th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = jul,
+    year = "2026",
+    address = "San Diego, California, United States",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.acl-long.2125/",
+    doi = "10.18653/v1/2026.acl-long.2125",
+    pages = "45836--45853",
+    ISBN = "979-8-89176-390-6",
+    abstract = "Large Language Models (LLMs) are increasingly deployed as long-term interactive agents, yet their limited context windows make it difficult to sustain coherent behavior over extended interactions. Existing memory systems for LLMs often store isolated records and retrieve fragments, limiting their ability to consolidate evolving experience and resolve conflicts. We introduce EverMemOS, a self-organizing memory operating system that implements an engram-inspired lifecycle for computational memory. First, Episodic Trace Formation converts dialogue streams into MemCells that capture episodic traces, atomic facts, and time-bounded foresight. Second, Semantic Consolidation organizes MemCells into thematic MemScenes, distilling stable semantic structures and updating user profiles. Finally, Reconstructive Recollection performs MemScene-guided agentic retrieval to compose the necessary and sufficient context for downstream reasoning. Experiments on LoCoMo, LongMemEval, and PersonaMem-v2 show that EverMemOS significantly outperforms state-of-the-art methods on memory-augmented reasoning tasks."
+}
+
+# Agent-as-a-Judge
+@InProceedings{pmlr-v267-zhuge25a,
+  title = 	 {Agent-as-a-Judge: Evaluate Agents with Agents},
+  author =       {Zhuge, Mingchen and Zhao, Changsheng and Ashley, Dylan R. and Wang, Wenyi and Khizbullin, Dmitrii and Xiong, Yunyang and Liu, Zechun and Chang, Ernie and Krishnamoorthi, Raghuraman and Tian, Yuandong and Shi, Yangyang and Chandra, Vikas and Schmidhuber, J\"{u}rgen},
+  booktitle = 	 {Proceedings of the 42nd International Conference on Machine Learning},
+  pages = 	 {80569--80611},
+  year = 	 {2025},
+  editor = 	 {Singh, Aarti and Fazel, Maryam and Hsu, Daniel and Lacoste-Julien, Simon and Berkenkamp, Felix and Maharaj, Tegan and Wagstaff, Kiri and Zhu, Jerry},
+  volume = 	 {267},
+  series = 	 {Proceedings of Machine Learning Research},
+  month = 	 {13--19 Jul},
+  publisher =    {PMLR},
+  pdf = 	 {https://raw.githubusercontent.com/mlresearch/v267/main/assets/zhuge25a/zhuge25a.pdf},
+  url = 	 {https://proceedings.mlr.press/v267/zhuge25a.html},
+  abstract = 	 {Contemporary evaluation techniques are inadequate for agentic systems. These approaches either focus exclusively on final outcomes—ignoring the step-by-step nature of the thinking done by agentic systems—or require excessive manual labour. To address this, we introduce the <b>Agent-as-a-Judge</b> framework, wherein agentic systems are used to evaluate agentic systems. This is a natural extension of the LLM-as-a-Judge framework, incorporating agentic features that enable intermediate feedback for the entire task-solving processes for more precise evaluations. We apply the Agent-as-a-Judge framework to the task of code generation. To overcome issues with existing benchmarks and provide a proof-of-concept testbed for Agent-as-a-Judge, we present <b>DevAI</b>, a new benchmark of 55 realistic AI code generation tasks. DevAI includes rich manual annotations, like a total of 365 hierarchical solution requirements, which make it particularly suitable for an agentic evaluator. We benchmark three of the top code-generating agentic systems using Agent-as-a-Judge and find that our framework dramatically outperforms LLM-as-a-Judge and is as reliable as our human evaluation baseline. Altogether, we believe that this work represents a concrete step towards enabling vastly more sophisticated agentic systems. To help that, our dataset and the full implementation of Agent-as-a-Judge will be publically available at https://github.com/metauto-ai/agent-as-a-judge}
+}
+
+# memtrace
+@misc{deng2026memtracetracingattributingerrors,
+      title={MemTrace: Tracing and Attributing Errors in Large Language Model Memory Systems}, 
+      author={Xinle Deng and Ruobin Zhong and Hujin Peng and Xiaoben Lu and Yanzhe Wu and Guang Li and Buqiang Xu and Yunzhi Yao and Jizhan Fang and Haoliang Cao and Junjie Guo and Yuan Yuan and Ziqing Ma and Yuanqiang Yu and Rui Hu and Baohua Dong and Hangcheng Zhu and Ningyu Zhang},
+      year={2026},
+      eprint={2605.28732},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2605.28732}, 
+}
+
+# memcalib
+@misc{cao2026memcalibbenchmarkingoptimizingmemory,
+      title={MemCalib: Benchmarking and Optimizing Memory Use in LLM Agents}, 
+      author={Ruike Cao and Fanyu Zhao and Fugen Yao and Liang Dong and Jian Xu and Yifei Zhao and Han Zhang and Li Xiao},
+      year={2026},
+      eprint={2609.24259},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2609.24259}, 
+}
+
+# trace
+@InProceedings{pmlr-v306-kim26bg,
+  title = 	 {Beyond the Final Answer: Evaluating the Reasoning Trajectories of Tool-Augmented Agents},
+  author =       {Kim, Wonjoong and Park, Sangwu and In, Yeonjun and Kim, Sein and Lee, Dongha and Park, Chanyoung},
+  booktitle = 	 {Proceedings of the 43rd International Conference on Machine Learning},
+  pages = 	 {58757--58786},
+  year = 	 {2026},
+  editor = 	 {Zhang, Tong and Dudik, Miroslav and Jaggi, Martin and Agarwal, Alekh and Li, Sharon and Schuurmans, Dale and Zhu, Jerry and Berkenkamp, Felix and Dong, Hanze and Bietti, Alberto},
+  volume = 	 {306},
+  series = 	 {Proceedings of Machine Learning Research},
+  month = 	 {06--11 Jul},
+  publisher =    {PMLR},
+  pdf = 	 {https://raw.githubusercontent.com/mlresearch/v306/main/assets/kim26bg/kim26bg.pdf},
+  url = 	 {https://proceedings.mlr.press/v306/kim26bg.html},
+  abstract = 	 {Although recent tool-augmented benchmarks involve complex requests, evaluation remains limited to answer matching, neglecting critical trajectory aspects like efficiency, hallucination, and adaptivity. The most straightforward method for evaluation is to compare an agent’s trajectory with the ground-truth, but annotating all valid ground-truth trajectories is prohibitively expensive. In this manner, we introduce TRACE, a reference free framework for the multi-dimensional evaluation of tool-augmented LLMs. By incorporating an evidence bank which accumulates knowledge from preceding steps, TRACE assesses an agent’s reasoning trajectory effectively. To validate our framework, we develop a new meta-evaluation dataset with diverse and flawed trajectories, each labeled with multi-faceted performance scores. Our results confirm that TRACE accurately evaluates complex trajectories even with small open source LLMs. Furthermore, we apply our method to evaluate the trajectories that agents produce while solving tool-augmented tasks, presenting previously unreported observations and their corresponding insights.}
+}
+
+# evalmem
+@misc{liu2026evalmemoperationleveldiagnosticframework,
+      title={EvalMem: An Operation-Level Diagnostic Framework for Long-Term Memory Systems}, 
+      author={Zeyu Liu and Jian Zhong and Rongduo Han and Ziyang Wu and Shunye Tang and Chenghao He and Yaxuan Yang and Yihang Qiu and Ailing Wang and Xiao Liang and Guohuan Xie and Xiaokang Xue and Gongchen Li and Haining Zhang and Wei Wang},
+      year={2026},
+      eprint={2609.22231},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2609.22231}, 
+}
+
+# Generative Agents
+@inproceedings{Park2023GenerativeAgents,  
+author = {Park, Joon Sung and O'Brien, Joseph C. and Cai, Carrie J. and Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S.},  
+title = {Generative Agents: Interactive Simulacra of Human Behavior},  
+year = {2023},  
+publisher = {Association for Computing Machinery},  
+address = {New York, NY, USA},  
+booktitle = {36th Annual ACM Symposium on User Interface Software and Technology (UIST '23)},  
+keywords = {Human-AI interaction, agents, generative AI, large language models},  
+location = {San Francisco, CA, USA},  
+series = {UIST '23},
+doi= "10.1145/3586183.3606763"
+}
+
+# Reflexion
+@inproceedings{
+shinn2023reflexion,
+title={Reflexion: language agents with verbal reinforcement learning},
+author={Noah Shinn and Federico Cassano and Ashwin Gopinath and Karthik R Narasimhan and Shunyu Yao},
+booktitle={Thirty-seventh Conference on Neural Information Processing Systems},
+year={2023},
+url={https://openreview.net/forum?id=vAElhFcKW6}
+}
+
+# tencentdb agent memory
+@misc{tencentcloud2026tencentdbagentmemory,
+      title={{TencentDB Agent Memory}},
+      author={{Tencent Cloud}},
+      year={2026},
+      howpublished={GitHub repository},
+      url={https://github.com/TencentCloud/TencentDB-Agent-Memory},
+      note={Accessed: 2026-10-18},
+}
+
+# MemoryAgentBench
+@inproceedings{
+hu2026evaluating,
+title={Evaluating Memory in {LLM} Agents via Incremental Multi-Turn Interactions},
+author={Yuanzhe Hu and Yu Wang and Julian McAuley},
+booktitle={The Fourteenth International Conference on Learning Representations},
+year={2026},
+url={https://openreview.net/forum?id=DT7JyQC3MR}
+}
+
+# swebench
+@inproceedings{
+jimenez2024swebench,
+title={{SWE}-bench: Can Language Models Resolve Real-world Github Issues?},
+author={Carlos E Jimenez and John Yang and Alexander Wettig and Shunyu Yao and Kexin Pei and Ofir Press and Karthik R Narasimhan},
+booktitle={The Twelfth International Conference on Learning Representations},
+year={2024},
+url={https://openreview.net/forum?id=VTF8yNQM66}
+}
+
+# terminalbench
+@inproceedings{
+merrill2026terminalbench,
+title={Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces},
+author={Mike A Merrill and Alexander Glenn Shaw and Nicholas Carlini and Boxuan Li and Harsh Raj and Ivan Bercovich and Lin Shi and Jeong Yeon Shin and Thomas Walshe and E. Kelly Buchanan and Junhong Shen and Guanghao Ye and Haowei Lin and Jason Poulos and Maoyu Wang and Marianna Nezhurina and Di Lu and Orfeas Menis Mastromichalakis and Zhiwei Xu and Zizhao Chen and Yue Liu and Robert Zhang and Leon Liangyu Chen and Anurag Kashyap and Jan-Lucas Uslu and Jeffrey Li and Jianbo Wu and Minghao Yan and Song Bian and Vedang Sharma and Ke Sun and Steven Dillmann and Akshay Anand and Andrew Lanpouthakoun and Bardia Koopah and Changran Hu and Etash Kumar Guha and Gabriel H. S. Dreiman and Jiacheng Zhu and Karl Krauth and Li Zhong and Niklas Muennighoff and Robert Kwesi Amanfu and Shangyin Tan and Shreyas Pimpalgaonkar and Tushar Aggarwal and Xiangning Lin and Xin Lan and Xuandong Zhao and Yiqing Liang and Yuanli Wang and Zilong Wang and Changzhi Zhou and David Heineman and Hange Liu and Harsh Trivedi and John Yang and Junhong Lin and Manish Shetty and Michael Yang and Nabil Omi and Negin Raoof and Shanda Li and Terry Yue Zhuo and Wuwei Lin and Yiwei Dai and Yuxin Wang and Wenhao Chai and Shang Zhou and Dariush Wahdany and Ziyu She and Jiaming Hu and Zhikang Dong and Yuxuan Zhu and Sasha Cui and Ahson Saiyed and Arinbj{\"o}rn Kolbeinsson and Christopher Michael Rytting and Ryan Marten and Yixin Wang and Jenia Jitsev and Alex Dimakis and Andy Konwinski and Ludwig Schmidt},
+booktitle={The Fourteenth International Conference on Learning Representations},
+year={2026},
+url={https://openreview.net/forum?id=a7Qa4CcHak}
+}
+
+# agentdog
+@misc{liu2026agentdogdiagnosticguardrailframework,
+      title={AgentDoG: A Diagnostic Guardrail Framework for AI Agent Safety and Security}, 
+      author={Dongrui Liu and Qihan Ren and Chen Qian and Shuai Shao and Yuejin Xie and Yu Li and Zhonghao Yang and Haoyu Luo and Peng Wang and Qingyu Liu and Binxin Hu and Ling Tang and Jilin Mei and Dadi Guo and Leitao Yuan and Junyao Yang and Guanxu Chen and Qihao Lin and Yi Yu and Bo Zhang and Jiaxuan Guo and Jie Zhang and Wenqi Shao and Huiqi Deng and Zhiheng Xi and Wenjie Wang and Wenxuan Wang and Wen Shen and Zhikai Chen and Haoyu Xie and Jialing Tao and Juntao Dai and Jiaming Ji and Zhongjie Ba and Linfeng Zhang and Yong Liu and Quanshi Zhang and Lei Zhu and Zhihua Wei and Hui Xue and Chaochao Lu and Jing Shao and Xia Hu},
+      year={2026},
+      eprint={2601.18491},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2601.18491}, 
+}
+
+# agentdiagnose
+@inproceedings{ou-etal-2025-agentdiagnose,
+    title = "{A}gent{D}iagnose: An Open Toolkit for Diagnosing {LLM} Agent Trajectories",
+    author = "Ou, Tianyue  and
+      Guo, Wanyao  and
+      Gandhi, Apurva  and
+      Neubig, Graham  and
+      Yue, Xiang",
+    editor = {Habernal, Ivan  and
+      Schulam, Peter  and
+      Tiedemann, J{\"o}rg},
+    booktitle = "Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing: System Demonstrations",
+    month = nov,
+    year = "2025",
+    address = "Suzhou, China",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2025.emnlp-demos.15/",
+    doi = "10.18653/v1/2025.emnlp-demos.15",
+    pages = "207--215",
+    ISBN = "979-8-89176-334-0",
+    abstract = "Large Language Model (LLM) agents produce rich, multi-step trajectories that interleave observations, internal reasoning, and tool actions. However, most evaluation pipelines focus solely on end-task success, leaving the agent{'}s decision-making process opaque and poorly understood. We introduce AgentDiagnose, an open-source, modular framework for diagnosing agent trajectories. The present release fully supports the web domain, and AgentDiagnose is architect as an extensible, open platform with compatibility for most agent trajectories. AgentDiagnose consists of (i) an evaluation module that quantifies five core agentic competencies{---}backtracking {\&} exploration, task decomposition, observation reading, self-verification, and objective quality{---}and (ii) a visualization module that highlights trajectory semantics through t-SNE action embeddings, interactive word clouds, and state-transition timelines. On a set of 30 manually annotated trajectories, our automatic metrics achieve a mean Pearson correlation of 0.57 with human judgments, rising to 0.78 for task decomposition. Furthermore, filtering the 46k-example NNetNav-Live dataset with AgentDiagnose and fine-tuning a Llama-3.1-8B model on the top 6k trajectories improves WebArena success rates by 0.98, despite using only 13{\%} of the original data. AgentDiagnose thus serves as both a diagnostic lens for agent analysis and a practical tool for curating higher-quality training data. The toolkit and demo are publicly available."
+}
+
+# trail
+@misc{deshpande2025trailtracereasoningagentic,
+      title={TRAIL: Trace Reasoning and Agentic Issue Localization}, 
+      author={Darshan Deshpande and Varun Gangal and Hersh Mehta and Jitin Krishnan and Anand Kannappan and Rebecca Qian},
+      year={2025},
+      eprint={2505.08638},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2505.08638}, 
+}
+
+# trajdebug
+@misc{qi2026trajdebugtracingerrorlifecycle,
+      title={TRAJDEBUG: Tracing Error Lifecycle to Identify Critical Failures in Long-Horizon Agent Trajectories}, 
+      author={Yunjia Qi and Zehua Yin and Xintong Shi and Hao Peng and Songyuanyi Lu and Yixian Liu and Richeng Xuan and Yuhong Liu and Zhichao Hu and Xiaozhi Wang and Lei Hou and Bin Xu and Juanzi Li},
+      year={2026},
+      eprint={2608.06346},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2608.06346}, 
+}
+
+# memlens
+@article{10.14778/3827998.3828077,
+author = {Wei, Shuyue and Liu, Chang and Zhou, Zimu and Tong, Yongxin and Cui, Lizhen},
+title = {MemLens: A Value-Aware Memory Management System with Interactive Analytics for LLM-Based Agents},
+year = {2026},
+issue_date = {August 2026},
+publisher = {VLDB Endowment},
+volume = {19},
+number = {12},
+issn = {2150-8097},
+url = {https://doi.org/10.14778/3827998.3828077},
+doi = {10.14778/3827998.3828077},
+abstract = {Recently, memory management has become a key infrastructure for LLM-based agents, as it directly affects long-horizon reasoning, personalized responses, and knowledge reuse. However, existing LLM memory systems typically adopt a coarse-grained (utility-agnostic or heuristic utility) manner that treats heterogeneous user-LLM interaction records uniformly, leading to redundant and low-impact records persisting in the memory repository. To address this challenge, we present MemLens, a value-aware memory management system that takes memory records as first-class data objects. Mem-Lens provides an end-to-end interactive analytics dashboard that exposes the complete memory lifecycle, including Shapley-style memory evaluation, value-aware storage, and memory-assisted response. Through a study-copilot application, the system enables users to inspect memory values, visualize hierarchical memory structures, and compare various memory management strategies in terms of response quality, retrieval latency, and token consumption. Therefore, our MemLens can serve as an efficient, interpretable, and personalized long-term memory management system for agents.},
+journal = {Proc. VLDB Endow.},
+month = sep,
+pages = {4606–4609},
+numpages = {4}
+}
+
+# Memory-PRM
+@misc{jia2026hindsightmemoryprmsupervisingmemory,
+      title={Hindsight Memory-PRM: Supervising Memory Management with Auditable Hindsight Credit}, 
+      author={Haoxuan Jia and Yang Liu and Yingguang Yang and Yancheng Chen and Chongyang Zhang and Hao Zheng and Qian Li and Yulin Huang and Jianshen Zhang and Yongzhi Qi and Shang Luo and Kefu Xu and Hao Peng and Junyu Lu and Du Cheng and Philip S. Yu and Bin Chong},
+      year={2026},
+      eprint={2608.29605},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2608.29605}, 
+}
+
+@misc{behnam2026causalmemorypolicymaking,
+      title={Causal Memory Policy: Making Memory Utility Identifiable by Intervening on Retrieval}, 
+      author={Arman Behnam and Binghui Wang},
+      year={2026},
+      eprint={2610.02070},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2610.02070}, 
+}
+
+# MEMAUDIT
+@misc{bhargava2026memauditexactpackageoracleevaluation,
+      title={MEMAUDIT: An Exact Package-Oracle Evaluation Protocol for Budgeted Long-Term LLM Memory Writing}, 
+      author={Nishant Bhargava and Rodrigo Sobral Barrento},
+      year={2026},
+      eprint={2605.02199},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2605.02199}, 
+}
+
+# memgovern
+@misc{wang2026memgovernenhancingcodeagents,
+      title={MemGovern: Enhancing Code Agents through Learning from Governed Human Experiences}, 
+      author={Qihao Wang and Ziming Cheng and Shuo Zhang and Fan Liu and Rui Xu and Heng Lian and Kunyi Wang and Xiaoming Yu and Jianghao Yin and Sen Hu and Yue Hu and Shaolei Zhang and Yanbing Liu and Ronghao Chen and Huacan Wang},
+      year={2026},
+      eprint={2601.06789},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2601.06789}, 
+}
+
+# llm as judge
+@inproceedings{3666122.3668142,
+author = {Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and Zhuang, Siyuan and Wu, Zhanghao and Zhuang, Yonghao and Lin, Zi and Li, Zhuohan and Li, Dacheng and Xing, Eric P. and Zhang, Hao and Gonzalez, Joseph E. and Stoica, Ion},
+title = {Judging LLM-as-a-judge with MT-bench and Chatbot Arena},
+year = {2023},
+publisher = {Curran Associates Inc.},
+address = {Red Hook, NY, USA},
+abstract = {Evaluating large language model (LLM) based chat assistants is challenging due to their broad capabilities and the inadequacy of existing benchmarks in measuring human preferences. To address this, we explore using strong LLMs as judges to evaluate these models on more open-ended questions. We examine the usage and limitations of LLM-as-a-judge, including position, verbosity, and self-enhancement biases, as well as limited reasoning ability, and propose solutions to mitigate some of them. We then verify the agreement between LLM judges and human preferences by introducing two benchmarks: MT-bench, a multi-turn question set; and Chatbot Arena, a crowdsourced battle platform. Our results reveal that strong LLM judges like GPT-4 can match both controlled and crowdsourced human preferences well, achieving over 80\% agreement, the same level of agreement between humans. Hence, LLM-as-a-judge is a scalable and explainable way to approximate human preferences, which are otherwise very expensive to obtain. Additionally, we show our benchmark and traditional benchmarks complement each other by evaluating several variants of LLaMA and Vicuna. The MT-bench questions, 3K expert votes, and 30K conversations with human preferences are publicly available at https://github.com/lm-sys/FastChat/tree/main/fastchat/llm_judge.},
+booktitle = {Proceedings of the 37th International Conference on Neural Information Processing Systems},
+articleno = {2020},
+numpages = {29},
+location = {New Orleans, LA, USA},
+series = {NIPS '23}
+}
+
+# deepswe
+@misc{huang2026deepswemeasuringfrontiercoding,
+      title={DeepSWE: Measuring Frontier Coding Agents on Original, Long-Horizon Engineering Tasks}, 
+      author={Wenqi Huang and Charley Lee and Leonard Tng and Serena Ge},
+      year={2026},
+      eprint={2607.07946},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2607.07946}, 
+}
+
+
+# swe-marathon
+@misc{desai2026swemarathonagentsautonomouslycomplete,
+      title={SWE-Marathon: Can Agents Autonomously Complete Ultra-Long-Horizon Software Work?}, 
+      author={Rishi Desai and Jesse Hu and Joan Cabezas and Neel Harsola and Pratyush Shukla and Roey Ben Chaim and Adnan El Assadi and Omkaar Mukund Kamath and Fenil Faldu and Prannay Hebbar and Jiankai Sun and Yiyuan Li and Pramod Srinivasan and Ishan Gupta and Christopher Settles and Daniel Wang and Derek Chen and Pranav Raja and Albert Liu and Marek Šuppa and Nevasini Sasikumar and Luyang Kong and Erik Quintanilla and Xiangyi Li and Ivan Bercovich and Steven Dillmann},
+      year={2026},
+      eprint={2606.07682},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2606.07682}, 
+}
+
+
+@inproceedings{
+zhang2025which,
+title={Which Agent Causes Task Failures and When? On Automated Failure Attribution of {LLM} Multi-Agent Systems},
+author={Shaokun Zhang and Ming Yin and Jieyu Zhang and Jiale Liu and Zhiguang Han and Jingyang Zhang and Beibin Li and Chi Wang and Huazheng Wang and Yiran Chen and Qingyun Wu},
+booktitle={Forty-second International Conference on Machine Learning},
+year={2025},
+url={https://openreview.net/forum?id=GazlTYxZss}
+}
+
+# react
+@inproceedings{
+yao2023react,
+title={ReAct: Synergizing Reasoning and Acting in Language Models},
+author={Shunyu Yao and Jeffrey Zhao and Dian Yu and Nan Du and Izhak Shafran and Karthik R Narasimhan and Yuan Cao},
+booktitle={The Eleventh International Conference on Learning Representations },
+year={2023},
+url={https://openreview.net/forum?id=WE_vluYUL-X}
+}
+
+# swe-agent
+@inproceedings{yang2024sweagent,
+  title={{SWE}-agent: Agent-Computer Interfaces Enable Automated Software Engineering},
+  author={John Yang and Carlos E Jimenez and Alexander Wettig and Kilian Lieret and Shunyu Yao and Karthik R Narasimhan and Ofir Press},
+  booktitle={The Thirty-eighth Annual Conference on Neural Information Processing Systems},
+  year={2024},
+  url={https://arxiv.org/abs/2405.15793}
+}
+
+@misc{miller2024addingerrorbarsevals,
+      title={Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations}, 
+      author={Evan Miller},
+      year={2024},
+      eprint={2411.00640},
+      archivePrefix={arXiv},
+      primaryClass={stat.AP},
+      url={https://arxiv.org/abs/2411.00640}, 
+}
+
+
+@misc{deepseekai2026deepseekv41flashpushinglimitskv,
+      title={DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression}, 
+      author={DeepSeek-AI},
+      year={2026},
+      eprint={2609.19969},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2609.19969}, 
+}

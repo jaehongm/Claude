@@ -1,0 +1,129 @@
+\section{Skill-Utility Categories}
+\label{app:data}
+
+Following SkillEvolver, we assign tasks to skill-utility categories by the pass rates of No skill and Human-curated in \Cref{tab:main}.
+Category A contains tasks on which No skill reaches a pass rate of at least 80\%.
+Categories B1, B2, and B3 contain tasks on which the pass rate of No skill lies strictly between 0\% and 80\%.
+On these tasks, Human-curated achieves a higher, equal, or lower pass rate, respectively.
+Categories C1 and C2 contain tasks that No skill never passes.
+On these tasks, Human-curated reaches at least 40\% or remains strictly between 0\% and 40\%, respectively.
+Category D contains tasks that neither method passes.
+
+\section{Implementation Details}
+\label{app:impl}
+
+The inner budget is two candidates per skill optimization task, and self-improvement may create at most four meta-skill candidates.
+In each iteration, the meta agent receives the request below.
+
+\begin{skillbox}{Request to the meta agent}{lst:request}
+Optimize the Task Skill in this workspace.
+Workspace: <absolute path>
+Complete optimization iteration <id>, write its decision, and then return.
+\end{skillbox}
+
+\section{Case Studies}
+\label{app:cases}
+
+\paragraph{The Meta-Skill Rewrites Its Selection Rule}
+During self-improvement, the meta agent diagnosed the seed meta-skill from the inner optimizations it had guided.
+For the 3D scene task, the inner optimization had accepted two consecutive candidates while the verifier still reported the same link-geometry failure.
+It had also selected the second candidate, which only tied the parent.
+The meta agent located this weakness in the inspection and selection of evaluated candidates rather than in diagnosis.
+The candidate meta-skill it wrote requires checking the rollout of each tied or worse candidate for the targeted failure.
+A tied candidate can then be selected only when that rollout shows progress.
+The candidate improved the meta score from 0.55 to 0.83.
+
+In the next iteration, the meta agent followed this candidate and proposed a further change that tracks intermediate scores and verifier failures across candidates.
+The new candidate tied its parent.
+Applying the rule it had just written, the meta agent selected the tied candidate only after checking its inner optimization on the 3D scene task.
+There, the targeted failure had been addressed, and the task skill had reached a perfect score.
+Self-improvement then stopped after two further candidates and retained this candidate as the refined meta-skill.
+Across the 83 task skill optimizations, the refined meta-skill selected 54\% of tied candidates, against 83\% for the seed meta-skill.
+Self-improvement changes the behavior of the meta agent, not merely the text of its instructions.
+
+\paragraph{A Task Skill Gains a Script}
+For a SkillsBench task that exports the parts of a Three.js scene as OBJ files, the seed task skill fails all test trials.
+In the first iteration, a rollout of the seed showed that each individual mesh passed while a merged link file failed the verifier's geometry check.
+The meta agent attributed this failure to group ownership and coordinate transforms.
+It added an exporter script, wrote the ownership and transform rules into \texttt{SKILL.md}, and rewrote the description to specify the files the skill produces.
+Its proposal states a falsifying outcome in terms of the verifier's check.
+The reviewer confirmed that the script exists and matches the documented interface before accepting the candidate.
+The optimized skill passes all five test trials.
+The boxes below show the optimized task skill and its proposal.
+
+\input{sections/listings/threejs_case}
+
+\section{Results with Another Model or Harness}
+\label{app:harness}
+
+\Cref{tab:harness-domains} reports the results of \Cref{sec:harness} by domain.
+
+\begin{table*}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lccccccccc}
+    \toprule
+    Method & Overall $\uparrow$ & SWE & Cyber & Science & Finance & Office & Media & Industrial & Math \\
+     & (83) & (14) & (7) & (14) & (9) & (14) & (9) & (11) & (5) \\
+    \midrule
+    \multicolumn{10}{l}{\textit{Codex CLI with GPT-5.6 Luna}} \\
+    Human-curated                  & 61.2 & 40.0 & \textbf{74.3} & \textbf{71.4} & 37.8 & 64.3 & \textbf{77.8} & \textbf{61.8} & 76.0 \\
+    \method{}                      & \textbf{66.5} & \textbf{54.3} & 62.9 & 68.6 & \textbf{40.0} & \textbf{87.1} & 75.6 & 60.0 & \textbf{88.0} \\
+    \midrule
+    \multicolumn{10}{l}{\textit{OpenCode with GPT-6 Luna}} \\
+    Human-curated                  & 53.3 & 52.9 & 65.7 & \textbf{58.6} & \textbf{28.9} & 62.9 & \textbf{64.4} & 38.2 & 52.0 \\
+    \method{}                      & \textbf{56.9} & \textbf{67.1} & \textbf{68.6} & 57.1 & 22.2 & \textbf{72.9} & 55.6 & \textbf{41.8} & \textbf{64.0} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Per-domain results with another backbone model or harness.} Test pass rate (avg@5, \%) on SkillsBench, with the number of tasks in parentheses. Domains follow \Cref{tab:main}.}
+  \label{tab:harness-domains}
+\end{table*}
+
+\section{Optimization Cost}
+\label{app:cost}
+
+\Cref{tab:cost} lists the tokens consumed while optimizing a task skill, together with those of self-improvement.
+Neither Self-generated nor Human-curated appears in the table, since the former writes its skills within the test trials and the latter needs no optimization.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{lccc}
+    \toprule
+    Method & Input (M) & Cached (M) & Output (k) \\
+    \midrule
+    \method{} & 8.74 & 8.23 & 66.3 \\
+    SkillEvolver & 8.06 & 7.64 & 75.8 \\
+    SkillCreator & 2.86 & 2.69 & 30.6 \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Self-improvement}} \\
+    \quad Total & 97.65 & 92.00 & 778.6 \\
+    \quad Per task skill & 1.18 & 1.11 & 9.4 \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Tokens consumed during optimization.} Means per task skill over the 83 SkillsBench tasks with the Codex CLI and GPT-6 Luna. Token counts cover all agents involved in optimization and exclude the test trials. Input tokens include cached ones. Self-improvement is given in total and spread over the 83 task skills.}
+  \label{tab:cost}
+\end{table}
+
+\section{Seed Task Skills}
+\label{app:seed}
+
+All SkillsBench seed task skills are instantiated from a single template.
+Its description identifies the task, and its body prescribes only generic inspection, execution, and validation, with no knowledge specific to the task.
+The KernelBench task skill starts from a similar seed whose description refers to KernelBench tasks and whose body provides generic advice on profiling, correctness checks, and timing.
+
+\section{Seed Meta-Skill}
+\label{app:meta-skill}
+
+The seed meta-skill is the starting point of self-improvement, and \method{} w/o self-improvement uses it to optimize all task skills.
+Its package contains \texttt{SKILL.md}, three reference files, and a Python script.
+\texttt{SKILL.md} defines the iteration of \Cref{alg:skillrsi}, the diagnostic procedure for both kinds of targets, and the scores.
+The reference files define the workspace and the decision record, the interface of the rollout and evaluation tools, and the review criteria.
+The script assembles the archive from the files in the workspace and initializes each candidate as a copy of its parent.
+\texttt{SKILL.md} and the reference files on the workspace and the tools are reproduced verbatim below.
+The front matter retains the package's internal name.
+The names \texttt{Meta Agent}, \texttt{Task Agent}, and \texttt{Reviewer Subagent} in the files correspond to the meta agent, task agent, and reviewer in the paper, respectively.
+
+\input{sections/listings/seed_meta_skill}

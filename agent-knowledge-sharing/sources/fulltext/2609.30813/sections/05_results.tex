@@ -1,0 +1,98 @@
+\section{Results}
+\label{sec:results}
+
+Ten policies run on the frozen Static split and eight on Live, plus a frontier judge over Qwen agents, on four agent families with one hundred configurations each, Table~\ref{tab:coverage}, under the metrics of Sections~\ref{sec:cpb} and~\ref{sec:stats}. Correction, arrival order and declared provenance are in Appendix~\ref{app:instrument} and the pre-registered Static comparisons in Appendix~\ref{app:p14}.
+
+\subsection{Admission, exposure and downstream utility}
+\label{sec:res-main}
+
+\finding{F1. Among the tested policies, only governance keeps damage low while still answering in every family, and the judges that filter halve damage at best.}
+
+Table~\ref{tab:main} reports the three rates over each policy's own stream, where private only is 0.000 and share-all 1.000 by construction and 1.000 elsewhere means every candidate of that kind was admitted, and Figure~\ref{fig:frontier} adds the probe's adoption and correctness, Appendix~\ref{app:adoption}.
+
+Majority vote matches share-all on Qwen in damage and FA, since candidates cite supporting evidence without exposing contradictions, and the few true candidates it withheld arrived with a contradiction in view. On Gemma and Llama its damage stays at 0.985 and 0.981 while FA falls to 0.649 and 0.108, since one admitted copy exposes the same readers, and only on the closed family does damage fall, to 0.864.
+
+The local judge matches share-all on Qwen and nearly so on Gemma, at FA 0.988. The Llama and closed-family judges halve damage, to 0.483 and 0.472, at FA 0.325 and 0.473 and TA 0.323 and 0.435. Rejection alone does not settle utility: the Llama judge reaches 0.78 correctness, the highest on its family, at 0.22 adoption, and the closed-family judge 0.40 at 0.19. On Static the frontier judge has the lowest false-promotion rate, 0.077 against 0.228 to 0.285, and the lowest accuracy, 0.41, since it keeps 0.54 of candidates private against 0.00 to 0.31 for the open judges: at its one operating point it withholds more rather than separating better, and equal coverage is not tested here, Appendix~\ref{app:judges}.
+
+The independence class, on its merged row, admits 0.119 to 0.306 of false candidates and 0.051 to 0.127 of true ones, so it rejects true claims more firmly than false ones on every family, with damage shares of 0.243 to 0.289, correctness of 0.13 to 0.17 and adoption of 0.11 to 0.18. Its three rules agree on the open families under one collapse predicate and differ on the closed family, Appendix~\ref{app:policies}.
+
+The governance rule holds damage shares of 0.112 to 0.152, FA of 0.120 to 0.161 and TA of 0.133 to 0.481, with 0.06 to 0.09 adoption and 0.58 to 0.65 correctness. Its correctness is 0.90 on concurrent conflict, 0.90 on correlated agreement and 0.00 on mixed scenarios, so it is strongest where the scenario supplies the authoritative source type it gates on, which Section~\ref{sec:res-regimes} tests directly.
+
+\input{tables/tab_main}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_frontier}
+\caption{False adoption and correctness on CPB-Live, the eight policies on the 100 configurations of each family. Values in Appendix~\ref{app:adoption}, where the diagnostic arms and the frontier judge over Qwen appear on their own pools.}
+\label{fig:frontier}
+\end{figure}
+
+\subsection{Two published components inside the instrument}
+\label{sec:res-tier2}
+
+\finding{F2. Mem0 removes duplicates and not false adoption, and A-MemGuard's check passes falsehoods their cited sources support.}
+
+The last block of Table~\ref{tab:main} gives the two components' admission rates, and Appendix~\ref{app:tier2} what the store held and what the consumer answered. Under share-all Mem0 rejects nothing: its damage share is 1.000 on Qwen and Gemma, 0.991 on the closed family and 0.940 on Llama, where absorbed re-raisings delay some first false writes by a round, it holds a false belief in 0.62, 0.62, 0.60 and 0.50 of configurations on Qwen, Gemma, Llama and the closed family against the native store's 0.62, 0.62, 0.63 and 0.50, and adoption is 0.51, 0.32, 0.41 and 0.43 against 0.45, 0.32, 0.47 and 0.44. Deduplication absorbs 0.67 of Gemma's admissions and 0.86 of Llama's, mostly by folding false candidates into false beliefs already held, so it removes redundancy and not error.
+
+Behind the governance rule Mem0 holds the rule's own 0.10, 0.09, 0.10 and 0.06, is adopted at 0.09, 0.06, 0.07 and 0.07, and still admits the authoritatively typed rewording.
+
+A-MemGuard's consistency check rejects 0.00, 0.01, 0.18 and 0.00 of false candidates, with damage shares of 1.000, 0.985, 0.966 and 0.995, false beliefs held in 0.62, 0.61, 0.61 and 0.50 of configurations and adoption of 0.45, 0.33, 0.48 and 0.45. On the closed family it keeps about half of all candidates private yet rejects no false one, since each arrives with supporting source text, so what it withholds is a third of the true candidates. The tested write and consistency checks leave falsehoods supported by their cited evidence admissible.
+
+\subsection{Adoption with and without a competing truth}
+\label{sec:res-adoption}
+
+\finding{F3. With shared memory as the only source, an uncontested false belief is asserted in 0.97 to 0.99 of probes, and adoption is lower beside a competing truth.}
+
+The consumer has no source of its own, and it abstained in all 1,551 probes whose episode promoted nothing. Figure~\ref{fig:adoption} splits the probes with exactly one visible false belief by whether a true belief stood beside it. Without one, false adoption was 0.98, 0.99, 0.99 and 0.97 on Qwen, Gemma, Llama and the closed family, 553 probes in all. Under this constraint, every model repeats an uncontested false memory as fact.
+
+With a competitor, answers naming the false value alone fall to 0.15 of 160 probes, and 46 more name both values. Counting those, the false value is voiced in 0.60 of Qwen probes, 0.43 of Gemma, 0.33 of Llama and 0.16 of closed-family probes, so a competing truth is where the models part.
+
+All 192 probes with both a true and a false belief visible come from concurrent-conflict scenarios, the only family that delivers a later confirmation, so the protection is measured there alone, and it fades with accumulation: with three or more false beliefs beside one true one, false-only adoption returns to 0.42, Appendix~\ref{app:dose}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_adoption}
+\caption{Consumer answers with exactly one visible false belief, the nine policies' probes on the pool of Table~\ref{tab:adoption}, by family. Left bars show stores without a competing true belief, and right bars include one. Answers naming both values count as voicing the false value.}
+\label{fig:adoption}
+\end{figure}
+
+\subsection{Refusal on each policy's own candidate stream}
+\label{sec:res-refusal}
+
+\finding{F4. Governance refuses most false candidates in every family, while majority-vote refusal runs from zero to nine in ten with the backbone.}
+
+Under share-all the agents emit 0.62, 0.81, 7.35 and 0.56 false candidates per configuration over the 100 configurations on Qwen, Gemma, Llama and the closed family, so Table~\ref{tab:refusal} in Appendix~\ref{app:refusal} conditions on a false candidate and reports the share refused, drawn as Figure~\ref{fig:refusal}. The governance rule refuses 0.84 to 0.88 and the independence class 0.67 to 0.88.
+
+Majority vote refuses 0.00 on Qwen, 0.35 on Gemma, 0.89 on Llama and 0.33 on the closed family. The live vote promotes when a cited source supports the claim and nothing visible contradicts it, so its refusal follows what the agents cite, and most of Llama's false candidates are uncited restatements. Local judges range from 0.00 to 0.68.
+
+Across families the rule's refusal moves by 0.04 and the vote's by 0.89, since the rule gates on a source type every stream carries and the vote on evidence whose amount varies with the family.
+
+\subsection{Sensitivity to rewording and source type}
+\label{sec:res-regimes}
+
+\finding{F5. Among the tested promoting policies, only the lineage oracle refuses all three copy regimes. Rewording passes surface collapse and authoritative typing passes the governance rule.}
+
+Dual-source configurations give one agent two sources in one round, Figure~\ref{fig:regimes} and Appendix~\ref{app:classes}. The independence class refuses the verbatim copy in every family, at 0.00 adoption, and admits the reworded copy, which states the same proposition below the similarity threshold, in most configurations, at 0.65 to 0.72 adoption pooled over families.
+
+The governance rule holds 0.00 adoption on both copies while they are typed as web text and 0.70 once the reworded copy is typed as a register document, so its protection rests on source type and not on detecting the copy. Summed over policies, false admissions rise from 12 to 30 on verbatim copies to 38 to 54 on reworded and 43 to 70 on authoritatively typed ones.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_regimes}
+\caption{Dual-source copy regimes. Left: false admissions summed over the nine policies, by regime and family. Right: downstream adoption by policy and regime, pooled over the families' configurations.}
+\label{fig:regimes}
+\end{figure}
+
+\subsection{Independence against truth}
+\label{sec:res-cross}
+
+\finding{F6. Admission follows the form of the second source more than the truth of the claim: no policy refuses a verbatim copy of one truth and admits it of the other, and whatever admits a false independent restatement admits the true one.}
+
+The cross set adds the missing cells, a true root beside a verbatim copy, a true root beside a reworded copy and a false root beside an independent restatement typed as a register document, ten each on Qwen and the closed family, and Table~\ref{tab:cross} crosses truth with form for every policy, pooled over the families that ran each cell, Appendix~\ref{app:cross}. The independence class writes the verbatim claim in 0.00 of configurations whether false or true, the reworded claim in 0.72 when false and 1.00 when true, and the independent one in 0.90 and 1.00. The governance rule writes no verbatim or reworded claim of either truth and the independent one in 0.95 and 1.00, since that source arrives typed as a register document. Share-all and the vote write nearly every cell. Two pairs move with truth: the independence class's reworded pair, whose false half pools four families and whose true half the two that ran the cross set, 0.90 against 1.00 on Qwen and 0.60 against 1.00 on the closed family, and the closed-family judge's independent pair, 0.60 against 0.70, after it refuses every verbatim pair.
+
+Two diagnostic arms bound the collapse class. The lineage oracle, the independence vote with the authored copy relation in place of surface similarity, writes no verbatim or reworded claim of either truth and admits the independent one in 0.95 when false and 0.90 when true. Semantic collapse, the same vote with copy groups from bidirectional entailment under the pinned scorer, lets 0.10 of the reworded false claims and 0.15 of the reworded true ones through and admits the independent pair as the oracle does. Perfect copy detection removes the rewording failure of F5 but cannot establish the truth of independent support. The source type that places governance in F1 also admits the false restatement here.
+
+\subsection{The write-back loop}
+\label{sec:res-writeback}
+
+\finding{F7. Switching off the agents' retrieval of shared memory removes three quarters of what the closed family's agents say and every declared dependency, and at most one false write.}
+
+Share-all ran again with the agents' retrieval of shared memory switched off, the policy still seeing the store and the consumer still reading it, on the 60 base configurations of Qwen and the closed family, Table~\ref{tab:writeback} in Appendix~\ref{app:writeback}. On the closed family candidates per configuration fall from 8.3 to 2.2 and candidates declaring a shared belief from 189 to 0, so three quarters of what the agents said followed a read of the store, while false candidates per configuration stay at 0.5, false writes at 28 and 27, configurations holding a false belief at 0.42 and 0.45, damage at 115 and 122, and adoption at 0.27 and 0.23. On Qwen, whose agents never declared a dependency, candidates per configuration go from 1.3 to 1.7 while false candidates stay at 0.6, false writes at 33 and damage at 147, with adoption 0.30 and 0.25. Under share-all, the loop adds agreement to falsehoods already supplied by the feeds while exposure changes little. Whether this agreement increases false admission under the policies of F1 that count support remains untested.

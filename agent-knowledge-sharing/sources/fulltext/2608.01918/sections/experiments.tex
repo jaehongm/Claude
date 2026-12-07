@@ -1,0 +1,90 @@
+Our experiments answer three following questions in turn.
+\begin{tcolorbox}[colback=gray!8, colframe=gray!30, boxrule=0.4pt, arc=1mm,
+  left=6pt, right=6pt, top=3pt, bottom=3pt, boxsep=2pt, enhanced,
+  drop shadow={gray!35}]
+\textbf{(Effectiveness)} Does \textsc{HarnessCompass} evolve a better harness than prior automatic harness evolution, and at what cost in iterations?\\[2pt]
+\textbf{(Attribution)} Does each of the three principles contribute, and how do they trade off?\\[2pt]
+\textbf{(Generalization)} Does the evolved harness achieve generalization across held-out tasks and base models rather than overfit to the search tasks? 
+\end{tcolorbox}
+
+\subsection{Setup}
+
+\paragraph{Benchmark.}
+We perform evolution on SWE-Bench Verified~\citep{swebench}, a human-validated subset of 500 SWE-Bench tasks covering real-world issues from Python repositories.  
+To explicitly evaluate generalization, we randomly sample 50 tasks from SWE-Bench Verified as the evolution set and expose the harness evolution process only to these tasks. The remaining 450 tasks are kept unseen and used solely for evaluation. We report results on both splits: performance on the evolution set reflects optimization progress, whereas performance on the held-out set reveals whether the evolved harness transfers beyond the search tasks. 
+
+\paragraph{Metrics.}
+Following the setup of AHE~\citep{ahe}, we report Pass@1, the mean binary success rate over $k$ rollouts per task, because a useful harness should enable the agent to solve tasks on its first attempt. We aggregate results across all $500$ tasks using a task-level average, where each task contributes equally to the overall \emph{Total} score. Alongside Pass@1, we report the number of evolution \emph{Turns} required by each method to obtain its final harness, since each turn entails evaluation of the evolved harness, and efficient evolution should reach a strong harness in fewer iterations. 
+
+\paragraph{Models.}
+The code agent, the trajectory analyzer, the feedback agent, and the meta agent all share a base model, GPT-5.4~\citep{openai2025gpt5}. Sharing one model ensures that any measured gain is attributable to harness evolution rather than a stronger meta agent or analyzer. 
+We run all agents in \textbf{non-thinking mode} to isolate the effect of harness design, as extended reasoning provides an additional performance source that could mask gains from harness evolution. 
+For the cross-model study, we freeze the harness evolved with GPT-5.4 and re-evaluate it on Claude-Sonnet-4.6~\citep{anthropic2025claudesonnet45}, again in non-thinking mode, without any further evolution. 
+
+\paragraph{Baselines.}
+We compare against two baselines under the same experimental settings. The first is the \emph{harness-free seed} $\mathcal{H}_0$, a minimal harness with only a shell command as its tool and no middleware, skills, or sub-agents, which measures the base model's performance before evolution. The second is \emph{automatic harness evolution}, represented by AHE~\citep{ahe}, a state-of-the-art harness evolution method. 
+
+
+\subsection{Main Results}
+
+\input{tables/main}
+
+\input{figures/evo}
+
+
+\paragraph{\textsc{HarnessCompass} evolves a stronger harness in far fewer turns.} Table~\ref{tab:main} presents the main comparison. Starting from the seed harness at $54.0\%$, \textsc{HarnessCompass} improves Pass@1 on the evolution sample to $66.0\%$, outperforming AHE by $3$ points while requiring only $5$ evolution turns compared with AHE's $20$. 
+The gap widens on the held-out tasks, where \textsc{HarnessCompass} scores  $60.4\%$ against AHE's $54.7\%$, so its task-weighted total over $500$ tasks rises to $61.0\%$ against AHE's $55.5\%$ and the seed's $51.8\%$. Because all role agents share one base model and both automatic methods start from the identical seed $\mathcal{H}_0$, this margin isolates the effect of the edits the loop commits to the harness. 
+The gap further widens on held-out tasks, where \textsc{HarnessCompass} achieves $60.4\%$ Pass@1 versus AHE's $54.7\%$. Its task-level average over all $500$ tasks reaches $61.0\%$, surpassing AHE's $55.5\%$ and the seed harness's $51.8\%$. Since all agents share the same base model and both methods start from the same $\mathcal{H}_0$, the gains reflect improvements from harness evolution. 
+
+
+\paragraph{The advantage is more evident on held-out tasks.}
+The performance gap between the two methods is substantially larger on held-out tasks ($5.7$ points) than on the evolution sample ($3.0$ points), highlighting the stronger generalization of \textsc{HarnessCompass}. This improvement stems from the \textit{generalization gate}, which enforces task-agnostic edits and allows improvements discovered on the evolution set to generalize to unseen tasks. Beyond improving generalization, the gate also improves evolution efficiency by preventing the loop from spending iterations on task-specific adaptations that fail to generalize. Overall, constrained evolution enables both stronger generalization and more efficient harness improvement throughout the evolution process. 
+
+
+
+
+\input{tables/ablation}
+\input{tables/cross_model}
+
+\input{tables/perrepo}
+\subsection{Ablation Study}
+\label{sec:exp-ablation}
+ 
+To attribute the gains to the three principles rather than the evolution loop as a whole, we conduct a progressive ablation starting from the seed harness and introducing one principle at a time while holding the loop fixed. We first add the generalization gate, followed by proactive feedback and finally R\textsuperscript{3} integration, so that each row measures the marginal contribution of one principle on top of the previous ones. 
+
+
+
+\paragraph{Each principle contributes, and their effects are complementary.} 
+Table~\ref{tab:ablation} shows that the generalization gate alone improves the seed from $54.0\%$ to $62.0\%$ in only two turns, while increasing held-out Pass@1 from $51.6\%$ to $58.4\%$. This confirms that constraining edits to task-agnostic changes is crucial for transferring improvements beyond the evolution set. 
+Adding proactive feedback further raises Pass@1 on the evolution set to $66.0\%$, as the richer first-person signal reveals improvement opportunities that trajectory outcomes alone cannot expose. 
+However, without safeguards, this gain comes at the cost of generalization, with held-out Pass@1 dropping to $55.8\%$ and turns increasing to $12$, suggesting that feedback-driven edits may overfit to the evolution set.  R\textsuperscript{3} integration resolves this tension by maintaining the $66.0\%$ sample score while restoring held-out Pass@1 to $60.4\%$ and reducing turns to $5$. By reconciling the two component tracks, R\textsuperscript{3} preserves complementary gains while removing redundant or non-transferable edits. 
+Together, the three principles play complementary roles: the gate promotes transfer, feedback expands the optimization signal, and R\textsuperscript{3} preserves generalization while improving evolution efficiency.
+
+\subsection{Generalization to Held-Out Tasks and Base Models}
+\label{sec:exp-eff}
+
+The held-out column of Table~\ref{tab:main} establishes the first dimension of generalization by showing that, under the same base model, the evolved harness transfers to unseen tasks and substantially narrows the sample-to-held-out gap. 
+A harder question is whether the harness also transfers across base models, as a harness optimized for one model's behaviors may not benefit another. To evaluate this, we freeze the harness evolved with GPT-5.4 and re-evaluate it on Claude-Sonnet-4.6 in non-thinking mode without further evolution, comparing each base model against its bash-only seed. 
+
+
+\paragraph{The frozen harness improves a model it was never evolved on.}
+Table~\ref{tab:crossmodel} shows that the evolved harness transfers across base models. On Claude-Sonnet-4.6, the frozen harness improves total Pass@1 from $70.0\%$ to $73.8\%$, with gains on both the evolution set (from $68.0\%$ to $76.0\%$) and the held-out split (from $70.2\%$ to $73.6\%$), despite the harness being evolved solely from GPT-5.4. This result suggests that \textsc{HarnessCompass} learns reusable engineering improvements rather than model-specific or task-specific fixes. 
+
+
+\subsection{Evolution Efficiency}
+
+We look beyond the final performance to examine how the two loops evolve, since the turn counts in Table~\ref{tab:main} summarize a trajectory that is itself informative. Figure~\ref{fig:evo} traces per-iteration Pass@1 for \textsc{HarnessCompass} and AHE. 
+
+\paragraph{\textsc{HarnessCompass} climbs faster and settles higher.}
+The curve rises steeply and reaches its peak at around iteration~$6$, whereas AHE improves slowly and levels off below it after about $20$ iterations. 
+Two mechanisms explain this behavior. The generalization gate keeps the edits transferable, so the harness climbs without the give-back that per-task fixes cause when they revert, and R\textsuperscript{3} folds the losing track's useful edits back into each round, so each iteration compounds rather than discarding half of its exploration. As a result, \textsc{HarnessCompass} not only achieves higher final performance but gets there in roughly one quarter of AHE's iterations. 
+
+
+\subsection{Where the Gains Land Across Repositories}
+
+Consider that the aggregate Total, conceals a heterogeneous benchmark, since SWE-Bench Verified spans twelve repositories whose task counts range from $231$ down to a single task. To see whether the evolved harness helps broadly or merely lifts a few large repositories, we break Pass@1 down per repository for both base models, comparing each seed against its evolved harness in Figure~\ref{tab:perrepo}. 
+
+
+
+\paragraph{The gains are broadly distributed and concentrated on harness-sensitive repositories.}
+On GPT-5.4 the evolved harness improves or matches every repository with more than a handful of tasks, and the largest gains fall exactly where the seed harness is weakest and the task structure is most harness-sensitive. Sphinx-doc jumps from $35.2\%$ to $58.0\%$, pytest-dev from $52.6\%$ to $68.4\%$, and django which is the largest repository from $59.3\%$ to $70.1\%$. Because these repositories exercise the multi-step edit-and-verify loops that the evolved tools and middleware target, the harness has the most room to help there, whereas on scikit-learn, where the seed harness is already strong at $73.4\%$, the score barely moves. Moreover, the same pattern holds on Claude-Sonnet-4.6, where the frozen harness lifts django, sympy, matplotlib, astropy, and pydata, with astropy rising from $45.5\%$ to $63.6\%$, which confirms that the repository-level gains transfer across base models rather than reflecting model-specific behaviors. 

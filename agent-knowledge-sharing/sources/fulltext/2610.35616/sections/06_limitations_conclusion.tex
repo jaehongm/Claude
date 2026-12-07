@@ -1,0 +1,7 @@
+\section{Limitations and Conclusion}
+
+The experiments span two benchmarks, two coding-agent harnesses, and three underlying models. 
+Cross-model evaluation with GPT-5.5 and Opus 4.8 is conducted only under Pi, and the controller ablation evaluates the writer--evaluator update mechanism as a whole.
+
+Across SWE-bench Verified and DeepSWE, the frozen HSE skill library improves over No Skills under both evaluated harnesses, and the same library remains useful when transferred to GPT-5.5 and Opus 4.8 under Pi.
+Target-benchmark adaptation yields further gains as target-task experience accumulates, while the component and mechanism analyses show contributions from procedural and recovery skills, hierarchical aggregation, and controller updates.

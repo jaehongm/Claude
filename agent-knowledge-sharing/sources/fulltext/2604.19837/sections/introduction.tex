@@ -1,0 +1,48 @@
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{The Harness Era}
+\label{sec:intro:harness}
+
+The development of autonomous AI agents has followed a three-stage progression. \textbf{Pre-training} builds foundational capabilities through large-scale learning on text corpora. \textbf{Post-training}---reinforcement learning from human feedback, test-time compute scaling, and related techniques---refines these capabilities toward human preferences and reasoning depth. The third stage---variously called the \textbf{harness layer}, scaffolding, or orchestration layer---equips agents with the external structure needed to operate in the real world: retrieval-augmented generation, persistent memory, tool use, skill composition, and workflow orchestration.
+
+The harness layer is where much of today's applied AI engineering happens---Claude Code \citep{anthropic2025claude}, Cursor, and similar systems represent practical instantiations. Yet a critical dimension remains underserved: \textbf{evaluation}. Who judges whether the agent did enough? When should it stop?
+
+Current approaches fall into two categories. The first relies on \textbf{human-authored evaluation criteria}: a person defines what ``complete'' means before the agent begins, and the agent is measured against this fixed standard \citep{anthropic2025swebench}. This works for benchmarks with known answers but breaks down in open-world tasks where the target space is itself unknown. In practice, the gap is filled by \textbf{humans in the loop}: users repeatedly correct agents that declare premature completion, redirect exploration that missed obvious sources, and manually judge when the work is ``good enough.'' This pattern---the human as implicit evaluator---is the default in current agent systems, and it does not scale. The second approach lets the \textbf{agent evaluate itself}---and this is where a systematic failure mode emerges.
+
+\subsection{V1: Denominator Blindness and Co-Evolving Evaluation}
+\label{sec:intro:v1}
+
+In prior work \citep{foragev1}, we identified and named \textbf{denominator blindness}: the systematic tendency of autonomous agents to report high task completion against an underestimated total. An agent tasked with exploring an open-ended space---collecting all articles from a publication archive, or gathering all products in a category---may find a fraction of the target items, declare its job done, and report 100\% coverage. The agent's numerator may be accurate, but it never discovered the denominator.
+
+Forage V1 addressed this for individual runs through two mechanisms. First, \textbf{co-evolving evaluation}: rather than fixing evaluation criteria before execution, V1 employs two LLM agents---an Evaluator that discovers and refines the definition of ``complete,'' and a Planner that designs and executes strategies. Both evolve simultaneously: as the Planner discovers new information, the Evaluator revises its assessment of the total scope; as the Evaluator identifies gaps, the Planner targets them. A non-LLM Executor runs the Planner's scripts deterministically. Second, \textbf{method isolation}: the Evaluator and Planner cannot see each other's code. The Evaluator writes \texttt{eval.py} (how to measure completeness); the Planner writes \texttt{action.py} (how to execute). Neither can read the other's script. This prevents self-serving evaluation---the structural tendency for an agent grading its own work to conflate ``I tried hard'' with ``I succeeded.''
+
+V1 demonstrated that this architecture works across two benchmarks---government announcement archives and a historical publication collection. Without independent evaluation, a single agent self-reported 100\% coverage at 15.9\% actual recall; with full Forage, agents achieved 98.8\% actual recall with calibrated self-assessment. The architecture transferred across two task types without code changes.
+
+\subsection{From Expedition to Organization}
+\label{sec:intro:org}
+
+V1 operates as a single expedition: a team ventures into unknown territory, draws a map, and returns. The map reflects the team's best understanding---credible but not necessarily complete, shaped by the sources discovered and the definitions adopted along the way. The next team, however, starts from scratch. Hard-won discoveries about the territory---which paths lead nowhere, which sources are reliable, what the boundaries look like---are lost between expeditions.
+
+V2 extends Forage from a single expedition to a \textbf{learning organization}. After each run, both agents independently extract transferable lessons through a post-mortem process. These lessons accumulate in a persistent knowledge base, and subsequent runs begin with this accumulated context. The organization remembers.
+
+This is not merely a technical improvement---it reflects a philosophical shift. V1 asked: \emph{how can two agents establish credible completion judgments?} V2 asks: \emph{how can an agent organization accumulate and transfer experience while maintaining the integrity guarantees that make its judgments trustworthy?}
+
+The answer draws from institutional design rather than agent enhancement: method isolation as audit separation, format contracts as public agreements, and knowledge as organizational memory that newcomers consult but are not bound by (\S\ref{sec:discussion:institutional}). Forage does not make individual agents stronger; it designs institutions that make ordinary agents reliable.
+
+\subsection{Contributions}
+\label{sec:intro:contributions}
+
+This report presents two claims, supported by experiments across three task types:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Knowledge Accumulation.} The organization learns across runs. Knowledge entries grow from 0 to 54 over six runs (NVIDIA task), and the Evaluator's denominator estimates stabilize as accumulated domain knowledge narrows the search space.
+
+    \item \textbf{Knowledge Transfer.} A stronger agent's (Opus) accumulated knowledge enables a weaker agent (Sonnet) to approach comparable performance. Without knowledge, Sonnet achieves 90.7--96.5\% coverage in 6--8 rounds (mean 93.1\%). With Opus's accumulated knowledge, Sonnet achieves 92.5--100\% coverage in 3--7 rounds (mean 98.6\%, with 5 of 6 runs at 99.7--100\%) at half the cost---and its denominator estimates converge to the same range as Opus's.
+\end{enumerate}
+
+Both claims are demonstrated on NVIDIA desktop GPU data collection (web scraping, 265--411 candidate products across conditions) and supported by UniProt protein collection (API queries, 28--30 candidates) and Q10 mathematical reasoning (First Proof benchmark). Cross-task knowledge transfer---whether lessons from one task domain benefit a different domain---is not claimed; this is V3 future work. (We note that some knowledge entries are obviously universal---e.g., ``this source blocks automated access''---but we do not measure cross-domain transfer in this report.)
+
+The architecture's working unit is minimal: two LLM agents (Evaluator + Planner) and one deterministic Executor. This simplicity is deliberate---a minimal set of structural constraints that produces reliable autonomous judgment. The architecture composes naturally: additional agents, evaluation dimensions, or knowledge scopes can be layered without changing the core protocol.
+
+The remainder of this report is organized as follows. Section~\ref{sec:background} reviews the V1 architecture and formalizes the problem. Section~\ref{sec:v2method} describes V2's extensions: knowledge evolution, knowledge transfer, and architectural improvements. Section~\ref{sec:experiments} presents the experimental design and results. Section~\ref{sec:analysis} analyzes behavioral patterns and anomalies. Section~\ref{sec:discussion} discusses limitations, the institutional design perspective, and future directions. Section~\ref{sec:related} positions Forage relative to existing work. Section~\ref{sec:conclusion} concludes.

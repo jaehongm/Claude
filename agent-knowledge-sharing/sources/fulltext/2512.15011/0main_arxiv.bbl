@@ -1,0 +1,986 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{79}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{}, \showDOI{}, and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showDOI}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showDOI #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showDOI      \undefined \def \showDOI       #1{#1}\fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[noa({[n.\,d.]})]%
+        {noauthor_26_nodate}
+ \bibinfo{year}{[n.\,d.]}\natexlab{}.
+\newblock \bibinfo{title}{26 {U}.{S}. {Code} § 501 - {Exemption} from tax on corporations, certain trusts, etc.}
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://www.law.cornell.edu/uscode/text/26/501}
+\showURL{%
+\tempurl}
+
+
+\bibitem[noa(2021)]%
+        {noauthor_statement_2021}
+ \bibinfo{year}{2021}\natexlab{}.
+\newblock \bibinfo{title}{Statement of {Policy} {Regarding} {Minority} {Depository} {Institutions}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://www.federalregister.gov/documents/2021/06/23/2021-12972/statement-of-policy-regarding-minority-depository-institutions}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Alemohammad et~al\mbox{.}(2023)]%
+        {alemohammad_self-consuming_2023}
+\bibfield{author}{\bibinfo{person}{Sina Alemohammad}, \bibinfo{person}{Josue Casco-Rodriguez}, \bibinfo{person}{Lorenzo Luzi}, \bibinfo{person}{Ahmed~Imtiaz Humayun}, \bibinfo{person}{Hossein Babaei}, \bibinfo{person}{Daniel LeJeune}, \bibinfo{person}{Ali Siahkoohi}, {and} \bibinfo{person}{Richard~G. Baraniuk}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \bibinfo{title}{Self-{Consuming} {Generative} {Models} {Go} {MAD}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2307.01850}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2307.01850 [cs]}.
+
+
+\bibitem[Alihosseini et~al\mbox{.}(2019)]%
+        {alihosseini_jointly_2019}
+\bibfield{author}{\bibinfo{person}{Danial Alihosseini}, \bibinfo{person}{Ehsan Montahaei}, {and} \bibinfo{person}{Mahdieh Soleymani~Baghshah}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Jointly {Measuring} {Diversity} and {Quality} in {Text} {Generation} {Models}}. In \bibinfo{booktitle}{\emph{Proceedings of the {Workshop} on {Methods} for {Optimizing} and {Evaluating} {Neural} {Language} {Generation}}}, \bibfield{editor}{\bibinfo{person}{Antoine Bosselut}, \bibinfo{person}{Asli Celikyilmaz}, \bibinfo{person}{Marjan Ghazvininejad}, \bibinfo{person}{Srinivasan Iyer}, \bibinfo{person}{Urvashi Khandelwal}, \bibinfo{person}{Hannah Rashkin}, {and} \bibinfo{person}{Thomas Wolf}} (Eds.). \bibinfo{publisher}{Association for Computational Linguistics}, \bibinfo{address}{Minneapolis, Minnesota}, \bibinfo{pages}{90--98}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.18653/v1/W19-2311}
+\showDOI{\tempurl}
+
+
+\bibitem[Antonello et~al\mbox{.}(2021)]%
+        {antonello_selecting_2021}
+\bibfield{author}{\bibinfo{person}{Richard Antonello}, \bibinfo{person}{Nicole Beckage}, \bibinfo{person}{Javier Turek}, {and} \bibinfo{person}{Alexander Huth}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Selecting {Informative} {Contexts} {Improves} {Language} {Model} {Fine}-tuning}. In \bibinfo{booktitle}{\emph{Proceedings of the 59th {Annual} {Meeting} of the {Association} for {Computational} {Linguistics} and the 11th {International} {Joint} {Conference} on {Natural} {Language} {Processing} ({Volume} 1: {Long} {Papers})}}. \bibinfo{publisher}{Association for Computational Linguistics}, \bibinfo{address}{Online}, \bibinfo{pages}{1072--1085}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.18653/v1/2021.acl-long.87}
+\showDOI{\tempurl}
+
+
+\bibitem[Bai et~al\mbox{.}(2022)]%
+        {bai_constitutional_2022}
+\bibfield{author}{\bibinfo{person}{Yuntao Bai}, \bibinfo{person}{Saurav Kadavath}, \bibinfo{person}{Sandipan Kundu}, \bibinfo{person}{Amanda Askell}, \bibinfo{person}{Jackson Kernion}, \bibinfo{person}{Andy Jones}, \bibinfo{person}{Anna Chen}, \bibinfo{person}{Anna Goldie}, \bibinfo{person}{Azalia Mirhoseini}, \bibinfo{person}{Cameron McKinnon}, \bibinfo{person}{Carol Chen}, \bibinfo{person}{Catherine Olsson}, \bibinfo{person}{Christopher Olah}, \bibinfo{person}{Danny Hernandez}, \bibinfo{person}{Dawn Drain}, \bibinfo{person}{Deep Ganguli}, \bibinfo{person}{Dustin Li}, \bibinfo{person}{Eli Tran-Johnson}, \bibinfo{person}{Ethan Perez}, \bibinfo{person}{Jamie Kerr}, \bibinfo{person}{Jared Mueller}, \bibinfo{person}{Jeffrey Ladish}, \bibinfo{person}{Joshua Landau}, \bibinfo{person}{Kamal Ndousse}, \bibinfo{person}{Kamile Lukosuite}, \bibinfo{person}{Liane Lovitt}, \bibinfo{person}{Michael Sellitto}, \bibinfo{person}{Nelson Elhage}, \bibinfo{person}{Nicholas Schiefer}, \bibinfo{person}{Noemi Mercado},
+  \bibinfo{person}{Nova DasSarma}, \bibinfo{person}{Robert Lasenby}, \bibinfo{person}{Robin Larson}, \bibinfo{person}{Sam Ringer}, \bibinfo{person}{Scott Johnston}, \bibinfo{person}{Shauna Kravec}, \bibinfo{person}{Sheer~El Showk}, \bibinfo{person}{Stanislav Fort}, \bibinfo{person}{Tamera Lanham}, \bibinfo{person}{Timothy Telleen-Lawton}, \bibinfo{person}{Tom Conerly}, \bibinfo{person}{Tom Henighan}, \bibinfo{person}{Tristan Hume}, \bibinfo{person}{Samuel~R. Bowman}, \bibinfo{person}{Zac Hatfield-Dodds}, \bibinfo{person}{Ben Mann}, \bibinfo{person}{Dario Amodei}, \bibinfo{person}{Nicholas Joseph}, \bibinfo{person}{Sam McCandlish}, \bibinfo{person}{Tom Brown}, {and} \bibinfo{person}{Jared Kaplan}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \bibinfo{title}{Constitutional {AI}: {Harmlessness} from {AI} {Feedback}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{http://arxiv.org/abs/2212.08073}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{arXiv:2212.08073 [cs]}.
+
+
+\bibitem[Beale et~al\mbox{.}(2011)]%
+        {beale_individual_2011}
+\bibfield{author}{\bibinfo{person}{Nicholas Beale}, \bibinfo{person}{David~G. Rand}, \bibinfo{person}{Heather Battey}, \bibinfo{person}{Karen Croxson}, \bibinfo{person}{Robert~M. May}, {and} \bibinfo{person}{Martin~A. Nowak}.} \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{Individual versus systemic risk and the {Regulator}'s {Dilemma}}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the National Academy of Sciences}} \bibinfo{volume}{108}, \bibinfo{number}{31} (\bibinfo{date}{Aug.} \bibinfo{year}{2011}), \bibinfo{pages}{12647--12652}.
+\newblock
+\showISSN{0027-8424, 1091-6490}
+\urldef\tempurl%
+\url{https://doi.org/10.1073/pnas.1105882108}
+\showDOI{\tempurl}
+
+
+\bibitem[Bender and Friedman(2018)]%
+        {bender_data_2018}
+\bibfield{author}{\bibinfo{person}{Emily~M. Bender} {and} \bibinfo{person}{Batya Friedman}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Data {Statements} for {Natural} {Language} {Processing}: {Toward} {Mitigating} {System} {Bias} and {Enabling} {Better} {Science}}.
+\newblock \bibinfo{journal}{\emph{Transactions of the Association for Computational Linguistics}}  \bibinfo{volume}{6} (\bibinfo{date}{Dec.} \bibinfo{year}{2018}), \bibinfo{pages}{587--604}.
+\newblock
+\showISSN{2307-387X}
+\urldef\tempurl%
+\url{https://doi.org/10.1162/tacl_a_00041}
+\showDOI{\tempurl}
+
+
+\bibitem[Bender et~al\mbox{.}(2021)]%
+        {bender_dangers_2021}
+\bibfield{author}{\bibinfo{person}{Emily~M. Bender}, \bibinfo{person}{Timnit Gebru}, \bibinfo{person}{Angelina McMillan-Major}, {and} \bibinfo{person}{Shmargaret Shmitchell}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{On the {Dangers} of {Stochastic} {Parrots}: {Can} {Language} {Models} {Be} {Too} {Big}?}. In \bibinfo{booktitle}{\emph{Proceedings of the 2021 {ACM} {Conference} on {Fairness}, {Accountability}, and {Transparency}}}. \bibinfo{publisher}{ACM}, \bibinfo{address}{Virtual Event Canada}, \bibinfo{pages}{610--623}.
+\newblock
+\showISBNx{978-1-4503-8309-7}
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3442188.3445922}
+\showDOI{\tempurl}
+
+
+\bibitem[Bertrand et~al\mbox{.}(2024)]%
+        {bertrand_stability_2024}
+\bibfield{author}{\bibinfo{person}{Quentin Bertrand}, \bibinfo{person}{Avishek~Joey Bose}, \bibinfo{person}{Alexandre Duplessis}, \bibinfo{person}{Marco Jiralerspong}, {and} \bibinfo{person}{Gauthier Gidel}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \bibinfo{title}{On the {Stability} of {Iterative} {Retraining} of {Generative} {Models} on their own {Data}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2310.00429}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2310.00429 [cs]}.
+
+
+\bibitem[Blili-Hamelin et~al\mbox{.}(2025)]%
+        {blili-hamelin2025position}
+\bibfield{author}{\bibinfo{person}{Borhane Blili-Hamelin}, \bibinfo{person}{Christopher Graziul}, \bibinfo{person}{Leif Hancox-Li}, \bibinfo{person}{Hananel Hazan}, \bibinfo{person}{El-Mahdi El-Mhamdi}, \bibinfo{person}{Avijit Ghosh}, \bibinfo{person}{Katherine~A Heller}, \bibinfo{person}{Jacob Metcalf}, \bibinfo{person}{Fabricio Murai}, \bibinfo{person}{Eryk Salvaggio}, \bibinfo{person}{Andrew~J Smart}, \bibinfo{person}{Todd Snider}, \bibinfo{person}{Mariame Tighanimine}, \bibinfo{person}{Talia Ringer}, \bibinfo{person}{Margaret Mitchell}, {and} \bibinfo{person}{Shiri Dori-Hacohen}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Position: Stop treating `{AGI}' as the north-star goal of {AI} research}. In \bibinfo{booktitle}{\emph{Forty-second International Conference on Machine Learning Position Paper Track}}.
+\newblock
+\urldef\tempurl%
+\url{https://openreview.net/forum?id=1RlrtH6ydW}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Bogdan(2026)]%
+        {bogdan_functional_2026}
+\bibfield{author}{\bibinfo{person}{Paul Bogdan}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{Functional diversity and specialization decoded: {Implications} for complex particle systems, {NeuroAI}, and hybrid human–{AI} ecosystems}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the National Academy of Sciences}} \bibinfo{volume}{123}, \bibinfo{number}{14} (\bibinfo{date}{April} \bibinfo{year}{2026}), \bibinfo{pages}{e2602694123}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1073/pnas.2602694123}
+\showDOI{\tempurl}
+
+
+\bibitem[Butzbach(2016)]%
+        {butzbach_systemic_2016}
+\bibfield{author}{\bibinfo{person}{Olivier Butzbach}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{Systemic risk, macro-prudential regulation and organizational diversity in banking}.
+\newblock \bibinfo{journal}{\emph{Policy and Society}} \bibinfo{volume}{35}, \bibinfo{number}{3} (\bibinfo{date}{Sept.} \bibinfo{year}{2016}), \bibinfo{pages}{239--251}.
+\newblock
+\showISSN{1449-4035, 1839-3373}
+\urldef\tempurl%
+\url{https://doi.org/10.1016/j.polsoc.2016.09.002}
+\showDOI{\tempurl}
+
+
+\bibitem[Chung et~al\mbox{.}(2023)]%
+        {chung_increasing_2023}
+\bibfield{author}{\bibinfo{person}{John Chung}, \bibinfo{person}{Ece Kamar}, {and} \bibinfo{person}{Saleema Amershi}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Increasing {Diversity} {While} {Maintaining} {Accuracy}: {Text} {Data} {Generation} with {Large} {Language} {Models} and {Human} {Interventions}}. In \bibinfo{booktitle}{\emph{Proceedings of the 61st {Annual} {Meeting} of the {Association} for {Computational} {Linguistics} ({Volume} 1: {Long} {Papers})}}, \bibfield{editor}{\bibinfo{person}{Anna Rogers}, \bibinfo{person}{Jordan Boyd-Graber}, {and} \bibinfo{person}{Naoaki Okazaki}} (Eds.). \bibinfo{publisher}{Association for Computational Linguistics}, \bibinfo{address}{Toronto, Canada}, \bibinfo{pages}{575--593}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.18653/v1/2023.acl-long.34}
+\showDOI{\tempurl}
+
+
+\bibitem[Costanza-Chock(2020)]%
+        {costanza-chock_design_2020}
+\bibfield{author}{\bibinfo{person}{Sasha Costanza-Chock}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Design justice: {Community}-led practices to build the worlds we need}}.
+\newblock \bibinfo{publisher}{The MIT Press}.
+\newblock
+\urldef\tempurl%
+\url{https://library.oapen.org/handle/20.500.12657/43542}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Dai and Xiao(2026)]%
+        {dai_embracing_2026}
+\bibfield{author}{\bibinfo{person}{Gordon Dai} {and} \bibinfo{person}{Yunze Xiao}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{Embracing {Contradiction}: {Theoretical} {Inconsistency} {Will} {Not} {Impede} the {Road} of {Building} {Responsible} {AI} {Systems}}.
+\newblock \bibinfo{journal}{\emph{Advances in Neural Information Processing Systems}}  \bibinfo{volume}{38} (\bibinfo{date}{April} \bibinfo{year}{2026}).
+\newblock
+\urldef\tempurl%
+\url{https://proceedings.neurips.cc/paper_files/paper/2025/hash/dd4a4bc7a7ba0b197b679c0025cb2df8-Abstract-Position_Paper_Track.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Deb et~al\mbox{.}(2025)]%
+        {deb_fishersft_2025}
+\bibfield{author}{\bibinfo{person}{Rohan Deb}, \bibinfo{person}{Kiran Thekumparampil}, \bibinfo{person}{Kousha Kalantari}, \bibinfo{person}{Gaurush Hiranandani}, \bibinfo{person}{Shoham Sabach}, {and} \bibinfo{person}{Branislav Kveton}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{{FisherSFT}: {Data}-{Efficient} {Supervised} {Fine}-{Tuning} of {Language} {Models} {Using} {Information} {Gain}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2505.14826}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2505.14826 [cs]}.
+
+
+\bibitem[Dohmatob et~al\mbox{.}(2024a)]%
+        {dohmatob_strong_2024}
+\bibfield{author}{\bibinfo{person}{Elvis Dohmatob}, \bibinfo{person}{Yunzhen Feng}, \bibinfo{person}{Arjun Subramonian}, {and} \bibinfo{person}{Julia Kempe}.} \bibinfo{year}{2024}\natexlab{a}.
+\newblock \bibinfo{title}{Strong {Model} {Collapse}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2410.04840}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2410.04840 [cs]}.
+
+
+\bibitem[Dohmatob et~al\mbox{.}(2024b)]%
+        {dohmatob_tale_2024}
+\bibfield{author}{\bibinfo{person}{Elvis Dohmatob}, \bibinfo{person}{Yunzhen Feng}, \bibinfo{person}{Pu Yang}, \bibinfo{person}{Francois Charton}, {and} \bibinfo{person}{Julia Kempe}.} \bibinfo{year}{2024}\natexlab{b}.
+\newblock \bibinfo{title}{A {Tale} of {Tails}: {Model} {Collapse} as a {Change} of {Scaling} {Laws}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2402.07043}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2402.07043 [cs]}.
+
+
+\bibitem[Douglas(2009)]%
+        {douglas_science_2009}
+\bibfield{author}{\bibinfo{person}{Heather~E. Douglas}.} \bibinfo{year}{2009}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Science, {Policy}, and the {Value}-{Free} {Ideal}}}.
+\newblock \bibinfo{publisher}{University of Pittsburgh Pre}.
+\newblock
+\showISBNx{978-0-8229-7357-7}
+\newblock
+\shownote{Google-Books-ID: LcFvKeOJRmgC}.
+
+
+\bibitem[Editors(2017)]%
+        {editors_irish_2017}
+\bibfield{author}{\bibinfo{person}{HISTORY~com Editors}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \bibinfo{title}{Irish {Potato} {Famine}: {Date}, {Cause} \& {Great} {Hunger}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://www.history.com/articles/irish-potato-famine}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{Section: Encyclopedic}.
+
+
+\bibitem[Erkki(2012)]%
+        {erkki_liikanen_2012}
+\bibfield{author}{\bibinfo{person}{Liikanen Erkki}.} \bibinfo{year}{2012}\natexlab{}.
+\newblock \bibinfo{title}{Liikanen report - {Finance} - {European} {Commission}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://finance.ec.europa.eu/publications/liikanen-report_en}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Falcon and {The PyTorch Lightning team}(2019)]%
+        {Falcon_PyTorch_Lightning_2019}
+\bibfield{author}{\bibinfo{person}{William Falcon} {and} \bibinfo{person}{{The PyTorch Lightning team}}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{{PyTorch Lightning}}}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.5281/zenodo.3828935}
+\showDOI{\tempurl}
+
+
+\bibitem[Feng et~al\mbox{.}(2024)]%
+        {feng_beyond_2024}
+\bibfield{author}{\bibinfo{person}{Yunzhen Feng}, \bibinfo{person}{Elvis Dohmatob}, \bibinfo{person}{Pu Yang}, \bibinfo{person}{Francois Charton}, {and} \bibinfo{person}{Julia Kempe}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \bibinfo{title}{Beyond {Model} {Collapse}: {Scaling} {Up} with {Synthesized} {Data} {Requires} {Verification}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2406.07515}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2406.07515 [cs]}.
+
+
+\bibitem[Ferri and Neuberger(2018)]%
+        {ferri_how_2018}
+\bibfield{author}{\bibinfo{person}{Giovanni Ferri} {and} \bibinfo{person}{Doris Neuberger}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{How does banking diversity fit in the general vision inspiring the joint process of {Banking} {Union} and {Capital} {Markets} {Union}?}
+\newblock \bibinfo{journal}{\emph{Vierteljahrshefte zur Wirtschaftsforschung}} \bibinfo{volume}{87}, \bibinfo{number}{4} (\bibinfo{date}{Oct.} \bibinfo{year}{2018}), \bibinfo{pages}{25--37}.
+\newblock
+\showISSN{1861-1559, 0340-1707}
+\urldef\tempurl%
+\url{https://doi.org/10.3790/vjh.87.4.25}
+\showDOI{\tempurl}
+
+
+\bibitem[Fisher et~al\mbox{.}(2025)]%
+        {fisher_political_2025}
+\bibfield{author}{\bibinfo{person}{Jillian Fisher}, \bibinfo{person}{Ruth~E. Appel}, \bibinfo{person}{Chan~Young Park}, \bibinfo{person}{Yujin Potter}, \bibinfo{person}{Liwei Jiang}, \bibinfo{person}{Taylor Sorensen}, \bibinfo{person}{Shangbin Feng}, \bibinfo{person}{Yulia Tsvetkov}, \bibinfo{person}{Margaret~E. Roberts}, \bibinfo{person}{Jennifer Pan}, \bibinfo{person}{Dawn Song}, {and} \bibinfo{person}{Yejin Choi}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{Political {Neutrality} in {AI} {Is} {Impossible}- {But} {Here} {Is} {How} to {Approximate} {It}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2503.05728}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2503.05728 [cs]}.
+
+
+\bibitem[Fu et~al\mbox{.}(2026)]%
+        {fu_optimal_2026}
+\bibfield{author}{\bibinfo{person}{Feng Fu}, \bibinfo{person}{Xingru Chen}, {and} \bibinfo{person}{Nicholas~A. Christakis}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{On the optimal integration of intelligent agents into network systems to steer cooperation}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the National Academy of Sciences}} \bibinfo{volume}{123}, \bibinfo{number}{12} (\bibinfo{date}{March} \bibinfo{year}{2026}), \bibinfo{pages}{e2537939123}.
+\newblock
+\showISSN{0027-8424, 1091-6490}
+\urldef\tempurl%
+\url{https://doi.org/10.1073/pnas.2537939123}
+\showDOI{\tempurl}
+
+
+\bibitem[Gambetta et~al\mbox{.}(2025)]%
+        {gambetta_learning_2025}
+\bibfield{author}{\bibinfo{person}{Daniele Gambetta}, \bibinfo{person}{Gizem Gezici}, \bibinfo{person}{Fosca Giannotti}, \bibinfo{person}{Dino Pedreschi}, \bibinfo{person}{Alistair Knott}, {and} \bibinfo{person}{Luca Pappalardo}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{Learning by {Surprise}: {Surplexity} for {Mitigating} {Model} {Collapse} in {Generative} {AI}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2410.12341}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2410.12341 [cs]}.
+
+
+\bibitem[Ganaie et~al\mbox{.}(2022)]%
+        {ganaie_ensemble_2022}
+\bibfield{author}{\bibinfo{person}{M.~A. Ganaie}, \bibinfo{person}{Minghui Hu}, \bibinfo{person}{A.~K. Malik}, \bibinfo{person}{M. Tanveer}, {and} \bibinfo{person}{P.~N. Suganthan}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Ensemble deep learning: {A} review}.
+\newblock \bibinfo{journal}{\emph{Engineering Applications of Artificial Intelligence}}  \bibinfo{volume}{115} (\bibinfo{date}{Oct.} \bibinfo{year}{2022}), \bibinfo{pages}{105151}.
+\newblock
+\showISSN{09521976}
+\urldef\tempurl%
+\url{https://doi.org/10.1016/j.engappai.2022.105151}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2104.02395 [cs]}.
+
+
+\bibitem[Gebru et~al\mbox{.}(2021)]%
+        {gebru_datasheets_2021}
+\bibfield{author}{\bibinfo{person}{Timnit Gebru}, \bibinfo{person}{Jamie Morgenstern}, \bibinfo{person}{Briana Vecchione}, \bibinfo{person}{Jennifer~Wortman Vaughan}, \bibinfo{person}{Hanna Wallach}, \bibinfo{person}{Hal~Daumé Iii}, {and} \bibinfo{person}{Kate Crawford}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Datasheets for datasets}.
+\newblock \bibinfo{journal}{\emph{Commun. ACM}} \bibinfo{volume}{64}, \bibinfo{number}{12} (\bibinfo{date}{Dec.} \bibinfo{year}{2021}), \bibinfo{pages}{86--92}.
+\newblock
+\showISSN{0001-0782, 1557-7317}
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3458723}
+\showDOI{\tempurl}
+
+
+\bibitem[Gebru and Torres(2024)]%
+        {gebru_tescreal_2024}
+\bibfield{author}{\bibinfo{person}{Timnit Gebru} {and} \bibinfo{person}{{\'E}mile~P Torres}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{The TESCREAL bundle: Eugenics and the promise of utopia through artificial general intelligence}.
+\newblock \bibinfo{journal}{\emph{First Monday}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\bibitem[Gerstgrasser et~al\mbox{.}(2024)]%
+        {gerstgrasser_is_2024}
+\bibfield{author}{\bibinfo{person}{Matthias Gerstgrasser}, \bibinfo{person}{Rylan Schaeffer}, \bibinfo{person}{Apratim Dey}, \bibinfo{person}{Rafael Rafailov}, \bibinfo{person}{Henry Sleight}, \bibinfo{person}{John Hughes}, \bibinfo{person}{Tomasz Korbak}, \bibinfo{person}{Rajashree Agrawal}, \bibinfo{person}{Dhruv Pai}, \bibinfo{person}{Andrey Gromov}, \bibinfo{person}{Daniel~A. Roberts}, \bibinfo{person}{Diyi Yang}, \bibinfo{person}{David~L. Donoho}, {and} \bibinfo{person}{Sanmi Koyejo}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \bibinfo{title}{Is {Model} {Collapse} {Inevitable}? {Breaking} the {Curse} of {Recursion} by {Accumulating} {Real} and {Synthetic} {Data}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2404.01413}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2404.01413 [cs]}.
+
+
+\bibitem[Haldane and May(2011)]%
+        {haldane_systemic_2011}
+\bibfield{author}{\bibinfo{person}{Andrew~G. Haldane} {and} \bibinfo{person}{Robert~M. May}.} \bibinfo{year}{2011}\natexlab{}.
+\newblock \showarticletitle{Systemic risk in banking ecosystems}.
+\newblock \bibinfo{journal}{\emph{Nature}} \bibinfo{volume}{469}, \bibinfo{number}{7330} (\bibinfo{date}{Jan.} \bibinfo{year}{2011}), \bibinfo{pages}{351--355}.
+\newblock
+\showISSN{0028-0836, 1476-4687}
+\urldef\tempurl%
+\url{https://doi.org/10.1038/nature09659}
+\showDOI{\tempurl}
+
+
+\bibitem[Hao et~al\mbox{.}(2026)]%
+        {hao_artificial_2026}
+\bibfield{author}{\bibinfo{person}{Qianyue Hao}, \bibinfo{person}{Fengli Xu}, \bibinfo{person}{Yong Li}, {and} \bibinfo{person}{James Evans}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{Artificial intelligence tools expand scientists’ impact but contract science’s focus}.
+\newblock \bibinfo{journal}{\emph{Nature}} \bibinfo{volume}{649}, \bibinfo{number}{8099} (\bibinfo{date}{Jan.} \bibinfo{year}{2026}), \bibinfo{pages}{1237--1243}.
+\newblock
+\showISSN{1476-4687}
+\urldef\tempurl%
+\url{https://doi.org/10.1038/s41586-025-09922-y}
+\showDOI{\tempurl}
+
+
+\bibitem[Herel and Mikolov(2024)]%
+        {herel_collapse_2024}
+\bibfield{author}{\bibinfo{person}{David Herel} {and} \bibinfo{person}{Tomas Mikolov}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \bibinfo{title}{Collapse of {Self}-trained {Language} {Models}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{http://arxiv.org/abs/2404.02305}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{arXiv:2404.02305 [cs]}.
+
+
+\bibitem[Hill(1973)]%
+        {hill_diversity_1973}
+\bibfield{author}{\bibinfo{person}{M.~O. Hill}.} \bibinfo{year}{1973}\natexlab{}.
+\newblock \showarticletitle{Diversity and {Evenness}: {A} {Unifying} {Notation} and {Its} {Consequences}}.
+\newblock \bibinfo{journal}{\emph{Ecology}} \bibinfo{volume}{54}, \bibinfo{number}{2} (\bibinfo{year}{1973}), \bibinfo{pages}{427--432}.
+\newblock
+\showISSN{1939-9170}
+\urldef\tempurl%
+\url{https://doi.org/10.2307/1934352}
+\showDOI{\tempurl}
+\newblock
+\shownote{\_eprint: https://esajournals.onlinelibrary.wiley.com/doi/pdf/10.2307/1934352}.
+
+
+\bibitem[Hoffmann et~al\mbox{.}(2022)]%
+        {hoffmann_training_2022}
+\bibfield{author}{\bibinfo{person}{Jordan Hoffmann}, \bibinfo{person}{Sebastian Borgeaud}, \bibinfo{person}{Arthur Mensch}, \bibinfo{person}{Elena Buchatskaya}, \bibinfo{person}{Trevor Cai}, \bibinfo{person}{Eliza Rutherford}, \bibinfo{person}{Diego de~Las Casas}, \bibinfo{person}{Lisa~Anne Hendricks}, \bibinfo{person}{Johannes Welbl}, \bibinfo{person}{Aidan Clark}, \bibinfo{person}{Tom Hennigan}, \bibinfo{person}{Eric Noland}, \bibinfo{person}{Katie Millican}, \bibinfo{person}{George van~den Driessche}, \bibinfo{person}{Bogdan Damoc}, \bibinfo{person}{Aurelia Guy}, \bibinfo{person}{Simon Osindero}, \bibinfo{person}{Karen Simonyan}, \bibinfo{person}{Erich Elsen}, \bibinfo{person}{Jack~W. Rae}, \bibinfo{person}{Oriol Vinyals}, {and} \bibinfo{person}{Laurent Sifre}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \bibinfo{title}{Training {Compute}-{Optimal} {Large} {Language} {Models}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2203.15556}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2203.15556 [cs]}.
+
+
+\bibitem[Jain et~al\mbox{.}(2024)]%
+        {jain_algorithmic_2024}
+\bibfield{author}{\bibinfo{person}{Shomik Jain}, \bibinfo{person}{Vinith Suriyakumar}, \bibinfo{person}{Kathleen Creel}, {and} \bibinfo{person}{Ashia Wilson}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Algorithmic {Pluralism}: {A} {Structural} {Approach} {To} {Equal} {Opportunity}}. In \bibinfo{booktitle}{\emph{Proceedings of the 2024 {ACM} {Conference} on {Fairness}, {Accountability}, and {Transparency}}} \emph{(\bibinfo{series}{{FAccT} '24})}. \bibinfo{publisher}{Association for Computing Machinery}, \bibinfo{address}{New York, NY, USA}, \bibinfo{pages}{197--206}.
+\newblock
+\showISBNx{9798400704505}
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3630106.3658899}
+\showDOI{\tempurl}
+
+
+\bibitem[Jost(2006)]%
+        {jost_entropy_2006}
+\bibfield{author}{\bibinfo{person}{Lou Jost}.} \bibinfo{year}{2006}\natexlab{}.
+\newblock \showarticletitle{Entropy and diversity}.
+\newblock \bibinfo{journal}{\emph{Oikos}} \bibinfo{volume}{113}, \bibinfo{number}{2} (\bibinfo{year}{2006}), \bibinfo{pages}{363--375}.
+\newblock
+\showISSN{1600-0706}
+\urldef\tempurl%
+\url{https://doi.org/10.1111/j.2006.0030-1299.14714.x}
+\showDOI{\tempurl}
+\newblock
+\shownote{\_eprint: https://nsojournals.onlinelibrary.wiley.com/doi/pdf/10.1111/j.2006.0030-1299.14714.x}.
+
+
+\bibitem[Kaplan et~al\mbox{.}(2020)]%
+        {kaplan_scaling_2020}
+\bibfield{author}{\bibinfo{person}{Jared Kaplan}, \bibinfo{person}{Sam McCandlish}, \bibinfo{person}{Tom Henighan}, \bibinfo{person}{Tom~B. Brown}, \bibinfo{person}{Benjamin Chess}, \bibinfo{person}{Rewon Child}, \bibinfo{person}{Scott Gray}, \bibinfo{person}{Alec Radford}, \bibinfo{person}{Jeffrey Wu}, {and} \bibinfo{person}{Dario Amodei}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \bibinfo{title}{Scaling {Laws} for {Neural} {Language} {Models}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2001.08361}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2001.08361 [cs]}.
+
+
+\bibitem[Kleinberg and Raghavan(2021)]%
+        {kleinberg_algorithmic_2021}
+\bibfield{author}{\bibinfo{person}{Jon Kleinberg} {and} \bibinfo{person}{Manish Raghavan}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{Algorithmic monoculture and social welfare}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the National Academy of Sciences}} \bibinfo{volume}{118}, \bibinfo{number}{22} (\bibinfo{date}{June} \bibinfo{year}{2021}), \bibinfo{pages}{e2018340118}.
+\newblock
+\showISSN{0027-8424, 1091-6490}
+\urldef\tempurl%
+\url{https://doi.org/10.1073/pnas.2018340118}
+\showDOI{\tempurl}
+
+
+\bibitem[Krogh and Vedelsby(1994)]%
+        {krogh_neural_1994}
+\bibfield{author}{\bibinfo{person}{Anders Krogh} {and} \bibinfo{person}{Jesper Vedelsby}.} \bibinfo{year}{1994}\natexlab{}.
+\newblock \showarticletitle{Neural network ensembles, cross validation, and active learning}.
+\newblock \bibinfo{journal}{\emph{Advances in neural information processing systems}}  \bibinfo{volume}{7} (\bibinfo{year}{1994}).
+\newblock
+\urldef\tempurl%
+\url{https://proceedings.neurips.cc/paper/1994/hash/b8c37e33defde51cf91e1e03e51657da-Abstract.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Lazar and Nelson(2023)]%
+        {lazar_ai_2023}
+\bibfield{author}{\bibinfo{person}{Seth Lazar} {and} \bibinfo{person}{Alondra Nelson}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{{AI} safety on whose terms?}
+\newblock \bibinfo{journal}{\emph{Science}} \bibinfo{volume}{381}, \bibinfo{number}{6654} (\bibinfo{date}{July} \bibinfo{year}{2023}), \bibinfo{pages}{138--138}.
+\newblock
+\showISSN{0036-8075, 1095-9203}
+\urldef\tempurl%
+\url{https://doi.org/10.1126/science.adi8982}
+\showDOI{\tempurl}
+
+
+\bibitem[Liang et~al\mbox{.}(2025)]%
+        {liang_quantifying_2025}
+\bibfield{author}{\bibinfo{person}{Weixin Liang}, \bibinfo{person}{Yaohui Zhang}, \bibinfo{person}{Zhengxuan Wu}, \bibinfo{person}{Haley Lepp}, \bibinfo{person}{Wenlong Ji}, \bibinfo{person}{Xuandong Zhao}, \bibinfo{person}{Hancheng Cao}, \bibinfo{person}{Sheng Liu}, \bibinfo{person}{Siyu He}, \bibinfo{person}{Zhi Huang}, \bibinfo{person}{Diyi Yang}, \bibinfo{person}{Christopher Potts}, \bibinfo{person}{Christopher~D. Manning}, {and} \bibinfo{person}{James Zou}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Quantifying large language model usage in scientific papers}.
+\newblock \bibinfo{journal}{\emph{Nature Human Behaviour}} (\bibinfo{date}{Aug.} \bibinfo{year}{2025}), \bibinfo{pages}{1--11}.
+\newblock
+\showISSN{2397-3374}
+\urldef\tempurl%
+\url{https://doi.org/10.1038/s41562-025-02273-8}
+\showDOI{\tempurl}
+\newblock
+\shownote{Publisher: Nature Publishing Group}.
+
+
+\bibitem[Lindenmayer and Sato(2018)]%
+        {lindenmayer_hidden_2018}
+\bibfield{author}{\bibinfo{person}{David~B. Lindenmayer} {and} \bibinfo{person}{Chloe Sato}.} \bibinfo{year}{2018}\natexlab{}.
+\newblock \showarticletitle{Hidden collapse is driven by fire and logging in a socioecological forest ecosystem}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the National Academy of Sciences}} \bibinfo{volume}{115}, \bibinfo{number}{20} (\bibinfo{date}{May} \bibinfo{year}{2018}), \bibinfo{pages}{5181--5186}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1073/pnas.1721738115}
+\showDOI{\tempurl}
+
+
+\bibitem[Liu et~al\mbox{.}(2025)]%
+        {liu_rethinking_2025}
+\bibfield{author}{\bibinfo{person}{Sijia Liu}, \bibinfo{person}{Yuanshun Yao}, \bibinfo{person}{Jinghan Jia}, \bibinfo{person}{Stephen Casper}, \bibinfo{person}{Nathalie Baracaldo}, \bibinfo{person}{Peter Hase}, \bibinfo{person}{Yuguang Yao}, \bibinfo{person}{Chris~Yuhao Liu}, \bibinfo{person}{Xiaojun Xu}, \bibinfo{person}{Hang Li}, \bibinfo{person}{Kush~R. Varshney}, \bibinfo{person}{Mohit Bansal}, \bibinfo{person}{Sanmi Koyejo}, {and} \bibinfo{person}{Yang Liu}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Rethinking machine unlearning for large language models}.
+\newblock \bibinfo{journal}{\emph{Nature Machine Intelligence}} \bibinfo{volume}{7}, \bibinfo{number}{2} (\bibinfo{date}{Feb.} \bibinfo{year}{2025}), \bibinfo{pages}{181--194}.
+\newblock
+\showISSN{2522-5839}
+\urldef\tempurl%
+\url{https://doi.org/10.1038/s42256-025-00985-0}
+\showDOI{\tempurl}
+
+
+\bibitem[Longino(1990)]%
+        {longino1990science}
+\bibfield{author}{\bibinfo{person}{Helen~E Longino}.} \bibinfo{year}{1990}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Science as social knowledge: Values and objectivity in scientific inquiry}}.
+\newblock \bibinfo{publisher}{Princeton university press}.
+\newblock
+
+
+\bibitem[Lu and Van~Kleek(2024)]%
+        {lu_model_2024}
+\bibfield{author}{\bibinfo{person}{Christina Lu} {and} \bibinfo{person}{Max Van~Kleek}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Model Plurality: A Taxonomy for Pluralistic AI}. In \bibinfo{booktitle}{\emph{Pluralistic Alignment Workshop at NeurIPS 2024}}.
+\newblock
+
+
+\bibitem[Merity et~al\mbox{.}(2016)]%
+        {merity2016pointer}
+\bibfield{author}{\bibinfo{person}{Stephen Merity}, \bibinfo{person}{Caiming Xiong}, \bibinfo{person}{James Bradbury}, {and} \bibinfo{person}{Richard Socher}.} \bibinfo{year}{2016}\natexlab{}.
+\newblock \showarticletitle{Pointer sentinel mixture models}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:1609.07843}} (\bibinfo{year}{2016}).
+\newblock
+
+
+\bibitem[Messeri and Crockett(2024)]%
+        {messeri_artificial_2024}
+\bibfield{author}{\bibinfo{person}{Lisa Messeri} {and} \bibinfo{person}{M.~J. Crockett}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Artificial intelligence and illusions of understanding in scientific research}.
+\newblock \bibinfo{journal}{\emph{Nature}} \bibinfo{volume}{627}, \bibinfo{number}{8002} (\bibinfo{date}{March} \bibinfo{year}{2024}), \bibinfo{pages}{49--58}.
+\newblock
+\showISSN{1476-4687}
+\urldef\tempurl%
+\url{https://doi.org/10.1038/s41586-024-07146-0}
+\showDOI{\tempurl}
+\newblock
+\shownote{Publisher: Nature Publishing Group}.
+
+
+\bibitem[Mitchell et~al\mbox{.}(2019)]%
+        {mitchell_model_2019}
+\bibfield{author}{\bibinfo{person}{Margaret Mitchell}, \bibinfo{person}{Simone Wu}, \bibinfo{person}{Andrew Zaldivar}, \bibinfo{person}{Parker Barnes}, \bibinfo{person}{Lucy Vasserman}, \bibinfo{person}{Ben Hutchinson}, \bibinfo{person}{Elena Spitzer}, \bibinfo{person}{Inioluwa~Deborah Raji}, {and} \bibinfo{person}{Timnit Gebru}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Model {Cards} for {Model} {Reporting}}. In \bibinfo{booktitle}{\emph{Proceedings of the {Conference} on {Fairness}, {Accountability}, and {Transparency}}} \emph{(\bibinfo{series}{{FAT}* '19})}. \bibinfo{publisher}{Association for Computing Machinery}, \bibinfo{address}{New York, NY, USA}, \bibinfo{pages}{220--229}.
+\newblock
+\showISBNx{978-1-4503-6125-5}
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3287560.3287596}
+\showDOI{\tempurl}
+
+
+\bibitem[Mozilla(2024)]%
+        {mozilla_mozilla_2024}
+\bibfield{author}{\bibinfo{person}{Mozilla}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \bibinfo{title}{Mozilla {Report}: {How} {Common} {Crawl}’s {Data} {Infrastructure} {Shaped} the {Battle} {Royale} over {Generative} {AI}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://www.mozillafoundation.org/en/blog/Mozilla-Report-How-Common-Crawl-Data-Infrastructure-Shaped-the-Battle-Royale-over-Generative-AI/}
+\showURL{%
+\tempurl}
+\newblock
+\shownote{Section: AI}.
+
+
+\bibitem[Nielsen et~al\mbox{.}(2017)]%
+        {nielsen_gender_2017}
+\bibfield{author}{\bibinfo{person}{Mathias~Wullum Nielsen}, \bibinfo{person}{Sharla Alegria}, \bibinfo{person}{Love Börjeson}, \bibinfo{person}{Henry Etzkowitz}, \bibinfo{person}{Holly~J. Falk-Krzesinski}, \bibinfo{person}{Aparna Joshi}, \bibinfo{person}{Erin Leahey}, \bibinfo{person}{Laurel Smith-Doerr}, \bibinfo{person}{Anita~Williams Woolley}, {and} \bibinfo{person}{Londa Schiebinger}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{Gender diversity leads to better science}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the National Academy of Sciences}} \bibinfo{volume}{114}, \bibinfo{number}{8} (\bibinfo{date}{Feb.} \bibinfo{year}{2017}), \bibinfo{pages}{1740--1742}.
+\newblock
+\showISSN{0027-8424, 1091-6490}
+\urldef\tempurl%
+\url{https://doi.org/10.1073/pnas.1700616114}
+\showDOI{\tempurl}
+
+
+\bibitem[Otero et~al\mbox{.}(2020)]%
+        {otero_biodiversity_2020}
+\bibfield{author}{\bibinfo{person}{Iago Otero}, \bibinfo{person}{Katharine~N. Farrell}, \bibinfo{person}{Salvador Pueyo}, \bibinfo{person}{Giorgos Kallis}, \bibinfo{person}{Laura Kehoe}, \bibinfo{person}{Helmut Haberl}, \bibinfo{person}{Christoph Plutzar}, \bibinfo{person}{Peter Hobson}, \bibinfo{person}{Jaime García‐Márquez}, \bibinfo{person}{Beatriz Rodríguez‐Labajos}, \bibinfo{person}{Jean‐Louis Martin}, \bibinfo{person}{Karl‐Heinz Erb}, \bibinfo{person}{Stefan Schindler}, \bibinfo{person}{Jonas Nielsen}, \bibinfo{person}{Teuta Skorin}, \bibinfo{person}{Josef Settele}, \bibinfo{person}{Franz Essl}, \bibinfo{person}{Erik Gómez‐Baggethun}, \bibinfo{person}{Lluís Brotons}, \bibinfo{person}{Wolfgang Rabitsch}, \bibinfo{person}{François Schneider}, {and} \bibinfo{person}{Guy Pe'er}.} \bibinfo{year}{2020}\natexlab{}.
+\newblock \showarticletitle{Biodiversity policy beyond economic growth}.
+\newblock \bibinfo{journal}{\emph{Conservation Letters}} \bibinfo{volume}{13}, \bibinfo{number}{4} (\bibinfo{date}{July} \bibinfo{year}{2020}), \bibinfo{pages}{e12713}.
+\newblock
+\showISSN{1755-263X, 1755-263X}
+\urldef\tempurl%
+\url{https://doi.org/10.1111/conl.12713}
+\showDOI{\tempurl}
+
+
+\bibitem[Ouyang et~al\mbox{.}(2022)]%
+        {ouyang_training_2022}
+\bibfield{author}{\bibinfo{person}{Long Ouyang}, \bibinfo{person}{Jeffrey Wu}, \bibinfo{person}{Xu Jiang}, \bibinfo{person}{Diogo Almeida}, \bibinfo{person}{Carroll Wainwright}, \bibinfo{person}{Pamela Mishkin}, \bibinfo{person}{Chong Zhang}, \bibinfo{person}{Sandhini Agarwal}, \bibinfo{person}{Katarina Slama}, \bibinfo{person}{Alex Ray}, {et~al\mbox{.}}} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Training language models to follow instructions with human feedback}.
+\newblock \bibinfo{journal}{\emph{Advances in neural information processing systems}}  \bibinfo{volume}{35} (\bibinfo{year}{2022}), \bibinfo{pages}{27730--27744}.
+\newblock
+
+
+\bibitem[Pedreschi et~al\mbox{.}(2025)]%
+        {pedreschi_human-ai_2025}
+\bibfield{author}{\bibinfo{person}{Dino Pedreschi}, \bibinfo{person}{Luca Pappalardo}, \bibinfo{person}{Emanuele Ferragina}, \bibinfo{person}{Ricardo Baeza-Yates}, \bibinfo{person}{Albert-László Barabási}, \bibinfo{person}{Frank Dignum}, \bibinfo{person}{Virginia Dignum}, \bibinfo{person}{Tina Eliassi-Rad}, \bibinfo{person}{Fosca Giannotti}, \bibinfo{person}{János Kertész}, \bibinfo{person}{Alistair Knott}, \bibinfo{person}{Yannis Ioannidis}, \bibinfo{person}{Paul Lukowicz}, \bibinfo{person}{Andrea Passarella}, \bibinfo{person}{Alex~Sandy Pentland}, \bibinfo{person}{John Shawe-Taylor}, {and} \bibinfo{person}{Alessandro Vespignani}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Human-{AI} coevolution}.
+\newblock \bibinfo{journal}{\emph{Artificial Intelligence}}  \bibinfo{volume}{339} (\bibinfo{date}{Feb.} \bibinfo{year}{2025}), \bibinfo{pages}{104244}.
+\newblock
+\showISSN{0004-3702}
+\urldef\tempurl%
+\url{https://doi.org/10.1016/j.artint.2024.104244}
+\showDOI{\tempurl}
+
+
+\bibitem[Peterson(2025)]%
+        {peterson_ai_2025}
+\bibfield{author}{\bibinfo{person}{Andrew~J. Peterson}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{{AI} and the problem of knowledge collapse}.
+\newblock \bibinfo{journal}{\emph{AI \& SOCIETY}} \bibinfo{volume}{40}, \bibinfo{number}{5} (\bibinfo{date}{June} \bibinfo{year}{2025}), \bibinfo{pages}{3249--3269}.
+\newblock
+\showISSN{1435-5655}
+\urldef\tempurl%
+\url{https://doi.org/10.1007/s00146-024-02173-x}
+\showDOI{\tempurl}
+
+
+\bibitem[Radford et~al\mbox{.}(2019)]%
+        {radford_language_2019}
+\bibfield{author}{\bibinfo{person}{Alec Radford}, \bibinfo{person}{Jeffrey Wu}, \bibinfo{person}{Rewon Child}, \bibinfo{person}{David Luan}, \bibinfo{person}{Dario Amodei}, \bibinfo{person}{Ilya Sutskever}, {et~al\mbox{.}}} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Language models are unsupervised multitask learners}.
+\newblock \bibinfo{journal}{\emph{OpenAI blog}} \bibinfo{volume}{1}, \bibinfo{number}{8} (\bibinfo{year}{2019}), \bibinfo{pages}{9}.
+\newblock
+
+
+\bibitem[Roswell et~al\mbox{.}(2021)]%
+        {roswell_conceptual_2021}
+\bibfield{author}{\bibinfo{person}{Michael Roswell}, \bibinfo{person}{Jonathan Dushoff}, {and} \bibinfo{person}{Rachael Winfree}.} \bibinfo{year}{2021}\natexlab{}.
+\newblock \showarticletitle{A conceptual guide to measuring species diversity}.
+\newblock \bibinfo{journal}{\emph{Oikos}} \bibinfo{volume}{130}, \bibinfo{number}{3} (\bibinfo{year}{2021}), \bibinfo{pages}{321--338}.
+\newblock
+\showISSN{1600-0706}
+\urldef\tempurl%
+\url{https://doi.org/10.1111/oik.07202}
+\showDOI{\tempurl}
+\newblock
+\shownote{\_eprint: https://nsojournals.onlinelibrary.wiley.com/doi/pdf/10.1111/oik.07202}.
+
+
+\bibitem[Schaeffer et~al\mbox{.}(2025)]%
+        {schaeffer_position_2025}
+\bibfield{author}{\bibinfo{person}{Rylan Schaeffer}, \bibinfo{person}{Joshua Kazdan}, \bibinfo{person}{Alvan~Caleb Arulandu}, {and} \bibinfo{person}{Sanmi Koyejo}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{Position: {Model} {Collapse} {Does} {Not} {Mean} {What} {You} {Think}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2503.03150}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2503.03150 [cs]}.
+
+
+\bibitem[Schaffelder and Gatt(2025)]%
+        {schaffelder_synthetic_2025}
+\bibfield{author}{\bibinfo{person}{Max Schaffelder} {and} \bibinfo{person}{Albert Gatt}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{Synthetic {Eggs} in {Many} {Baskets}: {The} {Impact} of {Synthetic} {Data} {Diversity} on {LLM} {Fine}-{Tuning}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2511.01490}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2511.01490 [cs]}.
+
+
+\bibitem[Shumailov et~al\mbox{.}(2024)]%
+        {shumailov_ai_2024}
+\bibfield{author}{\bibinfo{person}{Ilia Shumailov}, \bibinfo{person}{Zakhar Shumaylov}, \bibinfo{person}{Yiren Zhao}, \bibinfo{person}{Nicolas Papernot}, \bibinfo{person}{Ross Anderson}, {and} \bibinfo{person}{Yarin Gal}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{AI} models collapse when trained on recursively generated data}.
+\newblock \bibinfo{journal}{\emph{Nature}} \bibinfo{volume}{631}, \bibinfo{number}{8022} (\bibinfo{date}{July} \bibinfo{year}{2024}), \bibinfo{pages}{755--759}.
+\newblock
+\showISSN{0028-0836, 1476-4687}
+\urldef\tempurl%
+\url{https://doi.org/10.1038/s41586-024-07566-y}
+\showDOI{\tempurl}
+
+
+\bibitem[Solomon(2006)]%
+        {solomon_norms_2006}
+\bibfield{author}{\bibinfo{person}{Miriam Solomon}.} \bibinfo{year}{2006}\natexlab{}.
+\newblock \showarticletitle{Norms of {Epistemic} {Diversity}}.
+\newblock \bibinfo{journal}{\emph{Episteme}} \bibinfo{volume}{3}, \bibinfo{number}{1-2} (\bibinfo{date}{June} \bibinfo{year}{2006}), \bibinfo{pages}{23--36}.
+\newblock
+\showISSN{1742-3600, 1750-0117}
+\urldef\tempurl%
+\url{https://doi.org/10.3366/epi.2006.3.1-2.23}
+\showDOI{\tempurl}
+
+
+\bibitem[Sorscher et~al\mbox{.}(2023)]%
+        {sorscher_beyond_2023}
+\bibfield{author}{\bibinfo{person}{Ben Sorscher}, \bibinfo{person}{Robert Geirhos}, \bibinfo{person}{Shashank Shekhar}, \bibinfo{person}{Surya Ganguli}, {and} \bibinfo{person}{Ari~S. Morcos}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \bibinfo{title}{Beyond neural scaling laws: beating power law scaling via data pruning}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2206.14486}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2206.14486 [cs]}.
+
+
+\bibitem[Tanksley et~al\mbox{.}(2025)]%
+        {tanksley_ethics_2025}
+\bibfield{author}{\bibinfo{person}{Tiera Tanksley}, \bibinfo{person}{Angela D.~R. Smith}, \bibinfo{person}{Saloni Sharma}, {and} \bibinfo{person}{Earl~W Huff}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{"{Ethics} is not neutral": {Understanding} {Ethical} and {Responsible} {AI} {Design} from the {Lenses} of {Black} {Youth}}. In \bibinfo{booktitle}{\emph{Proceedings of the 2025 {CHI} {Conference} on {Human} {Factors} in {Computing} {Systems}}} \emph{(\bibinfo{series}{{CHI} '25})}. \bibinfo{publisher}{Association for Computing Machinery}, \bibinfo{address}{New York, NY, USA}, \bibinfo{pages}{1--20}.
+\newblock
+\showISBNx{979-8-4007-1394-1}
+\urldef\tempurl%
+\url{https://doi.org/10.1145/3706598.3713510}
+\showDOI{\tempurl}
+
+
+\bibitem[Tirumala et~al\mbox{.}(2022)]%
+        {tirumala_memorization_2022}
+\bibfield{author}{\bibinfo{person}{Kushal Tirumala}, \bibinfo{person}{Aram Markosyan}, \bibinfo{person}{Luke Zettlemoyer}, {and} \bibinfo{person}{Armen Aghajanyan}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \showarticletitle{Memorization without overfitting: {Analyzing} the training dynamics of large language models}.
+\newblock \bibinfo{journal}{\emph{Advances in Neural Information Processing Systems}}  \bibinfo{volume}{35} (\bibinfo{year}{2022}), \bibinfo{pages}{38274--38290}.
+\newblock
+\urldef\tempurl%
+\url{https://proceedings.neurips.cc/paper_files/paper/2022/hash/fa0509f4dab6807e2cb465715bf2d249-Abstract-Conference.html}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Villalobos et~al\mbox{.}(2024)]%
+        {villalobos_position_2024}
+\bibfield{author}{\bibinfo{person}{Pablo Villalobos}, \bibinfo{person}{Anson Ho}, \bibinfo{person}{Jaime Sevilla}, \bibinfo{person}{Tamay Besiroglu}, \bibinfo{person}{Lennart Heim}, {and} \bibinfo{person}{Marius Hobbhahn}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Position: {Will} we run out of data? {Limits} of {LLM} scaling based on human-generated data}.
+\newblock
+\urldef\tempurl%
+\url{https://openreview.net/forum?id=ViZcgDQjyG}
+\showURL{%
+\tempurl}
+
+
+\bibitem[Wagner and Jiang(2025)]%
+        {wagner_death_2025}
+\bibfield{author}{\bibinfo{person}{Christian Wagner} {and} \bibinfo{person}{Ling Jiang}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Death by {AI}: {Will} large language models diminish {Wikipedia}?}
+\newblock \bibinfo{journal}{\emph{Journal of the Association for Information Science and Technology}} \bibinfo{volume}{76}, \bibinfo{number}{5} (\bibinfo{year}{2025}), \bibinfo{pages}{743--751}.
+\newblock
+\showISSN{2330-1643}
+\urldef\tempurl%
+\url{https://doi.org/10.1002/asi.24975}
+\showDOI{\tempurl}
+\newblock
+\shownote{\_eprint: https://asistdl.onlinelibrary.wiley.com/doi/pdf/10.1002/asi.24975}.
+
+
+\bibitem[Wang et~al\mbox{.}(2025b)]%
+        {wang_theoretical_2025}
+\bibfield{author}{\bibinfo{person}{Lecheng Wang}, \bibinfo{person}{Xianjie Shi}, \bibinfo{person}{Ge Li}, \bibinfo{person}{Jia Li}, \bibinfo{person}{Xuanming Zhang}, \bibinfo{person}{Yihong Dong}, \bibinfo{person}{Wenpin Jiao}, {and} \bibinfo{person}{Hong Mei}.} \bibinfo{year}{2025}\natexlab{b}.
+\newblock \bibinfo{title}{Theoretical {Proof} that {Auto}-regressive {Language} {Models} {Collapse} when {Real}-world {Data} is a {Finite} {Set}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2412.14872}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2412.14872 [cs]}.
+
+
+\bibitem[Wang et~al\mbox{.}(2025a)]%
+        {wang_llm_2025}
+\bibfield{author}{\bibinfo{person}{Tianyu Wang}, \bibinfo{person}{Akira Horiguchi}, \bibinfo{person}{Lingyou Pang}, {and} \bibinfo{person}{Carey~E. Priebe}.} \bibinfo{year}{2025}\natexlab{a}.
+\newblock \bibinfo{title}{{LLM} {Web} {Dynamics}: {Tracing} {Model} {Collapse} in a {Network} of {LLMs}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2506.15690}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2506.15690 [cs]}.
+
+
+\bibitem[Wolf et~al\mbox{.}(2019)]%
+        {wolf2019huggingface}
+\bibfield{author}{\bibinfo{person}{Thomas Wolf}, \bibinfo{person}{Lysandre Debut}, \bibinfo{person}{Victor Sanh}, \bibinfo{person}{Julien Chaumond}, \bibinfo{person}{Clement Delangue}, \bibinfo{person}{Anthony Moi}, \bibinfo{person}{Pierric Cistac}, \bibinfo{person}{Tim Rault}, \bibinfo{person}{R{\'e}mi Louf}, \bibinfo{person}{Morgan Funtowicz}, {et~al\mbox{.}}} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Huggingface's transformers: State-of-the-art natural language processing}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:1910.03771}} (\bibinfo{year}{2019}).
+\newblock
+
+
+\bibitem[Wright et~al\mbox{.}(2025)]%
+        {wright_epistemic_2025}
+\bibfield{author}{\bibinfo{person}{Dustin Wright}, \bibinfo{person}{Sarah Masud}, \bibinfo{person}{Jared Moore}, \bibinfo{person}{Srishti Yadav}, \bibinfo{person}{Maria Antoniak}, \bibinfo{person}{Chan~Young Park}, {and} \bibinfo{person}{Isabelle Augenstein}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{Epistemic {Diversity} and {Knowledge} {Collapse} in {Large} {Language} {Models}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2510.04226}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2510.04226 [cs]}.
+
+
+\bibitem[Xing et~al\mbox{.}(2025)]%
+        {xing_caveats_2025}
+\bibfield{author}{\bibinfo{person}{Xiaodan Xing}, \bibinfo{person}{Fadong Shi}, \bibinfo{person}{Jiahao Huang}, \bibinfo{person}{Yinzhe Wu}, \bibinfo{person}{Yang Nan}, \bibinfo{person}{Sheng Zhang}, \bibinfo{person}{Yingying Fang}, \bibinfo{person}{Michael Roberts}, \bibinfo{person}{Carola-Bibiane Schönlieb}, \bibinfo{person}{Javier Del~Ser}, {and} \bibinfo{person}{Guang Yang}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{On the caveats of {AI} autophagy}.
+\newblock \bibinfo{journal}{\emph{Nature Machine Intelligence}} \bibinfo{volume}{7}, \bibinfo{number}{2} (\bibinfo{date}{Feb.} \bibinfo{year}{2025}), \bibinfo{pages}{172--180}.
+\newblock
+\showISSN{2522-5839}
+\urldef\tempurl%
+\url{https://doi.org/10.1038/s42256-025-00984-1}
+\showDOI{\tempurl}
+\newblock
+\shownote{Publisher: Nature Publishing Group}.
+
+
+\bibitem[Xu et~al\mbox{.}(2025)]%
+        {xu_echoes_2025}
+\bibfield{author}{\bibinfo{person}{Weijia Xu}, \bibinfo{person}{Nebojsa Jojic}, \bibinfo{person}{Sudha Rao}, \bibinfo{person}{Chris Brockett}, {and} \bibinfo{person}{Bill Dolan}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Echoes in {AI}: {Quantifying} lack of plot diversity in {LLM} outputs}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the National Academy of Sciences}} \bibinfo{volume}{122}, \bibinfo{number}{35} (\bibinfo{date}{Sept.} \bibinfo{year}{2025}), \bibinfo{pages}{e2504966122}.
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.1073/pnas.2504966122}
+\showDOI{\tempurl}
+
+
+\bibitem[Yang et~al\mbox{.}(2026)]%
+        {yang_scaling_2026}
+\bibfield{author}{\bibinfo{person}{Vicky~Chuqiao Yang}, \bibinfo{person}{James Holehouse}, \bibinfo{person}{Hyejin Youn}, \bibinfo{person}{José~Ignacio Arroyo}, \bibinfo{person}{Sidney Redner}, \bibinfo{person}{Geoffrey~B. West}, {and} \bibinfo{person}{Christopher~P. Kempes}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{Scaling laws for function diversity and specialization across socioeconomic and biological complex systems}.
+\newblock \bibinfo{journal}{\emph{Proceedings of the National Academy of Sciences}} \bibinfo{volume}{123}, \bibinfo{number}{7} (\bibinfo{date}{Feb.} \bibinfo{year}{2026}), \bibinfo{pages}{e2509729123}.
+\newblock
+\showISSN{0027-8424, 1091-6490}
+\urldef\tempurl%
+\url{https://doi.org/10.1073/pnas.2509729123}
+\showDOI{\tempurl}
+
+
+\bibitem[Zhang et~al\mbox{.}(2025)]%
+        {zhang_cultivating_2025}
+\bibfield{author}{\bibinfo{person}{Lily~Hong Zhang}, \bibinfo{person}{Smitha Milli}, \bibinfo{person}{Karen Jusko}, \bibinfo{person}{Jonathan Smith}, \bibinfo{person}{Brandon Amos}, \bibinfo{person}{Wassim Bouaziz}, \bibinfo{person}{Manon Revel}, \bibinfo{person}{Jack Kussman}, \bibinfo{person}{Yasha Sheynin}, \bibinfo{person}{Lisa Titus}, \bibinfo{person}{Bhaktipriya Radharapu}, \bibinfo{person}{Jane Yu}, \bibinfo{person}{Vidya Sarma}, \bibinfo{person}{Kris Rose}, {and} \bibinfo{person}{Maximilian Nickel}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{Cultivating {Pluralism} {In} {Algorithmic} {Monoculture}: {The} {Community} {Alignment} {Dataset}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2507.09650}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2507.09650 [cs]}.
+
+
+\bibitem[Zhang et~al\mbox{.}(2022)]%
+        {zhang_opt_2022}
+\bibfield{author}{\bibinfo{person}{Susan Zhang}, \bibinfo{person}{Stephen Roller}, \bibinfo{person}{Naman Goyal}, \bibinfo{person}{Mikel Artetxe}, \bibinfo{person}{Moya Chen}, \bibinfo{person}{Shuohui Chen}, \bibinfo{person}{Christopher Dewan}, \bibinfo{person}{Mona Diab}, \bibinfo{person}{Xian Li}, \bibinfo{person}{Xi~Victoria Lin}, \bibinfo{person}{Todor Mihaylov}, \bibinfo{person}{Myle Ott}, \bibinfo{person}{Sam Shleifer}, \bibinfo{person}{Kurt Shuster}, \bibinfo{person}{Daniel Simig}, \bibinfo{person}{Punit~Singh Koura}, \bibinfo{person}{Anjali Sridhar}, \bibinfo{person}{Tianlu Wang}, {and} \bibinfo{person}{Luke Zettlemoyer}.} \bibinfo{year}{2022}\natexlab{}.
+\newblock \bibinfo{title}{{OPT}: {Open} {Pre}-trained {Transformer} {Language} {Models}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2205.01068}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2205.01068 [cs]}.
+
+
+\bibitem[Zhu et~al\mbox{.}(2025)]%
+        {zhu_what_2025}
+\bibfield{author}{\bibinfo{person}{Yuchang Zhu}, \bibinfo{person}{Huazhen Zhong}, \bibinfo{person}{Qunshu Lin}, \bibinfo{person}{Haotong Wei}, \bibinfo{person}{Xiaolong Sun}, \bibinfo{person}{Zixuan Yu}, \bibinfo{person}{Minghao Liu}, \bibinfo{person}{Zibin Zheng}, {and} \bibinfo{person}{Liang Chen}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{What {Matters} in {LLM}-generated {Data}: {Diversity} and {Its} {Effect} on {Model} {Fine}-{Tuning}}.
+\newblock
+\newblock
+\urldef\tempurl%
+\url{https://doi.org/10.48550/arXiv.2506.19262}
+\showDOI{\tempurl}
+\newblock
+\shownote{arXiv:2506.19262 [cs]}.
+
+
+\bibitem[Zollman(2010)]%
+        {zollman_epistemic_2010}
+\bibfield{author}{\bibinfo{person}{Kevin J.~S. Zollman}.} \bibinfo{year}{2010}\natexlab{}.
+\newblock \showarticletitle{The {Epistemic} {Benefit} of {Transient} {Diversity}}.
+\newblock \bibinfo{journal}{\emph{Erkenntnis}} \bibinfo{volume}{72}, \bibinfo{number}{1} (\bibinfo{date}{Jan.} \bibinfo{year}{2010}), \bibinfo{pages}{17--35}.
+\newblock
+\showISSN{0165-0106, 1572-8420}
+\urldef\tempurl%
+\url{https://doi.org/10.1007/s10670-009-9194-6}
+\showDOI{\tempurl}
+
+
+\end{thebibliography}

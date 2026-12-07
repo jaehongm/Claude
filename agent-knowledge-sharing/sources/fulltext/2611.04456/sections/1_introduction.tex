@@ -1,0 +1,88 @@
+\section{Introduction}
+
+Recent artificial intelligence (AI) systems have been shifting from single-turn, passive, reactive large language models (LLMs) to autonomous AI agents~\cite{11103638, yao2022react,xu2026theagentcompany,liu2024agentbench}.
+Unlike traditional LLM systems that primarily generate responses to user inputs~\cite{10172803,10172800,kang2023large}, AI agents are designed to accomplish task objectives autonomously: they can perform multi-step reasoning and planning, invoke external tools on demand, interact with working environments, and maintain task context through memory mechanisms~\cite{bouzenia2025understanding,du2025memr,xu2025mem,tan2025prospect}.
+Among these capabilities, \textit{agent skills} are introduced as an important mechanism for packaging reusable task knowledge and execution procedures.
+A skill is a structured, reusable functional unit that can be loaded into the agent context as needed~\cite{anthropic2025agentskills}.
+As illustrated in Figure~\ref{fig:1_skill_case}, a skill is typically organized around a main instruction file (e.g., \texttt{SKILL.md}), which contains metadata for retrieval, workflow instructions, and task-specific knowledge, and may be accompanied by executable scripts and associated resources.
+By retrieving and composing skills during execution, agents can acquire domain-specific capabilities without retraining the underlying model, making skills an important building block for extending agent functionality~\cite{su2026skill, yang2026autoskill}.
+
+With models, tools, memory, and external knowledge (skills) orchestrated around agents, agent-based systems are evolving from prompt-response interfaces into a new form of software systems.
+In this form, foundation models serve as decision-making cores, tools provide external actions, memories preserve task context and experience, and skills encapsulate reusable execution knowledge.
+From a software engineering perspective, agent skills can be viewed as a new class of software artifacts.
+Skills are created, revised, reused, and maintained. %
+They need to be continuously updated to changing task requirements, tool interfaces, execution environments, and user feedback.
+Studying these updates helps understand how skills evolve in practice and provides empirical guidance for writing, validating, and improving skills in the future.
+
+The rapid evolution of the ecosystem surrounding agent skills has attracted increasing research attention\cite{xia2025demystifying,bouzenia2025you}.
+Empirical studies have been conducted to examine the acquisition, retrieval, and security risks of skills~\cite{xu2026agent,ling2026agent,liu2026agent}.
+While these studies provide a static view of skills, the longitudinal evolution of real-world skill artifacts is under-explored, i.e., how they change across time is still unknown.
+This gap limits our understanding of the underlying patterns and latent motivations behind changes in skills.
+To bridge the gap, we construct a large-scale dataset of 84,200 agent skills and 750,898 related commits from real-world GitHub repositories and conduct an empirical study of skill evolution.
+By studying skills as evolving software artifacts, we aim to learn how frequently they evolve, which parts are modified, what kinds of changes developers make, and what motivations drive these changes.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=1.0\linewidth]{figures/skill_example.pdf}
+  \caption{File Structure of an Agent Skill} 
+  \label{fig:1_skill_case}
+\end{figure}
+We study the following research questions and sub-questions.
+    
+\begin{itemize}[left=0pt, topsep=0em]
+
+\item \textbf{RQ1: What is the current status of agent skills in open-source repositories?}  
+We provide an overview of existing skills, focusing on their composition and evolution frequency.
+
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{RQ1.1: What are the main components of agent skills?}  
+    We manually construct a component taxonomy from inspected samples.
+    Based on this taxonomy, we classify skill content into fine-grained functional components and quantify their occurrence in real-world repositories.
+    The results show that most skills are currently used primarily to structure prompts, procedural guidance, and domain knowledge.
+    At the fine-grained level, we observe that skills provide limited explicit quality assurance and failure-handling mechanisms.
+    
+    \item \textbf{RQ1.2: How frequently do agent skills evolve over time?}  
+    We identify content-related modification commits as evolution events and analyze their counts and temporal intervals.
+    Our findings show that most skills experience limited maintenance, and frequent evolution is concentrated in a small subset of complex and project-coupled skills.
+    This concentration suggests that project-coupled skills incur high manual maintenance costs as their dependent projects evolve, highlighting the need for automated mechanisms that can efficiently propagate project-level changes into corresponding skill updates.
+    
+\end{itemize}
+
+\item \textbf{RQ2: Which components of agent skills are modified during evolution?}  
+Based on the collected dataset, we retrieve historical skill versions, parse file-level diffs, and use LLM-assisted component labeling to map changed content to functional components.
+We find that skill evolution is concentrated in instruction-oriented components. 
+Within the instruction-oriented components, reliability-oriented components often receive less attention from developers.
+Given the inherent ambiguity of skills as natural language artifacts and the stochastic nature of LLM-based execution, the outcomes can be highly unpredictable. Reliability is therefore a non-negligible concern for developers.
+
+
+
+\item \textbf{RQ3: What types of changes characterize agent skill evolution?}  
+To organize skill changes and their motivations under a unified framework, we sample evolution commits and manually construct a taxonomy of change patterns and latent motivations.
+Guided by the taxonomy, we aggregate file-level diffs into changed-component units, use LLM-assisted labeling to assign each unit a \textit{how} label, and quantify the resulting distribution of change patterns.
+The results indicate that change patterns is dominated by incremental enrichment and refinement, while structural reorganization is rare.
+This suggests that future automated skill maintenance tools may prioritize iterative enrichment- and refinement-oriented support over structural-level revisions.
+Redundancy is also a practical maintenance issue in skill evolution, with developers frequently simplifying skill content by removing unnecessary artifacts and duplicated instructions.
+This is especially beneficial for token saving in long-horizon agent task execution, where repeated skill invocations can otherwise lead to substantial context accumulation.
+
+\item \textbf{RQ4: What motivates the evolution of agent skills?}  
+Using the motivation dimension of the taxonomy constructed in RQ3, we also annotate each changed-component unit with a label and analyze the distribution of motivations.
+This analysis shows that skill evolution is dominated by Perfective maintenance, especially improving functionality and retrievability.
+In contrast, reliability- and risk-oriented maintenance receive limited attention.
+As AI agents frequently involve substantial risky operations, such as file modification and network access, ensuring the reliability and risk-prevention of skills that govern these operations should be treated as a maintenance priority.
+For security-related changes, we further compare the scanner-reported risks before and after the corresponding commits, and find that only a small fraction of changes are accompanied by observable reductions in risks.
+This gap between intended and observed risk reduction highlights the need for executable tests that can objectively verify skill functionality and security.
+
+\end{itemize}
+
+
+
+
+To the best of our knowledge, we are the first large-scale empirical study of agent skill evolution, providing a comprehensive understanding of the current status, evolution patterns, and motivations behind skill changes. In summary, this paper makes the following contributions: 
+
+\begin{itemize}[left=0pt, topsep=0em]
+\item \textbf{Dataset.} We construct and release a large-scale dataset capturing the evolution history of agent skills, comprising 84,200 skills and 750,898 commits from real-world GitHub repositories. This dataset provides a foundation for a wide range of empirical analysis.
+\item \textbf{In-depth Study.} We conduct a comprehensive empirical study of agent skill evolution, uncovering characteristics, key patterns, and motivations behind skill changes.
+\item \textbf{Implications.} Based on our findings in skill evolution, we
+discuss research opportunities in the skill ecosystem, focusing on automated skill refinement, skill testing, and context-efficient skill representation.
+
+\end{itemize}

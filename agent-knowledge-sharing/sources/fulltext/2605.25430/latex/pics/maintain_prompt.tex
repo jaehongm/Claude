@@ -1,0 +1,77 @@
+\begin{figure*}[t]
+\centering
+\begin{promptbox}{Skill-Bank Maintenance Prompt}
+
+\promptfield{System Prompt}
+You are an expert at maintaining reusable memory for bash-based agents.
+You decide how a candidate reusable skill should enter the skill bank for a bash-based agent.
+Use only the provided candidate skill and retrieved similar skills.
+
+\promptfield{Input}
+The user prompt provides:
+\begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item 1 candidate skill
+    \item multiple retrieved similar skills
+\end{itemize}
+
+\promptfield{Task}
+Choose exactly one action:
+\begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item \texttt{add}: accept the candidate as a new skill
+    \item \texttt{merge}: merge the candidate with exactly one retrieved skill
+    \item \texttt{drop}: reject the candidate
+\end{itemize}
+
+\promptfield{Rules}
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=1pt]
+    \item \textbf{Add.} Choose \texttt{add} when the candidate is reusable, coherent, and distinct from the retrieved skills.
+    \item \textbf{Merge.} Choose \texttt{merge} when the candidate and one retrieved skill share the same capability identity and can be combined into one stronger reusable skill. The merged skill should have clearer applicability and cleaner rules with less duplication.
+    \item \textbf{Drop.} Choose \texttt{drop} when the candidate is already covered by stronger retrieved skills, redundant, weakly evidenced, unsafe, too local, or too task-specific.
+    \item \textbf{Do not include task-specific details.} No resulting skill may include repository names, issue descriptions, exact task goals, variable names, function names, class names, module names, exact file paths, or one-off literals that only make sense for one instance.
+\end{enumerate}
+
+
+\promptfield{Output Schema}
+\texttt{add}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "action": "add",
+  "reason": "short reason"
+}
+\end{lstlisting}
+
+\texttt{drop}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "action": "drop",
+  "reason": "short reason"
+}
+\end{lstlisting}
+
+\texttt{merge}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "action": "merge",
+  "merge_target_skill_id": "id of the retrieved skill selected for merge",
+  "reason": "short reason",
+  "skill": {
+    "title": "short reusable skill name",
+    "granularity": "general | event-driven",
+    "when_to_apply": "high-level condition where this skill should be used",
+    "rules": ["merged rule 1", "merged rule 2"]
+  }
+}
+\end{lstlisting}
+
+\noindent Schema requirements for \texttt{merge.skill}:
+\begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item \texttt{title}: short reusable name; not task-specific.
+    \item \texttt{when\_to\_apply}: transferable applicability, not concrete task text.
+    \item \texttt{rules}: a non-empty list of reusable actionable rules.
+\end{itemize}
+
+
+\end{promptbox}
+\caption{Prompt template for skill-bank maintenance.}
+\label{fig:maintain-prompt}
+\end{figure*}

@@ -1,0 +1,27 @@
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{4.0pt}
+    \renewcommand{\arraystretch}{0.95}
+    \caption{Token accounting in thousands of tokens.}
+    \label{tab:app-token-accounting}
+    \begin{tabular}{@{}lrrr@{\hspace{18pt}}lrrr@{}}
+        \toprule
+        System & Mean & Median & Per verified node & Memory mechanism & Mean & Median & Per verified node \\
+        \midrule
+        Codex & 2350 & 1875 & 1098 & Local-only & 489 & 367 & 80 \\
+        Hermes & 518 & 382 & 194 & Full Context & 672 & 380 & 104 \\
+        \cmidrule(lr){1-4}
+        Deep Agents & 310 & 227 & 89 & Shared Flat RAG & 621 & 389 & 94 \\
+        CrewAI & 461 & 263 & 112 & Mem0 & 576 & 422 & 91 \\
+        AutoGen & 388 & 231 & 97 & A-Mem & 617 & 357 & 102 \\
+        \cmidrule(lr){1-4}
+        Peer Review & 3608 & 2265 & 1022 & PlugMem & 521 & 392 & 90 \\
+        SMoA & 1419 & 858 & 333 & & & & \\
+        OMAC & 8012 & 5536 & 1981 & & & & \\
+        \cmidrule(lr){1-4}
+        ADAS & 565 & 436 & 290 & & & & \\
+        EvoMAS & 1306 & 977 & 343 & & & & \\
+        \bottomrule
+    \end{tabular}
+\end{table}

@@ -1,0 +1,12 @@
+\section*{Limitations}
+
+\method{} makes skill optimization recursively self-improving while the backbone model stays fixed.
+The resulting gains are therefore bounded by the expressiveness of skill packages.
+
+Both levels of optimization rely on automatic verifiers, since the meta score is computed from task rewards.
+\method{} therefore applies to domains in which such rewards can be computed reliably.
+
+Finally, agent-led optimization trades enforcement for flexibility.
+The meta agent follows its procedure rather than executing it as code.
+The effect of the meta-skill thus depends on how reliably the backbone model follows long instructions.
+No tool enforces this adherence, which rests instead on the meta-skill and on independent review.

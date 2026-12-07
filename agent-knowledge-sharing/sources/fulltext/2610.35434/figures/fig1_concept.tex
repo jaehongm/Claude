@@ -1,0 +1,93 @@
+\begin{tikzpicture}[font=\footnotesize, line cap=round, line join=round]
+\definecolor{metaC}{HTML}{2B4C9B}
+\definecolor{metaBand}{HTML}{EDF2FD}
+\definecolor{metaFill}{HTML}{F1F5FE}
+\definecolor{taskC}{HTML}{CF6A18}
+\definecolor{taskCx}{HTML}{A65513}
+\definecolor{taskBand}{HTML}{FEF3E8}
+\definecolor{taskFill}{HTML}{FFF6EC}
+\definecolor{priorC}{HTML}{80868F}
+\definecolor{priorFill}{HTML}{F1F2F4}
+\def\A{3.85}
+\def\YS{1.05}
+\tikzset{
+  declare function={lx(\t)=\A*cos(\t)/(1+sin(\t)^2);
+                    ly(\t)=-\YS*\A*sin(\t)*cos(\t)/(1+sin(\t)^2);},
+  band/.style={line width=13pt},
+  strand/.style={line width=2.2pt},
+  tip/.style={-{Stealth[length=8pt,width=7.5pt]}, line width=2.2pt},
+  chip/.style={draw, rounded corners=5pt, line width=0.8pt, inner sep=2.2pt, font=\scriptsize},
+}
+% A folder icon with a label: #1 position, #2 label, #3 stroke, #4 fill.
+\newcommand{\figfolder}[4]{%
+  \begin{scope}[shift={#1}]
+    \fill[#3] (-0.40,0.22) -- (-0.40,0.31) -- (-0.17,0.31) -- (-0.10,0.22) -- cycle;
+    \node[draw=#3, fill=#4, line width=1pt, rounded corners=1.5pt, minimum width=0.9cm,
+          minimum height=0.44cm, inner sep=0pt, text=#3, font=\footnotesize\bfseries] at (0,0) {#2};
+  \end{scope}}
+
+\draw[band, metaBand] plot[domain=90:270, samples=181, smooth, variable=\t] ({lx(\t)}, {ly(\t)});
+\draw[band, taskBand] plot[domain=-90:90, samples=181, smooth, variable=\t] ({lx(\t)}, {ly(\t)});
+\draw[strand, metaC] plot[domain=90:270, samples=181, smooth, variable=\t] ({lx(\t)}, {ly(\t)});
+\begin{scope}[scale=1.10]\draw[strand, taskC!40] plot[domain=-90:90, samples=181, smooth, variable=\t] ({lx(\t)}, {ly(\t)});\end{scope}
+\begin{scope}[scale=1.05]\draw[strand, taskC!65] plot[domain=-90:90, samples=181, smooth, variable=\t] ({lx(\t)}, {ly(\t)});\end{scope}
+\draw[strand, taskC] plot[domain=-90:90, samples=181, smooth, variable=\t] ({lx(\t)}, {ly(\t)});
+% Arrowheads follow one traversal of the curve.
+\foreach \t/\c in {140/metaC, 212/metaC, 320/taskCx, 32/taskCx}
+  \draw[tip, \c] ({lx(\t)}, {ly(\t)}) -- ({lx(\t+4)}, {ly(\t+4)});
+
+% Meta-skills on the left lobe, task skills at the mirrored positions on the right lobe.
+\figfolder{({lx(113)}, {ly(113)})}{$m_0$}{metaC}{metaFill}
+\figfolder{({lx(180)}, {ly(180)})}{$m_1$}{metaC}{metaFill}
+\figfolder{({lx(247)}, {ly(247)})}{$m^{\star}$}{metaC}{metaFill}
+\foreach \d in {0.16, 0.08} {
+  \figfolder{({lx(293)+\d}, {ly(293)+\d})}{}{taskC}{taskFill}
+  \figfolder{({lx(0)+\d}, {ly(0)+\d})}{}{taskC}{taskFill}
+  \figfolder{({lx(67)+\d}, {ly(67)+\d})}{}{taskC}{taskFill}
+}
+\figfolder{({lx(293)}, {ly(293)})}{$s_0$}{taskC}{taskFill}
+\figfolder{({lx(0)}, {ly(0)})}{$s_1$}{taskC}{taskFill}
+\figfolder{({lx(67)}, {ly(67)})}{$s^{\star}$}{taskC}{taskFill}
+
+% The struts give both labels the same depth (the f of "itself" descends), so their lines align.
+\node[align=center, text=metaC, font=\large\itshape] at (-2.3, 0) {Meta-skill\\optimizes\\itself\strut};
+\node[align=center, text=taskC, font=\large\itshape] at (2.3, 0) {Meta-skill\\optimizes\\task skills\strut};
+
+\node[circle, draw=metaC, fill=metaFill, line width=1.6pt, minimum size=0.86cm] (hub) at (0,0) {};
+\fill[metaC] (-0.19,-0.12) rectangle (0.19,0.11);
+\fill[metaC] (-0.19,0.11) -- (-0.19,0.17) -- (-0.05,0.17) -- (0.0,0.11) -- cycle;
+
+\node[draw=metaC, fill=metaFill, line width=1pt, rounded corners=4pt, inner sep=5pt,
+      anchor=north west, font=\scriptsize] (card) at (4.55, 2.02) {%
+  \renewcommand{\arraystretch}{1.05}%
+  \begin{tabular}{@{}l@{}}
+    {\small\bfseries\ttfamily\color{metaC}meta-skill/}\\[2pt]
+    \ttfamily\ \ SKILL.md\\
+    \hspace{1.4em}\textit{\color{metaC}\S\ Complete one iteration}\\
+    \hspace{1.4em}\textit{\color{metaC}\S\ Analyze the rollout}\\
+    \hspace{1.4em}\textit{\color{metaC}\S\ Interpret scores}\\
+    {\bfseries\ttfamily\color{metaC}\ references/}\\
+    \ttfamily\ \ workspace.md\\
+    \ttfamily\ \ evoctl.md\\
+    \ttfamily\ \ reviewer-policy.md\\
+    {\bfseries\ttfamily\color{metaC}\ scripts/}\\
+    \ttfamily\ \ archive.py
+  \end{tabular}};
+\fill[metaC] ($(card.north west)+(0.18,0)$) -- ++(0,0.13) -- ++(0.95,0) -- ++(0.16,-0.13) -- cycle;
+\draw[metaC, line width=0.7pt, dash pattern=on 2.5pt off 2pt] (hub.north) -- (0, 2.45) -| ($(card.north)+(0.5,0.02)$);
+
+\node[font=\small\bfseries] at (-3.45, 1.92) {\method{}:};
+
+\node[anchor=west, text=priorC, font=\scriptsize\bfseries\itshape] at (-7.45, 1.62) {Prior methods:};
+\node[chip, draw=priorC, fill=priorFill, text=priorC] (o1) at (-6.75, 1.05) {Optimizer};
+\node[chip, draw=taskC, fill=taskFill, text=taskC] (k1) at (-5.12, 1.05) {Skill};
+\draw[-{Stealth[length=4pt]}, priorC, line width=0.8pt] (o1) -- (k1);
+\node[text=priorC, font=\scriptsize\itshape] at (-5.95, 0.55) {Hand-designed procedure};
+\node[chip, draw=priorC, fill=priorFill, text=priorC] (o2) at (-6.75, -0.75) {Meta-skill};
+\draw[priorC, line width=0.7pt, dash pattern=on 2pt off 1.6pt, rounded corners=4pt]
+  ($(o2.south west)+(-0.16,-0.16)$) rectangle ($(o2.north east)+(0.16,0.42)$);
+\draw[-{Stealth[length=3.5pt]}, priorC, line width=0.7pt] ($(o2.north west)+(0.15,0.04)$) to[bend left=60] ($(o2.north east)+(-0.15,0.04)$);
+\node[chip, draw=taskC, fill=taskFill, text=taskC] (k2) at (-5.12, -0.75) {Skill};
+\draw[-{Stealth[length=4pt]}, priorC, line width=0.8pt] ($(o2.east)+(0.16,0)$) -- (k2);
+\node[text=priorC, font=\scriptsize\itshape, align=center] at (-5.95, -1.45) {Evolving in a fixed pipeline\\Bound to one skill};
+\end{tikzpicture}

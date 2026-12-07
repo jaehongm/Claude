@@ -1,0 +1,194 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{20}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{} and \showURL{}.  The latter two
+%%% do not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+
+\bibitem[age(2025)]%
+        {agent_skills_github}
+ \bibinfo{year}{2025}\natexlab{}.
+\newblock \bibinfo{title}{Agent Skills are a simple, open format for giving agents new capabilities and expertise.}
+\newblock \bibinfo{howpublished}{\url{https://github.com/agentskills/agentskills}}.
+\newblock
+
+
+\bibitem[git(2026)]%
+        {github_repo}
+ \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{Skilled AI Agents for Embedded and IoT Systems Development}.
+\newblock \bibinfo{howpublished}{\url{https://github.com/iot-agent}}.
+\newblock
+
+
+\bibitem[Chen et~al\mbox{.}(2023)]%
+        {chen2023frugalgpt}
+\bibfield{author}{\bibinfo{person}{Lingjiao Chen}, \bibinfo{person}{Matei Zaharia}, {and} \bibinfo{person}{James Zou}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Frugalgpt: How to use large language models while reducing cost and improving performance}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2305.05176}} (\bibinfo{year}{2023}).
+\newblock
+
+
+\bibitem[{CodeMagic LTD}(2026)]%
+        {Wokwi}
+\bibfield{author}{\bibinfo{person}{{CodeMagic LTD}}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{{Wokwi Simulator}}.
+\newblock \bibinfo{howpublished}{\url{https://wokwi.com/}}.
+\newblock
+
+
+\bibitem[Gong et~al\mbox{.}(2025)]%
+        {gong2025programming}
+\bibfield{author}{\bibinfo{person}{Kaijie Gong}, \bibinfo{person}{Wei Dong}, \bibinfo{person}{Hao Wang}, \bibinfo{person}{Yingqi Peng}, {and} \bibinfo{person}{Yi Gao}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Programming Embedded {IoT} Applications in Natural Language with {IoTPilot}}. In \bibinfo{booktitle}{\emph{Proc. ACM MobiSys'25}}.
+\newblock
+
+
+\bibitem[Jain et~al\mbox{.}(2024)]%
+        {jain2024livecodebench}
+\bibfield{author}{\bibinfo{person}{Naman Jain}, \bibinfo{person}{King Han}, \bibinfo{person}{Alex Gu}, \bibinfo{person}{Wen-Ding Li}, \bibinfo{person}{Fanjia Yan}, \bibinfo{person}{Tianjun Zhang}, \bibinfo{person}{Sida Wang}, \bibinfo{person}{Armando Solar-Lezama}, \bibinfo{person}{Koushik Sen}, {and} \bibinfo{person}{Ion Stoica}.} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{Livecodebench: Holistic and contamination free evaluation of large language models for code}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2403.07974}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\bibitem[Jimenez et~al\mbox{.}(2023)]%
+        {jimenez2023swe}
+\bibfield{author}{\bibinfo{person}{Carlos~E Jimenez}, \bibinfo{person}{John Yang}, \bibinfo{person}{Alexander Wettig}, \bibinfo{person}{Shunyu Yao}, \bibinfo{person}{Kexin Pei}, \bibinfo{person}{Ofir Press}, {and} \bibinfo{person}{Karthik Narasimhan}.} \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{{SWE-Bench}: Can Language Models Resolve Real-World {GitHub} Issues?}
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2310.06770}} (\bibinfo{year}{2023}).
+\newblock
+
+
+\bibitem[{LangChain Inc}(2026)]%
+        {langgraph}
+\bibfield{author}{\bibinfo{person}{{LangChain Inc}}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{{LangGraph}: Low-Level Orchestration Framework for Building, Managing, and Deploying Long-Running, Stateful Agents}.
+\newblock \bibinfo{howpublished}{\url{https://github.com/langchain-ai/langgraph}}.
+\newblock
+
+
+\bibitem[Li et~al\mbox{.}(2026)]%
+        {li2026skillsbench}
+\bibfield{author}{\bibinfo{person}{Xiangyi Li}, \bibinfo{person}{Wenbo Chen}, \bibinfo{person}{Yimin Liu}, \bibinfo{person}{Shenghan Zheng}, \bibinfo{person}{Xiaokun Chen}, \bibinfo{person}{Yifeng He}, \bibinfo{person}{Yubo Li}, \bibinfo{person}{Bingran You}, \bibinfo{person}{Haotian Shen}, \bibinfo{person}{Jiankai Sun}, {et~al\mbox{.}}} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{{SkillsBench}: Benchmarking How Well Agent Skills Work Across Diverse Tasks}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2602.12670}} (\bibinfo{year}{2026}).
+\newblock
+
+
+\bibitem[Liu et~al\mbox{.}(2025)]%
+        {liu2025tasksense}
+\bibfield{author}{\bibinfo{person}{Kaiwei Liu}, \bibinfo{person}{Bufang Yang}, \bibinfo{person}{Lilin Xu}, \bibinfo{person}{Yunqi Guo}, \bibinfo{person}{Guoliang Xing}, \bibinfo{person}{Xian Shuai}, \bibinfo{person}{Xiaozhe Ren}, \bibinfo{person}{Xin Jiang}, {and} \bibinfo{person}{Zhenyu Yan}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{TaskSense: A Translation-like Approach for Tasking Heterogeneous Sensor Systems with LLMs}. In \bibinfo{booktitle}{\emph{Proc. ACM SenSys'25}}.
+\newblock
+
+
+\bibitem[{QEMU Project}(2026)]%
+        {qemu_website}
+\bibfield{author}{\bibinfo{person}{{QEMU Project}}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{{QEMU}: A Generic and Open Source Machine Emulator and Virtualizer}.
+\newblock \bibinfo{howpublished}{\url{https://www.qemu.org/}}.
+\newblock
+
+
+\bibitem[Shen et~al\mbox{.}(2025a)]%
+        {shen2025gpiot}
+\bibfield{author}{\bibinfo{person}{Leming Shen}, \bibinfo{person}{Qiang Yang}, \bibinfo{person}{Xinyu Huang}, \bibinfo{person}{Zijing Ma}, {and} \bibinfo{person}{Yuanqing Zheng}.} \bibinfo{year}{2025}\natexlab{a}.
+\newblock \showarticletitle{{GPIoT}: Tailoring Small Language Models for {IoT} Program Synthesis and Development}. In \bibinfo{booktitle}{\emph{Proc. ACM SenSys'25}}.
+\newblock
+
+
+\bibitem[Shen et~al\mbox{.}(2025b)]%
+        {shen2025autoiot}
+\bibfield{author}{\bibinfo{person}{Leming Shen}, \bibinfo{person}{Qiang Yang}, \bibinfo{person}{Yuanqing Zheng}, {and} \bibinfo{person}{Mo Li}.} \bibinfo{year}{2025}\natexlab{b}.
+\newblock \showarticletitle{{AutoIoT}: {LLM}-Driven Automated Natural Language Programming for {AIoT} Applications}. In \bibinfo{booktitle}{\emph{Proc. ACM MobiCom'25}}.
+\newblock
+
+
+\bibitem[Song et~al\mbox{.}(2026)]%
+        {song2026nemo}
+\bibfield{author}{\bibinfo{person}{Yang Song}, \bibinfo{person}{Anoushka Vyas}, \bibinfo{person}{Zirui Wei}, \bibinfo{person}{Sina~Khoshfetrat Pakazad}, \bibinfo{person}{Henrik Ohlsson}, {and} \bibinfo{person}{Graham Neubig}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{NEMO: Execution-Aware Optimization Modeling via Autonomous Coding Agents}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2601.21372}} (\bibinfo{year}{2026}).
+\newblock
+
+
+\bibitem[Thakur et~al\mbox{.}(2025)]%
+        {thakur2025freshstack}
+\bibfield{author}{\bibinfo{person}{Nandan Thakur}, \bibinfo{person}{Jimmy Lin}, \bibinfo{person}{Sam Havens}, \bibinfo{person}{Michael Carbin}, \bibinfo{person}{Omar Khattab}, {and} \bibinfo{person}{Andrew Drozdov}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{Freshstack: Building realistic benchmarks for evaluating retrieval on technical documents}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2504.13128}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Xu et~al\mbox{.}(2025)]%
+        {xu2025embedagent}
+\bibfield{author}{\bibinfo{person}{Ruiyang Xu}, \bibinfo{person}{Jialun Cao}, \bibinfo{person}{Mingyuan Wu}, \bibinfo{person}{Wenliang Zhong}, \bibinfo{person}{Yaojie Lu}, \bibinfo{person}{Ben He}, \bibinfo{person}{Xianpei Han}, \bibinfo{person}{Shing-Chi Cheung}, {and} \bibinfo{person}{Le Sun}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{{EmbedAgent}: Benchmarking Large Language Models in Embedded System Development}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2506.11003}} (\bibinfo{year}{2025}).
+\newblock
+
+
+\bibitem[Yang et~al\mbox{.}(2024b)]%
+        {yang2024embedgenius}
+\bibfield{author}{\bibinfo{person}{Huanqi Yang}, \bibinfo{person}{Mingzhe Li}, \bibinfo{person}{Mingda Han}, \bibinfo{person}{Zhenjiang Li}, {and} \bibinfo{person}{Weitao Xu}.} \bibinfo{year}{2024}\natexlab{b}.
+\newblock \showarticletitle{{EmbedGenius}: Towards Automated Software Development for Generic Embedded {IoT} Systems}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2412.09058}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\bibitem[Yang et~al\mbox{.}(2024a)]%
+        {yang2024swe}
+\bibfield{author}{\bibinfo{person}{John Yang}, \bibinfo{person}{Carlos~E Jimenez}, \bibinfo{person}{Alexander Wettig}, \bibinfo{person}{Kilian Lieret}, \bibinfo{person}{Shunyu Yao}, \bibinfo{person}{Karthik Narasimhan}, {and} \bibinfo{person}{Ofir Press}.} \bibinfo{year}{2024}\natexlab{a}.
+\newblock \showarticletitle{{SWE-Agent}: Agent-Computer Interfaces Enable Automated Software Engineering}.
+\newblock \bibinfo{journal}{\emph{Adv. Neural Inf. Process. Syst.}}  \bibinfo{volume}{37} (\bibinfo{year}{2024}), \bibinfo{pages}{50528--50652}.
+\newblock
+
+
+\bibitem[Yang et~al\mbox{.}(2025)]%
+        {yang2025iot}
+\bibfield{author}{\bibinfo{person}{Ningyuan Yang}, \bibinfo{person}{Guanliang Lyu}, \bibinfo{person}{Mingchen Ma}, \bibinfo{person}{Yiyi Lu}, \bibinfo{person}{Yiming Li}, \bibinfo{person}{Zhihui Gao}, \bibinfo{person}{Hancheng Ye}, \bibinfo{person}{Jianyi Zhang}, \bibinfo{person}{Tingjun Chen}, {and} \bibinfo{person}{Yiran Chen}.} \bibinfo{year}{2025}\natexlab{}.
+\newblock \showarticletitle{IoT-MCP: Bridging LLMs and IoT Systems Through Model Context Protocol}. In \bibinfo{booktitle}{\emph{Proc. ACM WiNTECH'25}}.
+\newblock
+
+
+\bibitem[Zhuo et~al\mbox{.}(2024)]%
+        {zhuo2024bigcodebench}
+\bibfield{author}{\bibinfo{person}{Terry~Yue Zhuo}, \bibinfo{person}{Minh~Chien Vu}, \bibinfo{person}{Jenny Chim}, \bibinfo{person}{Han Hu}, \bibinfo{person}{Wenhao Yu}, \bibinfo{person}{Ratnadira Widyasari}, \bibinfo{person}{Imam Nur~Bani Yusuf}, \bibinfo{person}{Haolan Zhan}, \bibinfo{person}{Junda He}, \bibinfo{person}{Indraneil Paul}, {et~al\mbox{.}}} \bibinfo{year}{2024}\natexlab{}.
+\newblock \showarticletitle{{BigCodeBench}: Benchmarking Code Generation with Diverse Function Calls and Complex Instructions}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:2406.15877}} (\bibinfo{year}{2024}).
+\newblock
+
+
+\end{thebibliography}

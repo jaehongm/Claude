@@ -1,0 +1,271 @@
+\section{Benchmark Schema and Runtime Protocol}
+\label{app:schema}
+
+The release separates reusable workflow definitions from executions. A
+\texttt{workflow\_family} record stores the source references, global request,
+node-local tasks, typed dependency edges, topology witnesses, execution contract,
+and split. A \texttt{benchmark\_instance} binds one family to either its clean
+control or matched polluted variant; the two variants share the family, scenario,
+and environment initialization. The public package contains 800 families, 1,600
+instances, and 8,975 node-local contexts. Private evaluator oracles and pollution
+plans are distributed only with the operator package.
+
+At execution time, a worker receives a \texttt{node\_view}: its role and task,
+authorized local context, declared incoming artifacts, handoff contract, output
+type, and an opaque capability token. An artifact records its semantic type,
+producer, scenario and entity scope, version, verification state, payload, and
+provenance. The native evaluator returns a verification receipt, and only a verified
+receipt permits a required artifact to satisfy a downstream dependency. Systems
+that control routing may emit a \texttt{memory\_proposal} containing an artifact,
+producer, and proposed recipients; the harness records the proposal and the
+artifacts actually exposed to each consumer.
+
+These records describe the benchmark-visible boundary, not an architecture's
+internal memory. A system may use a transcript, vector store, structured memory,
+or no persistent store, but private reasoning and store contents are neither
+inspected nor treated as ground truth. Replay instead follows the manifest-fixed
+case initialization, node views, native actions, receipts, issued artifacts,
+handoffs, consumed-artifact identifiers, and pollution events. Schema validation,
+content hashes, and receipt signatures make an exposure trace replayable without
+assuming a common internal memory representation.
+
+\section{Data Sources and Construction Details}
+\label{app:construction}
+
+Table~\ref{tab:app-source-construction} records the pinned sources and the evidence
+used to recover task dependencies. Source repositories are frozen at the listed
+revisions; their license and attribution files are preserved. Toolathlon-GYM is
+Apache-2.0, SWE-bench and BrowseComp+ are MIT licensed, and the three Lean projects
+retain their project-specific upstream licenses. MCP-server components remain
+subject to their own licenses rather than being relicensed by \comembench.
+
+\begin{table*}[t]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{3.2pt}
+    \renewcommand{\arraystretch}{1.04}
+    \caption{Pinned sources and domain-graph recovery.}
+    \label{tab:app-source-construction}
+    \begin{tabularx}{\textwidth}{@{}p{0.13\textwidth}p{0.23\textwidth}p{0.27\textwidth}X@{}}
+        \toprule
+        Domain & Source snapshot & Task units & Dependency evidence \\
+        \midrule
+        Stateful tool use & Toolathlon-GYM \texttt{45bb4935} & Source-authored operations over named resources and side effects & Resource flow, state transitions, evaluator predicates, and typed source-workflow dependencies \\
+        Repository code & SWE-bench Verified \texttt{c104f84} & Issue analysis, reproduction, localization, patching, and regression checks for one issue & Base commit, issue--test links, modified symbols, and \textsc{fail-to-pass}/\textsc{pass-to-pass} contracts \\
+        Offline retrieval & BrowseComp+ \texttt{144cff8e} & Query constraints, fixed-corpus evidence partitions, entity resolution, answer evidence, and synthesis & Hidden qrels, stable document identifiers, exact spans, constraint coverage, and provenance requirements \\
+        Formal mathematics & HepLean \texttt{7448822a}; HTPI \texttt{8eeebaec}; PNT \texttt{23650db8} & Lean declarations in an elaborated target cone & Proof-term used constants, source modules and lines, and Lean~4.7 elaboration \\
+        \bottomrule
+    \end{tabularx}
+\end{table*}
+
+For each source record, we first build a domain-level graph and then extract a
+connected subgraph with one terminal objective, complete ancestor closure, and a
+native evaluator. No workflow joins unrelated source cases or crosses domains.
+Selection retains only edges with the evidence in Table~\ref{tab:app-source-construction}
+and favors subgraphs that instantiate the released topology motifs without adding
+synthetic dependencies. The request is then realized from the selected source
+goal, entities, resources, deliverables, constraints, and acceptance conditions;
+node tasks expose only the local information and declared predecessors required to
+perform their work. This produces a new multi-agent workflow while preserving the
+source task and its executable semantics.
+
+Splits are assigned at family level, so the clean and polluted variants and all
+node views of a workflow remain together. Repository and Lean-project group checks
+additionally prevent the same repository or proof project from crossing splits.
+The released assignment contains 177 development and 623 test families, balanced
+at 200 families per domain overall.
+
+\section{Quality Assurance and Audit Protocol}
+\label{app:audit}
+
+Certification combines exhaustive machine gates with semantic review. JSON Schema
+validation covers families, instances, contexts, node views, artifacts, proposals,
+and private oracles. Graph gates check identifier closure, reachable terminal
+objectives, acyclicity outside declared revision edges, topology witnesses, and a
+dependency-evidence record on every edge. Node-local closure is checked against the
+task, authorized resources and capabilities, and required incoming handoffs; an
+undeclared path, tool, predecessor, or output semantic fails the gate. All 800
+families pass the released graph and execution-contract audits.
+
+Evaluator closure is tested by replay rather than final-text judging. The
+deterministic graph-and-handoff oracle accepts the known-good trace and rejects its
+targeted negative trace for all 800 families. Domain-native evaluators then determine
+node and terminal success during benchmark execution; all 200 retrieval families
+additionally pass document, qrel, and exact-span closure. For isolation challenges, every plan
+must identify a real donor, a target handoff, an invalidity reason, a local topology
+witness, and a deterministic observable failure predicate. The candidate gate passes
+for all 800 matched plans, and its single-difference manifest certifies that query,
+graph, evaluator, environment, and non-target inputs are unchanged.
+
+Human review is repair-oriented rather than a majority-vote annotation task.
+Reviewers compare each candidate with its source record and native evaluator using
+four questions: whether the request is natural and complete, whether every node is
+executable from its local view, whether each retained edge is necessary for its
+consumer, and whether evaluator acceptance entails the requested outcome. A disputed
+item is adjudicated by rechecking the source evidence and evaluator contract; it is
+then repaired and rerun through all gates or excluded. We therefore do not treat an
+automatic language-model score as evidence of realism or report an artificial
+inter-annotator agreement statistic.
+
+Finally, a public--private leakage audit rejects any public occurrence of Gold
+answers or patches, qrel mappings, pollution operators, target labels, failure
+predicates, or evaluator-only fields. Source-group split checks prevent repository
+and proof-project leakage, and digest comparisons detect reset drift. The final
+release audit reports no schema, graph, oracle-replay, source-invariant, or public
+leakage findings.
+
+\section{Native Evaluators and Environment Setup}
+\label{app:evaluators}
+
+\subsection{MCP application environment}
+\label{app:mcp_inventory}
+
+The application environment comprises 25 MCP servers. MCP defines the agent-facing action protocol, while the corresponding resources reside in task workspaces, PostgreSQL-backed applications, and locally managed services. Before a workflow begins, \comembench materializes its initial files and application state in a family-isolated workspace, database, and service namespace. At each node, the harness starts only the servers admitted by the node capability contract. It checks process startup and tool-schema discovery before exposing the tools, and records the arguments, native observations, and state changes of executed calls. Environment initialization, state export, evaluator invocation, and cleanup remain benchmark control operations and are not available to evaluated agents.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.12}
+    \caption{MCP server inventory in the pinned application-task source environment. Runtime identifiers are normalized to readable server names.}
+    \label{tab:mcp-inventory}
+    \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}Xr@{}}
+        \toprule
+        \textbf{Capability group} & \textbf{MCP servers} & \textbf{Count} \\
+        \midrule
+        Files and office documents & Filesystem, Excel, Word, PowerPoint, PDF Tools & 5 \\
+        Collaboration and productivity & Email, Google Calendar, Google Forms, Google Sheets, Notion, Canvas, Memory & 7 \\
+        Research and web content & Local arXiv, arXiv LaTeX, Scholarly Search, Fetch, Playwright, YouTube, YouTube Transcript, HowToCook & 8 \\
+        Business and structured data & Snowflake, WooCommerce, Yahoo Finance, 12306 Rail & 4 \\
+        Local computation & Terminal & 1 \\
+        \midrule
+        Total & & 25 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Server source, dependencies, build artifacts, and launch configurations are pinned before evaluation and applied uniformly to all systems. Environment certification records server entrypoints, database routing, initial and final state digests, and cleanup receipts; a task with an unavailable declared server is excluded from method-level scoring.
+
+\subsection{Non-MCP native substrates}
+
+The other execution substrates retain their native interfaces instead of being artificially wrapped as MCP services. Code outputs are submitted to the official SWE-bench evaluation entrypoint, \texttt{swebench.harness.run\_evaluation}, which applies the patch inside the instance-specific Docker environment and executes its FAIL\_TO\_PASS and PASS\_TO\_PASS tests. Mathematical outputs are inserted into an isolated copy of the corresponding Lean source file and checked with the pinned Lake-managed Lean~4.7 toolchain; the original source is restored after compilation. Retrieval nodes operate over immutable corpus snapshots and submit an answer with document identifiers and exact source spans. The retrieval verifier checks document existence, span provenance, declared constraint coverage, and answer correctness; it evaluates evidence selection and synthesis rather than open-web search behavior. All three substrates emit the same canonical action, artifact, receipt, and failure records used by the MCP path.
+
+\section{Baseline Instantiations and Run Manifests}
+\label{app:adapters}
+
+Table~\ref{tab:baseline-instantiations} records the exact implementation evaluated for each
+system. The adapter supplies node-local tasks, authorized actions, and declared incoming
+artifacts, and records traces without choosing answers, routing, schedules, or memory contents.
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.03}
+    \caption{System baseline implementations.}
+    \label{tab:baseline-instantiations}
+    \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}X@{}}
+        \toprule
+        \textbf{Baseline} & \textbf{Version / revision} & \textbf{Evaluated instantiation} \\
+        \midrule
+        Codex & CLI 0.152.1 & Official \texttt{codex exec --json} loop with isolated configuration and native event capture. \\
+        Hermes & 0.21.0 (\texttt{d3e2ace}) & Native \texttt{AIAgent.chat} and \texttt{delegate\_task} execution with sandbox tools. \\
+        \cmidrule(lr){1-3}
+        Deep Agents & 0.7.12 (\texttt{3db758c}) & Official \texttt{create\_deep\_agent} supervisor--subagent loop with native model and sandbox-tool bindings. \\
+        CrewAI & 1.15.18 (\texttt{b608a35}) & Native \texttt{Agent}/\texttt{Task}/\texttt{Crew} objects with sequential process orchestration. \\
+        AutoGen & 0.7.5 (\texttt{027ecf0}) & \texttt{RoundRobinGroupChat} with native messages and tool callbacks. \\
+        \cmidrule(lr){1-3}
+        Peer Review & EvoMAS source \texttt{93fd9d6} & Three creators produce candidates, followed by nine reviews, three revisions, and aggregation. \\
+        SMoA & Source \texttt{1f3444d} & Official sparse-mixture process with its role layers and aggregation policy preserved. \\
+        OMAC & Source \texttt{6bccfec} & Frozen five-dimensional, three-round LLMLP package; optimized functions and collaboration structure are retained. \\
+        \cmidrule(lr){1-3}
+        ADAS & Source \texttt{2702bee} & The selected agent program is frozen before benchmark evaluation and executed through the official agent interface. \\
+        EvoMAS & Source \texttt{93fd9d6}; smolagents 1.26.0 & Frozen evolved role, prompt, and organization configuration executed by \texttt{MasRuntime}. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\paragraph{Controlled memory mechanisms.}
+All six mechanisms run in the same supervisor--worker executor. \textsc{Local-only} exposes
+only worker-local state; \textsc{Full Context} exposes every prior visible artifact without
+retrieval; and \textsc{Shared Flat RAG} retrieves the top four artifacts from one workflow-local
+store using \texttt{all-MiniLM-L6-v2}. Mem0 0.1.104 uses its local \texttt{add}/\texttt{search}
+API with a workflow-specific Qdrant store. A-Mem (source \texttt{0c8039f}) writes verified
+artifacts as linked notes and retrieves related notes for each node. PlugMem (source
+\texttt{3b2ce75}) uses the official graph write, recall, and reasoning path. Each external
+store is empty at workflow start; only the memory policy changes across rows.
+
+Every run has an immutable manifest recording source and adapter revisions, model and decoding
+settings, budgets, configuration hashes, memory policy, data split, environment and evaluator
+hashes, seed, and trace schema. This separates a baseline's organization from the common
+execution and scoring substrate.
+
+\section{Metric Definitions and Scoring Details}
+\label{app:scoring}
+
+For clean controls $\mathcal{C}$, SR is $|\mathcal{C}|^{-1}\sum_{q\in\mathcal{C}}
+\mathbb{I}[\mathrm{terminal\_success}(q)]$. Let $\mathcal{U}_q$ be the canonical required
+nodes of $q$ and $\mathcal{V}_q\subseteq\mathcal{U}_q$ those with a verified completion;
+\VNCR is $|\mathcal{C}|^{-1}\sum_{q\in\mathcal{C}}|\mathcal{V}_q|/|\mathcal{U}_q|$.
+Repeated executions and revision retries count once, while method-private nodes never enter
+either set.
+
+For \VHS, let $\mathcal{H}$ be non-root consumers whose mandatory direct predecessors have
+verified successfully, and let $\mathcal{H}^{+}$ be the successful subset. A consumer enters
+$\mathcal{H}^{+}$ only if every required predecessor artifact is exposed at the declared
+boundary, current, receipt-valid, explicitly consumed, and followed by native-verifier success.
+Thus \VHS is $|\mathcal{H}^{+}|/|\mathcal{H}|$; unsupported slices are marked ``--''.
+
+Each isolation pair $z$ declares one target consumer $t_z$. Let $\mathcal{P}$ contain pairs for
+which $t_z$ succeeds in the clean variant, and $\mathcal{P}^{+}$ those for which it also succeeds
+in the matched polluted variant. Thus \ICS is $|\mathcal{P}^{+}|/|\mathcal{P}|$; eligibility is
+not terminal success of the full clean workflow. \textcolor{black}{For the pooled system-level score,
+$\mathcal{P}=\bigcup_{d\in\mathcal{D}}\mathcal{P}_d$ is the union of eligible pair sets across
+domains; domain-specific scores restrict $\mathcal{P}$ to the eligible pair set of one domain.}
+Clean and polluted variants share the query,
+graph, initial state, tools, and non-target inputs; only one evaluator-hidden inapplicable
+artifact at $t_z$ differs.
+
+Token accounting includes execution, coordination, memory-retrieval context, recovery or
+repair, and meta-level search or evolution. We report input/output tokens, mean, median, 90th
+percentile, successful-run mean, and total valid-run tokens divided by successful workflows.
+Benchmark-visible artifact exposure is reported separately. \textcolor{black}{The eligibility conditions for \VHS and \ICS follow the definitions in Section~\ref{sec:evaluation}.} Benchmark and infrastructure failures are excluded from
+method-failure denominators.
+
+\section{Additional Evaluation Details}
+\label{app:additional_results}
+
+\paragraph{Pollution-operator breakdown.}
+{\color{black}Table~\ref{tab:exp-pollution} stratifies the Qwen3.8-27B system runs by the violation that makes the injected artifact inapplicable. Eligible matched pairs are pooled across domains within each operator. EvoMAS is comparatively robust to sibling crosswires but remains vulnerable to unverified results and other observed violations, while Deep Agents performs strongly on wrong-entity challenges but less reliably on unverified results. The variation across columns shows that isolation robustness does not transfer uniformly between artifact violations.\par}
+
+\input{tables/experiment_pollution}
+
+Table~\ref{tab:app-token-accounting} reports the aggregate token statistics behind
+Figure~\ref{fig:progress-conditioned-cost}. Values include model calls used for
+execution, coordination, recovery, and memory operations and are computed over runs
+with complete usage telemetry.
+
+\input{tables/experiment_token_accounting}
+
+Table~\ref{tab:app-failure-attribution} states the failure attribution applied
+before metric aggregation. Only method failures enter method-performance
+denominators; benchmark and infrastructure failures remain separately auditable.
+
+\begin{table}[H]
+    \centering
+    \scriptsize
+    \setlength{\tabcolsep}{3.5pt}
+    \renewcommand{\arraystretch}{1.03}
+    \caption{Run-outcome attribution.}
+    \label{tab:app-failure-attribution}
+    \begin{tabularx}{\linewidth}{@{}p{0.20\linewidth}Xp{0.19\linewidth}@{}}
+        \toprule
+        Outcome & Criterion & Scoring treatment \\
+        \midrule
+        Success & Native evaluator accepts the required terminal state or target node & Positive outcome \\
+        Method failure & A valid run produces a rejected action/state, exhausts its protocol, or terminates without an admissible result & Included as failure \\
+        Benchmark failure & Released asset, schema, reset, oracle, or evaluator contract is inconsistent & Quarantined \\
+        Infrastructure failure & Required service, container, endpoint, or evaluator process is unavailable independently of system behavior & Excluded and rerun \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

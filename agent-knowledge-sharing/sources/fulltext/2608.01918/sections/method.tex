@@ -1,0 +1,115 @@
+\label{sec:method}
+
+\textsc{HarnessCompass} is an automatic harness evolution framework that improves the harness of a coding agent while keeping the base model fixed.  
+Following prior work~\citep{ahe}, it adopts an iterative closed loop consisting of three stages: evaluating the current harness on search tasks, analyzing the resulting trajectories, and improving the harness based on the analysis. 
+What sets \textsc{HarnessCompass} apart is how it disciplines this loop, following the three principles motivated in Section\ref{sec:intro}. First, constrained evolution restricts what the meta agent may edit, so that changes stay task-agnostic and transferable. Second, proactive feedback enriches the evidence the meta agent reasons over with a first-person signal that raw traces do not carry. Third, component-wise optimization optimizes different component classes on separate tracks and then reconciles the surviving edits into one harness, so that the tracks do not interfere. 
+Together, these principles transform an evolution loop that would otherwise overfit to search tasks, rely on limited evidence, and suffer from cross-component interference into one that produces effective and generalized harnesses. Algorithm~\ref{alg:loop} shows how the three principles work together within a single iteration.
+
+
+\begin{algorithm}[t]
+\caption{Evolution procedure of \textsc{HarnessCompass}}
+\label{alg:loop}
+\begin{algorithmic}[1]
+\Require initial harness $\mathcal{H}_0$, base model $M$, meta agent $\mathcal{M}$, search tasks $\mathcal{D}$, rollouts per task $k$, iterations $N$
+\Ensure evolved harness $\mathcal{H}^{\star}$
+\State $\mathcal{H}^{\star} \gets \mathcal{H}_0$
+\For{$t = 1$ \textbf{to} $N$}
+    \State $\mathcal{T} \gets \Call{Rollout}{M, \mathcal{H}^{\star}, \mathcal{D}, k}$ 
+    \Comment{evaluate current harness}
+    \State $E \gets \Call{Distill}{\mathcal{T}}$ 
+    \Comment{trajectory-based evidence}
+    \State $F \gets \Call{GroundSelfFeedback}{\mathcal{M}, \mathcal{T}}$ 
+    \Comment{first-person evidence (\textit{see Sec. \textbf{Proactive Feedback}})} 
+
+    \ForAll{track $c \in \{\mathrm{structure},\, \mathrm{guidance}\}$}
+        \Comment{component-wise optimization}
+        \State $\mathcal{H}^{c} \gets \Call{GatedEvolve}{\mathcal{M}, \mathcal{H}^{\star}, E, F, c}$
+        \Comment{constrained evolution (\textit{see Sec. \textbf{Constrained Evolution})}}
+        \State $\mathcal{T}^{c} \gets \Call{Rollout}{M, \mathcal{H}^{c}, \mathcal{D}, k}$
+    \EndFor
+
+    \State $w \gets \arg\max_{c}\, \mathrm{Pass@1}(\mathcal{T}^{c})$; 
+    \enspace $\ell \gets$ \textit{the other track}
+    \State $\mathcal{H}_t \gets \mathrm{R}^{3}(\mathcal{H}^{w}, \mathcal{H}^{\ell})$
+    \Comment{integrate complementary edits (\textit{see Sec. \textbf{Component-wise Optimization})}}
+
+    \If{$\mathrm{Pass@1}(\mathcal{T}^{w}) > \mathrm{Pass@1}(\mathcal{T})$}
+        \State $\mathcal{H}^{\star} \gets \mathcal{H}_t$
+        \Comment{accept improved harness}
+    \EndIf
+\EndFor
+\State \Return $\mathcal{H}^{\star}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Preliminaries}
+\label{sec:prelim}
+
+Let $M$ denote the base model, which remains fixed throughout the evolution process, and let $\mathcal{H}$ denote a harness, represented as a set of editable components. Following~\citep{ahe}, a harness consists of seven orthogonal component types. 
+These components are divided into two categories: \textbf{structural components}, including tool implementations, middleware, and sub-agent configurations that execute code and control interactions; and \textbf{guidance components}, including the system prompt, tool descriptions, skills, and memory that provide behavioral guidance. Running $M$ with a harness $\mathcal{H}$ on a task $x \in \mathcal{D}$ produces a trajectory $\tau$, also referred to as a raw trace, which records the complete sequence of messages, tool calls, and environment observations. A verifier assigns an outcome $r(\tau)\in{0,1}$ to each trajectory, where $1$ indicates successful task completion. We perform $k$ rollouts per task and evaluate performance using Pass@1, defined as the average success rate over the evaluated tasks. 
+
+The loop evolves a harness over iterations $t=1,\dots, N$. At each iteration $t$, the meta agent $\mathcal{M}$ receives the structured evidence distilled from the round run under $\mathcal{H}_{t-1}$ and produces the next harness $\mathcal{H}_t$. 
+We deliberately initialize the process with a minimal harness $\mathcal{H}_0$, consisting only of a single shell command as its tool, a short system prompt, and no middleware, skills, or sub-agents. 
+Starting minimal ensures that every component of a later harness $\mathcal{H}_t$ is one that the loop itself introduced and measured against the rollouts of $M$ under $\mathcal{H}$, rather than one inherited from a strong starting point whose contribution we could not isolate. 
+
+
+\subsection{Constrained Evolution}
+\label{sec:constrained}
+
+Constrained evolution counters overfitting by making task-specific edits inadmissible from the outset, so the meta-agent can raise the score only through changes that also transfer to unseen tasks. We implement it as a global \textbf{\emph{generalization gate}} that every candidate edit must pass before being applied. The gate covers all seven component types and imposes two requirements on each edit, one on what the edit may express and one on where it may reside.
+
+The first requirement governs the content of an edit. Here, the gate rejects any edit that mentions a specific task instance, test function, or private symbol under evaluation, as well as any code branch that triggers on tokens appearing exclusively in particular tasks. What it admits is the complement of these, a reusable decision criterion paired with an applicability condition that the agent can evaluate on a task it has never seen. This requirement shifts the target of evolution from memorized fixes toward transferable design principles, which are exactly what overfitted harnesses fail to capture. 
+
+The second requirement governs where an edit may be placed. We separate edits into two categories:
+\begin{itemize}
+    \item \textbf{Capability edits} add new executable functionality, such as running tests or installing missing packages. These edits must be implemented as executable code within middleware, tools, or sub-agents.
+    \item \textbf{Guidance edits} only provide behavioral instructions to the agent. These edits must be placed in the system prompt or memory rather than executable components.
+\end{itemize}
+
+This separation prevents guidance from being encoded as executable logic. Unlike capability code, guidance does not define a reliable execution condition: it may be triggered on unrelated tasks or fail to activate when needed. Allowing such edits would therefore reintroduce the task-specific behaviors that the generalization gate is designed to eliminate. 
+
+Together, the two requirements ensure that every edit is both task-agnostic and appropriately placed, guiding harness evolution toward reusable engineering principles rather than task-specific optimizations. 
+
+\subsection{Proactive Feedback}
+\label{sec:feedback}
+
+Proactive feedback enriches the evidence the meta agent reasons over. Prior automatic harness evolution methods~\citep{ahe} observe each interaction only from an external perspective, so they show that a task failed and where, but not why the code agent struggled to use the harness. We close this gap in three steps. We first ask the code agent itself to report on its own experience of using the harness, since only the code agent knows where it got stuck. We then check each report against the trajectory and keep only what the trajectory actually supports. Finally, we turn the surviving reports into evidence the meta agent can use, alongside the trajectory evidence it already has. 
+
+
+\paragraph{Eliciting first-person feedback.}
+After the verifier scores a round, we collect first-person feedback from each failed task using the same base model $M$ that generated the trajectory. We issue two queries and reconcile their outputs: 
+
+\begin{itemize}
+    \item \textbf{Blind report.} We provide the trajectory without revealing the verdict and ask the code agent where the harness hindered its execution and what capabilities it wished the harness had provided. This design avoids hindsight bias: without knowing the outcome, the agent is less likely to rationalize the failure from a known result. 
+
+    \item \textbf{Hindsight report.} We reveal the verdict and ask the code agent to diagnose the failure, assigning it to one of four causes: \textit{the harness}, \textit{the agent's own reasoning}, \textit{task ambiguity}, or \textit{the environment}. This attribution isolates harness-related issues from uncontrollable factors, preventing the evolution process from optimizing for failures that the harness cannot fix. 
+\end{itemize}
+
+We then reconcile the blind and hindsight reports into unified feedback items, recording their agreement. The resulting feedback serves as additional evidence for harness evolution alongside the trajectory-derived evidence. 
+
+
+\paragraph{Grounding against trajectories.}
+A first-person report is merely a claim, and a code agent may attribute its own failures to the harness. We therefore retain a feedback item only when it is supported by the trajectory. For complaints about existing components, the trajectory must directly reveal the underlying difficulty. For requests for new capabilities, which cannot be observed directly in the trajectory, the trajectory must instead demonstrate a concrete gap that the proposed capability would address. Unsupported feedback is discarded, removing both spurious complaints and failures incorrectly attributed to the harness. The remaining items form the \textbf{\emph{grounded evidence}} consumed by the meta agent during evolution. 
+
+
+\paragraph{Aggregation and use.}
+We aggregate the surviving reports into structured evidence that the meta agent can directly use. 
+This aggregation follows a deterministic procedure without any additional model calls. We group reports by the harness component they implicate and assign each group a confidence score based on three factors: the level of agreement among reports, the number of distinct tasks affected, and the consistency between blind and hindsight reports. 
+These grouped reports are provided to the meta agent as an additional evidence source rather than a replacement for trajectory evidence. 
+Any edit prompted by this evidence is held to the same standard as any other edit, so it must still be supported by the trajectory and is reverted in the next round if it does not help. In this way, proactive feedback enriches the evidence available to the meta agent while remaining within the constraints imposed by constrained evolution.
+
+
+\subsection{Component-wise Optimization}
+\label{sec:component}
+ 
+Component-wise optimization counters interference caused by jointly modifying full harness components. We avoid this by optimizing components on separate tracks and reconciling the results only afterward. This process consists of two steps: independently optimizing each track and integrating the resulting modifications into a unified harness.
+
+
+\paragraph{Running the tracks independently.}
+In each round, we evolve two harness variants in parallel, with each variant restricted to one of the two component groups defined by constrained evolution. One variant focuses on structural components, including middleware, tool implementations, and sub-agents that execute code and control interactions. The other focuses on guidance components, including the system prompt, skills, tool descriptions, and memory that provide behavioral guidance. Since the two variants operate on disjoint component spaces, their updates remain isolated within each round. We evaluate both variants and select the one with the higher Pass@1 as the winner. 
+
+
+\paragraph{Merging the tracks -- R\textsuperscript{3}.}
+The winner is only half of the round's progress, since the loser edited a different component group and may still contain useful improvements. To preserve these gains without inheriting regressions, we perform a three-step merge starting from the winner as the base. We call this procedure R\textsuperscript{3}, corresponding to its three stages: \emph{Revision}, \emph{Recombination}, and \emph{Refinement}. \textbf{Revision} examines each loser edit and retains only those that are independently beneficial and neither duplicate nor conflict with the winner, discarding regressions, task-specific rules, and uncertain modifications. \textbf{Recombination} applies the retained edits to the winner-based harness, with the winner taking precedence in any file-level conflict. \textbf{Refinement} finally removes redundant edits that do not conflict at the file level but implement overlapping functionality, retaining the modification associated with the more reliable component. 
+
+

@@ -1,0 +1,28 @@
+\begin{abstract}
+
+AI agents now handle a growing share of tasks across sessions within a persistent project.
+Their behavior depends not only on the model,
+but heavily on the persistent state they read from the environment.
+Existing systems assemble this memory at use time,
+splicing selected files into the prompt as a one-off payload.
+As a result,
+per-task assembly is costly and can still miss critical material,
+failures cannot be traced or replayed,
+and agents can read documentation written for the wrong version.
+Our key insight is that what an agent should read is mostly determined by its project,
+so the selection can be computed once, ahead of time, and reused across tasks.
+
+We propose \sys,
+an agent memory system that realizes this insight.
+\sys achieves this via three key mechanisms:
+(1) an immutable and versioned \emph{Store} pins every source by identity and reproduces historical layouts cheaply,
+(2) a \emph{View} that splits selection (\emph{Derivations}) from composition (\emph{Environment}), making the result reproducible and shareable,
+and (3) \emph{Quests} and \emph{Profiles} keep a delivered view refreshable and available inside the project as sources evolve.
+We implement \sys and evaluate it on SWE-ContextBench and LibEvolutionEval
+against mainstream agent memory systems.
+Precomputed Environments raise resolved rate by up to $1.5\times$
+and deliver the correct library version on every version-conditioned task,
+while cutting amortized cost by up to $100\times$ and build time by up to $38\times$.
+
+
+\end{abstract}

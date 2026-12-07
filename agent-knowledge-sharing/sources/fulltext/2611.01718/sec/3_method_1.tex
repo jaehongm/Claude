@@ -1,0 +1,158 @@
+\section{Methodology}
+\label{sec:method}
+
+% \textbf{\textit{--------------------- pending review ---------------------}}
+
+\methodname{} evaluates memory at its point of use. Its unit of evaluation is a \emph{memory delivery in context}. This unit combines a delivered memory entry with the context that the agent already had, the actions that the agent took next, and the consequences of those actions. Figure~\ref{fig:memeval-overview} outlines how \methodname{} builds and judges these units. We first record memory operations and model calls, and we reconstruct each delivery in context from these records. An agentic judge then assesses the entries of eligible spans. Programmatic checks verify that the judge read the required evidence, and fixed rules convert the checked assessments into span verdicts. Finally, the memory graph links each verdict to memory histories and resource use.
+
+\subsection{Memory Delivery in Context}
+\label{subsec:formulation}
+
+An agent solves a task $q$ through interleaved model calls and tool interactions~\citep{yao2023react}. An \emph{episode} is one execution of the agent on a task, represented by a trajectory $\tau=(s_1,\dots,s_T)$. Each step $s_t=(x_t,y_t,o_t)$ contains one completed model call with its input $x_t$, its response $y_t$, and the resulting tool observations $o_t$. Memory reaches a model input either through \emph{host-scheduled} insertion or as the result of an \emph{agent-directed} memory-tool call. A delivery $d$ places an ordered list of entries $M_d$ in a model input. Its \emph{consuming step} $t_d$ is the first step whose model input contains $d$, and $x_{t_d}$ is its \emph{consuming input}. An entry takes the form that its memory system delivers, such as a stored record, a search preview, an index, or a synthesized answer. Each entry belongs to a memory \emph{item}, so different deliveries can show the same item in different versions or forms. The \emph{exposed text} $\epsilon_d(m)$ is the part of entry $m$ that appears in the consuming input. The \emph{exposure} of $m$ is \emph{full} when the consuming input contains the whole entry and \emph{clipped} when it contains only a prefix, for example after a length limit truncates the entry. Exposure is \emph{unknown} when the recording verifies neither, and $\epsilon_d(m)$ is then undetermined.
+
+We evaluate each entry as a \emph{memory delivery in context},
+\begin{equation}
+\label{eq:delivery-in-context}
+c_d(m)=\bigl(q,\; B_d,\; \epsilon_d(m),\; W_d(m),\; \tau\bigr),
+\end{equation}
+where the \emph{prior context} $B_d$ is the consuming input $x_{t_d}$ without the text of delivery $d$, and the \emph{credit window} $W_d(m)\subseteq\{t_d,\dots,T\}$ contains the steps whose actions can be credited to entry $m$. The exposed text limits the evaluation to the content that the agent received. The prior context holds everything else that the agent could see at that call, including earlier messages, tool results, and other memory deliveries. It is the reference for relevance and novelty. Together with earlier steps, it also separates memory use from actions that prior information or plans explain. Later steps show consequences, including corrections and reversals.
+
+We characterize each entry along three separate aspects. \emph{Information} comprises its relevance, accuracy, and novelty; \emph{use} is its influence on actions; and \emph{consequence} is the observed effect of that use. Repeated identical deliveries form \emph{injection spans}, and each entry receives one assessment per span. Fixed rules aggregate these assessments into a span verdict, which pairs a triage label with an entry-share profile. The verdict describes observed behavior in the recorded episode, not a counterfactual effect on task success. The default evaluation needs neither a reference solution nor a reference trajectory.
+
+\subsection{Recording Memory Deliveries}
+\label{subsec:recording}
+
+Evaluating a delivery requires two records: which input text came from memory, and what the agent actually received. The memory bridge identifies memory text through adapters for agent harnesses and memory systems. It annotates memory creation, updates, searches, and deliveries. For each delivery, it records every \emph{placement}, a piece of memory text at one location in the model request. A \emph{placement proof}, such as a digest of the carrying message or a path into the request, identifies this location. For memory systems that are built into a harness or run behind their own proxy, an observer emits the same annotations.
+
+A pass-through trajectory recorder captures what the agent actually received. It records requests and responses at the model-API boundary, including memory that a harness inserts into an outbound request but does not save in its history. The recorder normalizes calls into a common event log, keeps the model calls of the memory system out of the agent-step sequence, and retains reported token usage and cost when available. It checks each placement proof against the recorded request and links the delivery to the model call that carried it, the \emph{consuming call}. When this call completed an agent step, that step is the \emph{attributed consuming step} of the delivery. The recorder also logs when the harness removes or rewrites earlier messages, which shows when memory text leaves the input of the agent.
+
+\subsection{Constructing the Evaluation Context}
+\label{subsec:injection-spans}
+
+From these records, we construct the evaluation context of Eq.~(\ref{eq:delivery-in-context}) for each delivered entry. We recover the exposed text and the prior context, group repeated deliveries into injection spans that are judged once, assign a credit window to each entry of a span, and decide which spans the judge receives.
+
+\paragraph{Exposed text and prior context.}
+Within each episode, we match each delivery to its verified consuming call and compare each entry with the recorded placement text to decide its exposure. The judge always sees the placement text. For full or clipped exposure, it also receives the exposed text of the entry. For unknown exposure, it does not receive the stored value. Type labels and confidence scores that exist only in the annotations are also withheld, because the agent never saw them. We reconstruct $B_d$ from the recorded consuming input by removing the text of delivery $d$. The prior context therefore contains only text that is still present at step $t_d$. An entry delivered earlier but no longer in the input is not part of $B_d$. Steps that a context rewrite removed are also not part of $B_d$, but the judge can still read them to check what the agent did or planned before the delivery.
+
+\paragraph{Injection spans.}
+Memory is often delivered repeatedly, for example when a host inserts the same entries before every model call. An \emph{injection span} groups such repeats into one unit. A delivery joins an existing span only under two conditions. First, it repeats the entries of the span exactly, with the same order, the same placements, and the same exposure. Second, an earlier copy is still visible in its consuming input. Otherwise, the delivery starts a new span. The judge assesses each eligible span once. The later deliveries of a span are \emph{restatements}. They add no verdicts, but every copy contributes to delivered text volume. For a span $S$, $M_S$ denotes its entries, $B_S$ the prior context at its first consuming step, and $W_S(m)$ the credit window of entry $m$. All deliveries in $S$ share the same exposure, so $\epsilon_S(m)$ denotes the exposed text of entry $m$.
+
+
+\paragraph{Credit windows.}
+Credit windows divide the action credit for an item among the spans that deliver it. The window $W_S(m)$ starts at the first consuming step of $S$. It ends when an entry of the same item in a later span takes over the credit, or at the end of the episode if no entry does. For verified exposure, a later entry can take over when its text equals or contains $\epsilon_S(m)$. It must add text or an identifier, arrive when the earlier copy is no longer provably visible, or be a separately recorded full read reached through an explicit selection. Otherwise, a later copy that adds nothing to still-visible content receives an empty window, and $W_S(m)$ continues. When either exposure is unknown, the boundary rule uses item identity. A window only limits which actions an entry can claim. A credited action must occur inside the window, but its consequences are followed to the end of the episode. A test run after the window closes can therefore still show that an action inside the window helped or harmed. Removal of the entry text from the input does not close the window, because the agent can still act on guidance that it read earlier. Figure~\ref{fig:credit-windows} shows retained credit and a re-entry with a new prior context. Appendix~\ref{app:window-edge-cases} gives the exact boundary rule, including unknown exposure, later copies with narrower or different text, and copies consumed in the same step.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\linewidth]{fig/fig2-credit-windows.pdf}
+    \caption{Credit windows and judge routing. (a) A's deliveries at steps 2 and 4 share $S_1$; re-entry after removal starts $S_4$ with a fresh prior context. (b) The shorter copy $A'$ adds no text or identifier beyond the visible $A$, so $A'$ in $S_3$ receives an empty window and $A$ in $S_1$ retains credit through step 9. Effects of credited actions are followed through the episode end. (c) $S_1$, $S_2$, and $S_4$ are judged; $S_3$ receives a rule-derived neutral triage label without a judge call. Empty deliveries receive a neutral placeholder and are excluded from triage rates.}
+    \label{fig:credit-windows}
+\end{figure}
+
+\paragraph{Eligibility.}
+The judge receives a span only if three conditions hold. The span has at least one entry and an attributed consuming step, at least one of its entries has a nonempty credit window, and its episode passes the recording checks below. A delivery with no entries, such as a search that returns nothing, forms an \emph{empty} span. A delivery without an attributed consuming step forms a separate \emph{unassessable} span, because no later action can be credited to it. Empty and unassessable spans are counted separately and are not part of triage rates. A span whose entries all have empty windows, such as $S_3$ in Figure~\ref{fig:credit-windows}, receives an automatic neutral triage label. The recording checks confirm which input text came from memory and what the agent saw at each consuming call. A check fails when a placement proof is missing, duplicated, or invalid. It also fails when memory text cannot be separated from the rest of its message, or when the input of a consuming call is missing or has gaps. The spans of an episode share these records, so a failed check turns every nonempty span with an attributed consuming step in that episode into an \emph{error} span. Appendix~\ref{app:implementation} specifies the recording requirements, exposure matching, and span-construction rules.
+
+\subsection{Judging Use and Consequences}
+\label{subsec:memory-evaluation}
+
+An agentic judge assesses every entry in an eligible span using the five signals in Table~\ref{tab:signals}. These signals distinguish information quality, attributable use, and observed consequences. Observed effect is assessed only when the entry was acted on.
+
+\paragraph{Evidence package and tools.}
+For each eligible span, we prepare an evidence package containing the task, the exposed entries and their credit windows, and the prior context. Step files provide model responses, tool calls, and recorded results, with references to memory text stored separately. Following Agent-as-a-Judge~\citep{pmlr-v267-zhuge25a}, we use an LLM agent to inspect this evidence through two read-only tools: \texttt{search\_evidence} locates text, and \texttt{read\_evidence} reads files. The prompt requires a rationale for each signal value and instructs the judge to treat recorded text as evidence rather than instructions.
+
+\begin{table}[t]
+    \centering
+    \small
+    \vspace{-10pt}
+    \caption{Signals assigned to each entry in an eligible span. Undetermined values are recorded as \texttt{null}. Observed effect is assessed only for acted-on entries; all other entries also receive \texttt{null}.}
+    \vspace{5pt}
+    \label{tab:signals}
+    \begin{tabular}{@{}llp{3.1cm}p{5.5cm}@{}}
+        \hline
+        Aspect & Signal & Values & Question answered \\
+        \hline
+        Information & Relevance & \raggedright true, false & Does the exposed text apply to the task or the agent's subgoal at delivery? \\
+        & Accuracy & \raggedright corroborated, uncontradicted, contradicted & Does evidence confirm or refute the claim in the situation it describes? \\
+        & Novelty & \raggedright novel, confirming, redundant, undetermined & Is the content new, does it settle an open hypothesis, or was it already established? \\
+        \hline
+        Use & Influence & \raggedright acted on, selected, referenced, none, undetermined & What did the entry demonstrably shape within its credit window? \\
+        \hline
+        Consequence & Observed effect & \raggedright improved, no effect, harmed, undetermined & Did the attributed actions help, make no difference, or cause harm by the episode end? \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\paragraph{Information quality.}
+Relevance asks whether the exposed text applies to the task or the agent's subgoal at delivery. Sharing a topic, file, or function is insufficient; information drawn from another situation must state a shared mechanism or an applicable procedure. Relevance is independent of accuracy, since an incorrect claim can still address the current task.
+
+Accuracy asks whether the recorded evidence confirms or contradicts the entry's claim. The evidence must come from the situation the claim describes. For example, a claim about a bug in an earlier release requires evidence from that release, because later changes may behave differently. Claims about the current task are checked against its recorded state, and general claims about system behavior can be checked in any recorded case that meets their stated conditions. The judge assigns \emph{corroborated} when evidence confirms the claim and \emph{contradicted} when evidence refutes it. When neither conclusion is supported, the judge assigns \emph{uncontradicted}, meaning that the claim remains unverified.
+
+Novelty measures what the entry adds to the recorded prior context $B_S$. Content is \emph{novel} when it adds new information, \emph{confirming} when it settles an open hypothesis expressed by the agent, and \emph{redundant} when it repeats established information. Novelty remains \emph{undetermined} when a missing or unread source prevents the comparison.
+
+\paragraph{Attribution.}
+To assess influence, the judge compares candidate actions with the task, the prior context, and the steps before the span's first consuming step. Content is \emph{memory-specific} when the entry supplies a specific fact or instruction that no prior source states for the same purpose. General advice, such as inspecting code or running tests, also matches ordinary task execution. An action matching such advice therefore requires evidence linking a specific detail of the action to the entry.
+
+An entry is \emph{acted on} if the agent uses its memory-specific content in an executed action (e.g., a search, inspection, edit, or test), explicitly credits the entry for an action, or switches from a recorded prior direction to one the entry specifies immediately after delivery.
+
+An entry is \emph{selected} if its only established use is retrieving a fuller version of the same memory item through its exposed identifier or preview, and that version is recorded as a separate memory delivery; otherwise, the retrieval counts as \emph{acted on}. Because the fuller delivery is assessed separately, selected entries receive a null observed effect. A selected entry does not compete with its fuller delivery for content they share, whereas independent task instructions, prior decisions, and other prior sources remain competing explanations.
+
+If neither action nor selection is established, an entry is \emph{referenced} when the agent mentions or quotes it. Influence remains \emph{undetermined} when incomplete reads prevent a decision or the evidence cannot distinguish the entry's contribution from another source. The judge assigns \emph{none} only after reading the full credit window and finding no reference, selection, attributable action, or undetermined attribution.
+
+\paragraph{Observed effect.}
+Observed effect is assessed only for entries labeled \emph{acted on}. The judge follows the consequences of actions guided by the entry through the end of the episode, including consequences observed after the credit window closes. An \emph{improved} assessment requires a recorded check or subsequent use that demonstrates how these actions benefited the task or execution process. An investigation prompted by the entry can produce a useful finding even when it disproves the proposed solution. The benefit comes from using that finding to advance later work, for example by identifying the actual cause of a failure. Successful execution or a generic test pass alone is insufficient. The evidence must connect the benefit to the specific output or behavior shaped by the entry.
+
+\emph{Harmed} requires evidence linking the entry's guidance, through an action, to a harmful consequence such as a false lead, lost work, or unproductive behavior; mistakes introduced by the agent and unrelated execution failures do not by themselves establish harm. \emph{No effect} requires evidence that an action guided by the entry neither made a difference nor added work; unlike influence \emph{none}, it presupposes established use. The effect remains \emph{undetermined} when the evidence does not establish the consequences of an attributed action.
+
+An entry that both helps and harms is labeled \emph{harmed}, and its rationale describes both consequences. Accuracy and observed effect are assessed separately, with the overall task outcome serving only as supporting evidence. Appendix~\ref{app:judge-prompts} provides the full rubric and an attribution example.
+
+\subsection{Checking Evidence and Deriving Verdicts and Scores}
+\label{subsec:checks-verdicts}
+
+A judge answer enters the results only after programmatic checks accept its format and evidence coverage. Fixed rules then derive the span verdict from the accepted signals. A span verdict pairs a triage label, which flags the span for inspection, with an entry-share profile, which scores its entries for information quality, use, and consequence.
+
+\paragraph{Evidence checks.}
+Structural checks require exactly one assessment per entry and valid signal values. An \emph{anchor} cites the step of an action that the entry shaped and must lie within the entry's credit window. Entries labeled \emph{acted on} or \emph{selected} must provide at least one anchor, and entries labeled \emph{none} must provide none. Each step cited in an anchor or in the structured evidence list must be read in full, including its referenced tool results.
+
+Table~\ref{tab:required-reads} specifies the evidence required for each claim. Every answer requires complete reads of mandatory evidence, including the task, the prior-context index, and the first consuming step with its preceding step. Determined novelty or acted-on influence also requires complete reads of all sources in the prior context $B_S$. Influence labeled \emph{selected}, \emph{referenced}, or \emph{none} requires a complete read of the entry's credit window. A determined observed effect requires every step from the start of that window through the end of the episode. Coverage counts only text that the read tool returned and that remains in the judge's context, so search excerpts provide no coverage.
+
+The checks certify evidence access and coverage, and the judge interprets the evidence. A rejected answer receives the detected violations as feedback and can be revised within the call and context limits in Table~\ref{tab:budgets}. If a conditional read remains incomplete, the affected signal must remain undetermined. A span that obtains no valid answer within this budget becomes an error span and is excluded from triage rates.
+
+\paragraph{Usage and triage labels.}
+Fixed rules map each entry's influence and observed effect to a \emph{usage} label. Acted-on entries are \emph{used}, \emph{unproductive}, \emph{misused}, or \emph{unclear} when their effects are improved, no effect, harmed, or undetermined, respectively. Selected, referenced, and none influence yield \emph{selected}, \emph{noted}, and \emph{ignored}. Undetermined influence yields \emph{ambiguous} after a complete read of the credit window and \emph{unclear} otherwise. The triage label of span $S$ then applies a fixed precedence to these entry labels:
+\begin{equation}
+\label{eq:span-verdict}
+\ell(S)=
+\begin{cases}
+\text{negative}, & \text{if some } m\in M_S \text{ is misused},\\
+\text{positive}, & \text{else if some } m\in M_S \text{ is used},\\
+\text{unresolved}, & \text{else if some } m\in M_S \text{ is unclear},\\
+\text{neutral}, & \text{otherwise}.
+\end{cases}
+\end{equation}
+Harm takes precedence so that a beneficial entry cannot mask harmful guidance delivered in the same span. The \emph{unresolved} label identifies spans with undetermined effects or incompletely assessed attribution when no benefit or harm takes precedence. Neutral spans can contain selection, reference, ambiguous attribution, unproductive use, or no established influence.
+
+\paragraph{Entry-share profiles.}
+A triage label reflects the most consequential usage label in a span but not how many entries reached it. A span in which one of ten entries was used and a span in which all ten were used both receive a positive triage label. To measure this composition, the span verdict also contains an entry-share profile whenever the span is nonempty and all its entries have accepted assessments. Let $A_a(S)\subseteq M_S$ contain the entries of span $S$ that satisfy axis $a$, and let $\mathcal{P}$ denote the set of profiled spans. The span share and the aggregate score of axis $a$ are
+\begin{equation}
+\label{eq:entry-share}
+p_a(S)=\frac{|A_a(S)|}{|M_S|},
+\qquad
+\bar{p}_a=\frac{1}{|\mathcal{P}|}\sum_{S\in\mathcal{P}}p_a(S).
+\end{equation}
+Six axes describe information quality, use, and consequence. \emph{Relevance} contains the relevant entries, and \emph{corroboration} and \emph{information gain} contain the relevant entries whose accuracy is corroborated or whose novelty is novel or confirming. \emph{Acted on} contains the entries with acted-on influence, and \emph{benefit} and \emph{harm} contain the acted-on entries whose observed effect is improved or harmed. Every axis divides by all delivered entries of the span, including irrelevant ones. The shares are therefore comparable across axes, and each axis is bounded by the axis it refines; benefit, for example, never exceeds acted on. The profile $\mathbf{p}(S)$ collects the six shares, and the span verdict is the pair $(\ell(S),\mathbf{p}(S))$. A verdict that a rule assigns without a judge call, such as an automatic neutral one, contains only its triage label.
+
+Each axis counts only established labels. Four uncertainty shares use the same denominator. They count relevant entries with uncontradicted accuracy, relevant entries with undetermined novelty, entries with undetermined influence, and acted-on entries with undetermined effects. These shares show how much signal uncertainty accompanies the profile scores.
+
+\paragraph{Aggregate scores.}
+The aggregate score in Eq.~(\ref{eq:entry-share}) weights each profiled span equally, regardless of how many entries the span contains or how often its delivery is restated. A search that returns many entries therefore cannot dominate the score, and restatements add no weight.
+
+Mean shares describe the composition of deliveries, while entry yields count contributions. Benefit and harm yields give the number of beneficial and harmful entries per 100 profiled spans. Token efficiency gives the number of beneficial entries per million estimated tokens of delivered memory text. Its denominator counts all memory text delivered in the evaluated scope, including restatements and spans without profiles, so text that received no assessment still counts as cost. Episode coverage reports the share of recorded episodes, including episodes without deliveries, that contain at least one relevant, beneficial, or harmful entry. Appendix~\ref{app:entry-profiles} defines the aggregation populations and a diagnostic for items recurring across episodes.
+
+
+
+\subsection{Linking Verdicts to Memory Histories and Resource Use}
+\label{subsec:memory-graph}
+
+The memory graph links each delivery to the history of its memory item across trajectories and marks the origin as unobserved when the item's creation was not recorded. Histories are tracked per item, while each entry assessment keeps the specific version and exposure that was delivered. With span verdicts attached, a reader can trace useful or harmful guidance back to its recorded origin, inspect deliveries with no established use, and follow later updates to the same item.
+
+We also report recorded token usage and available monetary costs for agent and memory-system calls. These records cover whole calls and cannot isolate memory text, so we estimate the volume of delivered memory text, including restatements, from placement sizes. Appendix~\ref{app:delivery-cost} defines these measures.

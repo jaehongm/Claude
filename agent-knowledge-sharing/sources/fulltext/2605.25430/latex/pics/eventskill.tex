@@ -1,0 +1,32 @@
+\begin{figure*}[t]
+\centering
+\begin{skillbox}{Event-Driven Skill Example}
+
+\promptfield{Title}
+Handle missing Maven test-jar dependencies.
+
+\promptfield{Granularity}
+\texttt{event-driven}
+
+\promptfield{When to Apply}
+When a Maven build fails with a dependency resolution error for a test-jar or similar scoped artifact that has not yet been produced or installed.
+
+\promptfield{Instructions}
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=1pt]
+    \item Inspect the failing module's POM to confirm the dependency type and scope, for example a test-jar with compile scope.
+    \item Check the producing module's POM to see whether it already defines an execution for the required artifact via a plugin configuration.
+    \item If the test jar is only generated when tests run, either run the tests or explicitly invoke the Maven test-jar goal to create the test artifact before rebuilding.
+    \item If the artifact is missing, add or configure the appropriate plugin execution in the producing module's POM to generate the required artifact, and place the new plugin configuration inside the correct parent element so the POM remains well formed.
+    \item Do not simply retry the same Maven install command with tests skipped; skipping tests often prevents the test jar from being created.
+    \item After generating or configuring the artifact, run a full install/build command so the artifact is generated and installed into the local repository; a compile-only run may not install the needed artifact.
+    \item Verify that the artifact is actually present in the local Maven repository before retrying the original failing command.
+    \item After the artifact is installed, rerun the original failing command to confirm that the dependency resolution error is resolved.
+\end{itemize}
+
+\promptfield{Provenance}
+This skill is an example from the maintained skill bank and was produced by a \texttt{merge} operation.
+
+\end{skillbox}
+\caption{Example event-driven skill from the maintained skill bank.}
+\label{fig:event-skill-example}
+\end{figure*}

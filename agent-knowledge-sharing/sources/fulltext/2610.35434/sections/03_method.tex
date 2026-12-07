@@ -1,0 +1,150 @@
+\section{Method}
+\label{sec:method}
+
+We first formalize skills, native skill discovery, and task skill optimization by a meta-skill.
+We then make the meta-skill an optimization target in its own right, so that a single agent-led procedure optimizes task skills and the meta-skill alike.
+Finally, we decouple the meta-skill from task skills and extend native skill discovery to both levels.
+
+\subsection{Preliminaries}
+\label{sec:method:prelim}
+
+\paragraph{Skill Packages and Native Skill Discovery}
+We adopt the Agent Skills specification~\citep{agentskillsspec2025}, an open format through which agents across harnesses share reusable procedural knowledge.
+A \emph{skill package} is a directory built around the \texttt{SKILL.md} file.
+The front matter of \texttt{SKILL.md} declares the skill's name and description, while the body holds the instructions.
+The package may also bundle scripts, reference files, and other resources that the instructions invoke or cite.
+With these resources, a skill can provide executable procedures and detailed conventions in addition to textual guidance.
+An agent loads skills in stages, following a design principle known as progressive disclosure~\citep{agentskills2025}.
+Initially, it sees only the name and description of each installed skill.
+For a skill it judges useful for the current task, it then loads the full instructions and opens the bundled resources as needed.
+A skill thus takes effect only when the agent \emph{activates} it by loading its instructions.
+We term this mechanism \emph{native skill discovery} because it is built into agent harnesses and underlies skill use during deployment.
+
+\paragraph{Tasks and Task Skills}
+A \emph{task} $\tau$ consists of an instruction, an environment, and a verifier that returns a scalar reward for each \emph{trial}, one execution by a task agent.
+A \emph{task agent} is an agent harness with a backbone model and an installed \emph{task skill} $s$.
+The score of $s$ on a set of tasks $T$ is the mean reward over $n$ trials per task, macro-averaged across tasks:
+\begin{equation}
+\label{eq:score}
+S(s; T) = \frac{1}{|T|} \sum_{\tau \in T} \frac{1}{n} \sum_{j=1}^{n} r_j(s, \tau),
+\end{equation}
+where $r_j(s, \tau)$ is the reward of the $j$-th trial on task $\tau$ with skill $s$.
+
+\paragraph{Task Skill Optimization by a Meta-Skill}
+Given a seed task skill $s_0$ and a set of tasks $T$, task skill optimization seeks a skill $s^\star$ that maximizes the score on test tasks.
+Our optimizer is a \emph{meta agent} built on the same harness and backbone model as the task agent rather than a stronger one.
+Its procedure is itself a skill: the meta agent follows a \emph{meta-skill} $m$, a skill package whose instructions describe how to optimize skills.
+
+\subsection{Recursively Self-Improving Skill~Optimization}
+\label{sec:method:rsi}
+
+\paragraph{Skill Optimization Tasks}
+We make skill optimization recursively self-improving by optimizing the meta-skill with the same procedure that optimizes task skills.
+Just as a task skill is evaluated on tasks, a meta-skill is evaluated on \emph{skill optimization tasks}.
+A skill optimization task $q = (s_0^q, T_q, B_q)$ asks the meta agent to optimize a seed task skill $s_0^q$ on tasks $T_q$ within a search budget $B_q$.
+Following meta-skill $m$, the meta agent produces an optimized task skill $s^\star_q(m)$ for $q$.
+The reward of $m$ on $q$ is the gain of the optimized task skill over the seed:
+\begin{equation}
+\label{eq:gain}
+g(m, q) = S\big(s^\star_q(m); T_q\big) - S\big(s_0^q; T_q\big).
+\end{equation}
+The \emph{meta score} of $m$ on a set of skill optimization tasks $Q$ is the mean gain:
+\begin{equation}
+\label{eq:meta-score}
+S(m; Q) = \frac{1}{|Q|} \sum_{q \in Q} g(m, q).
+\end{equation}
+Skill optimization tasks and the meta score are the meta-level counterparts of tasks and the score.
+The agent-led procedure of \Cref{sec:method:agentled} therefore applies directly to the meta-skill itself.
+
+\paragraph{The Recursive Loop}
+When the meta-skill improves itself, it is both the procedure that the meta agent follows and the target that this procedure optimizes.
+The meta agent thus diagnoses and revises this procedure while following it.
+The revised meta-skill is then evaluated on skill optimization tasks, where the optimizations it guides reveal whether it surpasses the predecessor.
+Such a loop makes self-improvement recursive, since improvements to the meta-skill are self-reinforcing.
+Each strengthens the procedure from which further improvements arise, yielding an increasingly capable meta-skill.
+
+\subsection{Agent-Led Optimization}
+\label{sec:method:agentled}
+
+\paragraph{Anatomy of an Iteration}
+We place the meta agent at the helm of skill optimization, following a meta-skill that is editable by self-improvement.
+\Cref{alg:skillrsi} outlines the procedure, and \Cref{fig:overview} depicts one of its iterations.
+The meta agent first inspects the optimization history recorded in the archive.
+It then diagnoses the parent skill from the execution traces of its rollouts.
+Informed by this diagnosis, it creates one or two candidates from the parent, each justified by a proposal.
+The meta agent evaluates the candidates and submits each to an independent reviewer.
+\looseness=-1 Finally, it decides whether to continue and selects either the next parent or the optimized skill.
+
+\begin{algorithm}[t]
+\caption{Agent-led optimization in \method{}}
+\label{alg:skillrsi}
+\begin{algorithmic}[1]
+\Require target skill $s_0$ (a task skill or the meta-skill), meta-skill $m$, tasks $T$, search budget $B$
+\Ensure optimized skill $s^\star$
+\Statex $\mathcal{A} \gets \{s_0\}$, $p \gets s_0$ \Comment{archive and parent}
+\Statex $b \gets B$ \Comment{remaining budget}
+\Statex \algorithmicrepeat \Comment{lines 1 to 6: defined in the meta-skill}
+\Statex \hspace{\algorithmicindent}Install $m$ for the meta agent, or $p$ if the target is the meta-skill
+\State \hspace{\algorithmicindent}Inspect the optimization history in $\mathcal{A}$
+\State \hspace{\algorithmicindent}Request rollouts of $p$ and diagnose them
+\State \hspace{\algorithmicindent}Create $1 \le k \le \min(2, b)$ candidates from $p$ with proposals, and set $b \gets b - k$
+\State \hspace{\algorithmicindent}Evaluate the candidates and add them to $\mathcal{A}$
+\State \hspace{\algorithmicindent}Submit each candidate to an independent reviewer
+\State \hspace{\algorithmicindent}Decide whether to continue, and select $p$ from $\mathcal{A}$
+\Statex \algorithmicuntil\ the meta agent decides to stop or $b = 0$
+\Statex \Return $s^\star \gets p$
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Search as Reasoning}
+Agent-led optimization entrusts the search to the meta agent's reasoning rather than to a hand-designed heuristic driven by scores.
+A score reveals whether a candidate improved but not why, so the meta agent interprets it in light of the diagnoses and reviews recorded in the archive.
+The diagnoses can uncover a promising change that the score has yet to reflect, such as a tied candidate that makes progress on the failure it targets.
+Much as evolutionary search retains less fit candidates to escape local optima, the meta agent can build on such candidates instead of discarding them.
+It may likewise keep the parent when a candidate's gain cannot be attributed to its change, or backtrack to an earlier skill when a line of revisions stalls.
+Beyond choosing parents, the meta agent decides which failures to address next, redirecting the search as new evidence emerges.
+In sum, search becomes reasoning about the failure modes of each target skill rather than a heuristic applied to all.
+
+\paragraph{Independent Review}
+Only candidates that pass an independent review are eligible for selection.
+The reviewer operates in an isolated context, shielded from both the meta agent's deliberation and its partiality toward its own changes.
+The verdict rests solely on the parent and candidate packages, the proposal, and the supporting evidence.
+The reviewer rejects candidates that make no substantive change, that are never activated, or that are unusable as written.
+Any gain from such candidates can arise only by chance, and rejecting them prevents selection from mistaking noise for progress.
+\looseness=-1 For a meta-skill candidate, the reviewer further verifies that the core responsibilities of a meta-skill, including the review itself, remain intact.
+
+\paragraph{Adaptive Budget Allocation}
+The meta agent allocates the search budget itself, deciding how many candidates to create in each iteration and when to stop.
+The number of candidates per iteration sets the balance between exploration and exploitation.
+Several candidates probe alternative revisions side by side, whereas a single candidate pursues one line of revisions in depth.
+Across target skills, a fixed schedule would allocate the same budget regardless of how much headroom remains.
+\looseness=-1 The meta agent instead adapts its spending to each target skill, continuing while failures persist and stopping once the diagnosis finds little left to improve.
+
+\paragraph{End-to-End RSI}
+The steps of \Cref{alg:skillrsi} are encoded in the meta-skill rather than hard-coded, so the recursive loop of \Cref{sec:method:rsi} can rewrite the procedure itself.
+Any part of the package, from the instructions to the bundled scripts, is open to revision.
+Freed from any predefined design space, the procedure can evolve beyond the foresight of human designers and realize its full potential.
+Self-improvement can remedy a weak step wherever it lies, even in the review and selection of candidates, which a fixed pipeline would leave untouched.
+Optimizing task skills reveals the shortcomings of the procedure, and each refinement in turn yields better task skills, rendering the two levels mutually reinforcing.
+To keep the mutual reinforcement genuine, scoring lies beyond the reach of self-improvement, so gains can arise only from better optimization, never from reward tampering.
+
+\subsection{Decoupling Meta-Skill from Task Skills}
+\label{sec:method:decouple}
+
+\method{} decouples the meta-skill from the task skills it optimizes.
+The meta agent first refines a seed meta-skill $m_0$ into $m^\star$ on a set of skill optimization tasks $Q$ drawn from different domains.
+Each candidate meta-skill is scored by \Cref{eq:meta-score} on the inner optimizations it guides, one for each $q \in Q$ within the inner budget $B_q$.
+The refined meta-skill $m^\star$ then guides the optimization of each target task skill from its seed.
+
+This decoupling separates concerns: the meta-skill captures how to optimize skills, and each task skill how to solve its tasks.
+Averaging gains over $Q$, the meta score favors revisions that help across domains over those tailored to one.
+As a standard skill package, the refined meta-skill serves all task skills optimized afterwards, amortizing the cost of self-improvement across them.
+
+\subsection{Native Skill Discovery at Both Levels}
+\label{sec:method:discovery}
+
+Skills at both levels are installed in the harness's standard skill location and loaded through native skill discovery, as in deployment.
+No skill is injected into a prompt, nor is any agent instructed to load one.
+Gains measured under these conditions need no injection to materialize in deployment.
+For task skills and the meta-skill alike, activation thus hinges on the description, which joins the instructions within the scope of optimization.
+Like any skill, the meta-skill is portable across harnesses that support native skill discovery.

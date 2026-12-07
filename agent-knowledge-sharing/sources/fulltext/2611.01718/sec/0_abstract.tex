@@ -1,0 +1,16 @@
+\begin{abstract}
+% Long-running tasks and multi-session interactions require LLM agents to reuse prior decisions, task knowledge, and lessons from earlier attempts.
+% Memory systems support this need by preserving and organizing information for later use.
+% However, evaluating whether and how agents benefit from memory remains challenging.
+% Recall, task success, and efficiency scores alone do not reveal which memories the agent used during execution or what followed from their use.
+% In particular, task outcomes can conceal useful guidance in failed tasks and harmful detours in successful ones.
+% We introduce \methodname{}, a framework that evaluates memory at its point of use in recorded agent trajectories, requiring no reference solutions, final task labels, or additional runs.
+% Its basic unit is a \emph{memory delivery in context}, which relates the content actually exposed to the agent to its prior visible context, subsequent actions, and observed consequences.
+% Identical deliveries that repeat while an earlier copy is still visible to the agent are grouped into an injection span and judged once.
+% An agentic judge assesses each entry for relevance, accuracy, novelty, influence, and observed effect.
+% Programmatic checks verify complete reads of the trajectory steps listed as supporting evidence, and deterministic rules turn these assessments into span verdicts.
+% Each verdict is linked to its entries' history and delivery cost, so that useful guidance, unused information, and harmful detours can be traced to their sources.
+% We evaluate three memory systems in four configurations on 8,000 recorded attempts at 500 SWE-bench Verified tasks. Their resolve rates differ from a no-memory baseline by at most 0.4\%, less than the baseline’s own run-to-run variation. \methodname{} nonetheless separates the three systems, with each pair differing at least tenfold in the share of relevant entries or in beneficial entries per delivered token.
+% Span verdicts also often disagree with final task results. 23.2\% of positively judged injection spans occurred in failed attempts, while 31.3\% of negatively judged spans occurred in successful attempts.
+Task success, retrieval quality, and cost do not show whether an LLM agent used a delivered memory or what followed from that use. We introduce \methodname{}, which evaluates memory at its point of use in recorded trajectories: each memory delivery is compared with what the agent could already see and followed through the agent's later actions and their consequences. An agentic judge rates each delivered entry's relevance, accuracy, novelty, influence, and observed effect; programmatic checks enforce complete reading of cited evidence, and fixed rules aggregate the ratings into verdicts linked to memory histories and delivery cost. On 8,000 SWE-bench Verified episodes from three memory systems, resolve rates stay within 0.4 percentage points of a no-memory baseline, yet \methodname{} shows that most delivered entries were irrelevant, most relevant entries went unused, and in two systems most deliveries restated content the agent could still see. It also surfaces effects that outcomes hide: 23.2\% of episodes with beneficial memory use still failed, and 5 of 16 with harmful use still succeeded.
+\end{abstract}

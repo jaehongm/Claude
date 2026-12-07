@@ -1,0 +1,260 @@
+\section{Results}
+
+\subsection{RQ1: The Current Status of Skill Evolution}
+
+\subsubsection{RQ1.1: Main Components Distribution}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figures/latest_skill_major_component_presence.png}
+    \caption{Distribution of Major Skill Components}
+    \label{fig:rq11_major_component_distribution}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/latest_skill_subcomponent_presence.png}
+    \caption{Distribution of Fine-Grained Skill Components}
+    \label{fig:rq11_subcomponent_distribution}
+\end{figure}
+
+The first research question aims to identify the main functional components that constitute agent skills. 
+To answer this question, we apply the component taxonomy defined in Table~\ref{tab:3_skill_component_taxonomy} to the collected skills and quantify the occurrence of each component.  
+
+At the top level, Figure~\ref{fig:rq11_major_component_distribution} shows that the three core components, i.e., metadata, workflow, and knowledge, appear in 99.9\%, 98.2\%, and 97.8\% of skills, respectively. 
+In contrast, resources are present in only 50.6\% of skills, with code scripts appearing in only 14.6\% of skills. 
+These results suggest that skills are currently used primarily to structure prompts, procedural guidance, and domain knowledge. 
+The relatively lower prevalence of code scripts further indicates that many skills do not package custom executable logic, and may instead rely more heavily on natural-language instructions, the agent's general reasoning capabilities, and tools available in the execution environment.
+
+At the fine-grained level, Figure~\ref{fig:rq11_subcomponent_distribution} shows that 92.5\% of skills contain functionality descriptions, while only 35.2\% of skills include verification steps, and only 49.6\% include recovery instructions for handling failures.
+This indicates that existing skills often lack support for reliable execution.
+A possible explanation is that developers primarily focus on the task specification and execution guidance, implicitly relying on the agent's own execution capability and human intervention to handle failures, leaving verification and recovery overlooked in skill creation.
+Moreover, 28.9\% of skills lack trigger conditions and 7.5\% lack functionality descriptions, which may make it harder for agents to retrieve and select.
+
+\answerRQ{1}{
+Skills are currently used primarily to structure prompts, procedural guidance, and domain knowledge.
+At the fine-grained level, they provide limited explicit quality assurance and failure-handling mechanisms.
+36.4\% of skills are incomplete in the metadata component, potentially hindering accurate retrieval by agents.
+}
+
+
+\subsubsection{RQ1.2: Evolution Overview}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/rq12_evolution_overview.png}
+    \caption{Frequency and Temporal Rhythm of Skill Evolution}
+    \label{fig:rq12_evolution_timeline}
+\end{figure}
+
+We reconstruct the evolution history of each skill from repository commit histories.
+Among the collected skills, 64.3\% have at least two valid commits.
+After applying the filtering criteria described in Section~\ref{sec:3_dataset_construction}, there are 84,200 skills with analyzable evolution histories for the following frequency and temporal analyses.
+
+As shown in Figure~\ref{fig:rq12_evolution_timeline}(a), 58.5\% of skills undergo fewer than five evolution events and  4\% of skills undergo more than 20 evolution events, which suggests that most skills experience limited post-creation maintenance.
+We further inspect these frequently evolved skills and find that 86.9\% of them are packages that include auxiliary documents, scripts, or project-specific resources.
+This pattern reveals that complex and project-coupled skills are more prone to be revised.
+As projects frequently update, skills also need to be updated, which imposes a high cost for manual skill maintenance.
+Figure~\ref{fig:rq12_evolution_timeline}(b) shows that 83.1\% of consecutive evolution events occur within one week, while only 6.0\% exceed one month.
+This indicates that developers often make rapid adjustments based on a skill's early usage feedback until the skill becomes relatively stable.
+
+\answerRQ{2}{
+58.5\% of skills experience limited maintenance, and frequent evolution is concentrated in a small subset of complex and project-coupled skills, calling for future developers to focus on them and explore automated maintenance techniques that reduce developers' maintenance cost.
+Skill evolution is also temporally concentrated, with most changes occurring within short-term windows.
+}
+
+
+\subsection{RQ2: Modified Components in Skill Evolution}
+
+\begin{figure}[t]
+    \centering
+
+    \begin{subfigure}[t]{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/rq2_modified_major_component_distribution.png}
+        \caption{Major Component Distribution}
+        \label{fig:rq2_changed_major_components}
+    \end{subfigure}
+
+    \vspace{2mm}
+
+    \begin{subfigure}[t]{\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/rq2_modified_component_distribution.png}
+        \caption{Fine-grained Component Distribution}
+        \label{fig:rq2_changed_finegrained_components}
+    \end{subfigure}
+
+    \caption{Distribution of Changed Skill Components}
+    \label{fig:rq2_changed_components}
+\end{figure}
+
+
+To analyze where skill modifications occur, we apply component-level change analysis described in ~\ref{sec:3_component_identification} to actively evolved skills.
+Because applying this analysis to all skills is computationally expensive, we retain skills from repositories with more than 40 stars and skill files with more than 10 commits.
+The star threshold filters low-visibility repositories, while the commit-count threshold ensures sufficient evolution information for stable component-level analysis.
+This step results in 5,628 skills for the following analysis.
+
+
+Figure~\ref{fig:rq2_changed_components} presents the distribution of changed major skill components. 
+Workflow, knowledge, and metadata together account for 86.0\% of all component-level changes.
+Among these components, workflow changes are the most frequent, accounting for 40.0\% of all component-level changes, while resources and others together account for only 14.1\%.
+One possible explanation is that resources and others are much less prevalent in skills, appearing in only about half as many skills as workflow (see Figure~\ref{fig:rq11_major_component_distribution}).
+Another reason may be that effective workflows usually require iterative refinement. 
+This is further supported by the RQ4 result that Workflow Improvement accounts for 18.05\% of all labeled changes.
+
+
+\answerRQ{3}{
+Among actively evolved skills, skill evolution is concentrated in instruction-oriented components.
+}
+
+At the fine-grained level, workflow execution (18.6\%) and knowledge internal guidance (14.7\%) are the most frequently modified subcomponents.
+The reasons may be that they directly shape agent execution.
+In contrast, verification (4.7\%) and recovery (7.1\%) are modified less frequently, suggesting that developers pay comparatively less attention to result-checking and failure-handling logic. 
+Given the inherent ambiguity of skills as natural language artifacts and the stochastic nature of LLM-based execution~\cite{ouyang2025empirical, vijayvargiya2025interactive}, the outcomes can be highly unpredictable. 
+The reliability of skills is therefore a non-negligible concern for developers.
+
+\answerRQ{4}{
+Fine-grained skill evolution mainly targets execution-oriented content, while reliability-oriented components often receive less attention from developers.
+}
+
+\begin{table}[t]
+  \centering
+  \caption{Distribution of Change Patterns.}
+  \label{tab:rq3_how_distribution_compact}
+  \small
+  \begin{tabular}{lr}
+  \toprule
+  \textbf{How category} & \textbf{Share} \\
+  \midrule
+  Knowledge Enrichment & 9.00\% \\
+  Workflow Refinement & 8.50\% \\
+  Traceable Metadata Change & 7.59\% \\
+  Knowledge Modification & 7.34\% \\
+  Workflow Extension & 6.14\% \\
+  Knowledge Alignment & 5.37\% \\
+  Format Alignment & 5.01\% \\
+  Description Refinement & 4.93\% \\
+  Workflow Modification & 4.47\% \\
+  Metadata Refinement & 4.46\% \\
+  Interface Alignment & 4.15\% \\
+  Unnecessary Artifact Cleanup & 3.99\% \\
+  Expression Simplification & 3.63\% \\
+  Duplication Reduction & 3.44\% \\
+  Resource Modification & 2.09\% \\
+  Workflow Simplification & 2.07\% \\
+  Workflow Alignment & 1.97\% \\
+  Content Formalization & 1.89\% \\
+  Knowledge Restructuring & 1.74\% \\
+  Resource Alignment & 1.44\% \\
+  Others & 10.79\% \\
+  \bottomrule
+  \end{tabular}
+\end{table}
+
+
+
+
+
+
+\subsection{RQ3: Changed Patterns in Skill Evolution}
+
+
+
+Table~\ref{tab:rq3_how_distribution_compact} shows how developers modify skills during evolution.
+The most common change operation is Knowledge Enrichment (9.00\%), followed by Workflow Refinement (8.50\%), Traceable Metadata Change (7.59\%), Knowledge Modification (7.34\%), and Workflow Extension (6.14\%), together accounting for 38.57\% of all labeled changes.
+In contrast, developers modify skills through structural changes much less frequently.
+Knowledge Restructuring (1.74\%), Workflow Integration (0.07\%), and Artifact Refactoring (0.63\%) together account for only 2.44\% of all labeled changes.
+The relatively lower prevalence of structural changes suggests that developers are more likely to improve skills through incremental edits than by reorganizing their overall structure.
+One possible reason is that such changes are more likely to break or compromise skill functionality and often require more careful consideration.
+
+\answerRQ{5}{
+Change patterns are dominated by incremental enrichment and refinement, while structural reorganization is rare.
+}
+w
+It is also noted that simplification is a recurring maintenance behavior in skill evolution.
+Unnecessary Artifact Cleanup (3.99\%), Expression Simplification (3.63\%), Duplication Reduction (3.44\%), and Workflow Simplification (2.07\%) together account for 13.13\% of all labeled changes.
+For example, \texttt{312362115/skills/deep-research} removed the automatic update-check workflow that repeatedly ran after task completion to reduce redundant execution steps and unnecessary tool overhead.
+These changes suggest that developers sometimes encounter context-length pressure issues and attempt to simplify skill content by removing unnecessary artifacts, reducing duplicated instructions, and streamlining workflows.
+
+\answerRQ{6}{
+Redundancy is a practical maintenance issue in skill evolution.
+Developers can simplify skills by removing unnecessary artifacts, reducing duplicated instructions, and streamlining workflows.
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\subsection{RQ4: Motivations of Skill Evolution}
+
+
+
+
+
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/rq4_combined.png}
+    \caption{Distribution of Motivations}
+    \label{fig:rq4_combined}
+\end{figure}
+
+
+We investigate the intentions behind skill evolution by assigning a motivation label to each modified component (Section~\ref{sec:3_taxonomy_evolution_pattern_and_motivation}), reporting both the top-level distribution and fine-grained categories.
+
+As shown in the pie part of Figure~\ref{fig:rq4_combined}, Perfective maintenance accounts for 50.37\% of all changes, surpassing the sum of the other three types.
+This indicates that Perfective maintenance is the dominant motivation for skill evolution. 
+The fine-grained motivations further support this tendency. 
+Specifically, Completeness Improvement is the most frequent fine-grained motivation, accounting for 15.61\% of all changes, followed by Knowledge Improvement (9.76\%) and Retrieval Improvement (9.38\%), which suggests that skills often require detailed task-related information and clearer retrieval cues after their initial release.
+One possible reason is that, unlike traditional software, skills are expressed in natural language with inherently ambiguous correctness boundaries, encouraging developers to continuously refine their skills.
+For example, \texttt{0xBigBoss/skills/tilt} added a ``Verifying Updates Applied'' workflow with shell commands to check resource status and wait until resources are ready, thereby improving the completeness of the update process.
+\texttt{naksha-studio/skills/design} expanded the trigger condition with visualization keywords, making the skill more likely to be invoked for visualization-related requests.
+
+\answerRQ{7}{
+Skill evolution is dominated by Perfective maintenance.
+This indicates that skills require continuous refinement to become functional, accurate, and invocable for agents after initial creation.
+}
+
+
+\begin{table}[h]
+    \centering
+    \caption{Scanner Results for Security Enhancement commits after manual filtering.}
+    \label{tab:rq4_security_enhancement_scanner_results}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lrrrr}
+    \toprule
+    \textbf{Scanner} & \textbf{Commits} & \textbf{Decreased} & \textbf{Unchanged} & \textbf{Increased} \\
+    \midrule
+    Cisco & 876 & 133 (15.2\%) & 633 (72.3\%) & 110 (12.5\%) \\
+    Snyk  & 876 & 95 (10.8\%)  & 717 (81.8\%) & 64 (7.3\%) \\
+    \bottomrule
+    \end{tabular}
+\end{table}
+
+
+Moreover, we observe that security-related motivations appear relatively infrequently.
+To further contextualize this category, we conduct an auxiliary analysis of changes labeled as \textit{Security Enhancement}, examining whether these security-motivated commits coincide with observable reductions in scanner-reported risks. 
+We manually check the 1,156 Security Enhancement commits and retain 876 valid cases for analysis.
+Specifically, we use two publicly available skill security scanners, Cisco Skill Scanner~\cite{cisco_skill_scanner} and Snyk Agent Scan~\cite{snyk_agent_scan}, to scan for potential risks in skills.
+We analyze their outputs separately and use the number of reported high or critical risks as the main comparison metric.
+For each commit, we compare this number before and after the change: a commit is classified as \textit{Decreased}, \textit{Unchanged}, or \textit{Increased} when the number of high-or-critical risks becomes smaller, remains the same, or becomes larger after the commit, respectively.
+
+Table~\ref{tab:rq4_security_enhancement_scanner_results} shows that only a small portion of Security Enhancement commits are accompanied by a reduction in high-or-critical risk findings, with an average reduction rate of 13.01\% across the two scanners.
+In contrast, most commits remain unchanged, and a few commits are even associated with an increase in risk findings. 
+This suggests that most security-related changes do not lead to security improvements observable by existing skill-security scanners.
+
+\answerRQ{8}{
+Security-related skill changes rarely translate into observable scanner-confirmed risk reduction.
+This highlights a gap between developers' security intent and actual security outcomes, underscoring the need for more effective automated tools to help developers make substantive improvements to skill security.
+}

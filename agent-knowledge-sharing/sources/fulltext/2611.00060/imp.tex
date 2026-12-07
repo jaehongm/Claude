@@ -1,0 +1,58 @@
+\section{Implementation}
+\label{s:imp}
+
+We have implemented a \sys prototype in 30k lines of C++,
+together with a skill document that agents use to drive the CLI.
+This section covers the implementation choices that matter most for usability and correct delivery.
+
+\myparagraph{Usability.}
+Users prefer to build and search memory in conversation:
+for example, asking an agent to put a document into memory.
+Precise control of \sys, however, goes through a CLI that takes exact identifiers
+(e.g., path, generation)
+and runs them as given.
+Between these two sits a gap:
+natural language is too loose for exact memory operations,
+while the CLI alone is too rigid for ordinary use.
+\sys closes this gap in two ways.
+First, it ships the CLI manual as a skill.
+The harness keeps only the skill description in the system prompt.
+The agent reads the full manual on demand,
+so ordinary turns stay free of the manual
+while natural-language requests can still trigger exact CLI calls.
+Second, \sys records each view's intent in a Quest.
+The Quest gives the agent searchable semantic information
+with which to find and select a suitable memory when building a new view.
+The skill supplies \emph{how} to invoke the CLI.
+The Quest supplies \emph{which} view fits the current intent.
+Once an Environment is activated,
+the agent can read it with ordinary file tools.
+
+\myparagraph{Symlink and hardlink.}
+\sys picks a different link kind for each job.
+For the Store, it fills \texttt{latest/} with hardlinks.
+A hardlink shares the blob's inode, so \texttt{latest/} exposes that content directly, with no extra copy.
+Paths under \texttt{latest/} also look like ordinary files to tools such as \texttt{ls} and \texttt{cat}.
+Refreshing \texttt{latest/} sits off the agent's read path, so the cost of \texttt{link} and \texttt{unlink} on ingest is acceptable.
+The Profile needs a different binding.
+Upgrade and rollback must retarget the project tree cheaply.
+Besides, unlike the Store where blobs and \texttt{latest/} always share one filesystem,
+a Profile may bind a project to an Environment on another filesystem.
+Hence,
+we use symlinks for these scenarios.
+Symlinks have limits, though:
+some systems disable them,
+and a symlink can redirect reads outside the Store.
+We leave a portable delivery mechanism to future work.
+
+\myparagraph{Atomic updates.}
+Agents read \texttt{latest/} and \texttt{.memory/} while ingest and activate rewrite those trees.
+A torn tip would mix old and new paths in one turn, so \sys publishes each update atomically.
+On ingest, it first writes the new blob, tree objects, and generation as immutable files.
+Only then does it swing \texttt{refs/<type>/latest} to the new generation id
+and replace \texttt{latest/} by building a fresh hardlink tree aside and renaming it into place.
+On activate, upgrade, or rollback, it writes the Profile's \texttt{current} pointer
+and replaces \texttt{.memory/} the same way: stage a new symlink tree, then rename.
+Readers therefore always see either the previous tree or the new one, never a half-applied mix.
+Immutable history stays reachable by generation id or by an earlier Profile generation,
+so a swing of the tip does not erase what earlier resolves already pinned.

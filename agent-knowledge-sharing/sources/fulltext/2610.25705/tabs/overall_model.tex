@@ -1,0 +1,86 @@
+\begin{table}[t]
+\centering
+\caption{Model performance and vulnerability coverage.}
+\label{tab:model_performance}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Model} & \textbf{Fully Correct} & \textbf{Partial} & \textbf{Incorrect} & \textbf{Correct (\%)} & \textbf{Vulnerabilities Covered} \\
+\midrule
+Claude Haiku-4.5 & 205 & 692 & 2,803 & 5.54 & 37/100 \\
+Claude Sonnet-5 & 473 & 591 & 2,636 & 12.78 & 41/100 \\
+DeepSeek-V3.2 & 213 & 582 & 2,905 & 5.76 & 32/100 \\
+DeepSeek-V4-Pro & 747 & 757 & 2,196 & 20.19 & 59/100 \\
+\midrule
+\textbf{All models} & \textbf{1,638} & \textbf{2,622} & \textbf{10,540} & \textbf{11.07} & \textbf{64/100} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+% \begin{table}[t] 
+% \centering 
+% \caption{Overall effectiveness of skills on the 266-case evaluation set.} \label{tab:overall-effectiveness} \scriptsize \setlength{\tabcolsep}{5pt} \renewcommand{\arraystretch}{0.9} \setlength{\aboverulesep}{0.25ex} \setlength{\belowrulesep}{0.25ex} \begin{tabular}{@{}lrrrrrrrr@{}} \toprule \textbf{Skill} & \textbf{TP} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{FPR} & \textbf{Func.} & \textbf{Line} & \textbf{Stmt.} \\ \midrule vulnHunter & 60 & 0.455 & 0.226 & 0.302 & 0.068 & 0.150 & 0.086 & 0.083 \\ Semgrep & 67 & 0.416 & 0.252 & 0.314 & 0.088 & 0.132 & 0.071 & 0.071 \\ code-quality & 61 & 0.415 & 0.229 & 0.295 & 0.081 & 0.143 & 0.086 & 0.086 \\ sast & 43 & 0.361 & 0.162 & 0.223 & 0.071 & 0.150 & 0.079 & 0.068 \\ sast-config. & 63 & 0.426 & 0.237 & 0.304 & 0.080 & 0.135 & 0.090 & 0.086 \\ security-reviewer & 60 & 0.423 & 0.226 & 0.294 & 0.077 & 0.128 & 0.090 & 0.083 \\ cybersecurity & 56 & 0.409 & 0.211 & 0.278 & 0.076 & 0.150 & 0.105 & 0.102 \\ code-audit & 56 & 0.421 & 0.211 & 0.281 & 0.072 & 0.139 & 0.094 & 0.090 \\ \bottomrule \end{tabular} \end{table}
+
+
+
+% % \begin{table*}[t]
+% % \centering
+% % \caption{Results for the evaluated skills on the 266-case evaluation set.}
+% % \label{tab:all_skill_metrics}
+% % \scriptsize
+% % \renewcommand{\arraystretch}{0.1}
+% % \setlength{\tabcolsep}{3pt}
+% % \begin{tabular*}{0.92\textwidth}{@{\extracolsep{\fill}}llrrrr}
+% % \toprule
+% % \textbf{Skill} & \textbf{Evaluation target} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{FPR} \\
+% % \midrule
+% % \multirow{4}{*}{vulnHunter}
+% % & CWE attribution & 0.455 & 0.226 & 0.302 & 0.068 \\
+% % & Vulnerable function localization & 0.184 & 0.184 & 0.184 & -- \\
+% % & Vulnerable-line exact match & 0.086 & 0.086 & 0.086 & -- \\
+% % & Vulnerable-statement exact match & 0.079 & 0.079 & 0.079 & -- \\
+% % \midrule
+% % \multirow{4}{*}{sast}
+% % & CWE attribution & 0.361 & 0.162 & 0.223 & 0.071 \\
+% % & Vulnerable function localization & 0.158 & 0.158 & 0.158 & -- \\
+% % & Vulnerable-line exact match & 0.079 & 0.079 & 0.079 & -- \\
+% % & Vulnerable-statement exact match & 0.064 & 0.064 & 0.064 & -- \\
+% % \midrule
+% % \multirow{4}{*}{Semgrep}
+% % & CWE attribution & {} & {} & {} & {} \\
+% % & Vulnerable function localization & {} & {} & {} & -- \\
+% % & Vulnerable-line exact match & {} & {} & {} & -- \\
+% % & Vulnerable-statement exact match & {} & {} & {} & -- \\
+% % \midrule
+% % \multirow{4}{*}{cybersecurity}
+% % & CWE attribution & {} & {} & {} & {} \\
+% % & Vulnerable function localization & {} & {} & {} & -- \\
+% % & Vulnerable-line exact match & {} & {} & {} & -- \\
+% % & Vulnerable-statement exact match & {} & {} & {} & -- \\
+% % \midrule
+% % \multirow{4}{*}{code-audit}
+% % & CWE attribution & {} & {} & {} & {} \\
+% % & Vulnerable function localization & {} & {} & {} & -- \\
+% % & Vulnerable-line exact match & {} & {} & {} & -- \\
+% % & Vulnerable-statement exact match & {} & {} & {} & -- \\
+% % \midrule
+% % \multirow{4}{*}{code-quality}
+% % & CWE attribution & {} & {} & {} & {} \\
+% % & Vulnerable function localization & {} & {} & {} & -- \\
+% % & Vulnerable-line exact match & {} & {} & {} & -- \\
+% % & Vulnerable-statement exact match & {} & {} & {} & -- \\
+% % \midrule
+% % \multirow{4}{*}{security-reviewer}
+% % & CWE attribution & {} & {} & {} & {} \\
+% % & Vulnerable function localization & {} & {} & {} & -- \\
+% % & Vulnerable-line exact match & {} & {} & {} & -- \\
+% % & Vulnerable-statement exact match & {} & {} & {} & -- \\
+% % \midrule
+% % \multirow{4}{*}{sast-configuration}
+% % & CWE attribution & {} & {} & {} & {} \\
+% % & Vulnerable function localization & {} & {} & {} & -- \\
+% % & Vulnerable-line exact match & {} & {} & {} & -- \\
+% % & Vulnerable-statement exact match & {} & {} & {} & -- \\
+% % \bottomrule
+% % \end{tabular*}
+% % \end{table*}

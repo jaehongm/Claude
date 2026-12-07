@@ -1,0 +1,23 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Repository-Level Agents and Software Evolution}
+
+Repository-level software engineering is a central setting for evaluating LLM agents. SWE-bench casts real GitHub issues as end-to-end repair tasks that require understanding a codebase and producing test-passing patches~\citep{swebench}, while SWE-agent shows that the agent--computer interface shapes how agents navigate, edit, and test repositories~\citep{sweagent}. Other systems study issue resolution, localization, and repair scaffolding~\citep{autocoderover,agentless}. RepoBench emphasizes cross-file context~\citep{repobench}, and RepoMirage shows that broad repository access does not necessarily yield structural understanding~\citep{repomirage}.
+
+A parallel line studies software evolution directly, including library migration, API refactoring, and migration detection~\citep{java_library_migration,python_library_migration,api_refactoring,migrationminer}. Recent agent benchmarks extend from static repair to release-note-derived evolution tasks~\citep{swe_evo}, continuous-integration loops~\citep{sweci}, and chained release-level upgrades~\citep{swechain}. These works center on source code or downstream client usage. Repo2Skill-Evo instead maintains the agent-facing knowledge that describes how to use a repository. Because this knowledge is a separate artifact, its maintenance does not reduce to code migration.
+
+\subsection{Agent Skill Construction and Utility}
+
+Agent skills package reusable procedural knowledge into modular units that agents retrieve when relevant. Surveys organize this area around the skill lifecycle, spanning representation, acquisition, retrieval, and evolution~\citep{sok_skills,agent_skills_survey}. Skills can be generated from source corpora~\citep{skillgenbench} and improved through execution and verifier feedback~\citep{evoskills,skillrevise}. Utility benchmarks report heterogeneous effects: curated skills can improve performance, whereas self-generated or mismatched skills do not reliably help~\citep{skillsbench,swe_skills_bench,skillgenbench}.
+
+Most of this work evaluates skill construction or use within a fixed environment snapshot. Repository-local skills also appear outside benchmarks. \texttt{SKILL.md} anchors an emerging cross-agent format~\citep{agent_skills_overview}, and PyTorch ships skills for dispatch-macro migration, Metal kernel implementation, AOTInductor debugging, and docstring maintenance~\citep{pytorch_skills}. These examples establish repository skills as practical agent-facing artifacts, but do not establish that they remain valid after their repositories advance to new releases.
+
+\subsection{Agent Skill Lifecycle and Maintenance}
+
+Software engineering has long recognized that natural-language artifacts can drift out of sync with code, as in code-comment inconsistency~\citep{code_comment_inconsistency}. A repository skill serves as an agent-facing analogue carrying direct operational consequences. It is not merely reviewed by human maintainers but can also be retrieved and executed by autonomous agents. Runtime feedback can support skill repair after an observed execution failure~\citep{contractskill}, but silent staleness may provide no error log to react to.
+
+Recent work addresses distinct parts of the skill lifecycle. SkillGuard detects environment-contract violations and uses them to localize repair~\citep{skilldrift}. SkillOps and Library Drift tackle concerns surrounding skill libraries. SkillOps mitigates technical debt via typed contracts and graph-structured maintenance~\citep{skillops}, while Library Drift investigates retrieval degradation stemming from unregulated expansion within self-evolving skill banks~\citep{library_drift}. SkillHone focuses on iterative revision by preserving decision histories and evaluation evidence across sessions~\citep{skillhone}. An empirical study complements these systems by characterizing how registry and personal-use skills are reused, adapted, and maintained in practice~\citep{skill_maintenance_empirical}.
+
+Repo2Skill-Evo isolates release-conditioned maintenance. The release change is provided as an official patch, and the challenge is to map its implications onto a fixed repository-grounded skill set while preserving unaffected guidance. Unlike skill internalization~\citep{skillinternalize}, the maintained object remains an external artifact whose validity is tied to a software release.
+

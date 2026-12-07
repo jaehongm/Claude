@@ -1,0 +1,120 @@
+            \section{Results}
+\label{sec:results}
+
+We report aggregate no-Skills vs.\ curated-Skills efficacy, then analyze Skills design factors, domain effects, and task-level failures.
+%==============================================================================
+\subsection{Skills Efficacy Across Model--Harness Combinations}
+%==============================================================================
+
+We evaluate each commercial model--harness configuration under matched no-Skills and curated-Skills conditions on all 87 tasks.
+
+\subsubsection{Main Results}
+
+\autoref{tab:main-results} reports pass rates for each model--harness combination, ordered by with-Skills performance.
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Pass rates (\%), absolute gain ($\Delta$, pp), and normalized gain ($g$, \%) across the latest 87-task no-Skills vs.\ curated-Skills aggregate. $\Delta$ and $g$ are computed at full precision; configurations are ordered by Curated-Skills pass rate. The Mean-row $g$ macro-averages per-configuration normalized gains rather than recomputing $g$ from the mean pass rates. Each pass cell uses the fixed $87\times3$ trial frame; per-cell public coverage is reported in Appendix~\ref{app:results-summary}. Differences from rounded \emph{Pass} cells may differ by $\pm 0.1$\,pp.}
+\label{tab:main-results}
+\vspace{0.45em}
+\begin{threeparttable}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{llrrrr}
+\toprule
+& & \multicolumn{1}{c}{\textbf{No Sk.}}
+& \multicolumn{3}{c}{\textbf{Curated Skills}} \\
+\cmidrule(lr){3-3} \cmidrule(lr){4-6}
+\textbf{Harness} & \textbf{Model}
+& \textbf{Pass}
+& \textbf{Pass} & \textbf{$\Delta$\,(pp)} & \textbf{$g$\,(\%)} \\
+\midrule
+OpenHands   & GPT-5.5                 & 51.5 & 67.3 & \ppos{15.8} & 32.6 \\
+Codex       & GPT-5.5                 & 46.8 & 66.5 & \ppos{19.7} & 37.0 \\
+Claude Code & Opus 4.7                & 43.0 & 61.2 & \ppos{18.2} & 31.9 \\
+Gemini CLI  & Gemini 3.1 Pro          & 36.0 & 60.8 & \ppos{24.8} & 38.7 \\
+OpenHands   & GLM 5.1                 & 32.7 & 58.4 & \ppos{25.7} & 38.1 \\
+OpenHands   & Claude Opus 4.8         & 45.7 & 54.1 & \ppos{8.4} & 15.5 \\
+OpenHands   & Kimi K2.6               & 33.4 & 54.0 & \ppos{20.6} & 31.0 \\
+OpenHands   & Claude Opus 4.7         & 42.1 & 53.1 & \ppos{11.1} & 19.1 \\
+OpenHands   & MiniMax M3              & 29.7 & 53.0 & \ppos{23.3} & 33.2 \\
+OpenHands   & Gemini 3.1 Pro          & 33.8 & 52.8 & \ppos{19.0} & 28.7 \\
+OpenHands   & DeepSeek V4 Pro         & 26.9 & 50.1 & \ppos{23.2} & 31.8 \\
+OpenHands   & Gemini 3.5 Flash        & 41.1 & 48.2 & \ppos{7.1} & 12.1 \\
+OpenHands   & Claude Sonnet 4.6       & 33.5 & 47.2 & \ppos{13.6} & 20.5 \\
+OpenHands   & DeepSeek V4 Flash       & 27.5 & 44.7 & \ppos{17.2} & 23.7 \\
+OpenHands   & Grok 4.3                & 22.8 & 41.7 & \ppos{18.8} & 24.4 \\
+OpenHands   & GPT-5.4 Mini            & 29.9 & 41.4 & \ppos{11.5} & 16.4 \\
+OpenHands   & MiniMax M2.7            & 18.1 & 34.9 & \ppos{16.8} & 20.5 \\
+OpenHands   & Gemini 3.1 Flash Lite   & 16.0 & 20.1 & \ppos{4.1} & 4.9 \\
+\midrule
+\textbf{Mean} & & 33.9 & 50.5 & \textbf{\ppos{16.6}} & 25.5 \\
+\bottomrule
+\end{tabular}
+\end{threeparttable}
+\vskip -0.05in
+\end{table}
+
+\paragraph{Finding 1: Skills provide broad but non-uniform gains.} Every one of the 18 model--harness configurations improves with curated Skills (Figure~\ref{fig:skills_results}). The average gain is +16.6\,pp, but the spread is large (+4.1 to +25.7\,pp): most configurations see double-digit gains, while OpenHands + Gemini~3.1 Flash Lite is nearly flat (+4.1\,pp). Skill efficacy is therefore an empirical property of a specific agent stack rather than a universal constant.
+
+\paragraph{Finding 2: The strongest absolute systems are not always the largest beneficiaries.} The highest with-Skills pass rates are OpenHands + GPT-5.5 (67.3\%), Codex + GPT-5.5 (66.5\%), and Claude Code + Opus~4.7 (61.2\%). The largest lifts instead come from OpenHands + GLM~5.1 (+25.7\,pp; 38.1\% normalized gain), Gemini CLI + Gemini~3.1 Pro (+24.8\,pp), and OpenHands + DeepSeek~V4 Pro (+23.2\,pp). Conversely, OpenHands + Gemini~3.5 Flash starts from a strong no-Skills baseline (41.1\%) but gains only +7.1\,pp, showing that high base capability does not imply high Skill leverage.
+
+\paragraph{Finding 3: Harness choice materially changes how the same model uses Skills.} Fig.~\ref{fig:skills_results} includes three model families evaluated under multiple harnesses. GPT-5.5 reaches 67.3\% with Skills in OpenHands and 66.5\% in Codex; Gemini~3.1 Pro reaches 60.8\% in Gemini CLI but 52.8\% in OpenHands; Claude Opus~4.7 reaches 61.2\% in Claude Code and 53.1\% in OpenHands. Skills are therefore not merely extra context: the harness's discovery, prompting, execution, and tool-use loop mediate realized benefit. Appendix~\ref{app:results-summary} reports the per-configuration public-trial counts.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figs/skill_invocation_rate.pdf}
+\caption{Task-specific Skill Invocation Rate alongside resolution rates. Left axis: stacked resolution-rate bars (no-Skills baseline plus curated-Skills lift). Right axis: adjacent hatched Skill Invocation Rate bars. Open/filled circles mark 95\% CIs for no-Skills/with-Skills resolution rates; black diamonds mark invocation-rate CIs.}
+\label{fig:skill-invocation-rate}
+\end{figure}
+
+\paragraph{Finding 4: Skill discovery is usually not the bottleneck.}
+\autoref{fig:skill-invocation-rate} separates harness-bundled Skills, treated as part of the harness, from task-specific Skills shipped with each benchmark task. We count only the latter: a curated-Skills trial counts when its trajectory reads or invokes a Skill under that task's \texttt{environment/skills}. High Skill Invocation Rate does not guarantee high resolution, so the remaining failures often occur after task-Skill access. Exact counts are in Appendix~\ref{app:skill-invocation-rate}.
+
+\paragraph{Self-generated Skills do not substitute for curated ones.} On the three dedicated-harness configurations we additionally evaluate a self-generated condition: the agent first authors skill packs with Anthropic's \texttt{skill-creator}, then solves each task with only those packs (Appendix~\ref{app:self-gen}). Self-generated Skills land \emph{below} the no-Skills baseline on all three configurations ($-8.1$\,pp on Claude Code + Opus~4.7, $-11.3$\,pp on Codex + GPT-5.5, $-11.5$\,pp on Gemini CLI + Gemini~3.1~Pro), while curated Skills add $+18.2$ to $+24.8$\,pp on the same configurations. A trajectory audit attributes the deficit to generated packs the solver never discovers, creator-side authoring that displaces solver work, and confidently wrong pack content when the skills are used (Appendix~\ref{app:self-gen-audit}).
+
+\subsubsection{Domain-Level Analysis}
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Skills efficacy (\%) by domain across the latest 87-task benchmark set. $N$ is the number of tasks per domain. Pass rates use a fixed three-trial denominator within each (condition, config, task), then macro-average across tasks and 18 model--harness configurations; all domains show positive aggregate delta.}
+\label{tab:domain}
+\vspace{0.45em}
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.03}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Domain} & \textbf{N} & \textbf{No Skills} & \textbf{With Skills} & \textbf{$\Delta_\text{abs}$} \\
+\midrule
+Natural Science                & 14 & 42.0\% & 70.8\% & \ppos{28.8} \\
+Media \& Content Production    &  5 & 23.3\% & 47.4\% & \ppos{24.1} \\
+Cybersecurity                  &  7 & 29.5\% & 48.4\% & \ppos{18.9} \\
+Industrial \& Physical Systems & 14 & 23.9\% & 39.6\% & \ppos{15.7} \\
+Finance \& Economics           &  9 & 19.1\% & 33.3\% & \ppos{14.2} \\
+Office \& White Collar         & 14 & 40.5\% & 53.0\% & \ppos{12.6} \\
+Software Engineering           & 16 & 37.6\% & 49.2\% & \ppos{11.6} \\
+Mathematics \& OR              &  8 & 45.7\% & 55.4\% & \ppos{9.7} \\
+\bottomrule
+\end{tabular}
+\vskip -0.05in
+\end{table}
+
+
+
+
+\paragraph{Finding 5: Skills benefit varies widely across domains.}
+\autoref{tab:domain} shows substantial heterogeneity. Natural Science (+28.8\,pp), Media \& Content Production (+24.1\,pp), and Cybersecurity (+18.9\,pp) benefit most; Software Engineering (+11.6\,pp) and Mathematics \& OR (+9.7\,pp) benefit least. Domains requiring specialized procedural knowledge underrepresented in model pretraining (e.g., scientific signal processing, security analysis, and multimedia transformation workflows) improve most, whereas domains with stronger pretraining and tooling coverage benefit less from external procedural guidance.
+
+\subsubsection{Task-Level Analysis}
+
+Task-level results reveal high variance in Skills effectiveness:
+
+
+\paragraph{Top Skills beneficiaries.} The 10 highest-$\Delta$ tasks span prefix-cache replay, intrusion detection, SEC filings, wet-lab analysis, hydrology, geoscience, 3D parsing, optimization, and dependency auditing, with mean improvement $+67.0$\,pp. \nolinkurl{llm-prefix-cache-replay} reaches 94.4\% from a 1.9\% no-Skills pass rate, and \nolinkurl{dapt-intrusion-detection} reaches 81.5\% from zero (full list in Appendix~\ref{app:skills-delta}; Skill content audit in Appendix~\ref{app:skill-author-patterns}).
+
+\paragraph{Failure modes when Skills hurt performance.} 13 of 87 tasks show negative Skills deltas; the largest drops occur on \nolinkurl{exam-block-sequencing} ($-7.4$\,pp), \nolinkurl{suricata-custom-exfil} ($-7.4$\,pp), and \nolinkurl{adaptive-cruise-control} / \nolinkurl{mars-clouds-clustering} / \nolinkurl{r2r-mpc-control} / \nolinkurl{econ-detrending-correlation} ($-5.6$\,pp each). Paired-trajectory audit (Appendix~\ref{app:skill-failure-modes}) surfaces three repeatable patterns: the Skill prescribes an unnecessarily heavyweight pipeline, displaces a stronger default strategy, or points the agent at a solver it cannot debug. The common cause is a single ``correct'' pipeline without applicability boundaries or lightweight fallbacks.
+
+\paragraph{Finding 6: Compact, focused Skills outperform exhaustive ones, and small models with Skills can match larger models without.}
+Two design ablations (Appendix~\ref{app:skill-design-factors}) refine the picture. First, Skill \emph{quantity}: tasks paired with one Skill gain +18.0\,pp, 2--3 Skills gain +19.0\,pp, and $\geq4$ Skills give only +10.1\,pp, suggesting excess content creates overhead or conflicting guidance. Second, Skill \emph{complexity}: compact and standard-length Skills (+19.0 and +21.5\,pp) outperform detailed (+14.5\,pp) and comprehensive documentation (+0.7\,pp); focused procedural guidance beats exhaustive prose. Finally, scale: MiniMax~M2.7 with Skills (34.9\%) exceeds stronger no-Skills baselines such as OpenHands + GLM~5.1 (32.7\%) and OpenHands + MiniMax~M3 (29.7\%), so Skills can partly compensate for model capacity on procedural tasks.

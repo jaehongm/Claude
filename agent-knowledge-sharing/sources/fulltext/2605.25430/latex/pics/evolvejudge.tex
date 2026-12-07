@@ -1,0 +1,41 @@
+\begin{figure*}[t]
+\centering
+\begin{promptbox}{Skill Evolution Quality Judge}
+\promptfield{System Prompt}
+You are an expert judge for skill-manager outputs. You are strict and critical by default. When in doubt, give a lower score.
+
+\promptfield{Task}
+Judge a proposed \texttt{evolve} update. The output should refine existing prior knowledge using new trajectory evidence, rather than paraphrase the old skill, drift to a new skill, or produce an instance-specific note.
+
+\promptfield{Evaluation Input}
+\texttt{\{\{SYSTEM\_PROMPT\}\}}, \texttt{\{\{EXISTING\_PRIOR\_KNOWLEDGE\}\}}, \texttt{\{\{TRAJECTORY\_EVIDENCE\}\}}, and \texttt{\{\{PROPOSED\_OUTPUT\}\}}.
+
+\promptfield{Scoring Rule}
+For each dimension, answer the listed sub-questions with yes or no. The score is the number of yes answers.
+
+\promptfield{Dimensions}
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=1pt]
+    \item \textbf{groundedness, 0--3.} Q1: every changed rule is supported by new evidence. Q2: changed applicability is supported without unjustified broadening. Q3: no new claim is contradicted, absent, or weakly hinted.
+    \item \textbf{reusability, 0--3.} Q1: the update avoids one-off identifiers. Q2: changed guidance applies to distinct similar future situations. Q3: applicability lets a future agent decide when not to use the skill.
+    \item \textbf{specificity, 0--3.} Q1: changed rules give concrete actions, checks, orderings, or decision criteria. Q2: the update adds value beyond universal debugging. Q3: the guidance is domain-specific enough that unrelated domains would not fit.
+    \item \textbf{format\_validity, 0--1.} The output is valid and complete.
+    \item \textbf{failure\_responsiveness, 0--3.} Q1: new evidence reveals a failure, limitation, contradiction, missing case, or caution. Q2: the update directly addresses it. Q3: the update would change a future concrete decision.
+    \item \textbf{update\_quality, 0--3.} Q1: the update preserves skill identity. Q2: it adds, corrects, narrows, or sharpens non-redundant content. Q3: the final skill is coherent and focused.
+\end{itemize}
+
+\promptfield{Output Format}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "groundedness": 0,
+  "reusability": 0,
+  "specificity": 0,
+  "format_validity": 0,
+  "failure_responsiveness": 0,
+  "update_quality": 0,
+  "reason": "short explanation"
+}
+\end{lstlisting}
+\end{promptbox}
+\caption{Rubric template for skill evolution quality judgment.}
+\label{fig:evolve-judge}
+\end{figure*}

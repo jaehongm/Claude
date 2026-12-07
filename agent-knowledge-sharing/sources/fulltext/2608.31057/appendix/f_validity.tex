@@ -1,0 +1,150 @@
+\FloatBarrier
+\section{Measurement Validity and Reproducibility}
+\label{app:validity}
+\setcounter{table}{0}
+
+\subsection{Lifecycle signals are implementation observations}
+In task \texttt{sympy\_\_sympy-19007}, a read of unchanged source content
+creates a new disk artifact and advances its version. The file is
+\texttt{sympy/matrices/expressions/blockmatrix.py}. The full-source sidecar
+hashes in Table~\ref{tab:read_diagnostic} establish equal content across
+each edit/read pair; different line-numbered file views are not compared as
+if they were full-source snapshots.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Diagnostic case from the saved full-context trajectory. All four
+rows are disk-only records, not counted context objects. Hash prefixes are
+SHA-256 of complete saved source content.}
+\label{tab:read_diagnostic}
+\begin{tabular}{@{}rllrl@{}}
+\toprule
+Step & Object & Source action & Version & Content hash prefix \\
+\midrule
+\inputtablerows{generated/app_read_case}
+\bottomrule
+\end{tabular}
+\end{table}
+
+At step 14, the unchanged read produces five dependency-change invalidations
+of tool-output objects. The tool's read path returns both a view and full
+artifact content; the loop creates a versioned disk artifact before adding
+the context view. Without a content-equality guard, a recorded version event
+is not proof of a semantic change. This case invalidates that interpretation
+of recorded stale flags; it does not estimate the defect's frequency over
+the corpus. No corrected-system trajectories have been generated.
+
+The access clock has a separate problem: the host updates
+\texttt{last\_access\_step} and \texttt{access\_count} for
+\texttt{INCLUDE\_IN\_PROMPT}, including pointer objects. The next policy
+decision therefore sees recent inclusion rather than necessarily recent
+demand. The later LRU-D selector uses a separate demand observer; inherited
+OA retains the old counters. We do not infer a benefit of true recency or
+reuse from this implementation. These limitations qualify the policy
+comparisons as well as the lifecycle interpretation.
+
+\subsection{Protocol history and omitted conclusions}
+Table~\ref{tab:protocol} summarizes the protocol history.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Declarations and revisions are not all prospective preregistration.
+Dates are the dates stated in the archived documents, not a new audit of
+their entire commit history.}
+\label{tab:protocol}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Record & Status and implication \\
+\midrule
+Original, Aug.\ 14 & Declares calibration/held-out use, fixed policy
+parameters, and nominal-budget repeated calls as the primary policy endpoint. \\
+A10.4, Aug.\ 27 & Defines same-cap comparisons and treats delivered tokens as
+an outcome; it does not establish equal delivered context. \\
+A10.5, Aug.\ 27 & Introduces the two-endpoint framing after shakedown evidence.
+This framing is development-informed. \\
+A10.6, Aug.\ 27 & Adds explicit mechanism-exhaustion handling after a prior
+calibration-run failure; explicitly not preregistered. \\
+A10.7, Aug.\ 28 & Reactive serving-protocol amendment after a shakedown
+failure; also not preregistered. It is not a new agent-quality replication. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Content-reference detection measures matching signatures, not causal utility;
+its coverage differs by type and its annotator checks did not provide human
+ground truth. Those observations and old ablation summaries are not used to
+claim that inexpensive objects have greater future utility. Similarly, a
+bootstrap interval and non-significant test do not establish policy equivalence.
+Small conditional samples, dependent objects within tasks, and one follow-up
+run per task--arm leave substantial uncertainty.
+
+The later 48 complete task--arm cells lack valid formal repair evaluation.
+An agent finish flag cannot fill this gap. Separate serving replays are also
+excluded from performance claims: a purported cold-reset probe processes a
+real request and changes subsequent cache/queue state. Removing its first
+measurement does not restore an unaffected run. No cache benefit, serving
+speedup, or corrected implementation result is claimed.
+
+\subsection{Exploratory serving replay: platform and scope}
+\label{app:hardware}
+The serving-feasibility observation in Section~\ref{sec:resources} comes from
+an exploratory replay on an NVIDIA GB10 host: Ubuntu 24.04.3, aarch64, CUDA
+13.0, and 121.6\,GB usable unified memory, serving Qwen2.5-Coder-32B under a
+frozen 32,768-token context limit. Execution was replay-only, re-serving saved
+trajectory prompts; no new agent runs were performed. The overflow figures are
+a static tokenization of those prompts computed before the serving engine
+started, so they do not depend on the replay's timing behaviour.
+
+This replay is exploratory and is not matched to the paper's main experimental
+units: it covers a small set of calibration tasks rather than the held-out
+split or the eight complete six-arm blocks, and it uses a different served
+model from the agent runs. Its task-level serving measurements are therefore
+not comparable to the policy contrasts reported in the main text.
+
+No sustained system-memory-pressure regime was reached at the tested scale.
+Recorded peak process resident memory stayed near 1.6\,GB with no swap use, and
+a separate concurrency ladder recorded no sustained swap-out, with the machine
+limited by scheduling and admission rather than memory. These runs therefore
+support no physical-memory-efficiency claim for any policy, and none is made.
+Per-policy latency, prefix-cache, and KV-utilisation figures from the same
+replay are affected by the probe defect above and by unequal trajectory
+lengths, and are not reported.
+
+\subsection{What the archive supports}
+\begin{table}[!ht]
+\centering\small
+\caption{Evidence locators within the working archive and their limits.
+No anonymous public release is claimed. Prefix A denotes \texttt{attempts1/}; G denotes
+\texttt{generative-agents-eval/}.}
+\label{tab:repro_scope}
+\begin{tabularx}{\linewidth}{@{}l Y@{}}
+\toprule
+Evidence & Locator and supported check \\
+\midrule
+Object accounting & A: \path{results/traces/} and
+\path{results/tables/cost.csv}; saved-result aggregation only. \\
+Earlier policy outcomes & A: cell files in \path{results/policy_tight/},
+\path{results/policy_w3/}, and \path{results/policy_heldout/}.
+Keep sweep identity when pairing. \\
+Later outcomes & G: \path{results/phase3_calibration_v3/agent/};
+derived cross-check: \path{results/phase3_quality_v1/QUALITY.json}. \\
+Frozen mechanisms & G: \path{results/budget_freeze_v2/budget.json},
+\path{src/policies/}, \path{src/prompts/}, and tokenizer/embedding constants. \\
+Recalculation & Manuscript: \path{analysis/build_appendix_evidence.py};
+standard-library-only, input hashes, generated table rows; no model calls. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The archived analysis dependency specification lists Python 3.12.7, NumPy
+1.26.4, SciPy 1.13.1, and pandas 2.2.2 for the earlier statistics; the follow-up
+has a separate requirements file and pinned local tokenizer/embedding revisions.
+These specifications are not evidence that every historical runtime was
+identical. Our exact enumeration avoids silently changing the treatment of
+zero differences with SciPy versions. Full provider request/retry provenance,
+the served model revision, and outside intervention history are incomplete.
+Within-run caches stabilize some repeated auxiliary work but do not make
+cloud generations exactly reproducible across reruns. The supplied audit
+script, derived tables, and input hashes support the saved-result checks
+stated in Table~\ref{tab:repro_scope}; we promise neither a complete anonymous
+raw-data release nor byte-identical trajectory regeneration.

@@ -1,0 +1,32 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Security of Agent Skills}
+Several concurrent studies measure security in this ecosystem, mostly via regex or LLM classification rather than taint analysis and SCA.
+Liu~\etal~\cite{liu2026agentwild} apply a dangerous-pattern taxonomy.
+Three studies target intentional attacks: a follow-up study~\cite{liu2026maliciousagent} behaviorally confirms \emph{malicious} skills and reports that 84.2\% of malicious behavior resides in \texttt{SKILL.md} rather than code, which supports our focus on \texttt{SKILL.md} as an attack vector, Saha~\etal~\cite{saha2026skillmd} study \emph{intentional} semantic attacks delivered through \texttt{SKILL.md}, and Schmotz~\etal~\cite{schmotz2026skill} measure agent exposure to skill-file attacks.
+Others study a single attack vector or a smaller sample: Chen~\etal~\cite{chen2026credleak} present the first study of credential leakage in skills, Zhu~\etal~\cite{zhu2026skillclone} study skill clones, Guo~\etal~\cite{guo2026skillprobe} audit 2{,}500 skills with cooperating LLM agents, and SkillFortify~\cite{bhardwaj2026skillfortify} formally analyzes skill supply chain properties and evaluates them on 540 skills.
+Chen~\etal's study is closest in scope, and we study the same leakage on a different registry (\S\ref{sec:results-rq4}).
+None of these studies enumerates dependency CVEs or confirms an interprocedural flow from agent input to a sink.
+In contrast, we measure the attack surface arising from \emph{unintentional} vulnerabilities in dependencies and first-party code, confirm the flagged cases of the four main detectors by hand, and separate flagged flaws from those that an agent exploits (\S\ref{sec:dynamic-reproduction}).
+
+\subsection{Software Supply Chain Security}
+Supply chain risk in open-source ecosystems is well studied: attack taxonomies~\cite{ohm2020backstabber,ladisa2023taxonomy}, the concentration of npm risk in a few maintainers~\cite{zimmermann2019npm}, vulnerability propagation through dependency trees~\cite{decan2018impact,liu2022demystifying,hu2024empirical}, Python package vulnerabilities~\cite{alfadel2021empirical}, and weaknesses in package signing infrastructure~\cite{zahan2022weak}.
+Package-manager attacks such as typosquatting and dependency confusion~\cite{birsan2021dependency,duan2021measuring,vu2020typosquatting} are intentional attacks and are outside our unintentional-vulnerability scope.
+Whether to pin or float a dependency is itself contested: He~\etal~\cite{he2025pinning} show that pinning alone does not defend against supply chain attacks, and Rahman~\etal~\cite{rahman2025pinning} find that floating reduces outdated and vulnerable dependencies.
+We adopt this prevalence-and-hygiene perspective, but applied directly it misestimates the risk in two ways.
+First, the presence of a vulnerability no longer implies exposure.
+Whether a vulnerable dependency or first-party sink matters depends on whether an LLM agent's input path reaches it, so we separate flagged flaws from those that an agent exploits (\S\ref{sec:dynamic-reproduction}).
+Second, the LLM runtime adds attack vectors that this line of work did not model, such as install instructions in documentation and credential leakage from stdout into the agent's context.
+In addition, the hygiene comparison gives the opposite result to that in mature registries.
+Skills lack the lock files, dependency update bots, and continuous integration that keep known-vulnerable packages out of those registries.
+Hence, most dependency-vulnerable skills are born vulnerable, that is, exposed at publication rather than by a later disclosure (\S\ref{sec:results-rq1}).
+
+\subsection{LLM Agent Security}
+Greshake~\etal~\cite{greshake2023indirect} introduced indirect prompt injection.
+Subsequent work benchmarks or sandboxes agent behavior~\cite{zhan2024injecagent,debenedetti2024agentdojo,ruan2024toolemu,xi2025agents,zhan2025adaptive}.
+These studies work at the level of prompts and agent behavior, rather than the code and dependencies of the tools agents invoke.
+Closer to us, LLMSmith~\cite{liu2024llmsmith} and AgentFuzz~\cite{liu2025agentfuzz} analyze the code of \emph{individual} LLM-integrated applications with static analysis and fuzzing.
+We instead measure the skill ecosystem at scale by static analysis and confirm reachability on samples by execution.
+Studies of Model Context Protocol (MCP) servers~\cite{hou2025mcp,mehedi2025mcp} examine a different extension mechanism.
+Runtime defenses such as SkillGuard~\cite{pan2026skillguard} and sandboxing are orthogonal to our study: they restrict or isolate what a skill may do, whereas we quantify the latent flaws in its code and dependencies.

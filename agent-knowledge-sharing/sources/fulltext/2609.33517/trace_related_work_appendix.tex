@@ -1,0 +1,66 @@
+\section{Related Work}
+\label{app:related-work}
+
+\subsection{Memory architectures and continual benchmarks.}
+Surveys and cognitive architectures distinguish working, episodic, semantic, and
+procedural memory, and describe how an agent can write, retrieve, and reflect over
+external state~\citep{agentmemsurvey2024,longmem2023,recurrentmem2023,memoryllm2024}.
+Experience-oriented systems reuse trajectories or
+skills~\citep{packer2023memgpt,xu2025amem}, while newer
+managers organize, summarize, or time-index long-term conversations
+~\citep{kang-etal-2025-memory,salama-etal-2025-meminsight,
+tan-etal-2025-prospect,ong-etal-2025-towards,banerjee-etal-2026-apex,
+li-etal-2026-timem,ye-etal-2026-h,latimer-etal-2026-hindsight}. These systems
+improve what can be stored or recalled; they do not by themselves define the
+return-time authority of a record after the workspace has changed.
+
+LoCoMo and LongMemEval measure long-range conversational recall
+~\citep{maharana2024locomo,wu2025longmemeval}, while Memora and STALE test
+forgetting, conflicting updates, and implicit invalidation~\citep{uddin2026memora,
+chao2026stale}. More recent benchmarks separate factual memory, task use, and
+continual repair~\citep{tan-etal-2025-membench,memoryagentbench2026,
+shen-etal-2026-mem2actbench,du-etal-2024-perltqa,he-etal-2025-madial,
+jia-etal-2025-evaluating,bei-etal-2026-mem}. They expose the same broad need for
+selective retention and conflict resolution, but do not impose TRACE's authenticated
+return contract or its joint validity-and-obligation metrics.
+
+\subsection{Multi-agent coordination and evaluation.}
+LLM teams coordinate through role prompts, conversational protocols, tool use, and
+structured task graphs~\citep{wu2024autogen}. AgentBench evaluates such systems
+in interactive environments with tools, users, or adversarial inputs
+~\citep{agentbench2024}. These studies establish the importance of
+long-horizon coordination and failure analysis; TRACE focuses on the narrower
+boundary at which one participant rejoins and must decide which shared state is
+still admissible.
+
+\subsection{Retrieval, evidence, and model updates.}
+Retrieval-augmented systems range from parametric retrievers to adaptive retrieval
+and long-context routing~\citep{lewis2020rag,liu2024lostmiddle,jiang-etal-2023-active,selfroute2024}. Self-RAG and CRAG add retrieval
+critique or correction~\citep{selfrag2024,crag2024}, while RAPTOR, GraphRAG,
+HippoRAG, and G-Retriever organize evidence hierarchically or as graphs
+~\citep{raptor2024,graphrag2024,hipporag2024,gretriever2024}. These methods improve
+candidate recall and context efficiency. TRACE applies an additional admission
+decision after retrieval, so a relevant candidate can still be rejected when its
+authorization, temporal validity, provenance, or task applicability fails.
+
+FActScore, SelfCheckGPT, RARR, and Chain-of-Verification assess atomic support,
+consistency, attribution, or post-hoc verification~\citep{min-etal-2023-factscore,
+manakul-etal-2023-selfcheckgpt,gao-etal-2023-rarr,dhuliawala-etal-2024-chain}.
+Parametric editing methods such as ROME, MEMIT, and SERAC change or cache model
+associations, and MQuAKE tests whether such edits propagate through multi-hop
+consequences~\citep{rome2023,memit2023,serac2022,mquake2024}. These approaches
+provide useful evidence and update primitives, but they are not return-time
+authorization policies and do not replace the external memory backend.
+
+\subsection{Governance foundations.}
+Attribute- and role-based access control provide the authorization vocabulary
+~\citep{hu2014abac,sandhu1996rbac}; PROV and provenance surveys describe how to
+bind a claim to its source~\citep{moreau2013prov,simmhan2005survey,buneman2001provenance}.
+Temporal database models make validity intervals explicit~\citep{snodgrass1999temporal},
+while AGM belief revision, default logic, assumption-based truth maintenance, and
+classical truth-maintenance systems formalize revision under changing evidence
+~\citep{alchourron1985logic,reiter1980default,dekleer1986assumption,doyle1979truth}.
+Fail-closed protection principles motivate rejecting an item when a required check
+cannot be established~\citep{saltzer1975protection}. TRACE combines these foundations
+at a single lifecycle boundary and adds obligation coverage and a bounded Return View
+to the existing storage and retrieval pipeline.

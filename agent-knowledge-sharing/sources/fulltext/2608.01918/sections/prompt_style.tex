@@ -1,0 +1,178 @@
+% ============================================================================
+% prompts-style.tex — preamble block for the prompt boxes in appendix.tex
+%
+% Put this in your PREAMBLE (before \begin{document}), or \input it there:
+%     \input{prompts-style}
+%
+% Load it AFTER aaai27.sty so tcolorbox sees the class's xcolor setup.
+%
+% ---------------------------------------------------------------------------
+% THE ONE SWITCH
+% ---------------------------------------------------------------------------
+% \promptwidetrue   boxes span BOTH columns (needs a working `cuted`)
+% \promptwidefalse  boxes are COLUMN width but break across pages (no deps)
+%
+% Default is FALSE, because full width depends on `cuted`, which patches the
+% LaTeX two-column output routine and is version-sensitive — see the note at
+% the bottom. Column width always compiles.
+%
+% appendix.tex is written the same way for both: every box is wrapped in
+% \begin{strip}...\end{strip}. In wide mode that is cuted's real `strip`; in
+% column mode this file defines `strip` as a do-nothing passthrough, so the
+% same source compiles either way with no edits.
+% ============================================================================
+
+\newif\ifpromptwide
+\promptwidefalse          % <-- flip to \promptwidetrue for full-width boxes
+
+% ---------------------------------------------------------------------------
+% AAAI-27 COMPLIANCE
+% ---------------------------------------------------------------------------
+% The AAAI kit forbids anything that alters page layout, margins, fonts, font
+% size, floats, or spacing. This file therefore:
+%
+%   * does NOT call \onecolumn — "commands that alter page layout are
+%     forbidden". The appendix stays in the paper's two-column body.
+%   * does NOT load geometry, fontenc, lmodern, fullpage, hyperref, or natbib.
+%   * does NOT touch \dbltopnumber, \topfraction or any float parameter, which
+%     is also why the boxes are not starred floats (see below).
+%   * sets no font family for running text; the title inherits Times/Nimbus.
+%     Listing bodies are monospace, which the kit permits (Courier), and which
+%     is necessary because the prompts' indentation carries meaning.
+%   * keeps the listing at \scriptsize (7pt in a 10pt class), above the kit's
+%     6.5pt floor for reduced-size material.
+%
+% tcolorbox places material inside the existing text block and does not alter
+% page geometry. `cuted` does patch the output routine, but only to widen
+% material within the same text block — the same effect table* has.
+%
+% ---------------------------------------------------------------------------
+% WHY NOT STARRED FLOATS (float*=t)
+% ---------------------------------------------------------------------------
+% tcolorbox can span columns via `float*=t`, but not at this scale: appendix.tex
+% has 16 prompt boxes and 2 wide tables. LaTeX places at most \dbltopnumber
+% (default 2) page-wide floats per page and requires starred floats in source
+% order, so 18 of them queue and cascade to the end of the document. The usual
+% remedy is to raise \dbltopnumber / \dbltopfraction — which AAAI forbids.
+%
+% ---------------------------------------------------------------------------
+% FULL WIDTH AND PAGE-BREAKING ARE MUTUALLY EXCLUSIVE
+% ---------------------------------------------------------------------------
+% `breakable` breaks a box within its column, so a breakable box is column-wide
+% by construction. `strip` wraps its content in a \vbox, which cannot split.
+% There is no LaTeX construct giving both. Hence the switch: pick width (wide
+% mode, each box must fit one page) or pick breaking (column mode, any length).
+%
+% At \scriptsize a full-page box holds roughly 75 lines. The longest prompt in
+% appendix.tex (the R^3 integrator) is 82 lines, so in WIDE mode that one box
+% will overflow and must be split in two. In COLUMN mode it breaks by itself.
+% ============================================================================
+
+% --- Required packages ------------------------------------------------------
+% [most] pulls in every tcolorbox library except `minted` and `documentation`,
+% covering what is needed here: skins (`enhanced`), breakable, listings.
+\usepackage[most]{tcolorbox}
+
+\ifpromptwide
+  % `strip`: full-width material inside a two-column page.
+  \usepackage{cuted}
+\else
+  % No cuted. Define `strip` as a transparent passthrough so that the
+  % \begin{strip}...\end{strip} wrappers in appendix.tex are inert.
+  \newenvironment{strip}{}{}
+\fi
+
+% tcolorbox loads xcolor and listings itself — do not add them separately. If
+% the class already loads xcolor with options you may hit an option clash; load
+% xcolor with those options BEFORE tcolorbox.
+
+% --- Colours ----------------------------------------------------------------
+\definecolor{promptorange}{HTML}{98CADD}
+\definecolor{promptbg}{HTML}{EAEFF6}
+
+% --- Mode-dependent style ---------------------------------------------------
+% `breakable` is enabled only in column mode. Inside cuted's `strip` it would be
+% ineffective (the \vbox cannot split) and can confuse the break machinery.
+% Defined as a named style rather than an inline \ifpromptwide in the key list,
+% because a TeX conditional sitting inside a pgfkeys option list is fragile.
+\ifpromptwide
+  \tcbset{promptbreak/.style={}}
+\else
+  \tcbset{promptbreak/.style={breakable}}
+\fi
+
+% --- promptbox --------------------------------------------------------------
+% Usage:  \begin{promptbox}{Title}
+%         ...verbatim body...
+%         \end{promptbox}
+%
+% width=\linewidth makes the box fit its context automatically: full page width
+% inside cuted's `strip`, column width outside it. One definition, both modes.
+%
+% The body is VERBATIM (it is a listing): braces, backslashes, underscores, %,
+% $, & and # need no escaping, and LaTeX commands will NOT execute inside. The
+% title argument IS normal LaTeX, so math like $k>1$ works there.
+%
+% Caveat: because the body is verbatim, `\end{promptbox}` must sit alone at the
+% start of its own line, and the body may not contain that string.
+\newtcblisting{promptbox}[2][]{
+    enhanced,
+    promptbreak,
+    listing only,
+    width=\linewidth,
+    colback=promptbg,
+    colframe=promptorange,
+    colbacktitle=promptorange,
+    coltitle=white,
+    title={#2},
+    fonttitle=\bfseries\small,
+    boxrule=1pt,
+    arc=1mm,
+    outer arc=1mm,
+    left=2mm,
+    right=2mm,
+    top=1.5mm,
+    bottom=1.5mm,
+    listing options={
+        basicstyle=\ttfamily\scriptsize,
+        breaklines=true,
+        breakatwhitespace=false,
+        columns=fullflexible,
+        keepspaces=true,
+        showstringspaces=false,
+        tabsize=2,
+    },
+    #1
+}
+
+% ============================================================================
+% IF YOU WANT FULL-WIDTH BOXES AND \promptwidetrue FAILS
+% ============================================================================
+% Symptom (this is what prompted the switch):
+%
+%   \@outputdblcol ...i \@combinedblfloats \@setmarks
+%   l.166 \end{strip}
+%   ! Undefined control sequence.
+%
+% Cause: `cuted` works by overwriting the kernel's two-column output routine
+% (\@outputdblcol). The June 2025 LaTeX release replaced the legacy mark
+% mechanism and made the output routine configurable, so a `cuted` built for
+% one side of that change breaks on the other. \@setmarks is part of the new
+% kernel mark machinery: seeing it "undefined" means a 2025-era cuted.sty is
+% running on a pre-2025 format.
+%
+% Fixes, cheapest first:
+%   1. Update the TeX distribution so kernel and sttools/cuted match. On
+%      Overleaf: Menu > Settings > TeX Live version > 2025 or later.
+%   2. Stay on the old kernel and use the compatibility copy instead — replace
+%      \usepackage{cuted} above with \usepackage{cuted2024}. That file ships in
+%      sttools v2.5 (2025/10/13) precisely for pre-2025 kernels; note it was
+%      dropped again in the 2025/12/15 release, so it is not in the newest
+%      bundle.
+%   3. Check for a stale cuted.sty / flushend.sty / midfloat.sty sitting in the
+%      project directory and shadowing the distribution version.
+%
+% If none of that is convenient, leave \promptwidefalse. Column-width boxes are
+% not a workaround — they break across pages, which the wide ones cannot, so
+% the over-long R^3 prompt stays in one piece.
+% ============================================================================

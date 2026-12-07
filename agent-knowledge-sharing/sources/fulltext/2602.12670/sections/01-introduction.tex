@@ -1,0 +1,44 @@
+\section{Introduction}
+\label{sec:intro}
+
+AI agents are now deployed in production workflows, from software engineering~\citep{anthropic2025claudecode,google2025geminicli,openai2025codexcli}, where they sustain task horizons of up to 10 hours of human effort, to expertise-heavy domains beyond it. A fundamental tension follows: foundation models provide broad capabilities but lack the procedural knowledge a specialist brings on day one, while fine-tuning each domain is expensive and sacrifices generality~\citep{brown2020languagemodelsfewshotlearners, ouyang2022training, yao2023reactsynergizingreasoningacting}.
+
+\textbf{Agent Skills}~\citep{anthropic2025agentskills} are an emerging solution: structured packages of instructions, code templates, resources, and reference material that augment agents at inference time without modifying model weights. Skills encode standard operating procedures, domain conventions, and task heuristics as modular artifacts mediated by the agent harness~\citep{sutton1999between, sumers2024cognitive}.
+
+Community Skills ecosystems have already grown to 2{,}014{,}000 source-partitioned Skills in our construction snapshot (Figure~\ref{fig:pipeline}; Appendix~\ref{app:ecosystem}). Yet despite this proliferation, no benchmark systematically asks: \textbf{how much do Skills actually help, and when do they fail?} Existing agent benchmarks~\citep{liu2023agentbench, merrill2026terminalbenchbenchmarkingagentshard, jimenez2024swebench, zhou2024webarena, xie2024osworld, koh2024visualwebarena, trivedi2024appworld, yang2023intercode, chan2025mlebench, zhuo2025bigcodebench} measure raw capability in isolation, asking how well a model performs task $X$ while folding model, harness, and augmentation effects into one pass rate. They do not answer the deployment question: \emph{will adding this Skill help my agent on this task, and by how much?} \autoref{fig:skills_results} illustrates the layered architecture and previews our main result: curated Skills improve resolution rates across 18 model--harness configurations by +16.6\,pp on average.
+
+We introduce \benchmarkName{}, the first benchmark that treats Skills as a first-class evaluation artifact. Our contribution is two-tier:
+
+\begin{itemize}[nosep,leftmargin=*]
+\item \textbf{Narrow contribution: a quantitative answer to ``how much do Skills help?''} On the 87-task benchmark, evaluated under matched no-Skills and curated-Skills conditions across 18 model--harness configurations, curated Skills lift task-macro pass rate from 33.9\% to 50.5\% (+16.6\,pp; 25.5\% normalized gain), with substantial configuration-level heterogeneity (+4.1 to +25.7\,pp).
+
+\item \textbf{Broad contribution: a paired-evaluation framework for agent augmentation, generalizable beyond Skills.} The same paired (with vs.\ without) protocol, contributor-driven sourcing, leakage-controlled task-to-artifact decoupling, and BenchFlow~\citep{benchflowteam2026benchflow} containerized harness can evaluate other artifacts (retrieval pipelines, memory stores, scaffolding) without confounding model and augmentation effects. We open-source the benchmark, harness, and public trajectories/results so practitioners can test their own Skill libraries before shipping.
+\end{itemize}
+%\textbf{(1) Paired Evaluation Protocol.}
+%Every task in SkillsBench is evaluated under multiple conditions: a \emph{vanilla} baseline (no Skills) and \emph{Skills-augmented} conditions with varying Skills content (L1: $\sim$6\%, L2: $\sim$10\%, L3: full, plus a BYOS condition).
+%This paired design enables direct measurement of Skills efficacy---the delta between conditions---controlling for model capability, task difficulty, and evaluation infrastructure.
+
+% \textbf{(2) Difficulty-Stratified Task Suite.}
+% We curate 87 tasks across 8 domains stratified by expected human completion time.
+% This stratification, validated with intrinsic difficulty metrics (dependency depth, tool invocations, state complexity), enables analysis of how Skills efficacy varies with task complexity.
+
+% \textbf{(3) Leakage Prevention and Skills Quality Control.}
+% To prevent Skills from encoding task-specific solutions, we establish authoring guidelines, conduct leakage audits measuring Skills-solution similarity (n-gram overlap, semantic similarity, command overlap), and document Skills quality variance.
+% Skills with similarity metrics $>$0.30 were revised or excluded.
+
+
+% Our evaluation compares no-Skills and curated-Skills conditions across 18 model--harness configurations on all 87 tasks, then analyzes Skills design factors including quantity, complexity, and domain effects. Key findings:
+
+% \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+%     \item \textbf{Variable Skills Benefit:} Skills yield +16.6pp average improvement but with high variance (+4.1pp to +25.7pp). OpenHands + GPT-5.5 achieves maximum performance (67.3\%).
+%     \item \textbf{Skills Can Hurt Performance:} Some tasks exhibit negative Skills effects, suggesting domain-specific deployment strategies are needed.
+%     \item \textbf{Optimal Skills Quantity:} 2--3 Skills provides +19.0pp improvement; 4+ Skills shows diminishing returns (+10.1pp). Compact Skills (+19.0pp) outperform comprehensive ones (+0.7pp).
+%     \item \textbf{Reliability Issues:} Public coverage is reported with a fixed three-trial denominator and healthy-first trial selection to keep no-Skills and curated-Skills cells comparable.
+%     \item \textbf{Harness Effects:} Harness and model pairings vary substantially, with the strongest current curated-Skills cells concentrated among GPT-5.5, Opus 4.7, Gemini 3.1 Pro, and GLM 5.1 configurations.
+% \end{itemize}
+
+% \noindent\textbf{Scope and Limitations.}
+% SkillsBench focuses on terminal-based agentic tasks where Skills provide procedural guidance.
+% We do not claim to benchmark all forms of agent augmentation or all task domains.
+% Our contribution is methodological: demonstrating that paired evaluation reveals insights invisible to single-condition benchmarks.
+% We acknowledge that Skills injection adds tokens, and additional control baselines (random text of equivalent length, retrieved documentation) would strengthen causal claims---we discuss this limitation in \S\ref{sec:discussion}.

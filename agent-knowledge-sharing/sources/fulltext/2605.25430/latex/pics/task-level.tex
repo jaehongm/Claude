@@ -1,0 +1,62 @@
+\begin{figure*}[t]
+\centering
+\begin{promptbox}{Task-Level Skill Extraction Prompt}
+
+\promptfield{System Prompt}
+You are an expert at extracting reusable memory from bash-agent trajectories.
+Extract one reusable \texttt{general} skill from multiple related trajectories of a bash-based agent.
+Use only the provided evidence.
+
+\promptfield{Input}
+The user prompt provides:
+\begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item light task context
+    \item 2--3 related trajectories
+    \item optional result summaries
+\end{itemize}
+
+\promptfield{Task}
+Choose exactly one action:
+\begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item \texttt{generate}: create one bootstrap skill
+    \item \texttt{skip}: create no skill
+\end{itemize}
+
+\promptfield{Rules}
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=1pt]
+    \item A bootstrap skill is a task-level reusable pattern supported by multiple trajectories. It must be broader than a single local event.
+    \item Generate only if the pattern is reusable across similar tasks. Keep \texttt{when\_to\_apply} high-level and write transferable, actionable \texttt{rules}.
+    \item Ground every part of the skill in repeated evidence from the trajectories and outcomes. Do not invent unsupported steps, checks, or guidance. If failed trajectories reveal reusable cautions, include them as cautionary rules.
+    \item Skip if the evidence is weak, contradictory, accidental, too local, or collapses into an event-level reaction instead of a task-level pattern.
+    \item Do not include repository names, issue descriptions, exact task goals, variable names, function names, class names, module names, exact file paths, or one-off literals.
+\end{enumerate}
+
+
+\promptfield{Output Schema}
+\texttt{generate}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "action": "generate",
+  "skill": {
+    "title": "short reusable skill name",
+    "granularity": "general",
+    "when_to_apply": "high-level task situation where this skill should be used",
+    "rules": ["reusable rule 1", "reusable rule 2"]
+  }
+}
+\end{lstlisting}
+
+
+\texttt{skip}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "action": "skip",
+  "reason": "short reason"
+}
+\end{lstlisting}
+
+
+\end{promptbox}
+\caption{Prompt template for task-level skill extraction.}
+\label{fig:task-level-prompt}
+\end{figure*}

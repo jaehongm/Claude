@@ -1,0 +1,43 @@
+\begin{figure}[!ht]
+\centering
+\usetikzlibrary{patterns}
+% Colourblind-safe series palette; the hatch keeps the two series separable in
+% grayscale. Colour encodes the measurement series, not the object type.
+\definecolor{volumeblue}{RGB}{68,119,170}
+\definecolor{costorange}{RGB}{221,132,82}
+\begin{tikzpicture}
+\begin{axis}[
+  width=.94\linewidth,height=3.6cm,
+  ybar,bar width=15pt,
+  ymin=0,ymax=65,ytick={0,20,40,60},
+  ylabel={Share (\%)},
+  symbolic x coords={Tool output,Artifact,Instruction,Agent state},
+  xtick=data,enlarge x limits=.18,
+  axis x line*=bottom,axis y line*=left,
+  ymajorgrids=true,grid style={black!12},
+  tick label style={font=\small},
+  label style={font=\small},
+  nodes near coords,
+  nodes near coords style={font=\footnotesize},
+  every node near coord/.append style={/pgf/number format/fixed,/pgf/number format/precision=1},
+  legend image code/.code={\draw[#1] (0cm,-0.07cm) rectangle (0.28cm,0.07cm);},
+  legend cell align=left,
+  legend style={at={(.5,1.04)},anchor=south,legend columns=2,draw=none,font=\small},
+]
+\addplot[fill=volumeblue,draw=black!75] coordinates {
+ (Tool output,55.5) (Artifact,28.3) (Instruction,9.1) (Agent state,7.1)
+};
+\addplot[fill=costorange,draw=black!75,
+  postaction={pattern=north east lines,pattern color=black!45}] coordinates {
+ (Tool output,40.2) (Artifact,38.9) (Instruction,12.9) (Agent state,7.9)
+};
+\legend{Content volume,Retention-weighted cost}
+\end{axis}
+\end{tikzpicture}
+\caption{Pooled object accounting across 55 coding trajectories. Each series
+has its own denominator: summed content volume or summed retention-weighted
+cost. These are descriptive shares, not task-level confidence intervals.
+The same four object types contribute different shares when residency is
+included.}
+\label{fig:volume_residency}
+\end{figure}

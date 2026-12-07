@@ -1,0 +1,126 @@
+\section{Hierarchical Skill Evolution}
+\label{sec:method-overview}
+
+Figure~\ref{fig:hse-pipeline} summarizes HSE training as an iterative three-stage process.
+First, a frozen coding agent produces execution trajectories and task outcomes. 
+Second, HSE progressively expands the evidence boundary from tasks (L1), to repositories (L2), and then across repositories (L3).
+In parallel, outcome-transition and promotion feedback update the external writer and evaluator rules.
+Third, the proposed evolution state is validated and transferred to the next round.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/hse-pipeline-paper.pdf}
+\caption{HSE training pipeline. 
+Task evidence is aggregated within repositories into repository-conditioned candidates and failure patterns, which are further consolidated across repositories into procedural and recovery skills.}
+\label{fig:hse-pipeline}
+\end{figure}
+
+\subsection{L1: Agent Rollouts and Task Evidence}
+
+The frozen coding agent follows a recurring repair cycle with five stages: reproduce the problem, locate the responsible code, edit the implementation, validate the change, and recover when the current direction fails. 
+Its tool interactions form an execution trajectory. During training, the task-level verifier supplies the observed outcome.
+
+
+During training, L1 converts each trajectory into a task-level evidence record containing its five stage annotations and verifier outcome.
+The five stage tags---reproduce, locate, edit, validate, and recover---associate files, code locations, patches, and tests with their roles in the issue-solving process. 
+When a corresponding outcome from the previous evolution round is available, HSE compares it with the current verifier outcome to form an outcome transition label. 
+This transition determines the strength of the task evidence.
+Failed-to-successful and successful-to-failed transitions provide strong positive and strong negative evidence, respectively, whereas successful-to-successful and failed-to-failed transitions provide weak positive and weak negative evidence. 
+When no paired outcome is available (in the first round), successful and unsuccessful trajectories are conservatively treated as weak evidence.
+These labels determine how task evidence participates in subsequent aggregation. 
+Positive evidence supports candidate skills construction and promotion, negative evidence prevents unsafe promotion, and recurring negative evidence contributes to recovery-skill construction.
+
+
+\subsection{L2: Repository-Conditioned Candidates}
+
+L2 aggregates labeled task evidence within each repository to identify recurring repository-level regularities.
+Candidate support requires repeated positive evidence together with a recurring observable signal, such as a shared code path, edited path, or validation command. 
+Strong negative evidence acts as a regression constraint and prevents unsafe promotion. 
+This same-repository boundary preserves useful local structure.
+
+The writer $\pi_w$ converts supported repository evidence into structured candidates.
+Each candidate specifies a trigger, an evidence gate, recommended actions, validation steps, and a stop condition. 
+The evaluator $\pi_e$ then assesses the candidate's empirical support, repetition across tasks, scope, and safety.
+It accepts candidates that satisfy the promotion criteria, requests revision when additional specification or evidence is needed, and rejects candidates that are unsupported, unsafe, or overly task-specific.
+
+L2 produces assessed repository-conditioned candidates and retains unresolved failure signatures for separate cross-repository aggregation at L3.
+
+\subsection{L3: Transferable Skills}
+
+L3 expands the support boundary from individual repositories to multiple repositories through two complementary aggregation paths.
+Procedural skills are evolved from accepted repository-conditioned candidates, while recovery skills are distilled from recurring unresolved failure signatures.
+
+
+\paragraph{Procedural Skills.}
+Accepted repository evidence is grouped by recurring procedural features, such as localizing the narrowest supported owner, making a bounded edit, and validating the changed behavior. 
+When the same procedural pattern is supported by multiple repositories, the writer removes repository-specific identifiers and proposes a transferable procedure. 
+The evaluator verifies its cross-repository support before promotion.
+
+\paragraph{Recovery Skills.}
+
+Unresolved failure signatures are aggregated separately across repositories. 
+Recurring signatures may capture behaviors such as localization drift, a collapsed state distinction, or validation that does not expose the changed behavior. 
+The writer turns a supported cross-repository failure signature into a trigger and recovery procedure, while the evaluator checks whether the failure condition receives sufficient cross-repository support.
+Recovery skills encode triggers and corrective procedures for recognizing and escaping recurring failure modes.
+
+The accepted outputs of these two branches form the transferable skill library $K_t$. 
+Cross-repository aggregation filters task- and repository-specific details while retaining procedures supported across diverse coding contexts.
+
+\subsection{Writer and Evaluator Rule Updates}
+
+During training, HSE periodically updates the external writer and evaluator rules that govern subsequent candidate construction and assessment.
+Each update summarizes the task-evidence labels accumulated since the previous update together with the promotion outcomes observed during hierarchical aggregation.
+
+HSE updates the writer rules to determine what evidence and actions may appear in subsequent candidates. 
+Candidate construction remains grounded in trace-visible evidence and respects the evidence requirements of the corresponding aggregation level.
+For example, accumulated unresolved evidence makes subsequent candidate construction more conservative, shifting the writer toward recovery and validation rather than direct editing.
+Conversely, successful promotions reinforce evidence patterns that have survived the preceding gates for reuse in subsequent candidates.
+These updates shape how the writer constructs future candidates, while candidate promotion remains determined by the evaluator.
+
+The evaluator policy is parameterized by the weights assigned to the evidence features of each candidate. For a candidate $c$ with evidence features $f(c)$, the evaluator computes
+
+$$
+    s_{\theta_e}(c)=b + \theta_e^\top f(c),
+$$
+
+where $f(c)$ includes positive and negative support, task- or repository-level support, repeated-signal indicators, and other risk indicators. 
+The resulting score is mapped to a decision using two fixed thresholds.
+Candidates with scores above $\tau_{\mathrm{accept}}$ are promoted unless strong-negative evidence is present, those between $\tau_{\mathrm{revise}}$ and $\tau_{\mathrm{accept}}$ are retained for revision, and the remainder are rejected.
+
+HSE evolves the evidence weights $\theta_e$ according to feedback accumulated after previous evaluation decisions, while keeping the decision thresholds $\tau_{\mathrm{revise}}$ and $\tau_{\mathrm{accept}}$ frozen. 
+When a promoted candidate is subsequently associated with regression, HSE increases the penalties assigned to the negative or risk signals that contributed to its promotion. 
+Conversely, when a revised or rejected candidate later accumulates consistent positive support, HSE increases the weights of the supporting signals that were previously undervalued. 
+Strong-positive and strong-negative evidence induces larger updates than weak evidence, reflecting the greater informativeness of their outcome transitions.
+
+
+\subsection{Held-Out Validation and Transfer}
+\label{sec:training-loop}
+
+During training, HSE treats the proposed skills and updated rules as one evolution state.
+Before the state is accepted, the current skill library is evaluated on held-out tasks to determine whether performance improves, remains stable, or regresses. 
+A validated state becomes the new version, and when validation rejects a proposed state, the current accepted version is retained.
+
+The resulting transfer package contains success skills, recovery skills, and the updated writer/evaluator rules. 
+The frozen coding agent receives the transferable skills, while the external controller receives the rules required to continue evolution in the next round.
+New agent rollouts then provide L1 evidence for the next round, closing the loop in Figure~\ref{fig:hse-pipeline}.
+
+\subsection{Training, Static Inference, and Target-Benchmark Adaptation}
+
+During training, HSE uses SWE-Gym trajectories and verifier outcomes to construct the skill library and calibrate the writer and evaluator policies.
+At static inference time, the learned state is frozen and only the skill library is provided to the coding agent.
+
+For target-benchmark adaptation, HSE starts from the transferred skill library and fixed writer/evaluator policies, and updates only the skill library using newly collected target-task trajectories. 
+Candidate updates are assessed by the learned evaluator without access to benchmark verifier outcomes or evaluation-time test results.
+
+\subsection{Case: Conditional Repair in the HSE Trace}
+\label{sec:method-case}
+
+The HSE skill in Figure~\ref{fig:motivation}, panel~5(c),  instructs the agent to choose the narrowest owner supported by current evidence, keep the edit minimal, validate the affected behavior, and re-localize when a failed test contradicts the current repair direction.
+
+In the selected trace, the agent first reproduces the UUID loss and inspects \texttt{add\_fields()}.
+A PK-only reset fixes the reproducer but fails an existing initialization check. 
+The agent then re-examines field initialization and the primary-key generation path.
+The final patch resets default-valued primary keys before field construction, while preserving non-primary-key UUIDs on the parent instance and clearing only the form field's initial value. 
+This conditional repair preserves both behaviors and passes the focused
+tests. 
+Appendix~\ref{sec:motivation-study} provides the skill listing, selected trace events, final patch, and verifier results.

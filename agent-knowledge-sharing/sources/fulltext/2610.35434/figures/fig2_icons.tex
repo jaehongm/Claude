@@ -1,0 +1,157 @@
+% Each icon is drawn around (0,0); arguments: #1 position, #2 main color (and #3 glow color for the robots).
+\definecolor{metaC}{HTML}{2B4C9B}
+\definecolor{metaFill}{HTML}{F1F5FE}
+\definecolor{metaBand}{HTML}{E6EDFB}
+\definecolor{metaSoft}{HTML}{C9D6F2}
+\definecolor{taskC}{HTML}{CF6A18}
+\definecolor{taskFill}{HTML}{FFF6EC}
+\definecolor{toolC}{HTML}{6B7280}
+\definecolor{revC}{HTML}{0F766E}
+\definecolor{okC}{HTML}{2E7D32}
+\definecolor{badC}{HTML}{C62828}
+\definecolor{goldC}{HTML}{E3A21A}
+\definecolor{inkC}{HTML}{3F4652}
+\definecolor{glowMetaC}{HTML}{8EDBFF}
+\definecolor{glowRevC}{HTML}{98F0D9}
+% Theme colors: one per panel and its step, a warm fill for the meta-skill, and a dark ink for outlines.
+\definecolor{archK}{HTML}{1971C2}\definecolor{archF}{HTML}{E7F5FF}
+\definecolor{revK}{HTML}{0C8599}\definecolor{revF}{HTML}{E6FCF5}
+\definecolor{diagK}{HTML}{E8590C}\definecolor{diagF}{HTML}{FFF4E6}
+\definecolor{candK}{HTML}{6741D9}\definecolor{candF}{HTML}{F3F0FF}
+\definecolor{evalK}{HTML}{2F9E44}\definecolor{evalF}{HTML}{EBFBEE}
+\definecolor{stageF}{HTML}{FFF9DB}
+\definecolor{inkD}{HTML}{1E293B}
+\newcommand{\icTree}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=0.7pt] (-0.22,-0.02) -- (0.0,0.14) (-0.22,-0.02) -- (0.0,-0.16)
+      (0.0,0.14) -- (0.22,0.22) (0.0,0.14) -- (0.22,0.06);
+    \foreach \p in {(-0.22,-0.02),(0.0,0.14),(0.0,-0.16),(0.22,0.22),(0.22,0.06)}
+      \fill[#2] \p circle (0.055);
+    \fill[goldC] (0.22,0.06) circle (0.055);
+  \end{scope}}
+\newcommand{\icDiagnose}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=0.8pt, fill=white, rounded corners=1.5pt] (-0.27,-0.2) rectangle (0.2,0.2);
+    \fill[#2] (-0.27,0.12) rectangle (0.2,0.2);
+    \draw[#2!60, line width=0.6pt] (-0.2,0.04) -- (0.02,0.04) (-0.2,-0.04) -- (-0.04,-0.04) (-0.2,-0.12) -- (0.0,-0.12);
+    \draw[#2, line width=1pt, fill=white] (0.12,-0.06) circle (0.1);
+    \draw[#2, line width=1.6pt] (0.19,-0.13) -- (0.28,-0.22);
+  \end{scope}}
+\newcommand{\icPropose}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=0.8pt, fill=white] (-0.2,-0.24) -- (-0.2,0.22) -- (0.08,0.22) -- (0.16,0.14) -- (0.16,-0.24) -- cycle;
+    \draw[#2!60, line width=0.6pt] (-0.13,0.1) -- (0.06,0.1) (-0.13,0.02) -- (0.08,0.02) (-0.13,-0.06) -- (0.04,-0.06);
+    \begin{scope}[shift={(0.14,-0.13)}, rotate=-45]
+      \fill[goldC] (-0.035,-0.02) rectangle (0.035,0.2);
+      \fill[#2] (-0.035,-0.02) -- (0.035,-0.02) -- (0,-0.09) -- cycle;
+    \end{scope}
+  \end{scope}}
+\newcommand{\icGauge}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2!25, line width=3pt] (-0.2,-0.08) arc (180:0:0.2);
+    \draw[okC, line width=3pt] (0.05,0.11) arc (68:0:0.2);
+    \draw[#2, line width=1.1pt] (0,-0.08) -- ++(40:0.2);
+    \fill[#2] (0,-0.08) circle (0.04);
+  \end{scope}}
+\newcommand{\icShield}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=0.9pt, fill=white] (0,0.22) -- (0.18,0.15) -- (0.16,-0.03)
+      .. controls (0.12,-0.15) .. (0,-0.23) .. controls (-0.12,-0.15) .. (-0.16,-0.03) -- (-0.18,0.15) -- cycle;
+    \draw[#2, line width=1.2pt] (-0.08,0.0) -- (-0.02,-0.07) -- (0.09,0.08);
+  \end{scope}}
+\newcommand{\icSelect}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=0.9pt] (-0.22,-0.18) -- (-0.02,0.0) -- (0.18,0.2) (-0.02,0.0) -- (0.2,-0.08);
+    \fill[#2] (-0.22,-0.18) circle (0.045);
+    \node[star, star points=5, star point ratio=2.3, fill=goldC, draw=goldC!70!black, line width=0.3pt,
+          inner sep=0pt, minimum size=0.2cm] at (0.2,0.2) {};
+    \fill[#2!45] (0.2,-0.08) circle (0.045);
+  \end{scope}}
+\newcommand{\icDecide}[2]{%
+  \begin{scope}[shift={#1}]
+    \foreach \a in {90,150,...,390} {
+      \draw[#2, line width=1.5pt] (0,0) -- (\a:0.25);
+      \draw[#2, line width=3pt] (\a:0.23) -- (\a:0.285);
+    }
+    \draw[#2, line width=2.2pt] (0,0) circle (0.165);
+    \fill[#2] (0,0) circle (0.065);
+    \fill[white] (0,0) circle (0.024);
+  \end{scope}}
+\newcommand{\icEdit}[2]{%
+  \begin{scope}[shift={#1}, rotate=-45]
+    \fill[#2] (-0.04,-0.12) rectangle (0.04,0.16);
+    \fill[#2!50] (-0.04,0.16) rectangle (0.04,0.21);
+    \fill[#2] (-0.04,-0.12) -- (0.04,-0.12) -- (0,-0.21) -- cycle;
+  \end{scope}}
+\newcommand{\icScript}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=0.8pt, fill=white] (-0.18,-0.22) rectangle (0.18,0.22);
+    \node[text=#2, font=\tiny\bfseries\ttfamily] at (0,0) {</>};
+  \end{scope}}
+\newcommand{\icFlag}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=0.9pt] (-0.14,-0.22) -- (-0.14,0.22);
+    \fill[#2] (-0.14,0.22) -- (0.18,0.12) -- (-0.14,0.02) -- cycle;
+  \end{scope}}
+\newcommand{\icDB}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=0.8pt, fill=white] (-0.2,0.15) -- (-0.2,-0.15) arc (180:360:0.2 and 0.07) -- (0.2,0.15);
+    \draw[#2, line width=0.8pt, fill=white] (0,0.15) ellipse (0.2 and 0.07);
+    \draw[#2, line width=0.6pt] (-0.2,0.0) arc (180:360:0.2 and 0.07);
+  \end{scope}}
+\newcommand{\icDoc}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=0.8pt, fill=white] (-0.16,-0.21) -- (-0.16,0.21) -- (0.07,0.21) -- (0.16,0.12) -- (0.16,-0.21) -- cycle;
+    \draw[#2!60, line width=0.6pt] (-0.09,0.07) -- (0.08,0.07) (-0.09,-0.01) -- (0.09,-0.01) (-0.09,-0.09) -- (0.05,-0.09);
+  \end{scope}}
+\newcommand{\icBotHead}[3]{%
+  \begin{scope}[shift={#1}]
+    \fill[#2!85] (-0.262,0) circle (0.062); \fill[#2!85] (0.262,0) circle (0.062);
+    \fill[#2!30] (-0.28,0) circle (0.024); \fill[#2!30] (0.28,0) circle (0.024);
+    \draw[#2, line width=1.2pt] (0,0.17) -- (0,0.265);
+    \shade[ball color=goldC] (0,0.29) circle (0.042);
+    \shadedraw[top color=#2!6, bottom color=#2!30, draw=#2, line width=1.2pt]
+      (-0.14,-0.19) -- (0.14,-0.19) arc (-90:0:0.11) -- (0.25,0.08) arc (0:90:0.11) -- (-0.14,0.19)
+      arc (90:180:0.11) -- (-0.25,-0.08) arc (180:270:0.11) -- cycle;
+    \fill[#2!78!black] (-0.12,-0.125) -- (0.12,-0.125) arc (-90:0:0.065) -- (0.185,0.045) arc (0:90:0.065)
+      -- (-0.12,0.11) arc (90:180:0.065) -- (-0.185,-0.06) arc (180:270:0.065) -- cycle;
+    \fill[#3] (-0.075,0.005) ellipse (0.03 and 0.045); \fill[#3] (0.075,0.005) ellipse (0.03 and 0.045);
+    \draw[#3, line width=1pt] (-0.035,-0.07) .. controls (-0.015,-0.09) and (0.015,-0.09) .. (0.035,-0.07);
+    \fill[white, opacity=0.75, rotate around={20:(-0.15,0.135)}] (-0.15,0.135) ellipse (0.055 and 0.02);
+  \end{scope}}
+% Placed under a robot head centered at #1.
+\newcommand{\icBotBody}[3]{%
+  \begin{scope}[shift={#1}]
+    \shadedraw[top color=#2!45, bottom color=#2!80, draw=#2, line width=1.1pt]
+      (-0.24,-0.43) -- (-0.215,-0.3) .. controls (-0.205,-0.25) and (-0.19,-0.24) .. (-0.14,-0.24)
+      -- (0.14,-0.24) .. controls (0.19,-0.24) and (0.205,-0.25) .. (0.215,-0.3) -- (0.24,-0.43) -- cycle;
+    \fill[#2!70] (-0.07,-0.17) rectangle (0.07,-0.245);
+    \fill[#3, draw=#2!75!black, line width=0.6pt] (0,-0.335) circle (0.036);
+  \end{scope}}
+% Robot with head and shoulders (spans y from -0.43 to 0.335 around the head center).
+\newcommand{\icBot}[3]{\icBotBody{#1}{#2}{#3}\icBotHead{#1}{#2}{#3}}
+
+\definecolor{toolFill}{HTML}{F3F4F6}
+\newcommand{\icLock}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=1pt] (-0.08,0.02) -- (-0.08,0.1) arc (180:0:0.08) -- (0.08,0.02);
+    \fill[#2, rounded corners=1pt] (-0.13,-0.15) rectangle (0.13,0.04);
+    \fill[white] (0,-0.05) circle (0.025);
+  \end{scope}}
+\newcommand{\icBook}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=0.8pt, fill=white] (-0.2,-0.2) rectangle (0.18,0.2);
+    \fill[#2] (-0.2,-0.2) rectangle (-0.13,0.2);
+    \draw[#2!60, line width=0.6pt] (-0.07,0.08) -- (0.12,0.08) (-0.07,0.0) -- (0.12,0.0);
+  \end{scope}}
+\newcommand{\icRun}[2]{%
+  \begin{scope}[shift={#1}]
+    \draw[#2, line width=0.9pt, fill=white] (0,0) circle (0.2);
+    \fill[#2] (-0.06,-0.1) -- (-0.06,0.1) -- (0.11,0) -- cycle;
+  \end{scope}}
+\newcommand{\icCards}[2]{%
+  \begin{scope}[shift={#1}]
+    \foreach \d in {0.1,0.05,0}
+      \draw[#2, line width=0.7pt, fill=white, rounded corners=1pt] (-0.22+\d,-0.18+\d) rectangle (0.14+\d,0.14+\d);
+    \draw[#2!60, line width=0.6pt] (-0.17,0.06) -- (0.07,0.06) (-0.17,-0.02) -- (0.03,-0.02) (-0.17,-0.1) -- (0.05,-0.1);
+  \end{scope}}

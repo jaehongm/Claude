@@ -1,0 +1,40 @@
+\section{Introduction}
+\label{sec:intro}
+
+Large language model (LLM) agents are increasingly being deployed as practical interfaces for real-world tasks. 
+Unlike static question-answering systems, these agents interact with external environments over multi-step trajectories by reasoning, calling tools, inspecting files, executing code, and observing feedback~\cite{yao2023react,schick2023toolformer,zhou2024webarena,jimenez2024swebench}. 
+As agents act over longer horizons, each task attempt leaves behind an episodic trajectory that records how the attempt unfolded. 
+Prior work has shown that such experience can be stored and reused in later tasks~\cite{shinn2023reflexion,zhao2024expel,zheng2024synapse,wang2025agent}. 
+Yet reusing an episode is not the same as extracting a procedure. 
+A trajectory records what happened once and often mixes transferable decisions with incidental details, failed hypotheses, and mistakes. 
+Future tasks rarely repeat the same episode exactly. 
+They require a more explicit procedural form that states what to do again, when to do it, and what to check along the way. 
+\textbf{\emph{Agent skills}}~\cite{agentskills_spec,anthropic2025agentskills} address this gap by turning reusable know-how into external artifacts that future agents can load, invoke when relevant, and follow across related tasks without replaying the original episode.
+
+SkillsBench~\cite{li2026skillsbench} recently shows that curated skills improve agent performance across diverse domains, while self-generated skills provide little benefit on average. 
+However, its self-generated setting is cold-start: agents write procedural guidance before attempting the task or observing verifier feedback.
+This leaves open the central gap between \emph{skill use} and \emph{skill formation}. 
+If curated skills show that procedural knowledge is useful, and experience-reuse methods show that trajectories contain task-solving evidence, can agents distill noisy one-off experience into compact skills that future agents can load, follow, and apply beyond the original episode, instead of merely replaying a trace?
+
+To study this question, we introduce \textbf{\skillevolbench}, a diagnostic benchmark for the missing step between episodic experience and procedural reuse.
+As shown in~\Cref{fig:teaser}, the benchmark turns each learning attempt into an abstraction step: an episodic trajectory and structured verifier feedback are passed to a host-side Skill Author call, which decides whether to write a new skill, revise an existing one, or leave the library unchanged. 
+The resulting library is then frozen before harder related tasks are evaluated, so success depends on whether noisy one-off experience has already been encoded as reusable procedure. 
+\skillevolbench~spans real-world work from engineering workflows to information work and workplace operations.
+It contains six environments, each with five task families, where each family shares a latent procedural pattern across related problems.
+Within each family, three learning tasks move from a canonical episode to targeted variants that expose the limits of a naive procedure, and three frozen evaluation tasks test transfer under context shift, adversarial shortcuts, and multi-skill composition.
+Performance therefore reflects whether the agent has extracted what should generalize from noisy episodes before harder related tasks are seen.
+
+We evaluate this question in both \textsc{Self-Generated} and \textsc{Curated-Start} settings.
+The \textsc{Self-Generated} setting tests whether agents can induce skills from their own learning episodes, while the \textsc{Curated-Start} setting tests whether experience can improve human-written procedural priors.
+We compare both against \textsc{No-Skill} and \textsc{Raw-Trajectory} controls, and replay the original learning tasks with the final frozen library to separate local recovery from deployment transfer.
+
+This design makes three aspects of skill evolution measurable.
+First, \skillevolbench~evaluates skill formation rather than only skill use: each family requires agents to convert verifier-grounded episodes into a persistent procedural artifact before harder related tasks are seen.
+Second, its role-conditioned task arcs separate acquisition, replay, transfer, context shift, adversarial robustness, and composition, exposing failure modes that a single success rate would hide.
+Third, its controls distinguish procedural abstraction from base agent capability, curated prior knowledge, and direct reuse of raw episodic traces.
+
+Across ten model configurations and three agent harnesses, we find that current agents exhibit local procedural adaptation but not reliable reusable skill formation.
+Skill-based agents can improve acquisition or replay, yet these gains do not consistently transfer to frozen deployment tasks.
+\textsc{Raw-Trajectory} controls reveal a lossy abstraction bottleneck: agents often use episodic traces more effectively than the distilled skills derived from them.
+Additional diagnostics show that the bottleneck is not simply capacity or cost: larger resource libraries and more frequent authoring can help in isolated cases, but they also introduce episode-specific drift, procedural clutter, and model-dependent failures.
+Together, these results position \skillevolbench~as a diagnostic testbed for studying when experience becomes a reusable skill, when it remains an episode-specific patch, and when skill abstraction loses information needed for future tasks.

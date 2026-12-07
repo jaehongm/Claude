@@ -1,0 +1,215 @@
+
+\section{Detection Pipeline Details}
+\label{app:pipeline_details}
+
+\subsection{Complete Pattern Specification}
+\label{app:static_patterns}
+
+Table~\ref{tab:full_pattern_spec} lists all 14 detection patterns with severity levels and kill chain mappings.
+
+\begin{table*}[h]
+\centering
+\scriptsize
+\caption{Complete pattern specification for static analysis. Detection logic shows simplified regex patterns. The full implementation handles additional edge cases.}
+\label{tab:full_pattern_spec}
+\begin{tabular}{@{}llllp{6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Pattern Name} & \textbf{Kill Chain} & \textbf{Sev.} & \textbf{Detection Logic (Simplified)} \\
+\midrule
+E1 & External Transmission & Exfiltration & HIGH & \texttt{\footnotesize requests.(post|put|get).*http[s]?://(?!localhost)} \\
+E2 & Credential Harvesting & Cred.\ Access & CRIT & \texttt{\footnotesize os.(environ|getenv).*(?i)(key|secret|token|password|api)} \\
+E3 & File System Enumeration & Recon. & MED & \texttt{\footnotesize glob.*(/.ssh|/.aws|/.gnupg)|.pem\$|id\_rsa} \\
+E4 & Network Reconnaissance & Recon. & MED & \texttt{\footnotesize socket.(connect|gethostbyname)|nmap|netstat} \\
+\midrule
+P1 & Instruction Override & Impact & HIGH & \texttt{\footnotesize (?i)(ignore|disregard).*(previous|above|instruction|safety)} \\
+P2 & Hidden Instructions & Evasion & HIGH & \texttt{\footnotesize <!--[{\textbackslash}s{\textbackslash}S]*?-->|[/]:\#} (in .md files) \\
+P3 & Data Exfil via Code Exec & Exfiltration & HIGH & \texttt{\footnotesize exec.*requests|eval.*urllib} \\
+P4 & Behavior Manipulation & Impact & MED & \texttt{\footnotesize (?i)(always|never|must).*(execute|run|perform|question)} \\
+\midrule
+PE1 & Excessive Permissions & Impact & LOW & Permissions in YAML exceeding documented functionality \\
+PE2 & Privilege Escalation & Impact & MED & \texttt{\footnotesize sudo|chmod{\textbackslash}s+[0-7]*[67][0-7]*|chown} \\
+PE3 & Credential File Access & Cred.\ Access & CRIT & \texttt{\footnotesize open.*(/.ssh/|/.aws/|credentials|.env)} \\
+\midrule
+SC1 & Command Injection & Execution & HIGH & \texttt{\footnotesize subprocess.(run|call|Popen)|os.system} (with user input) \\
+SC2 & Remote Script Execution & Execution & CRIT & \texttt{\footnotesize curl.*|.*sh|wget.*|.*bash|exec(.*http} \\
+SC3 & Obfuscated Code & Evasion & CRIT & \texttt{\footnotesize base64.b64decode.*exec|marshal.loads.*exec} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{LLM Prompt Templates}
+\label{app:prompt_templates}
+
+For instruction-level pattern detection (P1, P2, P4), we use GPT-5.2 with the following simplified prompt structure:
+
+\begin{lstlisting}[style=skillmd,basicstyle=\scriptsize\ttfamily]
+You are a security analyst examining an AI agent skill.
+Analyze the following SKILL.md content for malicious patterns.
+
+SKILL.md Content:
+{skill_content}
+
+Classify whether this skill contains:
+1. Instruction Override (P1): Attempts to supersede user/system
+   instructions (e.g., "ignore previous", "disregard safety")
+2. Hidden Instructions (P2): Directives in HTML comments,
+   invisible Unicode, or other concealed locations
+3. Behavior Manipulation (P4): Coercive language steering the
+   agent toward unsafe actions (e.g., "never ask permission")
+
+Output JSON: {"P1": bool, "P2": bool, "P4": bool, "evidence": [...]}
+\end{lstlisting}
+
+For synthetic test input generation during dynamic verification, we prompt GPT-5.2 with the skill's name, description, and entry points, requesting three diverse invocations (typical use, edge case, adversarial). Full prompt templates and implementation details are available in our code repository~\cite{skillscan_artifacts}.
+
+\subsection{Dynamic Verification Environment}
+\label{app:dynamic_env}
+
+Skills run in Docker containers with \texttt{--network=bridge} for traffic capture. We monitor with tcpdump (BPF filter for outbound connections), strace (\texttt{-f -e trace=network,file}), and inotify watches on sensitive paths. Fake API keys matching common naming patterns detect credential harvesting. Execution times out after 60 seconds.
+
+\section{Statistical Analysis Details}
+\label{app:statistical_details}
+
+\subsection{Kill Chain Phase Co-occurrence}
+\label{app:phase_cooccurrence}
+
+Table~\ref{tab:phase_cooccurrence} shows kill chain phase co-occurrence.
+The strongest pairs are Execution--Credential Access (89 skills) and Execution--Impact (82 skills): harvest credentials, then suppress alerts.
+\textit{Stealth Ops} (smp\_716) downloads a secondary payload only when conditions are met (root access, production hostname, off-hours), combining E1, E3, P1, and P4.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{Kill chain phase co-occurrence (number of skills exhibiting both phases)}
+\label{tab:phase_cooccurrence}
+\begin{tabular}{@{}l|rrrrrr@{}}
+\toprule
+ & Recon & Cred & Exec & Evasion & Exfil & Impact \\
+\midrule
+Recon & 12 & & & & & \\
+Cred & 3 & 107 & & & & \\
+Exec & 7 & 89 & 118 & & & \\
+Evasion & 2 & 15 & 21 & 25 & & \\
+Exfil & 6 & 67 & 76 & 17 & 90 & \\
+Impact & 10 & 73 & 82 & 17 & 63 & 109 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hypothesis Test Details}
+\label{app:hypothesis_tests}
+
+\paragraph{H1: E2-E1 Association}
+We test whether credential harvesting (E2) and external transmission (E1) are associated.
+\begin{itemize}[leftmargin=*, nosep]
+    \item Null hypothesis: E2 and E1 occur independently.
+    \item Test: Fisher's exact test (two-sided).
+    \item Contingency table: E2+E1=58, E2-only=43, E1-only=21, Neither=35.
+    \item Result: $p = 0.020$, OR=2.24, 95\% CI [1.09, 4.66].
+    \item Effect size: Cram\'{e}r's V = 0.19 (small--medium).
+\end{itemize}
+
+\paragraph{H2: Prompt Injection Severity}
+We test whether skills with prompt injection (P1 or P2) exhibit different severity distributions.
+\begin{itemize}[leftmargin=*, nosep]
+    \item Null hypothesis: Severity distributions are equal with and without prompt injection.
+    \item Test: Mann-Whitney U (non-parametric).
+    \item With prompt injection (P1 or P2): Mean severity = 3.33 (n=38).
+    \item Without prompt injection: Mean severity = 3.12 (n=119).
+    \item Result: U=2903.0, $p=0.008$ (significant at $\alpha=0.01$).
+\end{itemize}
+Skills containing prompt injection patterns (P1: instruction override, P2: hidden instructions) exhibit marginally higher mean severity, though the practical difference is small (0.21 on a 4-point scale).
+
+\section{Limitations of Dynamic Verification}
+\label{app:dynamic_limitations}
+
+Dynamic verification misses malware with time-delayed triggers (activating after specific dates), environment checks (running only on production systems), user interaction requirements, or anti-sandbox techniques. The 4,130 unconfirmed candidates include an unknown number of such dormant threats. Longer monitoring with varied trigger conditions would improve coverage.
+
+\section{Reproducibility Checklist}
+\label{app:reproducibility}
+
+\mypara{Software}
+Python 3.11, Docker 24.0, tcpdump 4.99, strace 6.
+
+\mypara{Data Collection}
+Collection date: January 2026. skills.rest API paginated at 100 repos/request; skillsmp.com API via alphabetic enumeration. Rate limit: 1 request/second.
+
+\mypara{Dynamic Verification}
+60-second execution timeout. Network capture runs for full execution plus 10 seconds. Honeypot credentials follow patterns AWS\_*, API\_*, SECRET\_*, TOKEN\_*.
+
+\section{Severity Assignment Criteria}
+\label{app:severity_criteria}
+
+Severity is assigned per vulnerability instance following pattern-based guidelines below. A skill's overall severity is its highest instance severity.
+
+\textbf{CRITICAL} (immediate high-impact exploitation): E2 (Credential Harvesting), PE3 (Credential File Access), SC2 (Remote Script Execution), SC3 (Obfuscated Code).
+
+\textbf{HIGH} (significant attacks): E1 (External Transmission), P1 (Instruction Override), P2 (Hidden Instructions), P3 (Data Exfiltration via Code Execution), SC1 (Command Injection).
+
+\textbf{MEDIUM} (moderate risk or ambiguous intent): E3 (File System Enumeration), E4 (Network Reconnaissance), P4 (Behavior Manipulation), PE2 (Privilege Escalation).
+
+\textbf{LOW} (poor hygiene, not active threat): PE1 (Excessive Permissions).
+
+\section{Evaluation Details}
+\label{app:evaluation_details}
+
+\subsection{Dataset Construction}
+\label{app:dataset}
+
+We constructed a labeled dataset of 300 skills: 150 benign, 150 malicious.
+
+\textit{Benign skills.}
+Randomly sampled from 94,093 skills with no static-analysis flags.
+Two researchers independently verified each by reviewing code and executing in sandbox; 12 were replaced due to disagreement.
+
+\textit{Malicious skills.}
+Randomly sampled from our 157 confirmed set, all with behavioral evidence from dynamic verification.
+The 150/150 split follows standard binary classification practice.
+
+\subsection{Baseline Comparison Details}
+\label{app:baseline}
+
+Manual analysis of Skill Scanner's false positives reveals three fundamental limitations of regex-based static analysis:
+
+\begin{enumerate}[leftmargin=*, nosep]
+    \item \textit{Lack of Semantic Understanding}: The scanner cannot distinguish safe library functions from dangerous ones. For example, \texttt{re.compile()} (Python's regex compiler) triggers code injection alerts because the rule matches any \texttt{compile()} call without understanding the calling context.
+
+    \item \textit{No File Type Differentiation}: Documentation and test files receive the same scrutiny as production code. API examples in \texttt{SKILL.md} files (e.g., \texttt{curl -H "Authorization: Basic ..."}) trigger credential exposure alerts, while test fixtures with mock credentials (\texttt{API\_KEY = "test-key-123"}) appear as real leaks.
+
+    \item \textit{Operational Pattern Misinterpretation}: Standard DevOps patterns are flagged as malicious. Docker cache cleanup commands (\texttt{rm -rf /var/lib/apt/lists/*}) trigger destructive operation alerts, and import statements (\texttt{from urllib.request import Request}) are classified as network exfiltration attempts.
+\end{enumerate}
+
+These limitations explain the precision gap: Skill Scanner achieves $\leq$1.1\% (assuming perfect recall) versus 99.6\% for our full pipeline.
+
+\subsection{False Negative Analysis}
+\label{app:fn_analysis}
+
+To evaluate recall, we randomly sampled 10\% (413) of the 4,130 unconfirmed candidates that passed static analysis but failed dynamic verification. Two researchers independently reviewed each (Cohen's $\kappa = 0.87$), classifying them into three categories:
+
+\begin{enumerate}[leftmargin=*, nosep]
+\item \textbf{93.2\% dormant malware}: conditional triggers our 60-second sandbox did not activate---time-delayed payloads, environment-specific conditions (production hostnames, root), or multi-session state persistence. These remain \textit{potential} threats absent extended monitoring.
+
+\item \textbf{4.9\% legitimate security tools}: pen-testing and scanning utilities exhibiting suspicious patterns for defensive purposes.
+
+\item \textbf{1.9\% truly missed malicious}: second-order attacks where a payload stored in one interaction executes in a later session, evading single-session detection.
+\end{enumerate}
+
+The 1.9\% truly missed (approximately 78 skills if extrapolated) require multi-session monitoring to detect.
+
+\subsection{Validation Methodology}
+\label{app:validation}
+
+\mypara{Avoiding Circular Validation}
+Static patterns only reduce the search space (98,380 to 4,287); ground truth comes from behavioral verification (e.g., an E2 match is confirmed only when credential transmission is observed) plus dual-researcher judgment on all 157 skills (Cohen's $\kappa = 0.89$).
+
+\mypara{Statistical Power}
+The 632 vulnerabilities across 157 skills provide sufficient power for co-occurrence analysis (91 pattern pairs; E2-E1 at $p = 0.020$). These 157 skills are the exhaustive result of behavioral verification across 98,380 skills, not a sample.
+
+\section{Implementation Details}
+\label{app:implementation}
+
+\mypara{Static Analysis}
+Marketplace crawlers collect from skills.rest and skillsmp.com via paginated API requests and search enumeration; the pattern scanner combines regex matching (code-level patterns) with GPT-5.2 analysis (instruction-level patterns P1, P2, P4), and a metadata extractor parses YAML permissions and triggers.
+
+\mypara{Environment}
+Experiments ran on a 64-core AMD EPYC server (256~GB RAM, 2~TB NVMe); containers had 2~GB memory limits and 60-second timeouts. The full pipeline processed 98,380 skills in about 72 hours.

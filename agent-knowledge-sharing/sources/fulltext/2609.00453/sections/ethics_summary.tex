@@ -1,0 +1,29 @@
+\section{Ethics and Limitations}
+\label{sec:ethics-summary}
+
+\mimeo{} builds artifacts about identifiable, mostly living people. Public
+material is not consent for an AI-written profile. A person's web record is
+partial, dated, and shaped by which languages and venues can be searched.
+Distilling that record can freeze a position the person has since abandoned or
+turn a conditional remark into a rule. Our probes show one result of this risk:
+misstating the position a record documents. Grounding reduces that error. Asked
+about obscure documented positions, the two
+personas written without sources misstate one on 1--4 of 20 answers under every grader, while the plain agent and \mimeo{} do so zero
+times. The named person did not write, approve, or endorse the artifact.
+Neither the toolkit nor the gallery lets them review, correct, or remove one.
+This is an unresolved defect in how the system is deployed, not polish to add
+later. Quotation matching reduces one risk but does not remove it: closely
+matching text does not establish who spoke, and the system has already credited
+a quotation to the wrong source. Fetched pages are untrusted input. The markers
+the pipeline puts around them are not a security boundary. Users remain
+responsible for source licenses and takedowns.
+
+The study covers one commercial agent model that keeps changing, one harness,
+four experts, four keyed tasks, and one built artifact per expert. The paper's
+author wrote the tasks and keys. Repeated answers within one task are not
+independent~\citep{baayen2008mixed}, so we summarize contrasts at the task
+level. The coverage and application tests both sit at their ceiling. E4 mainly
+tests quotation recall drawn from the same corpus the treatment carries. No
+rater in this study is an expert on all four people, so we do not call the
+artifacts digital twins, clones, or verified expert reasoning.
+Appendix~\ref{sec:ethics} gives the full treatment.

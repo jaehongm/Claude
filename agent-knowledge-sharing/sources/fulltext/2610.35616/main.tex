@@ -1,0 +1,132 @@
+\documentclass{article}
+
+\usepackage{iclr2027_conference,times}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{longtable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{multirow}
+\usepackage{pifont}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{tabularx}
+
+% ---- project macros ----
+\newcommand{\method}{HSE}
+% Mean with a compact standard-deviation subscript.
+\newcommand{\meanstd}[2]{#1_{\scriptscriptstyle\pm\,#2}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\title{Hierarchical Skill Evolution for Coding Agents}
+
+% Anonymous submission. Uncomment \iclrfinalcopy only for camera-ready.
+
+\author{
+\begin{tabular}{c}
+Jun Gao, Yun Peng, Changhai Zhou, Yuhan Zhu, Xiangyu Zeng, Shiyang Zhang \\
+Yuhua Zhou, Luozheng Qin, Qian Qiao, Xiaoteng Ma, Baian Chen \\
+Weiyi Shang, Zhen Ming Jack Jiang, Lizhi Liao, Xiaoxue Ren \\
+\\[-0.3em]
+\href{https://github.com/jungao1106/SKILL_EVO}
+{\texttt{github.com/jungao1106/SKILL\_EVO}}
+\end{tabular}
+}
+
+\iclrfinalcopy
+\begin{document}
+
+\maketitle
+
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/05_related_work}
+\input{sections/02_problem_setting}
+\input{sections/03_method}
+\input{sections/04_experiments}
+\input{sections/06_limitations_conclusion}
+
+\subsection*{AI Use Statement}
+Generative AI assisted with manuscript drafting and polishing.
+
+\subsection*{Reproducibility Statement}
+Appendix~\ref{sec:motivation-study} provides the skill documents, exact patches, and selected trace events used in the motivating example.
+Appendices~\ref{sec:implementation-details} and~\ref{sec:experiment-details}
+specify the method implementation and experimental protocol.
+
+\FloatBarrier
+\label{page:main-end}
+\clearpage
+\bibliographystyle{iclr2027_conference}
+\bibliography{references}
+
+\clearpage
+\appendix
+% Complete case evidence comes first; implementation and secondary protocols follow.
+
+
+\section{Cost of Transferable Skills}
+\label{sec:cost}
+
+Table~\ref{tab:token-cost} estimates context cost using word counts, avoiding
+dependence on a provider's tokenizer. Generation counts model-produced text
+and tool calls; prefilling counts the visible input to every model call,
+including repeated history. The reported total is their sum, averaged over
+one trace per task.
+
+Relative to SWESkillsBench, HSE uses approximately 34\% and 39\% fewer total
+words with Pi on SWE-bench Verified and DeepSWE, respectively, versus about
+6\% and 3\% with CC. The step counts help interpret this difference: under
+Pi, HSE uses fewer steps on both benchmarks, while under CC on DeepSWE it
+uses slightly more steps (240.9 versus 237.3). A compact skill context can
+therefore coexist with a longer interaction sequence. Moreover, prefilling
+dominates the word totals in every condition, making repeated history an
+important part of context cost beyond the initial skill injection.
+
+HSE still uses more total words than No Skills in all four settings. Its
+resolved-rate gains thus accompany additional context expenditure, while its
+advantage over SWESkillsBench is associated with a smaller context footprint.
+
+\begin{table}[!h]
+\caption{Mean word-count cost using one trace per task. The reported average
+injected skill context is 1.5K words for SWESkillsBench (49 skills) and 0.5K
+words for HSE (eight procedural skills and two recovery skills).}
+\label{tab:token-cost}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{0.98\linewidth}{@{\extracolsep{\fill}}llcccccccc@{}}
+\toprule
+& & \multicolumn{4}{c}{SWE-bench Verified} & \multicolumn{4}{c}{DeepSWE} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Harness & Method & Generation & Prefilling & Steps & Total & Generation & Prefilling & Steps & Total \\
+\midrule
+\multirow{3}{*}{Pi}
+& No Skills     & 2.1K & 312.5K & 52.4 & 314.7K & 8.3K & 2.4M & 141.9 & 2.4M \\
+& SWESkillsBench & 3.4K & 578.8K & 79.2 & 582.2K & 14.8K & 4.6M & 223.6 & 4.6M \\
+& HSE           & 2.5K & 382.6K & 58.4 & 385.1K & 9.0K  & 2.8M & 151.6 & 2.8M \\
+\midrule
+\multirow{3}{*}{CC}
+& No Skills     & 3.4K & 450.6K & 59.2 & 454.0K & 12.3K & 4.5M & 184.2 & 4.5M \\
+& SWESkillsBench & 6.2K & 698.7K & 79.8 & 704.9K & 17.3K & 6.9M & 237.3 & 6.9M \\
+& HSE           & 3.5K & 659.1K & 74.0 & 662.6K & 16.8K & 6.7M & 240.9 & 6.7M \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\end{table}
+
+
+\input{sections/07_evidence_pipeline}
+\input{sections/08_motivating_example}
+\input{sections/09_implementation_details}
+\input{sections/10_experiment_details}
+
+\end{document}

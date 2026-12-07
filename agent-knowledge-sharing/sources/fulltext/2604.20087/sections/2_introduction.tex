@@ -1,0 +1,24 @@
+\section{Introduction}
+
+Agent skills enable large language model (LLM) agents to handle specialized tasks beyond their base capabilities~\citep{langchain_evaluating_skills2026}. Each skill is a structured document that encodes task-specific instructions, workflows, and domain knowledge~\citep{anthropic_skills2025}. In the past year, skills have since been adopted as an open standard across major agent platforms such as Claude, Cursor, GitHub, OpenAI Codex, and OpenClaw~\citep{agentskills_spec2025}, and a rapidly growing ecosystem has emerged where communities create and share skills across diverse domains~\citep{ling2026agent}.
+
+Recent research confirmed that task specifically crafted skills can significantly improve agents~\citep{li2026skillsbench, langchain_evaluating_skills2026}. However, for agents that continuously face novel tasks, pre-built skills will inevitably fall short. 
+In fact, the ability to generate new skills and add them to a growing library is what enables agents to continually acquire new capabilities~\citep{wu2026agent,liang2026skillnet,yang2026autoskill,zhou2026memento}. This generate-store-reuse cycle constitutes a form of continual learning, where agents expand their capabilities in the forms of skills learned from their ``experiences''.
+Several continual learning methods have been proposed for this process~\citep{li2026skillsbench, xia2026skillrl, skill_creator2025,ni2026trace2skill}, but in various different settings, missing a principled way to understand the behaviors, feasibility, and effectiveness of automatic skill learning techniques.
+
+In this paper, we introduce \textbf{SkillLearnBench}, the first benchmark for evaluating continual learning methods that generate new skills based on agent's working experiences. 
+SkillLearnBench has 20 tasks across 15 sub-domains from a community-driven taxonomy of real-world skill usage patterns~\citep{ling2026agent}. Each task is skill-dependent: the agent cannot reliably solve it without skills but can do so with human-authored reference skills that specify the correct procedure. Each task is paired with a deterministic verifier and multiple instances with varying parameters, directly testing whether generated skills reusability beyond the task they are created from.
+
+We design three levels of evaluation to understand the skill generation and usage patterns: a method produces a skill specification, which guides the agent's execution, which determines the task outcome. Evaluating only the final outcome obscures where methods differ or fail. We therefore assess each stage: the quality of the generated skill specification (Level~1), whether the agent's execution trajectory aligns with the expected steps (Level~2), and the final task accuracy and solving efficiency (Level~3). This layered design helps diagnose whether failures originate from the skill itself or from execution deviations.
+
+With this benchmark, we evaluate four continual learning methods covering diverse learning strategies: One-Shot (single-pass generation), Self Feedback (self-revision from execution), Teacher Feedback (iterative expert guidance), and Skill Creator (structured pipeline generation).
+Our evaluation reveals that generated skills reliably improve agents over no-skill baselines, 
+but all methods remain well short of the potential shown by human-authored skills: even the best method covers only about 45\% of the gap between no-skill and human-authored performance, and switching to stronger LLMs does not always bridge this gap. The efficacy of skill continual learning is also highly task-dependent: it benefits tasks with clear, reusable workflows more than open-ended tasks, where learned skills can hurt performance. Iterative learning yields continual gains primarily through external feedback, as self-feedback methods fail to improve with additional iterations.
+Most importantly, a skill must also be adopted by the agent and correctly guide its execution, and these two properties are where current methods most often fall short. 
+
+In a word, our main contributions are:
+\begin{itemize}
+    \item SkillLearnBench, the first benchmark for evaluating continual skill learning, featuring verified skill-dependent tasks with multi-instance testing for reusability, grounded in a real-world community-driven taxonomy.
+    \item A three-level evaluation framework that assesses skill quality, execution trajectory, and task outcome, diagnosing where methods succeed or fail.
+    \item The first controlled comparison of recent continual learning methods, revealing a significant gap between current methods and human-authored performance, and highlighting key directions for future improvement.
+\end{itemize}

@@ -1,0 +1,65 @@
+\begin{figure*}[t]
+\centering
+\begin{promptbox}{Skill Evolution Prompt}
+
+\promptfield{System Prompt}
+You are an expert at extracting and revising reusable memory from bash-agent trajectories.
+You revise one existing reusable skill using new trajectory evidence from a bash-based agent.
+Use only the provided evidence.
+
+\promptfield{Input}
+The user prompt provides:
+\begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item one or more relevant skills
+    \item one trajectory
+    \item optional result summary
+\end{itemize}
+
+\promptfield{Task}
+Choose exactly one action:
+\begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item \texttt{evolve}: revise exactly one existing skill
+    \item \texttt{skip}: make no revision
+\end{itemize}
+
+\promptfield{Rules}
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=1pt]
+    \item \textbf{Alignment and need for revision.} Choose \texttt{evolve} only when one existing skill is clearly aligned with the current trajectory context and trigger pattern, and the current trajectory result shows that this aligned skill should be revised. If multiple skills are aligned and all are plausible revision targets, choose the single one that is most worth revising based on the strength and reusability of the evidence. The revision should be motivated by the observed outcome, such as a missing case, missing check, bad ordering, misleading guidance, or reusable caution.
+    \item \textbf{Reusability and rule writing.} Revise the skill only if the trajectory reveals a reusable missing case, missing check, better decision rule, improved ordering, or reusable caution. \texttt{rules} should contain the revised reusable core of the skill as actionable guidance.
+    \item \textbf{Applicability.} \texttt{when\_to\_apply} should remain at a high transferable level rather than concrete task text.
+    \item \textbf{Grounding.} The revision must be directly supported by the provided trajectory and result. Do not add unsupported refinements.
+    \item \textbf{Identity preservation.} Keep the same capability identity. Do not drift into a different skill.
+    \item \textbf{When to skip.} Choose \texttt{skip} if the evidence is weak, contradictory, too local, or if the trajectory is better described as a brand-new skill rather than a revision.
+    \item \textbf{Do not include task-specific details.} Do not include repository names, issue descriptions, exact task goals, variable names, function names, class names, module names, exact file paths, or one-off literals that only make sense for one instance.
+\end{enumerate}
+
+\promptfield{Output Schema}
+\texttt{evolve}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "action": "evolve",
+  "target_skill_id": "id of the single skill you chose to revise",
+  "reason": "short reason",
+  "skill": {
+    "title": "short reusable skill name; same capability identity as target skill",
+    "granularity": "general | event-driven",
+    "when_to_apply": "high-level condition where this revised skill should be used",
+    "rules": ["revised rule 1", "revised rule 2"]
+  }
+}
+\end{lstlisting}
+
+
+\texttt{skip}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "action": "skip",
+  "reason": "short reason"
+}
+\end{lstlisting}
+
+
+\end{promptbox}
+\caption{Prompt Template for skill evolution.}
+\label{fig:evolve-prompt}
+\end{figure*}

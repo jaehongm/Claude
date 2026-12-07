@@ -1,0 +1,18 @@
+\begin{table}[t]
+    \caption{Ablating common categories from LLM-generated \agentsmds{} does not significantly improve accuracy on either benchmark. For accuracy, p-values are computed with McNemar's test against the full \agentsmd{} condition; for cost, p-values are computed with a permutation test.}
+    \label{tab:category_ablation}
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{llcccc}
+        \toprule
+        Benchmark & Metric & Full & \makecell{Without\\testing} & \makecell{Without\\overview} & \makecell{Without\\tooling} \\
+        \midrule
+        \multirow{2}{*}{\planbench{}} & Accuracy & $68.12\%$ & $66.67\%$ ($p=0.80$) & $62.32\%$ ($p=0.15$) & $63.77\%$ ($p=0.31$) \\
+        & Cost & $\$0.4715$ & $\$0.3730$ (\textbf{$p=0.023$}) & $\$0.4027$ ($p=0.24$) & $\$0.4815$ ($p=0.97$) \\
+        \midrule
+        \multirow{2}{*}{\swebench{}} & Accuracy & $54.36\%$ & $57.72\%$ ($p=0.099$) & $54.20\%$ ($p=0.73$) & $53.69\%$ ($p=0.85$) \\
+        & Cost & $\$0.3272$ & $\$0.2756$ (\textbf{$p=0.0035$}) & $\$0.3018$ ($p=0.10$) & $\$0.2715$ (\textbf{$p=0.0012$}) \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}

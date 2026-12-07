@@ -1,0 +1,58 @@
+% ------------------------------------------------------------
+% Table 7 : Open problems with concrete first experiments.
+% ------------------------------------------------------------
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{4.7cm} >{\raggedright\arraybackslash}p{3.5cm} @{}}
+\toprule
+\textbf{Open problem} & \textbf{Evidence basis} & \textbf{Concrete first experiment} & \textbf{Likely obstacle} \\
+\midrule
+Compositional verifiers for code skills.
+   & extrapolated
+   & Replace one \paper{CODE-SHARP} mutation with a \paper{PSN}-style rollback-gated variant; measure velocity-vs-admission frontier.
+   & Different graph semantics (invocation vs prerequisite). \\
+\addlinespace[2pt]
+Admission under non-stationary task distributions.
+   & extrapolated
+   & Wrap a skill-aware RL verifier in a utility tracker that shifts the admission threshold; test on a planted distribution-shift benchmark.
+   & No such benchmark currently exists. \\
+\addlinespace[2pt]
+Principled maintenance schedules.
+   & measured + extrapolated
+   & Derive optimal maintenance frequency $f^{\ast}$ from a cost model; compare to the periodic-distillation defaults used by two-timescale systems (\paper{MetaClaw}, \paper{SKILL0}).
+   & Bounds likely depend on unobserved drift rate. \\
+\addlinespace[2pt]
+Parametric-collapse prevention under repeated distillation.
+   & speculative
+   & Run any two-timescale system for $10\times$ its reported distillation windows; track proposal diversity.
+   & Compute budget for long horizons. \\
+\addlinespace[2pt]
+Retrieval scaling beyond moderate flat-library sizes.
+   & measured + extrapolated
+   & Evaluate learned-routing, graph retrieval (\paper{Graph of Skills}), skill-compilation, and hybrid-parametric baselines at 10,000--1,000,000 skills (e.g., against \paper{AgentSkillOS}'s 200K capability-tree curve).
+   & Apples-to-apples comparison across storage structures is not yet standardized. \\
+\addlinespace[2pt]
+Cross-library skill portability.
+   & measured + extrapolated
+   & Extend \paper{CoEvoSkills} / \paper{XSkill}-style transfer into a controlled cross-product of author backbone, receiving backbone, harness, context budget, and tool API.
+   & Tool / tokenizer / context mismatches; transfer can increase exploration while lowering average rollout quality. \\
+\addlinespace[2pt]
+Governance, provenance, and attribution.
+   & measured + extrapolated
+   & Scale \paper{ASG-SI}-style audited provenance plus \paper{SkillSieve}-style triage: log-based ``logical undo'' vs cryptographic provenance vs snapshot at $10^{3}$ edits/day.
+   & Provenance and scanner overhead under high operator velocity. \\
+\addlinespace[2pt]
+Benchmarks honest about dynamics.
+   & measured
+   & Combine \paper{SkillFlow-Bench}'s sequential patch protocol, \paper{Wild-Skills}' retrieval realism, \paper{Raw-Experience}'s extractor/consumer split, and \paper{SkillsVote}'s skill-linked credit; report global library trajectory, operator velocity, and usage-vs-utility.
+   & Standardizing a shared global-library protocol across task families. \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Eight open problems for the dynamic-skills research community, each paired with a concrete first experiment.} The first four rows are method-level problems tractable for a single team; the last four require infrastructure or community coordination. The ``likely obstacle'' column states the main technical blocker for planning a research program.}
+\label{tab:open}
+\end{table}

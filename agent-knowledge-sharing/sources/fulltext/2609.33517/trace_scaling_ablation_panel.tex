@@ -1,0 +1,40 @@
+\begin{table}[t]
+\centering
+\begin{minipage}[t]{0.47\linewidth}
+\vspace{0pt}
+\caption{ManBench-Return agent-scale diagnostic (\%). One agent returns while
+the number of active agents varies.\strut}
+\label{tab:agent-scale}
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clccc@{}}
+\toprule
+Agent & Method & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ \\
+\midrule
+\multirow{2}{*}{4} & Static & 77.20 & 44.26 & 44.26 \\
+& TRACE & \textbf{96.19} & \textbf{96.88} & \textbf{98.94} \\
+\addlinespace[1pt]
+\multirow{2}{*}{8} & Static & 76.61 & 44.20 & 44.20 \\
+& TRACE & \textbf{96.04} & \textbf{96.63} & \textbf{98.72} \\
+\addlinespace[1pt]
+\multirow{2}{*}{16} & Static & 76.06 & 44.23 & 44.23 \\
+& TRACE & \textbf{96.21} & \textbf{96.92} & \textbf{98.88} \\
+\addlinespace[1pt]
+\multirow{2}{*}{32} & Static & 76.18 & 44.26 & 44.26 \\
+& TRACE & \textbf{95.85} & \textbf{96.62} & \textbf{98.76} \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\linewidth}
+\vspace{0pt}
+\centering
+\captionof{figure}{Backend portability on Memora at 50\% departure (\%). Each
+pair shares backend, actor, and scorer; VIA in
+Table~\ref{tab:backend-portability}.\strut}
+\label{fig:backend-portability}
+% Preserve the source aspect ratio; the adjacent table is compacted to match.
+\includegraphics[width=\linewidth]{figures/backend_portability_bars.pdf}
+\end{minipage}
+\end{table}

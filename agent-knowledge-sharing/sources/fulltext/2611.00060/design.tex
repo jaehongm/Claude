@@ -1,0 +1,287 @@
+\section{Detailed Design}
+\label{s:design}
+
+\subsection{Store: Versioned Memory Tree}
+\label{ss:store}
+
+Because source files keep changing,
+\sys{} must record each modification and retrieve a version efficiently.
+As \autoref{fig:store} shows,
+\sys addresses this with a versioned \emph{Store}.
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\linewidth]{figs/store-v2.pdf}
+	\setlength{\belowcaptionskip}{-5pt}
+	\setlength{\abovecaptionskip}{-5pt}
+	\caption{\textbf{The Store.}
+	\texttt{latest/} is the checkout of typed trees.
+	An ingest of a new \texttt{cpp.md} writes a blob, \texttt{cpp.md@v2} ([1]).
+	The update rebuilds only the ancestor chain: \texttt{lang/} is rewritten and generation G3 succeeds G2, while \texttt{python.md} is reused and the other trees do not move ([2]).
+	\texttt{refs/rules/latest} then advances to G3 ([3]).
+	A version locator such as \texttt{rules/lang/cpp.md@latest} points to the new version, while older ones (e.g., \texttt{chat/excel@v2}) remain addressable ([4]).}
+	\label{fig:store}
+\end{figure}
+
+\myparagraph{Immutable objects.}
+The Store must be able to give back the same file content that was previously used.
+In practice,
+projects usually keep one file at each path and overwrite it whenever it changes.
+After an overwrite, however, the path no longer refers to the old content,
+so the earlier selection cannot be reproduced.
+A path can locate the current file,
+but we need a way to locate the content itself.
+Hence, when \sys admits a file on \texttt{ingest},
+it computes the SHA-256 of the content
+and stores the content at \texttt{blobs/<hash>/object}.
+The blob is immutable,
+so a later change becomes a new \texttt{ingest} under a new hash,
+while the old hash still retrieves the old content.
+Similarly,
+a deletion marks the file without removing the content.
+A selection records blob hashes and reproduces itself by reading the blobs at those hashes.
+
+\myparagraph{Bottom-up versioning.}
+Content is stored by hash, yet each blob is still placed at a path.
+The Store must keep a versioned layout of those path-to-blob placements, and update it cheaply when only one path changes.
+A common idea is to save each new layout as a full listing of all paths and blobs, rewriting unchanged paths along with the rest.
+As paths accumulate, each small edit therefore becomes slow.
+We observe that \emph{an edit usually touches only the chain from the changed file up to the root, while neighboring directories keep the same children.}
+Therefore,
+\sys records each directory as an immutable tree object
+and rebuilds only that chain bottom-up (a Merkle tree~\cite{646752.704751}).
+A tree object is a \texttt{trees/<hash>.json} that maps each child name to a blob hash or to another tree hash.
+When a leaf gets a new blob,
+\sys writes new trees for its ancestors and reuses old tree hashes for unchanged siblings.
+An \texttt{ingest} records a new generation that points at the new root tree,
+and links to the previous one.
+Reading a generation walks that root tree to the blob hashes,
+so an earlier layout can still be reproduced.
+
+\myparagraph{Typed trees.}
+The Store holds written rule files, project documents, and traces from earlier runs.
+These files are written by different people and change on different schedules.
+If we keep them in one tree and tell them apart by folder names,
+every edit advances a single generation chain,
+which is inefficient and costly.
+Since these types do not depend on each other,
+\sys gives each type its own tree:
+\texttt{rules/}, \texttt{docs/}, and \texttt{chat/}.
+Each tree holds its own blobs, tree objects, and generations.
+An \texttt{ingest} writes the blob into the target tree
+and records a new generation of that tree.
+The other trees do not change.
+An \texttt{rm} records a new generation of that tree with the path gone.
+
+\myparagraph{Latest tip.}
+Once layouts are recorded as generations,
+the Store must still make the current layout efficient to reach.
+Generations link only backward, so nothing in the graph points at the current state;
+ordinary tools such as \texttt{ls} and \texttt{cat} expect files on a path,
+not a generation graph.
+Once the current generation is known,
+however,
+its tree already lists every path and blob,
+so it suffices to remember that generation as the tip
+and present those files on ordinary paths.
+Hence,
+\sys keeps a movable reference at \texttt{refs/<type>/latest}
+that records the current generation
+and maintains a read-only hardlink tree under \texttt{latest/}
+that mirrors that generation's paths onto blob objects.
+An \texttt{ingest} that updates a path advances the generation,
+moves the reference, and refreshes those hardlinks.
+Historical layouts remain reachable by generation id.
+
+\myparagraph{Locators.}
+A current file sits on a path under \texttt{latest/},
+while an older file is reached by generation id.
+A selection has to pick the tree, the path, and either the tip or a generation.
+\sys records that as a \emph{locator}.
+For example,
+\texttt{rules/cpp.md} selects one file
+and \texttt{docs/api/} selects a subtree,
+and either can take \texttt{@latest} or \texttt{@<generation-id>}.
+\texttt{@latest} resolves to the file currently shown under \texttt{latest/}.
+An ingest destination is the same form without a version selector.
+
+\subsection{Views: Derivation and Environment}
+
+Selections involve multi-layered sources and compositional relationships, so they must form one identifiable result while each part stays independently addressable.
+\sys addresses this with \emph{Views}: \emph{Derivations} and \emph{Environments}.
+\autoref{fig:views} shows how a Store update changes one selection while a shared View remains reusable.
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\linewidth]{figs/views-v2.pdf}
+	\Description{One selection IR resolves to Derivation D1 before an ingest and to D2 after it, while excel stays pinned at v2. Each Derivation carries a summary. E1 and E2 mount D1 and D2 at /cpp and share Ds at /llm. Dashed borders mark earlier results.}
+	\setlength{\belowcaptionskip}{-5pt}
+	\setlength{\abovecaptionskip}{-5pt}
+	\caption{\textbf{Building and composing Views.}
+	The same selection IR resolves to D1 before an ingest ([1]) and to D2 after it ([2]).
+	The locator \texttt{rules/lang/cpp.md@latest} advances from v1 to v2, while \texttt{chat/excel@v2} stays pinned.
+	The new build ([3]) produces D2 with a fresh summary, and mounting ([4]) places D1 or D2 at \texttt{/cpp} and the shared Ds at \texttt{/llm}, so swapping D1 for D2 creates E2 ([5]).}
+	\label{fig:views}
+\end{figure}
+
+\myparagraph{Selection IR.}
+As discussed in \autoref{ss:store},
+a locator can take \texttt{@latest} or a generation id;
+a selection is a list of such locators,
+so some entries move when the Store moves.
+Resolving a selection yields files,
+but the result no longer records which locators produced it,
+so it cannot be re-evaluated after the Store changes.
+\sys therefore keeps the unresolved list as a \emph{selection IR}.
+The IR stores each locator's tree, path, and version selector.
+A \texttt{build} evaluates it against the Store:
+\texttt{@latest} reads the latest ref,
+a generation id opens that generation,
+and each path then walks to blobs.
+For example,
+an IR with \texttt{rules/cpp.md@latest} and \texttt{docs/api/@generation/03}
+reads the current rules generation for the first locator
+and generation \texttt{03} of documents for the second,
+then takes \texttt{cpp.md} and every file under \texttt{api/}.
+After a new ingest of \texttt{rules/cpp.md},
+the same IR picks up the new rules blob while still selecting the same \texttt{api/} files.
+
+\myparagraph{Derivation.}
+A selection of Store files must remain referable as one result, including a fixed folder the agent can read.
+A common idea is to keep a list of pinned \texttt{path@generation} entries, and to walk that list and build a folder whenever the files are needed.
+The list can still be edited in place, so the selection as a whole can change even when every \texttt{path@generation} is pinned.
+We observe that, \emph{as with file content in the Store, the selection itself needs an immutable object.}
+Hence, \sys records each built selection as an immutable \emph{Derivation}.
+A \texttt{build} writes the pinned generation and blob for every chosen path into \texttt{resolved\_inputs},
+hashes them into a \texttt{derivation\_id}, and stores the ready folder under \texttt{tree/}.
+The same resolved inputs yield the same id,
+so later steps can mount or open that Derivation and read the same folder.
+A Derivation may also carry derived artifacts of that selection (e.g., a summary).
+\sys{} stores them keyed by the derivation id,
+so every project that mounts the same Derivation reuses them without recomputing.
+
+\myparagraph{Environment.}
+A project needs one memory folder the agent can read,
+while parts of that memory must stay reusable in other projects that overlap only in part.
+If we put everything a project needs into one large Derivation,
+shared files and project-only files then become one selection.
+Then a second project cannot take the shared part without the project-only part,
+and derived artifacts on the shared files cannot be reused on their own.
+Therefore,
+the shared part and the project-only part must be separate selections.
+\sys records a composition of Derivations as an immutable \emph{Environment}.
+An Environment stores \texttt{bindings} that mount each Derivation at a path,
+and hashes them into an \texttt{environment\_id}.
+It presents one folder by placing each Derivation's \texttt{tree/} under its mount path.
+Changing what is mounted, or swapping a mounted Derivation, creates a new Environment.
+Finally,
+each Derivation id remains independently usable,
+so shared selections and their derived artifacts can be mounted into many Environments.
+
+\myparagraph{Conflict resolution.}
+When an Environment mounts several selections, their contents may disagree, so \sys needs an explicit rule for which file wins.
+There are many kinds of conflicts.
+For example,
+a file may have several versions,
+two rules may sit at different depths of the same path family,
+or guidance from different memory kinds may conflict.
+Therefore, \sys resolves each case as follows.
+For multiple versions of the same file,
+it prefers the latest version,
+or the version locked by the repository when a lock is present.
+For conflicts inside one path family
+(e.g., general Python rules vs. vLLM rules),
+it prefers the deeper, more specific leaf.
+For conflicts across memory kinds,
+it orders by trust:
+\texttt{/rules} over \texttt{/docs} over \texttt{/chat},
+because hand-written rules are the most precise,
+documents describe the codebase less authoritatively,
+and chat extracts are the noisiest.
+Finally,
+these rules are only defaults,
+and users can override these defaults explicitly.
+
+\subsection{Quest and Profile: Evolution and Delivery}
+
+A delivered view must be findable again later,
+stay fresh as the Store moves,
+and remain available inside the project as a newer or older result takes its place.
+\sys addresses this with \emph{Quests} and \emph{Profiles}.
+\autoref{fig:lifecycle} separates the history of resolved views from the versions activated in a project.
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\linewidth]{figs/lifecycle-v2.pdf}
+	\Description{A Store ingest marks the Quest's freshness stale. Accepting the new version appends resolve r2 pointing at E2 while r1 and E1 stay addressable. Activation sets the Profile's current generation to gen 2, which points at E2, and refreshes the symlink tree at .memory/. Moving current back to gen 1 rolls back to E1. Quest results and Profile generations refer to the same immutable Environments.}
+	\setlength{\belowcaptionskip}{-5pt}
+	\setlength{\abovecaptionskip}{-5pt}
+	\caption{\textbf{Evolving and delivering a view.}
+	A Store ingest marks the dependent Quest stale ([1]).
+	Accepting the new version appends resolve r2 to the Quest history ([2]).
+	Activation sets the Profile's current generation to gen 2 and refreshes the symlink tree ([3]).
+	Moving \texttt{current} back to gen 1 rolls the project memory back to E1 ([4]).}
+	\label{fig:lifecycle}
+\end{figure}
+
+\myparagraph{Quest intent.}
+After a view exists,
+a later session or project must be able to find a suitable one again
+without selecting from the Store from scratch.
+A naïve way is to let an agent browse the pool of Views,
+and search the selected source files to decide which view fits.
+That agentic check can improve accuracy,
+but verifying many candidates this way becomes prohibitive as the pool grows.
+We observe that \emph{whether a view fits depends on the task it serves},
+which a view's selected files do not record.
+Hence,
+\sys writes a \emph{Quest} whenever a view is built.
+The Quest stores searchable intent text
+and links to the Derivation or Environment that view produced.
+Agents discover Quests with \texttt{find} or \texttt{grep} over that intent,
+then open the linked view.
+Each later \texttt{resolve} appends the new result id to the Quest's history,
+so the same intent keeps a trail of resolved views over time.
+
+\myparagraph{Freshness.}
+A Quest's current resolve can fall behind as the Store gains new versions.
+A simple method is to rebuild on every use,
+but it wastes work when nothing relevant has changed.
+Another is to keep the old Environment with no check,
+but it leaves the agent on expired context with no signal.
+\sys{} maintains a reverse index from Store paths to Quests,
+so whenever an ingest completes,
+it marks every Quest stale
+whose current resolve still depends on the old version.
+When a later session finds this Quest, it sees that mark.
+If the user wants to accept that update,
+\sys{} re-evaluates the corresponding View,
+creates a new View,
+and appends it to the Quest history,
+while the old history remains in the Quest so that the user can see the changes.
+
+\myparagraph{Profile binding.}
+The Environment lives in the Store,
+but the agent works inside a project directory
+and needs that memory as ordinary files under the project.
+Copying the files into the repository
+loses the clean binding to the Environment,
+risks inconsistency with the Store, and is hard to refresh or roll back.
+\sys therefore keeps a \emph{Profile} in the project that points to one Environment.
+It \texttt{activates} an Environment under the project as a symlink tree at \texttt{.memory/}.
+The agent reads with ordinary file tools,
+and a run can record the Environment id as the context it received.
+
+\myparagraph{Upgrade and rollback.}
+After a Profile is bound,
+the project must be able to switch to a newer or older Environment
+without the user tracking ids by hand.
+Re-running activate with a new Environment id moves the project forward,
+but leaves rollback to out-of-band bookkeeping.
+Hence,
+\sys keeps an ordered binding history in the Profile,
+with a \texttt{current} pointer to one Environment.
+Moving current forward selects a newer binding and upgrades the memory;
+moving it back selects an older one and rolls the memory back.
+Each move refreshes the symlink tree under \texttt{.memory/}
+to match the Environment now selected.

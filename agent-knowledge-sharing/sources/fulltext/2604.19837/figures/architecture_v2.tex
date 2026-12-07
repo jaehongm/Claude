@@ -1,0 +1,66 @@
+% Fig 1: Forage V2 Conceptual Diagram
+% Shows: (1) cross-run knowledge loop, (2) within-run isolation structure
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    node distance=1.2cm and 1.8cm,
+    box/.style={draw, rounded corners, minimum height=0.8cm, minimum width=1.6cm, font=\small},
+    agent/.style={box, fill=blue!8},
+    shared/.style={box, fill=gray!12},
+    knowledge/.style={box, fill=green!10, minimum width=2.2cm},
+    arrow/.style={->, >=stealth, thick},
+    dasharrow/.style={->, >=stealth, dashed, thick},
+    label/.style={font=\scriptsize, text=gray!70!black},
+]
+
+% === Within-run structure (top) ===
+\node[agent] (eval) {Evaluator};
+\node[shared, right=2.5cm of eval] (shared) {Shared};
+\node[agent, right=2.5cm of shared] (plan) {Planner};
+
+% Isolation boundaries
+\draw[thick, red!60, dashed] ($(eval.north west)+(-0.3,0.3)$) rectangle ($(eval.south east)+(0.3,-0.3)$);
+\draw[thick, red!60, dashed] ($(plan.north west)+(-0.3,0.3)$) rectangle ($(plan.south east)+(0.3,-0.3)$);
+
+% Labels
+\node[label, above=0.05cm of eval] {eval\_ws (private)};
+\node[label, above=0.05cm of shared] {dataset, metrics, contract};
+\node[label, above=0.05cm of plan] {plan\_ws (private)};
+
+% Arrows within run
+\draw[arrow] (eval) -- node[above, font=\scriptsize] {eval\_contract} (shared);
+\draw[arrow] (shared) -- node[above, font=\scriptsize] {metrics} (plan);
+\draw[arrow, bend left=20] (plan) to node[below, font=\scriptsize] {dataset} (shared);
+\draw[arrow, bend left=20] (shared) to node[below, font=\scriptsize] {coverage} (eval);
+
+% Isolation cross (X mark showing no direct access)
+\node[font=\large, red!70] at ($(eval)!0.5!(plan)+(0,-0.9)$) {\texttimes\ no mutual visibility};
+
+% === Cross-run loop (bottom) ===
+\node[knowledge, below=2.2cm of shared] (kb) {Knowledge Base};
+
+% Run boxes
+\node[box, fill=blue!5, below left=1.5cm and 1.5cm of kb, minimum width=1.2cm] (r1) {Run 1};
+\node[box, fill=blue!5, right=0.6cm of r1, minimum width=1.2cm] (r2) {Run 2};
+\node[right=0.3cm of r2, font=\small] (dots) {\ldots};
+\node[box, fill=blue!5, right=0.3cm of dots, minimum width=1.2cm] (rn) {Run $N$};
+
+% Post-mortem arrow up to KB
+\draw[arrow, blue!70] (r1.north) -- ++(0,0.4) -| node[pos=0.25, above, font=\scriptsize] {post-mortem} (kb.south west);
+\draw[arrow, blue!70] (r2.north) -- ++(0,0.6) -| (kb.south);
+
+% KB feeds next run
+\draw[dasharrow, green!60!black] (kb.south east) |- node[pos=0.75, right, font=\scriptsize] {seed} (rn.north);
+
+% Transfer branch
+\node[box, fill=green!8, below right=1.5cm and 1.5cm of kb, minimum width=2cm] (transfer) {Sonnet (seeded)};
+\draw[dasharrow, green!60!black] (kb.east) -| node[pos=0.3, above, font=\scriptsize] {transfer} (transfer.north);
+
+% Section labels
+\node[font=\footnotesize\bfseries, anchor=west] at ($(eval.north west)+(-0.8, 0.7)$) {Within a Run};
+\node[font=\footnotesize\bfseries, anchor=west] at ($(r1.north west)+(-0.5, 1.0)$) {Across Runs};
+
+\end{tikzpicture}
+\caption{Forage V2 architecture. \textbf{Top:} within a single run, the Evaluator and Planner operate in isolated workspaces with no mutual visibility; they coordinate through shared artifacts (dataset, metrics, eval\_contract). \textbf{Bottom:} across runs, each run's post-mortem extracts knowledge into a persistent base. Subsequent runs---and weaker models via transfer---inherit accumulated organizational experience.}
+\label{fig:architecture}
+\end{figure}

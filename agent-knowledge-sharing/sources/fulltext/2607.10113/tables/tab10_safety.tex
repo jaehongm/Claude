@@ -1,0 +1,27 @@
+% ------------------------------------------------------------
+% Table 11 : Safety surfaces with evidence and governance primitives.
+% ------------------------------------------------------------
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} p{2.4cm} p{2.7cm} p{4.2cm} p{3.6cm} p{2.5cm} @{}}
+\toprule
+\textbf{Surface} & \textbf{Most exposed lifecycle point} & \textbf{Current evidence} & \textbf{Required primitive} & \textbf{Coverage state} \\
+\midrule
+Skill-embedded prompt injection & admission / invocation & \paper{AgentSkills-PI}: simple SKILL.md/script channel; \paper{ClawSafety}: skill files highest-ASR vector ($69.4\%$ avg.); \paper{Skill-Inject}: 202 injection-task pairs; \paper{SkillJect}: 95.1\% automated ASR & adversarial SKILL.md sanitization + request-conditioned invocation guard & attack measured; weak defense \\
+Supply-chain poisoning & publication / install & \paper{AgentSkills-Wild}: 31,132 skills, 26.1\% vulnerable; \paper{Malicious-Skills-Wild}: 157 confirmed malicious, 93.6\% removed; \paper{Supply-Chain-Poisoning}: 1,070 adversarial skills, 11.6--33.5\% bypass; \paper{Semantic-Supply}: discovery/selection/governance manipulation; \paper{BadSkill}: 97.5--99.5\% ASR & package manifest, model provenance, sandboxed install, takedown workflow & attack measured; partial scanners \\
+Harmful but valid skills & deployment / policy gate & \paper{HarmfulSkillBench}: 4,858 harmful of 98,440 collected skills; installed skills increase harm scores & capability-policy release gate & benchmarked; immature governance \\
+Credential / secret leakage & execution / stdout / files & \paper{Credential Leakage}: 520 affected of 17,022 sampled skills; 76.3\% cross-modal NL+code cases; 73.5\% debug-log vector & cross-modal secret scanner + stdout containment & measured; remediation partial \\
+Scanner false positives and context-sensitive invocation & admission / registry review / invocation & \paper{AgentSkills-Wild}: SkillScan 86.7\% precision / 82.5\% recall; \paper{SkillSieve}: 0.800 F1, low-cost triage; \paper{Malicious-or-Not}: repository context leaves 0.52\% of scanner-flagged skill-repo pairs malicious; \paper{STARS}: request-conditioned audit; \paper{User-Comprehension}: incomplete capability disclosure in specs & repository-aware triage, provenance scoring, invocation-time risk model, disclosure rubric & partial defense + calibration \\
+Skill theft / IP leakage & marketplace / black-box use & \paper{SkillStealing}: proprietary skills can leak semantically through few interactions & ownership metadata, rate limits, watermarking, access control & measured; no mature defense \\
+Domain release readiness & pre-deployment review & \paper{MedSkillAudit}: 57.3\% below Limited Release; system-expert ICC 0.449 on 75 medical skills & domain-specific audit rubric and release tiers & early domain audit \\
+Attribution / composition misuse & maintenance / composition & \paper{ASG-SI} audited graphs; \paper{SkillOrchestra} typed routing; no full operator-level audit & operator-granular lineage + composition-time review & architectural only \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Safety surfaces for dynamic skill systems after the 2026 safety wave.} The table distinguishes attack evidence, defense evidence, and governance primitives. Skill safety is not a single prompt-injection benchmark: it includes supply-chain poisoning, harmful-but-valid capability packages, credential leakage, scanner calibration, invocation-time risk, skill theft, and domain release readiness.}
+\label{tab:safety}
+\end{table}

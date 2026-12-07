@@ -1,0 +1,27 @@
+\begin{table}[H]
+\centering
+\caption{Backend portability on Memora at 50\% departure (\%). Each
+Static/TRACE pair shares its backend, actor, and scorer. Bold marks the
+higher value within each pair.}
+\label{tab:backend-portability}
+\small
+\setlength{\tabcolsep}{12pt}
+\begin{tabular}{llccc}
+\toprule
+Backend & Method & VIA$\uparrow$ & IIR$\uparrow$ & FAMA$\uparrow$ \\
+\midrule
+\multirow{2}{*}{ScopedMem} & Static & \textbf{55.04} & 67.77 & 39.13 \\
+& TRACE & 52.01 & \textbf{74.19} & \textbf{39.31} \\
+\addlinespace[3pt]
+\multirow{2}{*}{Mem0} & Static & \textbf{53.53} & 68.93 & 37.81 \\
+& TRACE & 53.48 & \textbf{70.06} & \textbf{38.29} \\
+\addlinespace[3pt]
+\multirow{2}{*}{Memobase} & Static & \textbf{54.54} & 67.94 & \textbf{38.52} \\
+& TRACE & 53.19 & \textbf{68.33} & 37.17 \\
+\addlinespace[3pt]
+% Source: memora_session_depart50_muxi1_qwen_terra_amem_static_trace_20260906_01/results_summary.json (137 paired episodes).
+\multirow{2}{*}{A-MEM} & Static & \textbf{55.33} & 67.24 & \textbf{39.21} \\
+& TRACE & 54.00 & \textbf{68.35} & 38.09 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,269 @@
+\section{Evaluation}
+\label{s:eval}
+
+\begin{figure*}[t]
+	\centering
+	\includegraphics[width=0.99\linewidth]{figs/q1.pdf}
+	% \setlength{\belowcaptionskip}{-10pt}
+	\setlength{\abovecaptionskip}{-3pt}
+	\caption{\textbf{Resolved rate on SWE-ContextBench Lite by project group.}
+	\emph{Four projects with at least 10 tasks are shown separately; \emph{Other} groups the remaining eight projects (15 tasks).}}
+	\label{fig:eval-q1}
+\end{figure*}
+
+
+Our evaluation aims to answer the following questions:
+
+\begin{itemize}[noitemsep,topsep=0pt,leftmargin=1em]
+	\item \textit{Q1}: Does precomputed project memory improve task success relative to retrieve-at-use memory systems? (\autoref{ss:accuracy})
+	\item \textit{Q2}: Does \sys lower per-task cost as more tasks share one project memory? (\autoref{ss:cost})
+	\item \textit{Q3}: Does \sys reduce end-to-end latency at runtime relative to retrieve-at-use memory? (\autoref{ss:latency})
+	\item \textit{Q4}: Does version-pinned memory improve correctness on version-conditioned tasks, and how do correct versus wrong version retrievals compare to baselines? (\autoref{ss:version})
+	\item \textit{Q5}: What build and storage overhead does \sys introduce relative to retrieve-at-use baselines? (\autoref{ss:overhead})
+\end{itemize}
+
+
+\myparagraph{Benchmarks.}
+SWE-ContextBench~\cite{zhu2026swecontextbenchbenchmark}
+evaluates whether coding agents can reuse experience across related tasks.
+We use SWE-ContextBench Lite, which builds an experience pool from agent trajectories or summaries on the 300 SWE-bench Lite~\cite{jimenez2024swebench} tasks
+and adds 99 related tasks identified through relations between their GitHub issues and PRs.
+LibEvolutionEval~\cite{kuhar-etal-2025-libevolutioneval}
+evaluates whether models can generate API completions for a specified library version.
+We select 212 version-sensitive tasks in which the required APIs differ across library versions.
+Then we provide test cases for our evaluation.
+For each task, using an outdated API fails the tests,
+while only the API corresponding to the target version passes.
+This subset therefore enables a more reliable evaluation of version-specific memory retrieval.
+
+\myparagraph{Baselines.}
+We compare \sys against three mainstream memory systems that span common organization paradigms:
+OpenViking v0.4.19~\cite{bytedance2026openviking} (filesystem-based memory),
+Mem0 v2.0.20~\cite{mem0-open-source-overview, DBLP:conf/ecai/ChhikaraKASY25} (vector-store memory),
+and MemOS v2.0.33~\cite{li2025memos} (graph-structured memory),
+plus a no-memory agent.
+All systems ingest the same historical materials.
+OpenViking, MemOS, and Mem0 retrieve online per task, while \sys precomputes Store objects and Derivations and binds one Environment per project.
+
+\myparagraph{Setup.}
+We use deepseek-v4.1-flash~\cite{deepseek-v41-technical-report-2026} with high thinking effort as the model and the Pi coding agent v0.85.1~\cite{pi} as the harness.
+We price LLM tokens at \$0.006 / \$0.30 / \$1.20 per million tokens~\cite{deepseek-api-pricing-2026} for cached input, uncached input, and output, respectively.
+Embeddings use text-embedding-3-large~\cite{openai-text-embedding-3-large} at \$0.13 per million tokens.
+
+\subsection{Task Success}
+\label{ss:accuracy}
+
+This subsection asks whether precomputed project memory raises resolved rate on project-level coding tasks relative to retrieve-at-use memory and to running without memory.
+
+\myparagraph{Methodology.}
+We evaluate on SWE-ContextBench Lite: 99 tasks across 12 projects, with 300 past experience trajectories as the shared memory material.
+OpenViking, MemOS, Mem0, and \sys each organize that material.
+For \sys, we provide the material to a Pi agent equipped with the \sys skill.
+The agent constructs a set of Derivations and composes them into one Environment per project.
+The no-memory agent receives none.
+Comparing to no-memory shows whether past experience helps at all.
+Comparing to other baselines shows whether a precomputed project Environment influences accuracy.
+At runtime, Pi accesses OpenViking, MemOS, and Mem0 through system-specific plugins that expose their retrieval interfaces.
+For \sys, it activates the corresponding Environment under \texttt{.memory/} for Pi to access using ordinary file tools, with no extra plugin loaded at runtime.
+The official SWE-bench harness then applies the patch they output and scores it.
+A task is resolved when every \texttt{FAIL\_TO\_PASS} test passes and no \texttt{PASS\_TO\_PASS} test regresses.
+
+\myparagraph{Results.}
+\autoref{fig:eval-q1} shows resolved rate by project group.
+Over all 99 tasks, \sys resolves $64.6\%$, ahead of MemOS ($59.6\%$), OpenViking ($57.6\%$), Mem0 ($50.5\%$), and no-memory ($44.4\%$).
+Every memory system beats no-memory, so past experience indeed helps the agent generate better patches.
+\sys widens that gap the most, at $+20.2$ points over no-memory and $+5.1$ points over the strongest retrieve-at-use baseline (MemOS).
+The largest lift is on SymPy, where \sys reaches $57.7\%$ against $30.8$--$34.6\%$ for the retrieve-at-use systems and $19.2\%$ without memory.
+On Django, \sys ties MemOS at $63.9\%$.
+On Matplotlib, OpenViking and MemOS lead at $83.3\%$, while \sys matches Mem0 and no-memory at $75.0\%$.
+These results show that precomputation is feasible for project-level agent work.
+Binding memory into an Environment ahead of time
+sustains high resolve quality under every new task.
+
+\subsection{Cost Analysis}
+\label{ss:cost}
+
+This subsection asks whether \sys lowers per-task cost as more tasks share one project memory.
+
+\myparagraph{Cost.}
+\autoref{fig:eval-cost} splits total spend on the 99 Lite tasks into precompute and runtime.
+Runtime cost is similar across systems, from $\$8.18$ for \sys to $\$10.99$ for MemOS.
+Precompute dominates the gap.
+MemOS spends $\$973$ before any task runs, OpenViking $\$77.7$, and Mem0 $\$39.3$.
+\sys spends $\$1.66$ on precompute, so its total $\$9.83$ stays close to no-memory ($\$8.80$).
+Per task, that is $\$0.099$ for \sys, about $5\times$ cheaper than Mem0 ($\$0.498$), $9\times$ cheaper than OpenViking ($\$0.877$), and $100\times$ cheaper than MemOS ($\$9.94$).
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.99\linewidth]{figs/cost.pdf}
+	\setlength{\belowcaptionskip}{-10pt}
+	\setlength{\abovecaptionskip}{-15pt}
+	\caption{\textbf{Precompute and runtime cost.}
+	\emph{Total API cost for all 99 tasks, which consists of a one-time precomputation over shared memory and runtime across all task runs.}}
+	\label{fig:eval-cost}
+\end{figure}
+
+\myparagraph{Token breakdown.}
+To further analyze the cost,
+\autoref{fig:eval-token} breaks precompute tokens into multiple types.
+MemOS generates $783$M output tokens while building memory, about $880\times$ \sys's $0.89$M output, which accounts for most of its $\$973$ precompute bill under output pricing.
+OpenViking and Mem0 spend $61$M and $57$M uncached input tokens ($70\times$ and $66\times$ \sys) plus $43$M--$44$M extra embedding tokens.
+\sys uses $55.4$M cached input tokens and under $1$M each of uncached input and output.
+\emph{Cached input is cheap relative to uncached input and output},
+so \sys's precompute stays at $\$1.66$ even though its cached volume is non-trivial.
+Runtime dollars stay close across systems because the 99 solving passes do comparable LLM work once memory is in place.
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.99\linewidth]{figs/precompute_tokens.pdf}
+	\setlength{\belowcaptionskip}{-10pt}
+	\setlength{\abovecaptionskip}{-15pt}
+	\caption{\textbf{Precompute token breakdown by kind.}}
+	\label{fig:eval-token}
+\end{figure}
+
+\myparagraph{Amortization.}
+\autoref{fig:eval-amort} amortizes both dollars and tokens over more tasks that share one project memory.
+At 10 tasks, \sys is already $\$0.25$ per task, against $\$4.03$ for Mem0, $\$7.86$ for OpenViking, and $\$97.4$ for MemOS.
+At 99 tasks the figures fall to $\$0.099$, $\$0.498$, $\$0.877$, and $\$9.94$, while amortized tokens fall to $4.31$M per task for \sys versus $5.52$M--$16.2$M for the retrieve-at-use systems and $3.57$M without memory.
+No-memory stays flat at $\$0.089$/task.
+The curves fall because each new task reuses the same project build and mostly pays runtime.
+\sys starts from a small build, so that sharing reaches near no-memory dollars and tokens, while heavier ingest baselines stay costly even at 99 tasks.
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.99\linewidth]{figs/amortization_99.pdf}
+	\setlength{\belowcaptionskip}{-10pt}
+	\setlength{\abovecaptionskip}{-15pt}
+	\caption{\textbf{Amortized cost and tokens per task as more tasks share one project memory.}}
+	\label{fig:eval-amort}
+\end{figure}
+
+\subsection{End-to-End Latency}
+\label{ss:latency}
+
+This subsection asks whether \sys reduces end-to-end runtime latency relative to retrieve-at-use memory.
+
+\myparagraph{Results.}
+\autoref{fig:eval-latency} shows the CDF of end-to-end latency on the same 99 Lite tasks.
+Median latency is close across systems: $3.76$~min for \sys and $3.70$~min for MemOS, against $4.43$~min without memory, $4.62$~min for OpenViking, and $4.96$~min for Mem0.
+The gap widens in the tail.
+At p95, \sys finishes in $11.2$~min, about $1.3\times$ faster than OpenViking ($14.3$~min) and Mem0 ($14.6$~min), and $1.6\times$ faster than no-memory ($17.6$~min).
+At p99, \sys is fastest at $13.8$~min, ahead of MemOS ($14.9$~min) and about $1.3\times$--$1.5\times$ faster than OpenViking, Mem0, and no-memory.
+End-to-end time is still dominated by solving, which is why medians stay close.
+A precomputed Environment replaces retrieval by lightweight file operations,
+which cuts the long tail at runtime.
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.99\linewidth]{figs/latency.pdf}
+	\setlength{\belowcaptionskip}{-10pt}
+	\setlength{\abovecaptionskip}{-15pt}
+	\caption{\textbf{CDF of end-to-end per-task runtime.}}
+	\label{fig:eval-latency}
+\end{figure}
+
+\subsection{Multi-Version Memory}
+\label{ss:version}
+
+This subsection asks whether version-pinned memory improves correctness on version-conditioned tasks, and how correct versus wrong version retrievals compare to baselines.
+
+\myparagraph{Methodology.}
+We evaluate on a 212-task subset of LibEvolutionEval:
+version-specific code completion for Matplotlib ($167$) and Torch ($45$),
+scored by executable tests we add.
+Each task provides a code context and a target library version;
+the memory system under evaluation provides the documents.
+A model then fills in the missing snippet from this prompt.
+A task passes when the completed code passes all tests.
+\sys{} first ingests all documents into the Store (each version of a library becomes a different generation),
+and then builds the Derivations and Environments.
+Before each task, we use a Pi agent equipped with the \sys{} skill to select an Environment.
+This step simulates a user preparing an Environment for the task's codebase.
+After that, we append the contents of that Environment to the prompt.
+Other systems ingest the same documents
+with their native importers
+and retrieve once per task using provided task information.
+
+\myparagraph{Accuracy.}
+\autoref{fig:eval-multi} compares pass rate on the 212 tasks.
+\sys leads at $68.4\%$, about $1.1\times$ Mem0 ($60.4\%$) and $1.3\times$ OpenViking ($53.3\%$) and MemOS ($51.9\%$).
+Matplotlib, the larger slice, follows that pattern at $67.7\%$.
+On Torch the gap widens: \sys reaches $71.1\%$, about $1.2\times$ Mem0 and OpenViking ($60.0\%$ each) and $1.4\times$ MemOS ($51.1\%$).
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.99\linewidth]{figs/libevo_memory.pdf}
+	\setlength{\belowcaptionskip}{-12pt}
+	\setlength{\abovecaptionskip}{-13pt}
+	\caption{\textbf{Pass rate on the LibEvolutionEval subset.}}
+	\label{fig:eval-multi}
+\end{figure}
+
+\myparagraph{Version reading.}
+Further,
+\autoref{fig:eval-version} classifies each task by the library versions that appear in the delivered documents:
+\emph{correct} (only the target version), \emph{wrong} (only other versions), \emph{mixed} (target and others), or \emph{empty}.
+\sys delivers only correct documents on all tasks.
+Mem0 is mixed on every task.
+OpenViking is correct on only $3.3\%$, wrong on $56.6\%$, and mixed on $37.7\%$.
+MemOS is even worse: $0.9\%$ correct and $82.5\%$ wrong.
+The accuracy gap tracks this breakdown.
+Hence, a version-pinned Environment keeps the target docs in place, so the agent can follow the right API.
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.99\linewidth]{figs/libevo_versions.pdf}
+	\setlength{\belowcaptionskip}{-10pt}
+	\setlength{\abovecaptionskip}{-15pt}
+	\caption{\textbf{Version composition of delivered documentation.}
+	\emph{Each bar groups all 212 tasks by the source versions.}}
+	\label{fig:eval-version}
+\end{figure}
+
+\subsection{Overhead Analysis}
+\label{ss:overhead}
+
+This subsection asks what build and storage overhead \sys introduces relative to retrieve-at-use baselines.
+
+\myparagraph{Build time.}
+\autoref{tab:eval-build} shows cumulative build time over the 12 projects in SWE-ContextBench.
+\sys finishes in $2.2$~h.
+OpenViking takes $8.4$~h (about $3.8\times$), Mem0 $27.2$~h (about $12\times$), and MemOS $84.5$~h (about $38\times$).
+The long Mem0 and MemOS builds come from heavy per-item ingest work, while \sys pays a short project-level construction pass.
+
+\begin{table}[t]
+	\centering
+	\footnotesize
+	\setlength{\belowcaptionskip}{3pt}
+	\setlength{\abovecaptionskip}{-10pt}
+	\renewcommand{\arraystretch}{1.15}
+	\begin{tabular}{@{}lcccc@{}}
+	\toprule
+	\rowcolor{gray!18}\textbf{System} & \textbf{\sys} & \textbf{OpenViking} & \textbf{Mem0} & \textbf{MemOS} \\
+	\midrule
+	Build time (h) & \textbf{2.2} & 8.4 & 27.2 & 84.5 \\
+	\bottomrule
+	\end{tabular}
+	\caption{\textbf{Cumulative memory build time.}}
+	\label{tab:eval-build}
+\end{table}
+
+\myparagraph{Storage.}
+\autoref{fig:eval-storage} breaks down on-disk size after the build.
+\sys uses $0.53$~GiB in total, about $1.4\times$ less than OpenViking ($0.73$~GiB), $2.0\times$ less than Mem0 ($1.06$~GiB), and $22\times$ less than MemOS ($11.8$~GiB).
+MemOS is dominated by intermediate index and metadata (about $10.2$~GiB) plus $1.4$~GiB of serving memory.
+Mem0 likewise stores most of its footprint as index metadata.
+\sys keeps intermediate state small ($0.18$~GiB) and materializes $0.22$~GiB of serving memory for bound Environments.
+A light project-level build therefore stays cheap in both time and space.
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=0.99\linewidth, trim=0 5 0 0, clip]{figs/storage_logical.pdf}
+	\setlength{\belowcaptionskip}{-5pt}
+	\setlength{\abovecaptionskip}{-10pt}
+	\caption{\textbf{On-disk memory footprint.}
+	\emph{Disk space used by each system's persistent deployment after the run.}}
+	\label{fig:eval-storage}
+\end{figure}
+

@@ -1,0 +1,89 @@
+
+\section{Evidence Rules}
+\label{sec:evidence-rules}
+
+\paragraph{Task-level evidence construction.}
+HSE constructs L1 evidence from trace-visible tool interactions.
+A deterministic extractor records public execution signals, including touched
+paths, edited paths, test commands, and the tool-call sequence. These signals,
+together with skill resources actually accessed in the trace, are then
+organized by a fixed model prompt into the five repair phases
+\{\texttt{reproduce}, \texttt{locate}, \texttt{edit},
+\texttt{validate}, \texttt{recover}\}.
+Each phase record contains a trigger, actions, evidence to collect, and a stop
+condition. Invalid model outputs fall back to a deterministic template-based
+construction.
+
+\paragraph{Aggregation and promotion.}
+A repository-conditioned candidate must be supported by at least two positive task records and contain at least one repeated repository signal, defined by a recurring touched path, edited path, or test command. 
+Candidates failing either condition are rejected before evaluator scoring. 
+Candidates containing prohibited information, such as hidden patch content, task identifiers, or private sandbox paths, trigger the hard-safety filter and receive score zero.
+
+Failure-derived candidates use cross-repository support as an evaluator feature. 
+The support feature is activated at three supporting repositories during training.
+Meeting the corresponding failure-support criterion contributes $0.16$ to the evaluator score.
+
+For an eligible candidate $c$, the evaluator computes
+\[
+    s_{\theta_e}(c)=b + \theta_e^\top f(c).
+\]
+The decision thresholds are fixed throughout evolution:
+\[
+\tau_{\mathrm{revise}}=0.45,
+\qquad
+\tau_{\mathrm{accept}}=0.62.
+\]
+The final decision is
+\[
+a(c)=
+\begin{cases}
+\mathrm{accept}, &
+s_{\theta_e}(c)\ge 0.62
+\ \land\
+\neg\mathrm{strong\_negative}(c),\\
+\mathrm{revise}, &
+0.45\le s_{\theta_e}(c)<0.62,\\
+\mathrm{reject}, &
+\textrm{otherwise}.
+\end{cases}
+\]
+
+
+\paragraph{Writer and Evaluator Policy Updates}
+
+The evaluator scores each candidate as
+\[
+s_{\theta_e}(c)=0.35+\theta_e^\top f(c),
+\]
+where $f(c)$ includes positive support, task support, repeated signals,
+cross-repository support, event support, strong-negative evidence,
+diagnostics, and risk indicators. The initial nonzero weights are
+$0.08$ for positive support, $0.03$ for task support, $0.18$ for a
+repeated signal, and $0.12$ when positive support reaches two tasks.
+Failure-derived candidates additionally receive $0.10$ per supporting
+repository, $0.01$ per supporting event, and $0.16$ when supported by
+at least three repositories. Strong-negative, diagnostic, and risk
+evidence contribute $-0.20$, $-0.04$, and $-0.08$, respectively.
+The decision thresholds remain fixed at
+$\tau_{\mathrm{revise}}=0.45$ and
+$\tau_{\mathrm{accept}}=0.62$.
+
+Every 40 new L1 task records, the evaluator updates the weights associated
+with the observed evidence,
+\[
+\theta_{e,j}^{t+1}
+=
+\theta_{e,j}^{t}+\alpha(y)\Delta_j,
+\qquad
+\Delta_j\in\{-1,0,+1\},
+\]
+where strong evidence uses $\alpha=0.04$ and weak evidence uses
+$\alpha=0.02$. $\Delta_j=+1$ increases and $\Delta_j=-1$ decreases
+the corresponding evidence weight according to subsequent feedback.
+Regression after promotion strengthens negative and risk-sensitive
+weights, whereas subsequent positive support increases previously
+undervalued supporting weights.
+
+Writer updates are bounded rule changes over evidence gates, action
+constraints, validation, and recovery. Each update introduces at most
+three rule changes. 

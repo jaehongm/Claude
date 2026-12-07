@@ -1,0 +1,60 @@
+% ------------------------------------------------------------
+% Table 1 : Representative methods keyed by paper, with the sense of "skill"
+% they adopt and the five properties that determine dynamic behaviour.
+% ------------------------------------------------------------
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} l l l c c c c l @{}}
+\toprule
+\textbf{Method} & \textbf{Sense of ``skill''} & \textbf{Artifact form} & \textbf{Exec.} & \textbf{Edit} & \textbf{Portable} & \textbf{Inspect.} & \textbf{Verif.\ handle}\\
+\midrule
+\paper{Voyager}~\citep{voyager_2023}          & Executable code   & \texttt{.py} library    & \checkmark & \checkmark & $\sim^{\mathrm{a}}$ & \checkmark & unit test \\
+\paper{LATM}~\citep{latm_2023}                & Executable code   & Python tool             & \checkmark & \checkmark & $\sim^{\mathrm{a}}$ & \checkmark & unit test \\
+\paper{AgentFactory}~\citep{agentfactory_2026}& Executable code   & Python + MCP            & \checkmark & \checkmark & $\sim^{\mathrm{a}}$ & \checkmark & meta-agent inspect. \\
+\paper{LIVE-SWE}~\citep{liveswe_2025}         & Executable code   & code snippet            & \checkmark & \checkmark & $\sim^{\mathrm{a}}$ & \checkmark & rollout \\
+\paper{SAGE}~\citep{sage_2025}                & Executable code   & Python function         & \checkmark & \checkmark & $\sim^{\mathrm{a}}$ & \checkmark & env.\ reward \\
+\paper{ASI}~\citep{asi_2025}                  & Executable code   & program skill           & \checkmark & \checkmark & $\sim^{\mathrm{a}}$ & \checkmark & rollout \\
+\paper{HASP}~\citep{hasp_2026}                & Executable code   & program function        & \checkmark & \checkmark & $\sim^{\mathrm{a}}$ & \checkmark & teacher/rollout \\
+\paper{SkillOps}~\citep{skillops_2026}        & Executable contract & typed skill contract   & \checkmark & \checkmark & $\sim^{\mathrm{a}}$ & \checkmark & validator/graph audit \\
+\midrule
+\paper{ERL}~\citep{erl_2026}                  & NL heuristic      & critique                & -- & \checkmark & \checkmark & \checkmark & indirect \\
+\paper{RetroAgent}~\citep{retroagent_2026}    & NL heuristic      & dual lesson             & -- & \checkmark & \checkmark & \checkmark & indirect \\
+\paper{EvolveR}~\citep{evolver_2025}          & NL heuristic      & strategic principle     & -- & \checkmark & \checkmark & \checkmark & indirect \\
+\midrule
+\paper{MetaClaw}~\citep{metaclaw_2026}        & SKILL.md          & L1/L2/L3 markdown       & $\checkmark^{\mathrm{b}}$ & \checkmark & \checkmark & \checkmark & L3 code gate \\
+\paper{Memento}~\citep{memento_2026}          & SKILL.md + case   & markdown + trace        & $\checkmark^{\mathrm{b}}$ & \checkmark & \checkmark & \checkmark & L3 code gate \\
+\paper{Trace2Skill}~\citep{trace2skill_2026}  & SKILL.md          & L2 markdown             & $\checkmark^{\mathrm{b}}$ & \checkmark & \checkmark & \checkmark & rubric judge \\
+\paper{AutoRefine}~\citep{autorefine_2026}    & SKILL.md          & dual-form markdown      & $\checkmark^{\mathrm{b}}$ & \checkmark & \checkmark & \checkmark & rubric judge \\
+\paper{SkillFlow-Bench}~\citep{skillflow_benchmark_2026} & SKILL.md patch & files + JSON patch      & $\checkmark^{\mathrm{b}}$ & \checkmark & \checkmark & \checkmark & benchmark verifier \\
+\paper{SkillOpt}~\citep{skillopt_2026}        & SKILL.md / text skill & optimized document & -- & \checkmark & \checkmark & \checkmark & held-out utility \\
+\paper{SkillGrad}~\citep{skillgrad_2026}      & SKILL.md          & structured package      & $\checkmark^{\mathrm{b}}$ & \checkmark & \checkmark & \checkmark & loss/validation \\
+\paper{MUSE-Autoskill}~\citep{muse_autoskill_2026} & SKILL.md + memory & skill + per-skill memory & $\checkmark^{\mathrm{b}}$ & \checkmark & \checkmark & \checkmark & unit tests \\
+\paper{ContractSkill}~\citep{contractskill_2026} & Contract skill & pre/postcondition artifact & \checkmark & \checkmark & \checkmark & \checkmark & deterministic checks \\
+\paper{ABSTRAL}~\citep{abstral_2026}          & SKILL.md / design doc & structured markdown  & -- & \checkmark & \checkmark & \checkmark & trace evidence \\
+\midrule
+\paper{SkillsCrafter}~\citep{skillscrafter_2026} & Parametric     & LoRA subspace           & $\checkmark^{\mathrm{c}}$ & -- & -- & -- & behavioral probe \\
+\paper{SKILL0}~\citep{skill0_2026}            & Parametric        & adapter                 & $\checkmark^{\mathrm{c}}$ & -- & -- & -- & behavioral probe \\
+\paper{SELAUR}~\citep{selaur_2026}            & Parametric        & LoRA                    & $\checkmark^{\mathrm{c}}$ & -- & -- & -- & behavioral probe \\
+\paper{LSE}~\citep{lse_2026}                  & Parametric (mix)  & prompt + weight         & $\checkmark^{\mathrm{c}}$ & $\sim$ & -- & $\sim$ & behavioral probe \\
+\midrule
+\paper{SimpleMem}~\citep{simplemem_2026}      & Memory / trajectory & trace case            & -- & $\sim$ & \checkmark & \checkmark & indirect \\
+\paper{MUSE}~\citep{muse_2025}                & Memory / trajectory & episodic store        & -- & $\sim$ & \checkmark & \checkmark & indirect \\
+\paper{CASCADE}~\citep{cascade_2025}          & Memory / trajectory & curated case set      & -- & $\sim$ & \checkmark & \checkmark & indirect \\
+\paper{XSkill}~\citep{xskill_2026}            & Skill + experience  & MD skill + JSON exp.  & $\sim$ & \checkmark & \checkmark & \checkmark & indirect \\
+\midrule
+\paper{SkillFlow-2025}~\citep{skillflow_2025} & Registry-retrieved skill & SKILL.md corpus + ranked candidates & $\sim$ & -- & \checkmark & \checkmark & retrieval eval \\
+\paper{SRA}~\citep{skillretrievalaugmentation_2026} & Registry-retrieved skill & large skill corpus & $\sim$ & -- & \checkmark & \checkmark & retrieval + utility eval \\
+\paper{SkillsVote}~\citep{skillsvote_2026}    & Registry-governed skill & executable + guidance corpus & $\sim$ & \checkmark & \checkmark & \checkmark & evidence gate \\
+\paper{SSL}~\citep{ssl_skill_structure_2026}  & Structured representation & JSON-like skill graph & -- & \checkmark & \checkmark & \checkmark & support audit \\
+\paper{Co-Evolving}~\citep{coevolving_2025}   & Capability label  & declarative role        & -- & $\sim$ & \checkmark & \checkmark & none \\
+\paper{GEA}~\citep{gea_2026}                  & Capability label  & declarative role        & -- & $\sim$ & \checkmark & \checkmark & none \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Representative dynamic-skill methods keyed by paper, with the sense of ``skill'' each adopts and the five properties that determine its dynamic behaviour.} The six senses partition the design space (horizontal rules) and project directly onto the taxonomy axes of Section~\ref{sec:taxonomy}; the first four senses are the ``dynamic skills'' studied in this survey while the last two are boundary cases with restricted edit / verification dynamics. Column definitions: \emph{Exec.} = is the artifact machine-executable; \emph{Edit} = can be revised without retraining; \emph{Portable} = usable across different LLM backbones; \emph{Inspect.} = auditable in textual form; \emph{Verif.\ handle} = form of admission check available. Symbols: $\checkmark$ = fully satisfies; $\sim$ = partial / indirect; -- = does not satisfy. $^{\mathrm{a}}$portable across backbones that can call the same runtime; $^{\mathrm{b}}$executable only when L3 attaches code or MCP resources; $^{\mathrm{c}}$executable only through the compatible base model.}
+\label{tab:skill-senses}
+\end{table}

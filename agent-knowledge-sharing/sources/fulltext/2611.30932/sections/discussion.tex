@@ -1,0 +1,52 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Implications}
+\label{sec:implications}
+
+Our findings lead to three lessons, which the actions below apply.
+First, the risk comes from the few flaws that an agent reaches rather than from the many dependency CVEs, so triage should rank alerts by reachability.
+Second, the agent rather than a developer decides which command runs on which input, so defenses should be placed at the skill's entry point and in the agent's shell.
+Third, 78.3\% of vulnerable skills are already vulnerable at publication and six months later authors had removed the vulnerable dependency for only 1.7\% of the advisories, so the check should run at publication.
+
+\noindent\textbf{Registry operators.}
+\ding{182}~Rank first-party taint alerts above dependency alerts, and drop development-only and never-imported dependencies before notifying authors (Finding~7).
+\ding{183}~Check pinned versions against OSV at publication, and require an npm lock file (Findings~1 and~2).
+\ding{184}~Check \texttt{SKILL.md} automatically, using only the install patterns with high precision (Finding~5).
+\ding{185}~Publish advisories for the confirmed vulnerable skills that are still listed, ranked by reachability (\S\ref{sec:results-rq5} and Finding~7).
+\ding{186}~Group near-duplicate skills, so one fix or alert covers the cluster (\S\ref{sec:results-rq1}).
+
+\noindent\textbf{Skill authors.}
+\ding{182}~Declare direct dependencies rather than include a frozen environment, and check them before publishing (Finding~2).
+\ding{183}~Validate agent-supplied input at the skill's entry point, where every exploit in our sandbox harness enters (Finding~7).
+\ding{184}~Redact secrets before printing them, and do not document a command that passes external content into a shell sink (Findings~4 and~6).
+
+\noindent\textbf{Runtime designers.}
+\ding{182}~Run a skill's documented command through a tool that executes an argument vector rather than a shell, which lowers the share of the 97 exploited skills in which the payload executes from 94.8\% to 10.3\% without changing any skill (Finding~8).
+\ding{183}~Redact stdout and stderr before they re-enter the context (Finding~6).
+\ding{184}~Run skills under least privilege, since 46\% of the examined confirmed-exploitable skills read a secret and access the network in the same process (\S\ref{sec:results-rq5}).
+
+\noindent\textbf{Security researchers.}
+\ding{182}~Model the agent's selection and invocation path when assessing exploitability (Findings~7 and~8).
+\ding{183}~Build dedicated detectors for the two agent-native attack vectors, install instructions in documentation and credential leakage from stdout into the context, and for the agent's shell (Findings~5, 6, and~8), which off-the-shelf SCA and SAST tools are not designed to cover.
+
+\subsection{Threats to Validity}
+\label{sec:limitations}
+
+\noindent\textbf{Internal validity.}
+Our confirmed counts depend on expert judgment and on what the screen flags.
+Two authors labeled under criteria fixed before labeling, with $\kappa$ from 0.62 to 1.0, and no disagreement entered a confirmed count (\S\ref{sec:stage4}).
+A vulnerability that \toolname never flags cannot enter the census, so we measured the screen's recall and extended it where it missed (\S\ref{sec:benchmark}).
+Coverage is partial: the SCA needs a resolvable manifest, the SAST covers only Python and JavaScript, and some JavaScript CodeQL databases failed to build.
+Hence, every confirmed count is a lower bound.
+
+\noindent\textbf{External validity.}
+We measure one registry at one point in time, so our rates may not generalize to other registries such as skillsmp.com, although concurrent studies of other registries~\cite{liu2026agentwild, liu2026maliciousagent, chen2026credleak} report rates of the same order.
+The live-agent run uses GPT models (\texttt{gpt-4o-mini}, and \texttt{gpt-4o} on five pilot skills~\cite{openai2024gpt4o}) rather than the models of production agent hosts, with three unseeded trials per variant.
+Hence, the exact exploitation rates are specific to our test harness.
+However, the two reachability paths depend on conditions that hold beyond our harness.
+The agent-shell path needs only an unsanitized shell tool, which current command-line agents expose, and the skill-sink path depends on the skill's code rather than on the LLM.
+
+\noindent\textbf{Construct validity.}
+A static alert does not imply an exploitable flaw, so we separate a confirmed flaw, which the census judges on the code, from an exploited one, which a sandbox harness or a live agent exploits end to end.
+These two settings approximate production agent hosts but do not reproduce every one of them, so the reachability rates describe only what these settings exercise.

@@ -1,0 +1,384 @@
+\begin{thebibliography}{10}
+
+\bibitem{alfadel2021empirical}
+Mahmoud Alfadel, Diego~Elias Costa, and Emad Shihab.
+\newblock Empirical analysis of security vulnerabilities in {Python} packages.
+\newblock {\em Empirical Software Engineering}, 28(3):59, 2023.
+\newblock \href {https://doi.org/10.1007/s10664-022-10278-4}
+  {\path{doi:10.1007/s10664-022-10278-4}}.
+
+\bibitem{anthropic2024claude}
+{Anthropic}.
+\newblock Claude code: {AI}-powered coding assistant.
+\newblock \url{https://code.claude.com/docs}, 2024.
+\newblock Accessed: May 2026.
+
+\bibitem{anthropic2025skills}
+{Anthropic}.
+\newblock Extend {Claude} with skills: Claude {Code} documentation.
+\newblock \url{https://code.claude.com/docs/en/skills}, 2025.
+\newblock Accessed: May 2026.
+
+\bibitem{bhardwaj2026skillfortify}
+Varun~Pratap Bhardwaj.
+\newblock Formal analysis and supply chain security for agentic {AI} skills.
+\newblock {\em arXiv preprint arXiv:2603.00195}, 2026.
+
+\bibitem{birsan2021dependency}
+Alex Birsan.
+\newblock Dependency confusion: How i hacked into {Apple}, {Microsoft} and
+  dozens of other companies.
+\newblock
+  \url{https://medium.com/@alex.birsan/dependency-confusion-4a5d60fec610},
+  2021.
+\newblock Accessed: May 2026.
+
+\bibitem{chen2026credleak}
+Zhihao Chen, Ying Zhang, Yi~Liu, Gelei Deng, Yuekang Li, Yanjun Zhang, Jianting
+  Ning, Leo~Yu Zhang, Lei Ma, and Zhiqiang Li.
+\newblock How your credentials are leaked by {LLM} agent skills: An empirical
+  study.
+\newblock In {\em Proceedings of the 41st IEEE/ACM International Conference on
+  Automated Software Engineering}, 2026.
+\newblock \href {https://doi.org/10.1145/3832783.3834373}
+  {\path{doi:10.1145/3832783.3834373}}.
+
+\bibitem{debenedetti2024agentdojo}
+Edoardo Debenedetti, Jie Zhang, Mislav Balunovic, Luca Beurer-Kellner, Marc
+  Fischer, and Florian Tram{\`e}r.
+\newblock {AgentDojo}: A dynamic environment to evaluate prompt injection
+  attacks and defenses for {LLM} agents.
+\newblock In {\em Advances in Neural Information Processing Systems 37 (NeurIPS
+  2024)}, pages 82895--82920, 2024.
+\newblock \href {https://doi.org/10.52202/079017-2636}
+  {\path{doi:10.52202/079017-2636}}.
+
+\bibitem{decan2018impact}
+Alexandre Decan, Tom Mens, and Eleni Constantinou.
+\newblock On the impact of security vulnerabilities in the npm package
+  dependency network.
+\newblock In {\em Proceedings of the 15th International Conference on Mining
+  Software Repositories}, pages 181--191, 2018.
+\newblock \href {https://doi.org/10.1145/3196398.3196401}
+  {\path{doi:10.1145/3196398.3196401}}.
+
+\bibitem{deng2026taming}
+Xinhao Deng, Yixiang Zhang, Jiaqing Wu, Jiaqi Bai, Sibo Yi, Zhuoheng Zou, Yue
+  Xiao, Rennai Qiu, Jianan Ma, Jialuo Chen, Xiaohu Du, Xiaofang Yang, Shiwen
+  Cui, Changhua Meng, Weiqiang Wang, Jiaxing Song, Ke~Xu, and Qi~Li.
+\newblock Taming openclaw: Security analysis and mitigation of autonomous {LLM}
+  agent threats.
+\newblock {\em arXiv preprint arXiv:2603.11619}, 2026.
+
+\bibitem{duan2021measuring}
+Ruian Duan, Omar Alrawi, Ranjita~Pai Kasturi, Ryan Elder, Brendan
+  Saltaformaggio, and Wenke Lee.
+\newblock Towards measuring supply chain attacks on package managers for
+  interpreted languages.
+\newblock In {\em 28th Annual Network and Distributed System Security
+  Symposium, {NDSS} 2021, virtually, February 21-25, 2021}. The Internet
+  Society, 2021.
+\newblock \href {https://doi.org/10.14722/ndss.2021.23055}
+  {\path{doi:10.14722/ndss.2021.23055}}.
+
+\bibitem{osv-database}
+{Google}.
+\newblock {OSV}: Open source vulnerabilities database.
+\newblock \url{https://osv.dev/}, 2026.
+\newblock Accessed: May 2026.
+
+\bibitem{osv-scanner}
+{Google Open Source Security Team}.
+\newblock {OSV-Scanner}: Vulnerability scanner for open source.
+\newblock \url{https://github.com/google/osv-scanner}, 2026.
+\newblock Accessed: May 2026.
+
+\bibitem{greshake2023indirect}
+Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten
+  Holz, and Mario Fritz.
+\newblock Not what you've signed up for: Compromising real-world
+  {LLM}-integrated applications with indirect prompt injection.
+\newblock In {\em Proceedings of the 16th ACM Workshop on Artificial
+  Intelligence and Security}, pages 79--90, 2023.
+\newblock \href {https://doi.org/10.1145/3605764.3623985}
+  {\path{doi:10.1145/3605764.3623985}}.
+
+\bibitem{guo2026malskillbench}
+Wenbo Guo, Wei Zeng, Chengwei Liu, Xiaojun Jia, Yijia Xu, Lei Tang, Yong Fang,
+  and Yang Liu.
+\newblock {MalSkillBench}: A runtime-verified benchmark of malicious agent
+  skills.
+\newblock {\em arXiv preprint arXiv:2606.07131}, 2026.
+
+\bibitem{guo2026skillprobe}
+Zihan Guo, Zhiyu Chen, Xiaohang Nie, Jianghao Lin, Yuanjian Zhou, and Weinan
+  Zhang.
+\newblock {SkillProbe}: Security auditing for emerging agent skill marketplaces
+  via multi-agent collaboration.
+\newblock {\em arXiv preprint arXiv:2603.21019}, 2026.
+
+\bibitem{hardy1988confused}
+Norm Hardy.
+\newblock The confused deputy: (or why capabilities might have been invented).
+\newblock {\em SIGOPS Oper. Syst. Rev.}, 22(4):36--38, October 1988.
+\newblock \href {https://doi.org/10.1145/54289.871709}
+  {\path{doi:10.1145/54289.871709}}.
+
+\bibitem{mehedi2025mcp}
+Mohammed~Mehedi Hasan, Hao Li, Emad Fallahzadeh, Gopi~Krishnan Rajbahadur, Bram
+  Adams, and Ahmed~E. Hassan.
+\newblock Model context protocol ({MCP}) at first glance: Studying the security
+  and maintainability of {MCP} servers.
+\newblock {\em ACM Transactions on Software Engineering and Methodology}, 2026.
+\newblock \href {https://doi.org/10.1145/3814959} {\path{doi:10.1145/3814959}}.
+
+\bibitem{he2025pinning}
+Hao He, Bogdan Vasilescu, and Christian K{\"a}stner.
+\newblock Pinning is futile: You need more than local dependency versioning to
+  defend against supply chain attacks.
+\newblock {\em Proceedings of the ACM on Software Engineering},
+  2(FSE):266--289, 2025.
+\newblock \href {https://doi.org/10.1145/3715728} {\path{doi:10.1145/3715728}}.
+
+\bibitem{hou2025mcp}
+Xinyi Hou, Yanjie Zhao, Shenao Wang, and Haoyu Wang.
+\newblock Model context protocol ({MCP}): Landscape, security threats, and
+  future research directions.
+\newblock {\em ACM Transactions on Software Engineering and Methodology},
+  35(10):1--37, 2026.
+\newblock \href {https://doi.org/10.1145/3796519} {\path{doi:10.1145/3796519}}.
+
+\bibitem{hu2024empirical}
+Jinchang Hu, Lyuye Zhang, Chengwei Liu, Sen Yang, Song Huang, and Yang Liu.
+\newblock Empirical analysis of vulnerabilities life cycle in {Golang}
+  ecosystem.
+\newblock In {\em Proceedings of the IEEE/ACM 46th International Conference on
+  Software Engineering}, pages 1--13, 2024.
+\newblock \href {https://doi.org/10.1145/3597503.3639230}
+  {\path{doi:10.1145/3597503.3639230}}.
+
+\bibitem{imtiaz2021comparative}
+Nasif Imtiaz, Seaver Thorn, and Laurie Williams.
+\newblock A comparative study of vulnerability reporting by software
+  composition analysis tools.
+\newblock In {\em Proceedings of the 15th ACM/IEEE International Symposium on
+  Empirical Software Engineering and Measurement (ESEM)}, pages 1--11, 2021.
+\newblock \href {https://doi.org/10.1145/3475716.3475769}
+  {\path{doi:10.1145/3475716.3475769}}.
+
+\bibitem{jiang2026sok}
+Yanna Jiang, Delong Li, Haiyu Deng, Baihe Ma, Xu~Wang, Qin Wang, and Guangsheng
+  Yu.
+\newblock {SoK}: Agentic skills--beyond tool use in {LLM} agents.
+\newblock {\em arXiv preprint arXiv:2602.20867}, 2026.
+
+\bibitem{ladisa2023taxonomy}
+Piergiorgio Ladisa, Henrik Plate, Matias Martinez, and Olivier Barais.
+\newblock {SoK}: Taxonomy of attacks on open-source software supply chains.
+\newblock In {\em 2023 IEEE Symposium on Security and Privacy (SP)}, pages
+  1509--1526. IEEE, 2023.
+\newblock \href {https://doi.org/10.1109/SP46215.2023.10179304}
+  {\path{doi:10.1109/SP46215.2023.10179304}}.
+
+\bibitem{liu2022demystifying}
+Chengwei Liu, Sen Chen, Lingling Fan, Bihuan Chen, Yang Liu, and Xin Peng.
+\newblock Demystifying the vulnerability propagation and its evolution via
+  dependency trees in the npm ecosystem.
+\newblock In {\em Proceedings of the 44th International Conference on Software
+  Engineering}, pages 672--684, 2022.
+\newblock \href {https://doi.org/10.1145/3510003.3510142}
+  {\path{doi:10.1145/3510003.3510142}}.
+
+\bibitem{liu2025agentfuzz}
+Fengyu Liu, Yuan Zhang, Jiaqi Luo, Jiarun Dai, Tian Chen, Letian Yuan, Zhengmin
+  Yu, Youkun Shi, Ke~Li, Chengyuan Zhou, Hao Chen, and Min Yang.
+\newblock Make agent defeat agent: Automatic detection of taint-style
+  vulnerabilities in {LLM}-based agents.
+\newblock In {\em 34th USENIX Security Symposium (USENIX Security 25)}, pages
+  3767--3786, 2025.
+
+\bibitem{liu2024llmsmith}
+Tong Liu, Zizhuang Deng, Guozhu Meng, Yuekang Li, and Kai Chen.
+\newblock Demystifying {RCE} vulnerabilities in {LLM}-integrated apps.
+\newblock In {\em Proceedings of the 2024 on ACM SIGSAC Conference on Computer
+  and Communications Security}, pages 1716--1730, 2024.
+\newblock \href {https://doi.org/10.1145/3658644.3690338}
+  {\path{doi:10.1145/3658644.3690338}}.
+
+\bibitem{liu2026maliciousagent}
+Yi~Liu, Zhihao Chen, Yanjun Zhang, Gelei Deng, Yuekang Li, Jianting Ning, and
+  Leo~Yu Zhang.
+\newblock ``{Do} not mention this to the user'': Detecting and understanding
+  malicious agent skills in the wild.
+\newblock In {\em 35th USENIX Security Symposium (USENIX Security 26)}, pages
+  1727--1746, 2026.
+
+\bibitem{liu2026agentwild}
+Yi~Liu, Weizhe Wang, Ruitao Feng, Yao Zhang, Guangquan Xu, Gelei Deng, Yuekang
+  Li, and Leo Zhang.
+\newblock Agent skills in the wild: An empirical study of security
+  vulnerabilities at scale.
+\newblock {\em arXiv preprint arXiv:2601.10338}, 2026.
+
+\bibitem{livshits2005finding}
+V.~Benjamin Livshits and Monica~S. Lam.
+\newblock Finding security vulnerabilities in {Java} applications with static
+  analysis.
+\newblock In {\em 14th USENIX Security Symposium}, 2005.
+
+\bibitem{mitre-cwe}
+{MITRE Corporation}.
+\newblock {CWE}: Common weakness enumeration.
+\newblock \url{https://cwe.mitre.org/}, 2026.
+\newblock Accessed: May 2026.
+
+\bibitem{ohm2020backstabber}
+Marc Ohm, Henrik Plate, Arnold Sykosch, and Michael Meier.
+\newblock Backstabber’s knife collection: A review of open source software
+  supply chain attacks.
+\newblock In {\em International Conference on Detection of Intrusions and
+  Malware, and Vulnerability Assessment}, pages 23--43. Springer, 2020.
+\newblock \href {https://doi.org/10.1007/978-3-030-52683-2_2}
+  {\path{doi:10.1007/978-3-030-52683-2_2}}.
+
+\bibitem{openai2024gpt4o}
+{OpenAI}.
+\newblock Hello {GPT-4o}.
+\newblock \url{https://openai.com/index/hello-gpt-4o/}, 2024.
+\newblock Accessed: May 2026.
+
+\bibitem{openclaw2024}
+{OpenClaw}.
+\newblock {ClawHub}: Agent skill registry.
+\newblock \url{https://clawhub.ai/}, 2024.
+\newblock Accessed: May 2026.
+
+\bibitem{pan2026skillguard}
+Shidong Pan, Xiaoyu Sun, Tianyi Zhang, Dianshu Liao, Kaiwen Yang, and Zhenchang
+  Xing.
+\newblock {SkillGuard}: A permission-centric framework for agent skill
+  security.
+\newblock {\em arXiv preprint arXiv:2606.03024}, 2026.
+
+\bibitem{pashchenko2018vulnerable}
+Ivan Pashchenko, Henrik Plate, Serena~Elisa Ponta, Antonino Sabetta, and Fabio
+  Massacci.
+\newblock Vulnerable open source dependencies: Counting those that matter.
+\newblock In {\em Proceedings of the 12th ACM/IEEE International Symposium on
+  Empirical Software Engineering and Measurement}, pages 1--10, 2018.
+\newblock \href {https://doi.org/10.1145/3239235.3268920}
+  {\path{doi:10.1145/3239235.3268920}}.
+
+\bibitem{ponta2018beyond}
+Serena~Elisa Ponta, Henrik Plate, and Antonino Sabetta.
+\newblock Beyond metadata: Code-centric and usage-based analysis of known
+  vulnerabilities in open-source software.
+\newblock In {\em 2018 IEEE International Conference on Software Maintenance
+  and Evolution (ICSME)}, pages 449--460. IEEE, 2018.
+\newblock \href {https://doi.org/10.1109/ICSME.2018.00054}
+  {\path{doi:10.1109/ICSME.2018.00054}}.
+
+\bibitem{rahman2025pinning}
+Imranur Rahman, Jill Marley, William Enck, and Laurie Williams.
+\newblock Which is better for reducing outdated and vulnerable dependencies:
+  Pinning or floating?
+\newblock In {\em 2025 40th IEEE/ACM International Conference on Automated
+  Software Engineering (ASE)}, pages 2795--2807, 2025.
+\newblock \href {https://doi.org/10.1109/ASE63991.2025.00229}
+  {\path{doi:10.1109/ASE63991.2025.00229}}.
+
+\bibitem{ruan2024toolemu}
+Yangjun Ruan, Honghua Dong, Andrew Wang, Silviu Pitis, Yongchao Zhou, Jimmy Ba,
+  Yann Dubois, Chris~J. Maddison, and Tatsunori Hashimoto.
+\newblock Identifying the risks of {LM} agents with an {LM}-emulated sandbox.
+\newblock In {\em The Twelfth International Conference on Learning
+  Representations (ICLR)}, 2024.
+
+\bibitem{saha2026skillmd}
+Shoumik Saha, Kazem Faghih, and Soheil Feizi.
+\newblock Under the hood of {SKILL.md}: Semantic supply-chain attacks on {AI}
+  agent skill registry.
+\newblock {\em arXiv preprint arXiv:2605.11418}, 2026.
+
+\bibitem{schmotz2026skill}
+David Schmotz, Luca Beurer-Kellner, Sahar Abdelnabi, and Maksym Andriushchenko.
+\newblock Skill-inject: Measuring agent vulnerability to skill file attacks.
+\newblock {\em arXiv preprint arXiv:2602.20156}, 2026.
+
+\bibitem{vu2020typosquatting}
+Duc-Ly Vu, Ivan Pashchenko, Fabio Massacci, Henrik Plate, and Antonino Sabetta.
+\newblock Typosquatting and combosquatting attacks on the {Python} ecosystem.
+\newblock In {\em 2020 IEEE European Symposium on Security and Privacy
+  Workshops (EuroS\&PW)}, pages 509--514. IEEE, 2020.
+\newblock \href {https://doi.org/10.1109/EuroSPW51379.2020.00074}
+  {\path{doi:10.1109/EuroSPW51379.2020.00074}}.
+
+\bibitem{xi2025agents}
+Zhiheng Xi, Wenxiang Chen, Xin Guo, Wei He, Yiwen Ding, Boyang Hong, Ming
+  Zhang, Junzhe Wang, Senjie Jin, Enyu Zhou, et~al.
+\newblock The rise and potential of large language model based agents: A
+  survey.
+\newblock {\em Science China Information Sciences}, 68(2):121101, 2025.
+\newblock \href {https://doi.org/10.1007/s11432-024-4222-0}
+  {\path{doi:10.1007/s11432-024-4222-0}}.
+
+\bibitem{yamaguchi2014modeling}
+Fabian Yamaguchi, Nico Golde, Daniel Arp, and Konrad Rieck.
+\newblock Modeling and discovering vulnerabilities with code property graphs.
+\newblock In {\em 2014 IEEE Symposium on Security and Privacy}, pages 590--604,
+  2014.
+
+\bibitem{zahan2022weak}
+Nusrat Zahan, Thomas Zimmermann, Patrice Godefroid, Brendan Murphy, Chandra
+  Maddila, and Laurie Williams.
+\newblock What are weak links in the npm supply chain?
+\newblock In {\em Proceedings of the 44th International Conference on Software
+  Engineering: Software Engineering in Practice}, pages 331--340, 2022.
+\newblock \href {https://doi.org/10.1145/3510457.3513044}
+  {\path{doi:10.1145/3510457.3513044}}.
+
+\bibitem{zhan2025adaptive}
+Qiusi Zhan, Richard Fang, Henil~Shalin Panchal, and Daniel Kang.
+\newblock Adaptive attacks break defenses against indirect prompt injection
+  attacks on {LLM} agents.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  NAACL 2025}, pages 7101--7117, 2025.
+\newblock \href {https://doi.org/10.18653/v1/2025.findings-naacl.395}
+  {\path{doi:10.18653/v1/2025.findings-naacl.395}}.
+
+\bibitem{zhan2024injecagent}
+Qiusi Zhan, Zhixiang Liang, Zifan Ying, and Daniel Kang.
+\newblock Injecagent: Benchmarking indirect prompt injections in
+  tool-integrated large language model agents.
+\newblock In {\em Findings of the Association for Computational Linguistics:
+  ACL 2024}, pages 10471--10506, 2024.
+\newblock \href {https://doi.org/10.18653/v1/2024.findings-acl.624}
+  {\path{doi:10.18653/v1/2024.findings-acl.624}}.
+
+\bibitem{zhang2023mitigating}
+Lyuye Zhang, Chengwei Liu, Sen Chen, Zhengzi Xu, Lingling Fan, Lida Zhao, Yiran
+  Zhang, and Yang Liu.
+\newblock Mitigating persistence of open-source vulnerabilities in maven
+  ecosystem.
+\newblock In {\em 2023 38th IEEE/ACM International Conference on Automated
+  Software Engineering (ASE)}, pages 191--203. IEEE, 2023.
+\newblock \href {https://doi.org/10.1109/ASE56229.2023.00058}
+  {\path{doi:10.1109/ASE56229.2023.00058}}.
+
+\bibitem{zhu2026skillclone}
+Jiaying Zhu, Lyuye Zhang, Wenbo Guo, and Yang Liu.
+\newblock Latent reuse in agent skills: Multi-modal clone detection at
+  ecosystem scale.
+\newblock In {\em Proceedings of the 41st IEEE/ACM International Conference on
+  Automated Software Engineering}, 2026.
+\newblock \href {https://doi.org/10.1145/3832783.3837468}
+  {\path{doi:10.1145/3832783.3837468}}.
+
+\bibitem{zimmermann2019npm}
+Markus Zimmermann, Cristian-Alexandru Staicu, Cam Tenny, and Michael Pradel.
+\newblock Small world with high risks: A study of security threats in the npm
+  ecosystem.
+\newblock In {\em 28th USENIX Security symposium (USENIX security 19)}, pages
+  995--1010, 2019.
+
+\end{thebibliography}

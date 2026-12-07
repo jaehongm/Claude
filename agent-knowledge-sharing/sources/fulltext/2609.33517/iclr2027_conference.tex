@@ -1,0 +1,201 @@
+
+% !TEX program = pdflatex
+\documentclass{article} % For LaTeX2e
+\usepackage[T1]{fontenc}
+\usepackage{iclr2027_conference,times}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+% Match the reference paper's boxed citation, cross-reference, and URL links.
+\usepackage{hyperref}
+\hypersetup{colorlinks=false, citebordercolor={0 1 0},
+  linkbordercolor={1 0 0}, urlbordercolor={0 1 1}, pdfborder={0 0 1}}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{capt-of}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setcounter{topnumber}{1}
+
+
+\title{TRACE: Governing Memory Validity\\
+in Evolving Multi-Agent Systems}
+
+% Named preprint: compact, left-aligned author block as in ManBench.
+\author{\begin{minipage}[t]{\dimexpr\textwidth-2\tabcolsep\relax}
+\raggedright
+\textbf{Wenjun Xiong\textsuperscript{1,4,\ensuremath{\dagger}}, Shengtao Zhang\textsuperscript{1},
+Shangding Gu\textsuperscript{3}, Bo Tang\textsuperscript{4},}\\
+\textbf{Zhiyu Li\textsuperscript{4}, Feiyu Xiong\textsuperscript{4},
+Ying Wen\textsuperscript{1,2,\ensuremath{*}},
+Muning Wen\textsuperscript{1,\ensuremath{*}}}\\
+\normalfont
+\textsuperscript{1}Shanghai Jiao Tong University\enspace
+\textsuperscript{2}Shanghai Innovation Institute\\
+\textsuperscript{3}UC Berkeley\enspace
+\textsuperscript{4}MemTensor(Shanghai) Technology Co., Ltd.\\
+\texttt{\{xiongwenjun,ying.wen,muningwen\}@sjtu.edu.cn}
+\end{minipage}}
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+\iclrfinalcopy
+\begin{document}
+
+
+\maketitle
+% Use a neutral header; the named version does not assert conference acceptance.
+\lhead{Preprint}
+\begingroup
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\footnotetext[1]{Corresponding authors.}\footnotetext[2]{Work done during internship at MemTensor.}
+\endgroup
+
+\begin{abstract}
+  Persistent memory lets language-model agents carry information across
+  long-running collaborations, but leaves a lifecycle question open: what may a
+  returning agent still act on once the shared state has changed? A memory can
+  be correctly retrieved, relevant to the current task, and faithful to its
+  source, and nonetheless be inadmissible for action: an itinerary saved before
+  a pause still names the hotel the team has since
+  replaced~(Figure~\ref{fig:return-dilemma}).    We formalize this as
+  \emph{temporal memory admission} and present TRACE, a training-free layer that
+  treats re-entry as an eligibility decision rather than a storage or retrieval
+  operation, reconciling a departure checkpoint against absence-period updates,
+  resolving explicit and implicit invalidation, and releasing a bounded Return
+  View only when it covers the returning role's open obligations. We evaluate
+  TRACE under three actor models on Memora, STALE Type~II, and a derived
+  ManBench-Return setting, each recast as return episodes: one agent departs,
+  four teammates change the shared state, and the agent rejoins. What separates
+  methods is not overall accuracy but whether one can retain valid memory and
+  reject stale memory at once, and no single-policy baseline can: \textsc{Restore}
+  (reinstate the departure checkpoint in full) admits stale state, \textsc{Reset} (start
+  the return from an empty memory) discards valid state, each bottoming out at
+  0\% on one of the two. TRACE is the only method high on both, reaching 92.6--98.3\%
+  valid-information availability with 98.4--99.5\% invalid-information rejection
+  on ManBench-Return, within 3.8 points of the best baseline's overall accuracy.
+  On STALE Type~II it improves Overall over the strongest comparison policy by
+  22.3 (Qwen), 18.5 (Gemini), and 27.5 (DeepSeek) points at roughly $2.3\times$
+  their tokens, while a write-time consolidation
+  pipeline is more accurate still at $3.99\times$ TRACE's\footnote{Code is available at \url{https://github.com/xiong-wenjun/TRACE}.}. 
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+
+Long-running multi-agent systems do not keep a fixed roster: agents pause, are
+reassigned, and rejoin a workspace the remaining members have continued to change.
+Figure~\ref{fig:return-dilemma} introduces the resulting difficulty. Agent A1 departs with a
+coherent itinerary; during its absence the team replaces the hotel, the railway moves
+the departure time, and the pickup is left as an open obligation. A1's stored itinerary
+is still topically relevant and was accurate when recorded, yet parts of it can no
+longer be acted on. Faithful retrieval does not establish current eligibility for
+action. The example poses the question this paper studies: at an authenticated return,
+which parts of a retained memory remain admissible, and on what basis is that decided?
+
+\begin{figure}[t]
+  \centering
+  \setlength{\parskip}{0pt}
+  \setlength{\abovecaptionskip}{-6pt}
+  \includegraphics[width=\linewidth]{figures/figure1_return_dilemma.pdf}
+  \caption{The agent-return dilemma under context evolution. A1 leaves with a
+  coherent travel plan. During its absence, the team replaces the hotel booking,
+  changes the train schedule, and leaves the pickup time unresolved. When A1
+  returns, its stored itinerary is still relevant and was correct when recorded,
+  yet parts of it are no longer admissible for action.}
+  \label{fig:return-dilemma}
+\end{figure}
+
+Persistent memory and retrieval systems are designed to reuse historical information
+\citep{park2023generative, shinn2023reflexion, lewis2020rag, packer2023memgpt,
+chhikara2025mem0, maharana2024locomo, wu2025longmemeval}. Memora evaluates selective forgetting \citep{uddin2026memora},
+while temporal knowledge graphs and transactional belief protocols track facts that
+evolve \mbox{\citep{rasmussen2025zep, li2026memtx}}. Each improves what a store retains or
+retrieves. Recent memory managers add reflection and temporal organization
+\citep{agentmemsurvey2024,kang-etal-2025-memory,tan-etal-2025-prospect}, and newer
+benchmarks separate long-term recall from continual repair
+\citep{tan-etal-2025-membench,memoryagentbench2026,jia-etal-2025-evaluating}; none
+decides what a particular agent may act on when it rejoins a changed
+team. Nor does the failure require an adversary \citep{chen2024agentpoison,
+xiong2026mapleguard}: ordinary task evolution can strand records that were trustworthy when
+written. Two controlled findings confirm the gap. On STALE, LightMem fails implicit
+policy adaptation in 78.6\% of cases in which the updated evidence had already been
+retrieved \citep{chao2026stale}. On ManBench, Qwen3-235B answers 56.85\% of initially
+correct questions incorrectly after misleading group discussion and memory
+consolidation \citep{xu2026manbench}.
+
+Prior work separates storage and retrieval, belief maintenance, and social
+propagation~\citep{doyle1979truth,zhong2024memorybank,xu2026manbench}.
+The return event remains less specified: a record may be retrievable and relevant,
+yet fail the returning role's current obligations.
+
+We formalize this check as \emph{temporal memory admission}: the returning agent
+reassesses retained memory against current state, identity, task purpose, and open
+obligations. Recency alone is insufficient: old constraints may still bind, while
+recent records may lack authorization, provenance, or required state.
+
+TRACE (\textbf{T}emporal \textbf{R}eturn \textbf{A}dmission under \textbf{C}ontext
+\textbf{E}volution) enforces this contract at return as a training-free layer between
+a memory backend and the agent. It reconciles the departure checkpoint with the
+absence-period delta, resolves explicit invalidation, and verifies candidate implicit
+dependencies. Surviving records pass authorization, temporal, applicability, and
+provenance gates before a budgeted selector covers open obligations. The signed Return
+View is released only after validation and coverage, and private experience is readmitted
+only with its bound work-state item.
+
+We evaluate TRACE under a common five-agent return protocol on three settings that
+isolate distinct forms of state change: explicit replacement in Memora, implicit
+contextual invalidation in STALE Type~II, and propagated conflict in ManBench-Return,
+which we derive from ManBench conflict scenarios and report separately from the original
+benchmark. Each setting is run under three actor models, and the protocol also delimits
+where the layer is unnecessary. 
+
+On Memora, where replacement information is explicit,
+ordinary storage semantics already suffice: TRACE offers no consistent gain and trails a
+\textsc{Reset} policy on overall accuracy. On STALE Type~II it raises overall accuracy over
+the strongest comparison policy by 22.3 points with Qwen, 18.5 with Gemini, and 27.5
+with DeepSeek, and with Qwen it raises
+Lifecycle Success from 18.0\% to 39.0\%, at roughly 2.3 times the tokens per episode of
+the cheaper lifecycle policies; the write-time consolidation baseline \textsc{CUPMem} remains more
+accurate still on every reported score, at 3.99 times TRACE's token total. On
+ManBench-Return it reaches 92.6--98.3\% valid-information availability with 98.4--99.5\%
+invalid-information rejection, within 3.8 points of the best single-policy baseline's
+overall accuracy, whereas \textsc{Reset} rejects valid and stale state alike and \textsc{Restore} preserves
+both. Return-time admission therefore trades bounded overhead for joint preservation and
+rejection that neither policy provides.
+
+Our contributions are threefold:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Formalizing temporal memory admission.}
+  We formalize the conditions under which retained memories remain admissible for action when an agent rejoins an evolving team. This formulation separates historical correctness and query relevance from current admissibility under explicit and implicit state changes.
+
+  \item \textbf{Auditable admission at agent return.}
+  We introduce TRACE, a training-free layer that combines source-verified implicit invalidation with item-level eligibility checks and obligation-aware memory selection. TRACE assembles an auditable Return View, releasing it only when validation and obligation coverage succeed, while readmitting private experience only if its bound work-state item remains eligible.
+
+  \item \textbf{Empirical benefits and applicability.}
+  Across three return benchmarks and three actor models, we show that TRACE jointly preserves valid information and rejects stale information, with gains concentrated in implicit and propagated invalidation and limited benefit under explicit updates. Four mechanism ablations, evaluations with 4--32 active agents, and tests across four memory backends further characterize its behavior and applicability.
+\end{itemize}
+    
+% Our contributions are threefold:
+% \begin{itemize}[leftmargin=*]
+%   \item We formalize temporal memory admission, separating historical correctness and
+%   query relevance from current admissibility under explicit and implicit state change.
+%   \item We present TRACE, which combines verified implicit invalidation, item-level
+%   eligibility gates, obligation-aware selection, fail-closed coverage, and source-bound
+%   private readmission in one auditable Return View.
+%   \item We report three return benchmarks under three actor models, four mechanism
+%   ablations, team sizes from 4 to 32 active agents, and four memory backends, locating the gains under implicit and
+%   propagated invalidation and the limited benefit under explicit updates.
+% \end{itemize}
+
+\input{trace_paper_body.tex}
+
+\end{document}

@@ -1,0 +1,61 @@
+\section{Introduction}
+\label{sec:intro}
+
+Suppose a small AI lab asks an agent to choose its next research direction. The
+lab first gives the agent a multi-page file compiled from Richard Sutton's
+public work. That file might help the agent quote Sutton, make its answer
+recognizably Sutton-like, or change the research direction it recommends.
+These are three different outcomes: \emph{knowledge access}, a
+\emph{recognizable persona}, and \emph{judgment transfer}.
+
+The larger question is how to encode an expert's knowledge so an agent can use
+it while working. A public record captures what the expert chose to write or
+say, not everything that decades of practice taught them.
+Some expertise is tacit: people can use it without being able to state it
+fully~\citep{polanyi2009tacit}. Expertise includes facts and procedures as well
+as selection: what to notice, which problem is worth
+pursuing, how to approach it, and when to stop. We use \emph{taste} for this
+selection. A capable base model may have many possible moves; an expert skill
+could help it choose among them. Whether a text file can do that is the
+judgment-transfer question in this paper.
+
+Agent products increasingly read project instructions and reusable skills from
+markdown files such as \texttt{AGENTS.md} and \texttt{SKILL.md}
+\citep{anthropic2025skills, agentsmd2025}. We present \textbf{\mimeo}, an
+open-source tool that turns a name and public web sources into either kind of
+file. It identifies the person, searches eight kinds of material, groups
+recurring ideas, checks longer quotations against cached source text, and
+revises the draft against an editorial checklist. The output carries source
+references, but it is not a verified account of a person. Cached text may be
+only an excerpt, and a text match proves neither who spoke nor whether the
+surrounding claim follows. The released gallery also contains source
+identifiers that point nowhere. In one unreleased re-run, the quotation check
+ran and passed a quotation that the file still credited to the wrong source.
+
+We test the three outcomes using one coding-agent harness, four original expert
+profiles, and four LLM judges (Section~\ref{sec:results}). Corpus access clearly
+improves recall of obscure wording over answering from memory, but a simple
+BM25 keyword search recovers most of that gain. Grounding shows one distinct
+benefit: asked about obscure documented positions, both personas written
+without sources name a position the record does not document, while the plain
+agent and \mimeo{} decline. A recognizable persona appears
+on short open prompts whether the profile comes from sources or model memory;
+task material makes every persona harder to spot. Judgment transfer remains
+unresolved because both tests of it hit their ceiling. The measure itself also
+depends on the judge: two judges prefer stereotype-based answers on the pooled
+``sounds like the expert'' score, while two detect no difference on the same
+text. These results support \mimeo{} as a compact, inspectable reference on a
+person. They do not show that it transfers the person's judgment or works
+better than looking up the source material when needed.
+
+\paragraph{Related work.}
+Hand-designed role prompts sometimes help and often do
+not~\citep{kong2024roleplay, xu2023expertprompting, zheng2024helpful,
+hu2024quantifying, persona2026retrieval}. Paired evaluations of agent skills
+also conflict: one reports a large gain on tasks with automatic
+verifiers~\citep{skillsbench2026}, while others find almost no effect on real
+software-engineering instances~\citep{sweskillsbench2026,
+eval2026agentsmd}. \mimeo{} asks a different question: what transfers when the
+file is a sourced, multi-page profile rather than a role label or a procedure
+optimized against a task score? Appendix~\ref{sec:related} gives the full
+discussion.

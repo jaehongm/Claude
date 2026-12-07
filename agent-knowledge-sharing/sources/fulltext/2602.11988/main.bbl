@@ -1,0 +1,236 @@
+\begin{thebibliography}{41}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{AGENTS.md}(2025)]{AGENTSMd2025}
+{AGENTS.md}.
+\newblock {AGENTS.md - A simple, open format for guiding coding agents}, 2025.
+\newblock URL \url{https://agents.md/}.
+
+\bibitem[{Aider}(2024)]{AiderAI}
+{Aider}.
+\newblock {AI pair programming in your terminal}, 2024.
+\newblock URL \url{https://aider.chat}.
+
+\bibitem[{Anthropic}(2025{\natexlab{a}})]{ClaudeCodeDocsOverview}
+{Anthropic}.
+\newblock {Claude Code overview}, 2025{\natexlab{a}}.
+\newblock URL \url{https://code.claude.com/docs/en/overview}.
+
+\bibitem[{Anthropic}(2025{\natexlab{b}})]{UsingClaudeMdFiles}
+{Anthropic}.
+\newblock {Using CLAUDE.md files: Customizing Claude Code for your codebase}, 2025{\natexlab{b}}.
+\newblock URL \url{https://claude.com/blog/using-claude-md-files}.
+
+\bibitem[Anthropic(2025)]{sonnet45}
+Anthropic.
+\newblock {Claude Sonnet 4.5}, 2025.
+\newblock URL \url{https://www.anthropic.com/news/claude-sonnet-4-5}.
+
+\bibitem[Badertdinov et~al.(2025)Badertdinov, Golubev, Nekrashevich, Shevtsov, Karasik, Andriushchenko, Trofimova, Litvintseva, and Yangel]{badertdinov2025swerebenchautomatedpipelinetask}
+Ibragim Badertdinov, Alexander Golubev, Maksim Nekrashevich, Anton Shevtsov, Simon Karasik, Andrei Andriushchenko, Maria Trofimova, Daria Litvintseva, and Boris Yangel.
+\newblock {SWE-rebench: An Automated Pipeline for Task Collection and Decontaminated Evaluation of Software Engineering Agents}.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2505.20411}.
+
+\bibitem[Boyina(2025)]{WhyICreatedAgentsMd}
+Gowtham Boyina.
+\newblock {Why I Created AGENTS.md: A Simple Solution to a Growing Problem}, 2025.
+\newblock URL \url{https://thegowtham.medium.com/why-i-created-agents-md-a-simple-solution-to-a-growing-problem-3afc1f6211f7}.
+
+\bibitem[Cassano et~al.(2022)Cassano, Gouwar, Nguyen, Nguyen, Phipps-Costin, Pinckney, Yee, Zi, Anderson, Feldman, et~al.]{cassano2022multiplescalableextensibleapproach}
+Federico Cassano, John Gouwar, Daniel Nguyen, Sydney Nguyen, Luna Phipps-Costin, Donald Pinckney, Ming-Ho Yee, Yangtian Zi, Carolyn~Jane Anderson, Molly~Q Feldman, et~al.
+\newblock {MultiPL-E: A Scalable and Extensible Approach to Benchmarking Neural Code Generation}.
+\newblock \emph{arXiv preprint}, 2022.
+\newblock URL \url{https://arxiv.org/abs/2208.08227}.
+
+\bibitem[Chatlatanagulchai et~al.(2025)Chatlatanagulchai, Li, Kashiwa, Reid, Thonglek, Leelaprute, Rungsawang, Manaskasemsak, Adams, Hassan, et~al.]{chatlatanagulchai2025agentreadmesempiricalstudy}
+Worawalan Chatlatanagulchai, Hao Li, Yutaro Kashiwa, Brittany Reid, Kundjanasith Thonglek, Pattara Leelaprute, Arnon Rungsawang, Bundit Manaskasemsak, Bram Adams, Ahmed~E. Hassan, et~al.
+\newblock {Agent READMEs: An Empirical Study of Context Files for Agentic Coding}.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2511.12884}.
+
+\bibitem[Chen et~al.(2025)Chen, Huang, Lyu, An, Shi, Yang, Zhang, Tian, Li, Li, et~al.]{chen2025secureagentbenchbenchmarkingsecurecode}
+Junkai Chen, Huihui Huang, Yunbo Lyu, Junwen An, Jieke Shi, Chengran Yang, Ting Zhang, Haoye Tian, Yikun Li, Zhenhao Li, et~al.
+\newblock {SecureAgentBench: Benchmarking Secure Code Generation under Realistic Vulnerability Scenarios}.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2509.22097}.
+
+\bibitem[Cheng et~al.(2025)Cheng, Wang, Ma, Zhu, Deng, and Zhao]{cheng2025evocurrselfevolvingcurriculumbehavior}
+Yang Cheng, Zilai Wang, Weiyu Ma, Wenhui Zhu, Yue Deng, and Jian Zhao.
+\newblock {EvoCurr: Self-evolving Curriculum with Behavior Code Generation for Complex Decision-making}.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2508.09586}.
+
+\bibitem[Du et~al.(2025)Du, Cai, Zhou, Wang, Qian, Pang, Liu, Hu, and Chen]{du2025swedevevaluatingtrainingautonomous}
+Yaxin Du, Yuzhu Cai, Yifan Zhou, Cheng Wang, Yu~Qian, Xianghe Pang, Qian Liu, Yue Hu, and Siheng Chen.
+\newblock {SWE-Dev: Evaluating and Training Autonomous Feature-Driven Software Development}.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2505.16975}.
+
+\bibitem[{Google}(2025)]{googleGeminiCli}
+{Google}.
+\newblock {google-gemini/gemini-cli: An open-source AI agent that brings the power of Gemini directly into your terminal}, 2025.
+\newblock URL \url{https://github.com/google-gemini/gemini-cli}.
+
+\bibitem[He et~al.(2025)He, Liu, Du, Yan, Fan, Huang, Yuan, and Ma]{he2025sweperflanguagemodelsoptimize}
+Xinyi He, Qian Liu, Mingzhe Du, Lin Yan, Zhijie Fan, Yiming Huang, Zejian Yuan, and Zejun Ma.
+\newblock {SWE-Perf: Can Language Models Optimize Code Performance on Real-World Repositories?}
+\newblock \emph{arXiv preprint}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2507.12415}.
+
+\bibitem[Jimenez et~al.(2024)Jimenez, Yang, Wettig, Yao, Pei, Press, and Narasimhan]{swebench}
+Carlos~E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, and Karthik~R. Narasimhan.
+\newblock {SWE-bench: Can Language Models Resolve Real-world Github Issues?}
+\newblock In \emph{ICLR}, 2024.
+\newblock URL \url{https://openreview.net/forum?id=VTF8yNQM66}.
+
+\bibitem[Kwon et~al.(2023)Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang, and Stoica]{vllm}
+Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody~Hao Yu, Joseph~E. Gonzalez, Hao Zhang, and Ion Stoica.
+\newblock {Efficient Memory Management for Large Language Model Serving with PagedAttention}.
+\newblock In \emph{Proceedings of the ACM SIGOPS 29th Symposium on Operating Systems Principles}, 2023.
+
+\bibitem[Li et~al.(2025)Li, Zhang, Guo, Mao, Luo, Peng, Huang, Wang, and Li]{li-etal-2025-fea}
+Wei Li, Xin Zhang, Zhongxin Guo, Shaoguang Mao, Wen Luo, Guangyue Peng, Yangyu Huang, Houfeng Wang, and Scarlett Li.
+\newblock {{FEA}-Bench: A Benchmark for Evaluating Repository-Level Code Generation for Feature Implementation}.
+\newblock In \emph{ACL}, 2025.
+\newblock URL \url{https://aclanthology.org/2025.acl-long.839/}.
+
+\bibitem[Liang et~al.(2024)Liang, Hu, Jiang, and Tan]{liang2025languagemodelsreplaceprogrammers}
+Shanchao Liang, Yiran Hu, Nan Jiang, and Lin Tan.
+\newblock {Can Language Models Replace Programmers for Coding? REPOCOD Says 'Not Yet'}.
+\newblock \emph{arXiv preprint}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2410.21647}.
+
+\bibitem[Lieret et~al.(2025)Lieret, Jimenez, Yang, Wettig, Yao, Pei, Press, and Narasimhan]{swebench-bash}
+Kilian Lieret, Carlos~E Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, and Karthik~R Narasimhan.
+\newblock {{SWE}-bench Bash Only}, 2025.
+\newblock URL \url{https://www.swebench.com/bash-only.html}.
+
+\bibitem[Mohsenimofidi et~al.(2025)Mohsenimofidi, Galster, Treude, and Baltes]{mohsenimofidi2025contextengineeringaiagents}
+Seyedmoein Mohsenimofidi, Matthias Galster, Christoph Treude, and Sebastian Baltes.
+\newblock {Context Engineering for AI Agents in Open-Source Software}.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.21413}.
+
+\bibitem[M{\"{u}}ndler et~al.(2024)M{\"{u}}ndler, M{\"{u}}ller, He, and Vechev]{mundler2024swt}
+Niels M{\"{u}}ndler, Mark~Niklas M{\"{u}}ller, Jingxuan He, and Martin~T. Vechev.
+\newblock {SWT-Bench: Testing and Validating Real-World Bug-Fixes with Code Agents}.
+\newblock In \emph{NeurIPS}, 2024.
+\newblock URL \url{http://papers.nips.cc/paper\_files/paper/2024/hash/94f093b41fc2666376fb1f667fe282f3-Abstract-Conference.html}.
+
+\bibitem[Mürtz and Müller(2025)]{aitw2025dashboard}
+Christian Mürtz and Mark~Niklas Müller.
+\newblock Agents in the wild - dashboard.
+\newblock \url{https://insights.logicstar.ai}, 2025.
+\newblock URL \url{https://doi.org/10.5281/zenodo.15846865}.
+\newblock Interactive web dashboard. Code available at \url{https://github.com/logic-star-ai/insights}.
+
+\bibitem[Nigh(2025)]{githubHowToWriteAGreatAgentsMdLessons}
+Matt Nigh.
+\newblock {How to write a great agents.md: Lessons from over 2,500 repositories}, 2025.
+\newblock URL \url{https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/}.
+
+\bibitem[{OpenAI}(2025{\natexlab{a}})]{OpenAIAgenticAIFoundation2025}
+{OpenAI}.
+\newblock {OpenAI co-founds the Agentic AI Foundation under the Linux Foundation}, 2025{\natexlab{a}}.
+\newblock URL \url{https://openai.com/index/agentic-ai-foundation/}.
+
+\bibitem[{OpenAI}(2025{\natexlab{b}})]{adaptive_reasoning}
+{OpenAI}.
+\newblock {GPT-5.1: A smarter, more conversational ChatGPT}, 2025{\natexlab{b}}.
+\newblock URL \url{https://openai.com/index/gpt-5-1/}.
+
+\bibitem[{OpenAI}(2025{\natexlab{c}})]{openaiCodex2026}
+{OpenAI}.
+\newblock {openai/codex: Lightweight coding agent that runs in your terminal}, 2025{\natexlab{c}}.
+\newblock URL \url{https://github.com/openai/codex}.
+
+\bibitem[Orlanski et~al.(2023)Orlanski, Xiao, Garcia, Hui, Howland, Malmaud, Austin, Singh, and Catasta]{pmlr-v202-orlanski23a}
+Gabriel Orlanski, Kefan Xiao, Xavier Garcia, Jeffrey Hui, Joshua Howland, Jonathan Malmaud, Jacob Austin, Rishabh Singh, and Michele Catasta.
+\newblock {Measuring the Impact of Programming Language Distribution}.
+\newblock In \emph{ICML}, 2023.
+\newblock URL \url{https://proceedings.mlr.press/v202/orlanski23a.html}.
+
+\bibitem[{QwenLM}(2025)]{QwenLMQwen3Coder}
+{QwenLM}.
+\newblock {QwenLM/Qwen3-Coder: Qwen3-Coder is the code version of Qwen3, the large language model series developed by Qwen team, Alibaba Cloud}, 2025.
+\newblock URL \url{https://github.com/QwenLM/Qwen3-Coder}.
+
+\bibitem[Sarkar(2025)]{cursor}
+Suproteem~K Sarkar.
+\newblock {Ai agents, productivity, and higher-order thinking: Early evidence from software development}.
+\newblock \emph{Available at SSRN 5713646}, 2025.
+
+\bibitem[Sawers(2025)]{TheRiseOfAgentsMd2025}
+Paul Sawers.
+\newblock {The Rise of Agents.md, an Open Standard and Single Source of Truth for AI Coding Agents}, 2025.
+\newblock URL \url{https://tessl.io/blog/the-rise-of-agents-md-an-open-standard-and-single-source-of-truth-for-ai-coding-agents/}.
+
+\bibitem[Sewell(2025)]{builderioImproveYourAICodeOutputWithAgentsMd}
+Steve Sewell.
+\newblock {Improve your AI code output with AGENTS.md (+ my best tips)}, 2025.
+\newblock URL \url{https://www.builder.io/blog/agents-md}.
+
+\bibitem[Singh et~al.(2026)Singh, Fry, Perelman, Tart, Ganesh, El-Kishky, McLaughlin, Low, Ostrow, Ananthram, et~al.]{singh2025openaigpt5card}
+Aaditya Singh, Adam Fry, Adam Perelman, Adam Tart, Adi Ganesh, Ahmed El-Kishky, Aidan McLaughlin, Aiden Low, AJ~Ostrow, Akhila Ananthram, et~al.
+\newblock {OpenAI GPT-5 System Card}.
+\newblock \emph{arXiv preprint}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2601.03267}.
+
+\bibitem[Suzgun et~al.(2025)Suzgun, Yuksekgonul, Bianchi, Jurafsky, and Zou]{suzgun2025dynamiccheatsheettesttimelearning}
+Mirac Suzgun, Mert Yuksekgonul, Federico Bianchi, Dan Jurafsky, and James Zou.
+\newblock {Dynamic Cheatsheet: Test-Time Learning with Adaptive Memory}.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2504.07952}.
+
+\bibitem[Team(2025)]{qwen3}
+Qwen Team.
+\newblock {Qwen3 Technical Report}.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2505.09388}.
+
+\bibitem[Thai et~al.(2025)Thai, Emi, Masrour, and Iyyer]{pangram}
+Katherine Thai, Bradley Emi, Elyas Masrour, and Mohit Iyyer.
+\newblock Editlens: Quantifying the extent of ai editing in text, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.03154}.
+
+\bibitem[Vergopoulos et~al.(2025)Vergopoulos, Müller, and Vechev]{vergopoulos2025automatedbenchmarkgenerationrepositorylevel}
+Konstantinos Vergopoulos, Mark~Niklas Müller, and Martin Vechev.
+\newblock {Automated Benchmark Generation for Repository-Level Coding Tasks}.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2503.07701}.
+
+\bibitem[Vero et~al.(2025)Vero, M{\"{u}}ndler, Chibotaru, Raychev, Baader, Jovanovic, He, and Vechev]{baxbench}
+Mark Vero, Niels M{\"{u}}ndler, Victor Chibotaru, Veselin Raychev, Maximilian Baader, Nikola Jovanovic, Jingxuan He, and Martin~T. Vechev.
+\newblock {BaxBench: Can LLMs Generate Correct and Secure Backends?}
+\newblock In \emph{{ICML}}, 2025.
+
+\bibitem[Wang et~al.(2025)Wang, Li, Song, Xu, Tang, Zhuge, Pan, Song, Li, Singh, et~al.]{wang2025openhands}
+Xingyao Wang, Boxuan Li, Yufan Song, Frank~F. Xu, Xiangru Tang, Mingchen Zhuge, Jiayi Pan, Yueqi Song, Bowen Li, Jaskirat Singh, et~al.
+\newblock {OpenHands: An Open Platform for {AI} Software Developers as Generalist Agents}.
+\newblock In \emph{ICLR}, 2025.
+\newblock URL \url{https://openreview.net/forum?id=OJd3ayDDoF}.
+
+\bibitem[Yang et~al.(2024)Yang, Jimenez, Wettig, Lieret, Yao, Narasimhan, and Press]{yang2024sweagent}
+John Yang, Carlos~E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, and Ofir Press.
+\newblock {SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering}.
+\newblock In \emph{NeurIPS}, 2024.
+\newblock URL \url{http://papers.nips.cc/paper\_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html}.
+
+\bibitem[Zhang et~al.(2025{\natexlab{a}})Zhang, He, Zhang, Kang, Li, Xie, Wang, Wang, Huang, Fu, et~al.]{zhang2025swebenchgoeslive}
+Linghao Zhang, Shilin He, Chaoyun Zhang, Yu~Kang, Bowen Li, Chengxing Xie, Junhao Wang, Maoquan Wang, Yufan Huang, Shengyu Fu, et~al.
+\newblock {SWE-bench Goes Live!}
+\newblock \emph{arXiv preprint}, 2025{\natexlab{a}}.
+\newblock URL \url{https://arxiv.org/abs/2505.23419}.
+
+\bibitem[Zhang et~al.(2025{\natexlab{b}})Zhang, Hu, Upasani, Ma, Hong, Kamanuru, Rainton, Wu, Ji, Li, et~al.]{zhang2025agenticcontextengineeringevolving}
+Qizheng Zhang, Changran Hu, Shubhangi Upasani, Boyuan Ma, Fenglu Hong, Vamsidhar Kamanuru, Jay Rainton, Chen Wu, Mengmeng Ji, Hanchen Li, et~al.
+\newblock {Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models}.
+\newblock \emph{arXiv preprint}, 2025{\natexlab{b}}.
+\newblock URL \url{https://arxiv.org/abs/2510.04618}.
+
+\end{thebibliography}

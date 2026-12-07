@@ -1,0 +1,93 @@
+\section{From Failure Analysis to Skill Self-Improvement}
+%\section{{\tool}: Skill Self-Improving Framework}
+\label{sec: skill-sif}
+
+The empirical study in Section~\ref{sec:result} establishes how security skills perform and where skill-guided executions break down. We therefore extend the study from empirical characterization to skill improvement, aiming to address whether a security skill can be progressively strengthened through its own execution experience. To this end, we develop {\tool}, an iterative self-improving framework that diagnoses unsuccessful executions, extracts failure lessons, and progressively refines security skills based on execution feedback. 
+
+\subsection{{\tool} Framework Overview}
+
+%\song{this section describes the methodology of {\tool} approach}
+%\add{
+Figure ~\ref{fig:sif} presents {\tool}, a failure-guided evolutionary refinement framework that progressively evolves a security skill from its own execution experience. Starting from an initial SKILL.md, {\tool} repeatedly executes the skill on vulnerable programs, evaluates each run against the ground truth, and analyzes unsuccessful trajectories to identify the reasoning or procedural breakdowns that prevented a fully correct finding. The case-level failures are aggregated into recurring failure lessons, which capture missing investigation steps, reasoning relations, or verification requirements. The refinement model then translates these lessons into a targeted procedural mutation of the current skill, producing the next skill generation. The revised skill is re-executed over the refinement set, allowing each generation to be evaluated through both newly solved cases and regressions. Through this execute-diagnose-evolve-validate cycle, {\tool} converts repeated vulnerability-detection failures into persistent procedural knowledge and progressively strengthens the skill's ability to guide security analysis.
+%}
+
+% {\tool} performs an independent refinement process using the same 100 vulnerability cases in the empirical study as the refinement set. We employ a distinct coding agent (gpt-5.6-luna) for this process here to provide a fair comparison of the effectiveness of skills. Each execution is evaluated using the same three criteria as before: correct vulnerability class, correct vulnerable function, and responsible statement. The runs that do not satisfy all three form the failure set for refinement and go to the next round. SKILL-SIF then uses these execution failures as feedback for iterative revision. At each round, the refinement model analyzes and learns the failure lessons from the unsuccessful trajectories and their evaluation outcomes, and then generates the skill patch to revise the skill and generate a new version of SKILL.md. The revised skill is re-executed on the unresolved failure cases, and the newly generated trajectories and outcomes are provided as feedback for the next round. In this way, refinement follows an execute-diagnose-revise-evaluate cycle in which each successive skill version is informed by the behavior of its predecessor. We optimize for the fully correct criterion and continue the process for at most 10 refinement rounds, terminating earlier when no improvement is observed for two consecutive rounds. Each of the five skills is refined independently, and it produces five final revised skill versions. }
+
+\subsection{Skill Refinement Setup}
+%\song{this section is about the setups for skill refine}
+\label{sec:refinement-setup}
+% Top-5 skill selection
+% Refinement dataset: original 100 vulnerabilities
+% Refinement model
+% Iterative refinement procedure
+% Stopping and skill-freezing criteria
+
+%\add{
+Given a skill, we use {\tool} to iteratively evolve it. Each skill is evolved independently using the 100 Linux kernel vulnerabilities from our empirical study as the refinement set. We use gpt-5.6-luna as the refinement model to provide a consistent evolution environment across skills and separate the refinement process from the four models used later for evaluation. For each skill revision, the current skill is executed on all refinement cases and evaluated using the same CWE, function, statement, and fully correct criteria as the empirical study. Failure trajectories are diagnosed and aggregated into failure lessons, which drive the next procedural mutation of SKILL.md. Every revised generation is then re-executed and re-evaluated in the next round. Due to budget constraints, the evolution process is limited to at most 10 rounds and terminates early if the best fully correct score does not improve for two consecutive rounds. The highest-performing generation is then frozen and used in the testing evaluation.
+%}
+
+
+
+\section{Evaluation of {\tool}}
+\label{sec: skill-sif-performance}
+\input{figure/skill-sif}
+
+%We develop {\tool}, an iterative self-improving framework, and apply it to the five top-performing skills identified in the empirical study: plugin-security-audit, sickn33-differential-review, abstract-state-analyzer, anthropic-vuln-scan, and mcouthon-security-review. 
+
+We now evaluate whether the refined skills improve vulnerability detection on previously unseen cases and how refinement changes the failure mechanisms that remain. We therefore investigate the following two research questions: 
+\begin{itemize}[leftmargin=10pt]
+    \item \textbf{RQ4: How effectively does {\tool} improve security skills for detecting and localizing the vulnerabilities?}
+    \item \textbf{RQ5: How does skill refinement change the failure mechanisms observed in skill-guided vulnerability detection?}
+\end{itemize}
+
+\subsection{Evaluation Setup}
+\label{sec:sif-eval-setup}
+%\song{this section is about the evaluation metrics, new datasets, comparison settings, models, metrics,,,}
+% Construction of 100 new unseen vulnerabilities
+% Original vs. refined skills
+% Four underlying LLMs
+% Evaluation metrics
+\subsubsection{Experimented Skills}
+We select the five top-performing skills identified in the empirical study~\ref{sec:rq2} to evaluate the performance of {\tool}: plugin-security-audit, sickn33-differential-review, abstract-state-analyzer, anthropic-vuln-scan, and mcouthon-security-review.
+
+\subsubsection{Evaluation Dataset}
+To evaluate whether the refined skills generalize beyond the cases used during refinement, we construct a new set of 100 previously unseen Linux kernel vulnerabilities. These cases are unseen during the refinement loop. For each of the five selected skills, we evaluate both the original and refined versions on the same testing cases using the same four underlying LLMs from the empirical study, which provides matched baseline vs.\ refined comparisons for the same skill, model, and vulnerability case. We use the same evaluation measures as in the empirical study: correct vulnerability class (CWE), correct vulnerable function, function-and-statement localization, and fully correct detection. %We additionally apply the RQ3 failure taxonomy to failure cases from the testing set from both original and refined skills.
+
+% We compare the failure-mechanism distributions of unsuccessful runs produced by the original and refined skills on the testing test cases, with particular attention to whether the skill-level limitations identified in RQ3 remain after refinement and how the residual failures are distributed across model-level mechanisms.
+
+\subsection{RQ4: Effectiveness of {\tool}}
+\label{sec:rq4}
+% \subsubsection{Approach}
+% Following the evaluation setup in Section~\ref{sec:sif-eval-setup}, we compare the original and refined versions of the five selected skills on the test cases. Both the original and revised versions of the five skills are executed with Claude Haiku-4.5, Claude Sonnet-5, DeepSeek-v4-pro, and DeepSeek-v3.2, yielding 2,000 skill-model-case executions for each condition. 
+
+% \subsubsection{Results}
+\input{tabs/refine_rounds}
+\input{tabs/model_refine}
+
+
+Table~\ref{tab:sif-rounds} presents the round-by-round results for the refinement sequences from which the frozen skills were selected. The five skills follow different convergence patterns: plugin-security-audit is refined for six rounds, sickn33-differential-review for ten, abstract-state-analyzer for four, anthropic-vuln-scan for six, and mcouthon-security-review for three. The selected versions come from rounds 6, 8, 2, 1, and 1, respectively. Across the five skills, fully correct detections increase from 24 to 68 out of 500 skill-case runs, corresponding to an improvement from 4.8\% to 13.6\% (+8.8 percentage points). All five skills improve over their original versions, ranging from 5 to 12 percentage points. Most of the improvement occurs early in refinement. After the first revision, the five skills increase from 24 to 61 fully correct runs. After the first revision, the aggregate number of fully correct runs increases from 24 to 61, a net gain of 37. This represents 84.1\% of the overall net increase of 44 runs achieved by the selected skill versions. Later rounds still provide meaningful gains for some skills. For example, sickn33-differential-review increases from 12 fully correct cases after its first revision to 17 at round 8. In contrast, anthropic-vuln-scan and mcouthon-security-review reach their highest fully correct scores after the first revision, with later modifications failing to produce further net gains. 
+
+We next evaluate whether the improvements obtained during refinement transfer to the 100 new collected vulnerabilities. Table~\ref{tab:sif-test} compares the original and refined versions of each of the five skills using the same four underlying LLMs from the empirical study. Aggregated across all 2,000 skill-model-case runs, fully correct detection improves from 6.05\% to 11.20\% (+5.15 percentage points). The gains also appear consistently across the intermediate evaluation criteria: CWE correctness increases from 7.85\% to 15\%, function localization from 11.25\% to 19.7\%, and joint function-statement localization from 9.2\% to 17.25\%. Therefore, the refined skills improve both the ability to reach the responsible code and the ability to correctly detect the vulnerability. The improvement also transfers across all four underlying LLMs. Sonnet-5 shows the largest aggregate gain in fully correct detection, increasing from 8.6\% to 18.4\% (+9.8pp) across the five skills. DeepSeek-v4-pro improves from 8\% to 13.4\% (+5.4pp), DeepSeek-v-3.2 from 4.2\% to 8.6\% (+4.4pp), and Haiku-4.5 from 3.4\% to 4.4\% (+1.0pp). The same pattern is visible in localization and CWE correctness: for example, Sonnet-5 increases function localization from 14.2\% to 30\%, while DeepSeek-V4-Pro increases from 12.4\% to 23\%. At the skill level, all five refined skills achieve a higher aggregate fully correct rate across the four models. plugin-security-audit increases from 5.25\% to 10.25\%, sickn33-differential-review from 6.25\% to 13\%, abstract-state-analyzer from 6.75\% to 9.5\%, anthropic-vuln-scan from 6.25\% to 12.5\%, and mcouthon-security-review from 5.75\% to 10.75\%. At the individual skill--model level, 15 of the 20 combinations improve in fully correct detection, two remain unchanged, and three decline. The largest gain occurs for plugin-security-audit with DeepSeek-V4-Pro, which increases from 2\% to 16\% (+14pp). 
+
+\mybox{\textbf{Observation O7:} {\tool} improves the five selected skills during refinement, and the gains transfer to unseen vulnerabilities. Across the four LLMs on the testing set, fully correct detection increases from 6.05\% to 11.2\%, while CWE correctness, function localization, and joint function-and-statement localization also improve.  }
+
+\mybox{\textbf{Observation O8:} The magnitude of improvements varies across LLMs, with gains ranging from +1 to +9.8 percentage points, which shows that the refined procedures generalize across models while their effectiveness remains dependent on how each agent executes the guidance. }
+
+\subsection{RQ5: Changes in Failure Mechanisms}
+\input{tabs/category_change}
+% \input{figure/refine_example}
+% \subsubsection{Approach} We apply the RQ3 taxonomy to unsuccessful executions on the 100-case test set for both the original and refined versions of the five skills. For each version, we aggregate the frequency of skill-level limitations (S1-S7) and model-level failure mechanisms (M1-M7), and compare how their distributions change after refinement. This analysis examines whether limitations attributed to the original skill procedures remain present after those procedures have been revised, and what failure mechanisms characterize the remaining unsuccessful runs.
+
+% \subsubsection{Results}
+Figure~\ref{fig:failure-shift} compares the failure mechanisms observed under the baseline and refined skills on the test cases. Refinement reduces the total number of unsuccessful runs from 1,879 to 1,776. More importantly, the composition of the remaining failures changes substantially. Under the baseline skills, skill-level limitations (S1-S7) account for 8.67\% of unsuccessful runs. After refinement, this share falls to only 0.06\%. S1-S4 disappear entirely, S5 decreases from 0.53\% to 0.06\%, and S6-S7 remain absent in both settings. Thus, the procedural limitations identified in the baseline skills are almost absent from runs guided by the refined skills. The refined skills produce 103 fewer unsuccessful runs, while nearly eliminating the skill-level limitations captured by our taxonomy. Failures that remain are overwhelmingly associated with agent execution failure mechanisms, particularly M1 and M4. This pattern is consistent with the role of skill refinement: revising SKILL.md can improve the analysis procedure and remove deficiencies in the guidance provided to the agent, but it cannot directly eliminate limitations in how the underlying model retrieves evidence, constructs relations, interprets code, or carries out the prescribed procedure. 
+
+\mybox{\textbf{Observation O9}: Skill refinement substantially reduces skill-level limitations in testing executions. Skill-level mechanisms account for 8.67\% of baseline failures but only 0.06\% after refinement, while the total number of unsuccessful runs decreases from 1,879 to 1,776. }
+
+
+
+
+% \paragraph{Plugin-security-audit: connecting scanner candidates to root-cause evidence.}
+% The refined skill retains its scanner-led audit structure and adds root-cause and coverage checks. For buffer accesses, it requires the agent to relate the exact pointer, offset, and access length to the remaining source span and destination capacity, including after cursor advances. For resource handling, it follows acquisitions through partial failures, retries, rollback, and teardown. It also distinguishes a timeout from cancellation of asynchronous work and requires objects to remain alive until that work completes or is stopped. These instructions address the kernel reasoning gap (S2) and the failure to construct state relations (M2). Requiring relevant error paths and callbacks to be examined addresses the coverage gap (S3/M1). The report template also explicitly requests the vulnerable function, CWE, and exact causal statement, addressing the finding-contract gap (S7/M7).
+
+
+

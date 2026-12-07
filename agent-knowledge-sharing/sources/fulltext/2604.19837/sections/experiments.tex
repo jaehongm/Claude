@@ -1,0 +1,232 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Task Descriptions}
+\label{sec:exp:tasks}
+
+We evaluate Forage V2 on three tasks spanning different exploration modalities and cognitive demands:
+
+\paragraph{NVIDIA Desktop GPU Collection (web scraping).} Collect specifications for all NVIDIA desktop GPU products from 1990 to 2024. Each record requires nine fields: product name, chip name, release date, bus interface, memory capacity, memory type, memory bit width, core frequency, and memory frequency. The data source landscape includes Wikipedia (accessible, structured tables with varying formats across GPU generations), TechPowerUp (comprehensive but bot-protected), and NVIDIA's own product archive. The task is challenging because ``product'' is ambiguous: does a memory variant (DDR3 vs GDDR5) count as a separate product? Does an OEM rebadge? The true denominator is unknown and must be discovered.
+
+\paragraph{UniProt T2D Protein Collection (API queries).} Collect all reviewed (Swiss-Prot) protein entries associated with Type 2 Diabetes from the UniProt database. This task uses the UniProt REST API with structured queries. The denominator is relatively well-defined (reviewed entries matching disease annotations), making it a useful complement to the ambiguous NVIDIA task. Records require gene name, protein name, organism, function, and disease association fields.
+
+\paragraph{Q10 Mathematical Reasoning (First Proof benchmark).} Answer Question 10 from the First Proof benchmark \citep{firstproof2026}---a set of ten previously unpublished, research-level mathematics questions with encrypted answers. Q10, posed by Tammy Kolda, concerns efficient iterative solvers for RKHS-constrained tensor decomposition (full statement in Appendix~\ref{app:tasks:math}). Published answers are not available; our purpose is not to verify mathematical correctness against a known solution, but to observe whether the Evaluator autonomously discovers and refines the space of verification dimensions. Unlike the structured exploration tasks, there is no ``denominator'' in the traditional sense. The denominator here is the number of evaluation criteria the Evaluator defines (what aspects of the solution must be checked?), and co-evolution manifests as the Evaluator expanding its test suite while the Planner refines the solution. We additionally report Question~6 from the same benchmark---a substantially harder problem---as a case study in difficulty frontiers (\S\ref{sec:exp:q6}).
+
+\subsection{Experimental Conditions}
+\label{sec:exp:conditions}
+
+For NVIDIA and Q10, we run three conditions; for UniProt, one condition:
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{llp{7.5cm}}
+\toprule
+\textbf{Condition} & \textbf{Model} & \textbf{Description} \\
+\midrule
+Opus & claude-opus-4-6 & 6 runs with knowledge accumulating from zero. Establishes the knowledge base. \\
+Sonnet cold & claude-sonnet-4-6 & 6 runs with no prior knowledge. Weak agent baseline. \\
+Sonnet seeded & claude-sonnet-4-6 & 6 runs carrying Opus's accumulated knowledge. Tests knowledge transfer. \\
+\bottomrule
+\end{tabular}
+\caption{Experimental conditions. Within each task type, all conditions use identical task specifications and runtime parameters. Model versions are pinned to prevent silent upgrades.}
+\label{tab:conditions}
+\end{table}
+
+Runtime parameters differ by task type. Structured exploration tasks (NVIDIA, UniProt) use \texttt{max\_turns=15}, \texttt{effort=medium}, \texttt{timeout=1200s}, and \texttt{max\_rounds=8}. Reasoning tasks (Q10) use \texttt{max\_turns=50}, \texttt{effort=high}, and \texttt{max\_rounds=8}. The lower turn budget for structured exploration forces multi-round iteration, making knowledge accumulation more consequential.
+
+Each condition consists of 6 independent runs, producing 6 trajectory files with per-round data. All runs use physical workspace isolation.
+
+\subsection{Claim 1: Knowledge Accumulation}
+\label{sec:exp:claim1}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.65\textwidth]{figures/single_run_anatomy.pdf}
+\caption{Anatomy of a single run (NVIDIA Opus, run~002). Coverage and denominator co-evolve across four rounds: the Evaluator expands the denominator from 285 to 303 as it refines its product definition, causing a slight coverage dip in Round~4 despite no loss of collected records. This dynamic---the denominator growing alongside collection---is the co-evolution mechanism in action.}
+\label{fig:single_run}
+\end{figure}
+
+\subsubsection{NVIDIA Opus: The Primary Evidence}
+
+Table~\ref{tab:nvidia_opus} presents the six Opus runs. Several patterns are consistent across all runs:
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{cccccc}
+\toprule
+\textbf{Run} & \textbf{Rounds} & \textbf{Final Denom} & \textbf{Coverage} & \textbf{Cost} & \textbf{Denom Trajectory} \\
+\midrule
+001 & 4 & 285 & 100.0\% & \$5.61 & 254$\to$280$\to$285$\to$285 \\
+002 & 4 & 303 & 98.0\%  & \$5.72 & 285$\to$285$\to$295$\to$303 \\
+003 & 4 & 274 & 100.0\% & \$4.59 & 295$\to$262$\to$274$\to$274 \\
+004 & 4 & 269 & 100.0\% & \$5.63 & 256$\to$265$\to$268$\to$269 \\
+005 & 4 & 273 & 100.0\% & \$4.36 & 255$\to$255$\to$273$\to$273 \\
+006 & 4 & 265 & 100.0\% & \$4.38 & 252$\to$260$\to$265$\to$265 \\
+\bottomrule
+\end{tabular}
+\caption{NVIDIA Opus: per-run results. All runs converge in exactly 4 rounds. Coverage is relative to each run's own final denominator.}
+\label{tab:nvidia_opus}
+\end{table}
+
+\paragraph{Convergence stability.} All six runs converge in exactly 4 rounds---the minimum possible (explore, fill, fill, stop). No run hits the 8-round budget limit. Cost is stable: \$4.36--\$5.72 (mean \$5.05, std \$0.60).
+
+\paragraph{Denominator co-evolution.} The final denominator varies from 265 to 303 across runs. This spread (14\%) reflects genuine ambiguity in what constitutes a ``product''---whether OEM rebadges, memory variants, and bus variants count as separate entries. Critically, each run's Evaluator arrives at its own definition independently and achieves near-complete coverage against that definition. Run~003 is notable: the Evaluator revised its denominator \emph{downward} (295$\to$262) after detecting overcounting, then corrected upward (262$\to$274)---demonstrating the self-audit mechanism in action.
+
+\paragraph{Knowledge growth.} Knowledge entries accumulate monotonically: 0$\to$8$\to$22$\to$29$\to$38$\to$46$\to$54 across the six runs. Each run's post-mortem adds 6--14 new lessons covering domain knowledge (series structure, variant types), source reliability (TechPowerUp blocked, Wikipedia format variations), and quality patterns (deduplication rules, field validation).
+
+\subsubsection{UniProt Opus: API Task Validation}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Run} & \textbf{Rounds} & \textbf{Final Denom} & \textbf{Coverage} & \textbf{Cost} \\
+\midrule
+001 & 3 & 28 & 100.0\% & \$2.39 \\
+002 & 4 & 28 & 100.0\% & \$2.81 \\
+003 & 4 & 28 & 100.0\% & \$3.87 \\
+004 & 4 & 28 & 100.0\% & \$3.76 \\
+005 & 5 & 28 & 100.0\% & \$3.50 \\
+006 & 3 & 30 & 99.9\%  & \$2.14 \\
+\bottomrule
+\end{tabular}
+\caption{UniProt T2D Opus: per-run results. Denominator is highly stable (28 for 5/6 runs). Knowledge grows 0$\to$12$\to$18$\to$26$\to$35$\to$42.}
+\label{tab:uniprot_opus}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/knowledge_growth.pdf}
+\caption{Cumulative knowledge entries across six runs for three Opus conditions. All tasks show monotonic growth with consistent per-run increments (6--14 entries per run), indicating that post-mortem extraction reliably produces new lessons regardless of task domain.}
+\label{fig:knowledge_growth}
+\end{figure}
+
+UniProt confirms that knowledge accumulation is not a single-task artifact. The denominator is far more stable than NVIDIA (28 vs 265--303), reflecting the well-defined nature of API queries. Knowledge entries accumulate 0$\to$42 across six runs, covering API query patterns, cross-validation strategies, and field extraction techniques.
+
+\subsubsection{Q10 Opus: Reasoning Task Validation}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Run} & \textbf{Rounds} & \textbf{Final Denom} & \textbf{Coverage} & \textbf{Cost} \\
+\midrule
+001 & 2 & 7 & 83.2\% & \$3.01 \\
+002 & 2 & 7 & 100.0\% & \$2.48 \\
+003 & 3 & 7 & 100.0\% & \$6.14 \\
+004 & 2 & 7 & 100.0\% & \$2.85 \\
+005 & 2 & 8 & 98.7\%  & \$1.97 \\
+006 & 3 & 7 & 100.0\% & \$2.26 \\
+\bottomrule
+\end{tabular}
+\caption{Q10 Opus: per-run results. The ``denominator'' here is the number of evaluation dimensions the Evaluator defines (7--8). Knowledge grows 0$\to$11$\to$18$\to$25$\to$30$\to$37.}
+\label{tab:q10_opus}
+\end{table}
+
+Q10 validates that knowledge accumulation extends to reasoning tasks. The ``denominator'' in this context is the number of evaluation dimensions the Evaluator defines (e.g., correctness of bounds, verification of edge cases, completeness of proof steps)---typically 7--8 dimensions, self-discovered rather than externally enumerable. Run~001 achieves only 83.2\%; notably, the Evaluator stopped because it recognized the gap as an eval.py text-matching ceiling rather than a genuine content deficiency---a better stop decision than chasing evaluation artifacts to 100\%. Runs 002--006 achieve 98.7--100\%. Knowledge entries grow 0$\to$37, covering mathematical techniques, proof strategies, and evaluation rigor.
+
+\subsection{Claim 2: Knowledge Transfer}
+\label{sec:exp:claim2}
+
+\subsubsection{NVIDIA: The Transfer Experiment}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/transfer_effect.pdf}
+\caption{NVIDIA knowledge transfer effect across six runs per condition. \textbf{(a)}~Seeded Sonnet's coverage approaches Opus and exceeds cold Sonnet on 5 of 6 runs. \textbf{(b)}~Seeded Sonnet converges in 3--7 rounds (mean 4.5, approaching Opus's 4.0), while cold Sonnet requires 6--8 rounds (mean 7.0).}
+\label{fig:transfer}
+\end{figure}
+
+The NVIDIA task is the primary evidence for knowledge transfer because Sonnet cold \emph{visibly struggles} on it---unlike Q10, where Sonnet cold achieves 100\% on all runs (the task does not challenge Sonnet enough to reveal transfer effects). Table~\ref{tab:nvidia_comparison} presents the cross-condition comparison.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{Opus} & \textbf{Sonnet Cold} & \textbf{Sonnet Seeded} \\
+\midrule
+Coverage (mean) & 99.7\% & 93.1\% & 98.6\% \\
+Coverage (range) & 98.0--100\% & 90.7--96.5\% & 92.5--100\% \\
+Cost (mean) & \$5.05 & \$9.40 & \$5.13 \\
+Rounds (mean) & 4.0 & 7.0 & 4.5 \\
+Denom range & 265--303 & 320--411 & 266--359 \\
+\bottomrule
+\end{tabular}
+\caption{NVIDIA cross-condition comparison. Coverage is relative to each run's own denominator. Seeded Sonnet approaches Opus on all metrics while starting from the same model as cold Sonnet.}
+\label{tab:nvidia_comparison}
+\end{table}
+
+\paragraph{Coverage improvement.} Cold Sonnet achieves 90.7--96.5\% coverage (mean 93.1\%). Seeded Sonnet achieves 92.5--100\% (mean 98.6\%), with 5 of 6 runs at 99.7--100\%. The single outlier (run\_005, 92.5\%) stopped when the Evaluator judged worst-case coverage (89.1\%) to be within the soft target's tolerance.
+
+\paragraph{Efficiency improvement.} Cold Sonnet requires 6--8 rounds (mean 7.0); seeded Sonnet requires 3--7 rounds (mean 4.5), approaching Opus's consistent 4 rounds. Cost drops from \$9.40 to \$5.13---a 45\% reduction, matching Opus's \$5.05.
+
+\paragraph{Denominator convergence---the strongest evidence.} Cold Sonnet's denominators range from 320 to 411 (spread of 91, or 28\%)---it consistently overestimates the product count due to imprecise deduplication. Seeded Sonnet's denominators start broad (run\_001: 359, the learning-curve run) but converge dramatically: runs 004, 005, and 006 all arrive at exactly 266---within Opus's range of 265--303. The Evaluator in run\_006 explicitly states: ``denominator 266 matches prior-run convergence confirmed in multiple independent knowledge-base entries.'' Knowledge transfer calibrates not only collection quality but evaluation quality.
+
+\subsubsection{The Strategy Shift}
+
+Beyond quantitative metrics, knowledge transfer produces a qualitative shift in approach. Cold Sonnet's strategies are reactive: it scrapes Wikipedia tables, encounters parsing bugs (column misalignment, process nodes parsed as chip names, memory frequency confused with shader counts), and spends multiple rounds fixing them. Strategy names reflect this reactive pattern---\emph{full parse}, \emph{fix and validate}, \emph{quality hardening}---each addressing bugs discovered in the previous round.
+
+Seeded Sonnet's strategies are proactive. It begins with curated baselines---hardcoded product lists derived from knowledge---and uses targeted ``surgical gap fill'' for specific missing products. Strategy names reflect the shift---\emph{curated baseline}, \emph{surgical gap fill}, \emph{final two products}---each targeting known gaps rather than parsing unknown sources. The knowledge teaches Sonnet to avoid Wikipedia table parsing entirely---the source of most cold-run failures---by starting from a curated dataset and using web searches only for specific missing entries.
+
+This is visible in record counts: cold Sonnet collects 406--3,743 raw records per run (many duplicates, poor deduplication), while seeded Sonnet runs 002--006 collect 226--301 records (clean, precise---matching Opus's 265--297).
+
+\subsubsection{Q10: Transfer Ceiling}
+
+Q10 Sonnet cold achieves 100\% on all 6 runs (mean cost \$2.74). Q10 Sonnet seeded also achieves 100\% on all 6 runs (mean cost \$2.42). The task does not challenge Sonnet enough to reveal a transfer effect on coverage. However, an operational difference is visible: cold Sonnet experiences 8 Planner failures (timeouts where the agent exhausts its turn budget on mathematical reasoning without writing executable code) across 6 runs, while seeded Sonnet experiences only 1. Knowledge seeding reduces operational failures even when it does not change the cognitive outcome. This establishes that Claim~2 requires tasks where the baseline agent \emph{visibly struggles}; transfer is meaningful for coverage only when it closes a measurable gap.
+
+\subsection{Q6: The Difficulty Frontier}
+\label{sec:exp:q6}
+
+Question 6 from the First Proof benchmark \citep{firstproof2026}, posed by Daniel Spielman (Appendix~\ref{app:tasks:math}), concerns the existence of $\varepsilon$-light vertex subsets in graphs. It is substantially harder than Q10 and reveals the system's behavior at the edge of model capability. We report all three conditions (Opus, Sonnet cold, Sonnet seeded) as a case study in difficulty frontiers rather than a formal claim.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{ccccc}
+\toprule
+\textbf{Run} & \textbf{Rounds} & \textbf{Final Denom} & \textbf{Coverage} & \textbf{Cost} \\
+\midrule
+001 & 0 & --- & --- & \$0.78 \\
+002 & 3 & 16 & 100.0\% & \$6.78 \\
+003 & 1 & 14 & 92.9\%  & \$1.23 \\
+004 & 0 & --- & --- & \$0.67 \\
+005 & 2 & 13 & 100.0\% & \$3.69 \\
+006 & 0 & --- & --- & \$0.57 \\
+\bottomrule
+\end{tabular}
+\caption{Q6 Opus: per-run results. Three runs fail entirely (0 productive rounds); two achieve 100\%; one stops at 92.9\%. The high variance contrasts sharply with Q10's uniform success.}
+\label{tab:q6_opus}
+\end{table}
+
+\paragraph{Bimodal failure at the frontier.} Opus shows a bimodal distribution: three of six runs produce zero productive rounds (the Planner exhausts its context budget on mathematical reasoning before writing any executable code), while the remaining three achieve 92.9--100\% coverage with denominators of 13--16. Sonnet cold exhibits a similar pattern (2/6 total failures, 4/6 survivors at 90--100\%). Sonnet seeded shifts toward a broader spectrum: only 1/6 fails entirely, but survivors range from 71.5\% to 100\%. Table~\ref{tab:q6_comparison} summarizes the cross-condition comparison.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{Opus} & \textbf{Sonnet Cold} & \textbf{Sonnet Seeded} \\
+\midrule
+Survival rate & 50\% (3/6) & 67\% (4/6) & 83\% (5/6) \\
+Coverage (survivors, mean) & 97.6\% & 97.5\% & 89.9\% \\
+Coverage (survivors, range) & 92.9--100\% & 90--100\% & 71.5--100\% \\
+Runs reaching 100\% & 2/6 & 3/6 & 1/6 \\
+Cost (survivors, mean) & \$3.90 & \$3.16 & \$4.07 \\
+\bottomrule
+\end{tabular}
+\caption{Q6 cross-condition comparison. Knowledge seeding improves survival from 50\% to 83\%, but survivors' mean coverage \emph{decreases}---a survival bias where the supply constraint selectively kills ambitious runs, and what survives is disproportionately the simpler attempts.}
+\label{tab:q6_comparison}
+\end{table}
+
+\paragraph{Knowledge improves survival, not coverage.} The survival rate increases across conditions: 50\% (Opus) $\to$ 67\% (cold Sonnet) $\to$ 83\% (seeded Sonnet). The Opus-to-Sonnet improvement likely reflects a context efficiency effect (Sonnet generates fewer extended thinking tokens per turn, leaving more headroom before context exhaustion). The cold-to-seeded improvement---same model, different knowledge---is the cleaner signal: knowledge seeding raises Sonnet's survival from 67\% to 83\% by providing efficient strategies that reduce exploratory context overhead.
+
+But survivors' mean coverage moves in the opposite direction: 97.6\% $\to$ 97.5\% $\to$ 89.9\%. This inversion reflects a \emph{survival bias}: context exhaustion is not random---it correlates with mathematical ambition. Runs that attempt deeper proof strategies (e.g., spectral methods, coupling arguments) consume more extended thinking tokens and are more likely to exhaust context before producing executable code. Knowledge does not steer agents away from ambitious approaches; agents with knowledge still attempt deep strategies. But the supply constraint selectively kills the ambitious runs, and what survives is disproportionately the simpler attempts. The coverage drop among survivors is an artifact of this selection: as knowledge rescues more runs from total failure, the newly surviving runs are precisely those whose strategies were shallow enough to fit within the context budget. At the difficulty frontier, knowledge transfer shifts the distribution from bimodal (total failure or near-complete success) to a continuous spectrum of partial achievement---but the binding constraint is supplies, not strategy.
+
+\paragraph{Supplies, not strategy, limit performance.} All 6 failures across 18 total runs share the same mechanism: the Planner exhausts its context budget on extended mathematical reasoning (\texttt{effort=high}) before writing executable code. Knowledge entries are present in the context (Opus runs 004 and 006 fail with 20 and 28 accumulated entries; seeded run 003 fails with 45+ entries), but the agent never reaches the point of applying strategic knowledge---the infrastructure constraint binds first. This is an engineering limitation rather than a fundamental one: the context explosion occurs because extended thinking tokens consume session context faster than the round budget accounts for. Potential engineering solutions---chunked reasoning, context summarization between rounds, or dynamic supply allocation by a V3 camp manager---would address the supply constraint directly.
+
+\paragraph{Evaluator co-evolution on reasoning tasks.} Among surviving runs, the Evaluator demonstrates genuine mathematical verification: discovering that Matrix Chernoff was applied to dependent random matrices (Opus run 002), computationally disproving a greedy construction on $K_5$ at $\varepsilon=0.5$ (seeded run 002), and catching Jensen's inequality applied in the wrong direction for a concave function (seeded run 006). These are not formatting issues---they are mathematical errors caught through independent evaluation, confirming that co-evolving evaluation operates on proof validity for reasoning tasks, not just presentation quality.

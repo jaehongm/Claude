@@ -1,0 +1,39 @@
+\begin{table}[t]
+\caption{Main comparison across three return benchmarks (\%). Overall denotes
+benchmark-specific overall accuracy (Section~\ref{sec:metrics}). Memora averages
+the three departure conditions; ManBench-Return averages Old-Valid and
+Old-Stale using unrounded condition scores. STALE aggregation follows Appendix~\ref{app:stale-settings}.
+Bold marks the best value within each actor and metric.}
+\label{tab:main-results}
+\centering
+\fontsize{8}{9.5}\selectfont
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccccccc@{}}
+\toprule
+& & \multicolumn{3}{c}{Memora} & \multicolumn{3}{c}{STALE Type~II} & \multicolumn{3}{c}{ManBench-Return} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Model & Method & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ \\
+\midrule
+\multirow{6}{*}{Qwen3.5-122B-A10B} & Static & 63.16 & 55.39 & 68.13 & 28.33 & 35.00 & 22.33 & 84.38 & 50.00 & 50.00 \\
+ & Restore & 65.11 & 42.11 & 82.24 & 5.75 & 14.00 & 1.00 & 95.05 & 50.00 & 50.00 \\
+ & Reset & \textbf{72.40} & 38.88 & \textbf{99.93} & 15.83 & 12.50 & 3.00 & \textbf{96.38} & 0.00 & \textbf{100.00} \\
+ & MemStrata & 66.10 & 55.53 & 73.02 & 28.66 & 32.00 & 22.50 & 84.43 & 50.00 & 50.00 \\
+ & MemTX & 66.21 & \textbf{55.62} & 73.57 & 30.00 & 33.50 & 23.50 & 84.84 & 50.00 & 50.00 \\
+ & TRACE & 65.20 & 53.60 & 72.36 & \textbf{52.33} & \textbf{52.50} & \textbf{50.50} & 94.32 & \textbf{95.96} & 98.78 \\
+\midrule
+\multirow{6}{*}{Gemini-3-flash} & Static & 67.63 & 54.46 & 76.08 & 70.31 & 76.27 & 63.77 & 88.04 & 50.00 & 50.00 \\
+ & Restore & 66.87 & 45.00 & 83.43 & 7.77 & 19.21 & 0.52 & \textbf{98.40} & 50.00 & 50.00 \\
+ & Reset & \textbf{72.00} & 43.31 & \textbf{95.23} & 8.83 & 20.49 & 0.52 & 97.75 & 0.00 & \textbf{100.00} \\
+ & MemStrata & 67.83 & 55.53 & 75.74 & 64.80 & 74.88 & 56.71 & 86.79 & 50.00 & 50.00 \\
+ & MemTX & 68.43 & \textbf{55.81} & 76.09 & 62.29 & 69.79 & 55.73 & 86.65 & 50.00 & 50.00 \\
+ & TRACE & 67.70 & 54.41 & 76.41 & \textbf{88.81} & \textbf{89.99} & \textbf{87.73} & 98.32 & \textbf{98.34} & 99.47 \\
+\midrule
+\multirow{6}{*}{DeepSeek-v4-flash-0731} & Static & 68.36 & 52.47 & 80.20 & 22.05 & 34.20 & 12.62 & 65.45 & 50.00 & 50.00 \\
+ & Restore & 69.81 & 42.27 & 91.13 & 6.02 & 16.03 & 0.00 & 93.51 & 50.00 & 50.00 \\
+ & Reset & \textbf{72.51} & 39.97 & \textbf{99.27} & 16.09 & 23.55 & 0.00 & \textbf{96.39} & 0.00 & \textbf{100.00} \\
+ & MemStrata & 69.31 & 53.57 & 80.01 & 26.00 & 36.23 & 14.58 & 76.18 & 50.00 & 50.00 \\
+ & MemTX & 69.89 & \textbf{53.84} & 81.01 & 26.89 & 36.75 & 14.58 & 76.19 & 50.00 & 50.00 \\
+ & TRACE & 68.83 & 51.86 & 80.72 & \textbf{54.40} & \textbf{57.81} & \textbf{49.94} & 92.63 & \textbf{92.58} & 98.44 \\
+\bottomrule
+\end{tabular*}
+\end{table}

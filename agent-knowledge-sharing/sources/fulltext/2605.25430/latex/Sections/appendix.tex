@@ -1,0 +1,79 @@
+
+
+\section{Training Details}
+\label{app:training}
+
+This appendix provides additional details on the data construction and training configuration of \Name. We organize the discussion by training stage. Supervised fine-tuning first teaches the model the action schema and basic skill-management behavior, while reinforcement learning further optimizes the policy with downstream feedback. All training experiments are conducted on four H100 80GB GPUs.
+
+\subsection{Supervised Fine-Tuning}
+\label{app:sft}
+
+\paragraph{Trajectory Sources.}
+We construct SFT data from coding-agent trajectories collected across software-engineering tasks. The initial SWE-style trajectory pool is downloaded from publicly available mini-SWE-agent rollouts on SWE-smith, where Qwen3-30B is used as the coding agent. We additionally collect EnvBench trajectories using a ReAct-style agent. Since different sources use different logging formats, we normalize all trajectories into a unified representation containing task context, interleaved reasoning/action/observation steps, and final outcome information.
+
+\input{latex/tables/datastatistic}
+
+\input{latex/tables/paramater}
+
+\input{latex/tables/rlphase}
+
+\paragraph{Teacher Data Construction.}
+We use teacher models to generate supervised targets for the skill-management action space. For task-level and event-driven extraction, the teacher reads normalized trajectory evidence and outputs either a reusable skill or a \texttt{skip} decision. For skill evolution, we synthesize training instances by retrieving an existing skill whose applicability condition or rules match a new trajectory, especially a failed or partially successful one. The paired trajectory is selected to expose missing conditions, better procedures, or failure modes not fully covered by the existing skill, and the teacher is asked to revise the skill or skip when no meaningful update is supported. This avoids collecting an additional round of skill-conditioned rollouts. For skill-bank maintenance, each candidate skill is paired with retrieved similar skills from the bank, and the teacher outputs \texttt{add}, \texttt{merge}, or \texttt{drop}.
+
+
+\paragraph{SFT Configuration.}
+We fine-tune Qwen3.5-4B-Instruct with LoRA using the \texttt{qwen3\_nothink} template\citep{lora2022}. The model is trained only on completion tokens. This stage teaches \Name to follow the action schema and produce valid extraction, evolution, and maintenance outputs before reinforcement learning. The main SFT hyperparameters are summarized in Table~\ref{tab:app-training-settings}.
+
+\subsection{Reinforcement Learning}
+\label{app:rl}
+
+\paragraph{3-stage RL Training}
+Since \Name learns multiple operation types and verifiable task feedback is sparse, we use a three-stage curriculum that follows the lifecycle of skill management and enables data reuse across stages. Phase 1 focuses on skill extraction from trajectory evidence. During this stage, generated skills are injected into the frozen coding policy to compute execution rewards, and the resulting skill-conditioned trajectories provide evidence for constructing phase-2 evolution prompts. Phase 2 trains extraction and evolution together, allowing \Name to revise existing skills with new trajectory evidence. Skills produced by the first two stages are then reused as candidate skills and bank entries for phase-3 maintenance prompts. Phase 3 contains the full action space, including extraction, evolution, and maintenance.
+
+Table~\ref{tab:app-rl-data} summarizes the RL prompt data. Across all phases, the RL data covers 660 unique task instances. The curriculum starts with extraction-only prompts, then adds evolution prompts, and finally introduces maintenance prompts, aligning the training data with the skill-bank lifecycle.
+
+\paragraph{RL Configuration.}
+We optimize \Name with GRPO starting from the SFT checkpoint. The RL curriculum runs for 500 update steps in total, with 130, 120, and 250 steps for phases 1, 2, and 3, respectively. The frozen downstream coding policy used for reward-side rollouts is Qwen3.5-35B-A3B, and rubric-based quality and alignment judgments use GPT-5.4-mini. The main RL hyperparameters are summarized in Table~\ref{tab:app-training-settings}.
+
+
+
+\section{Reward Design}
+\label{appen:reward}
+To compute the execution reward, we first pre-compute a no-skill baseline for every RL task instance. Specifically, we run the frozen Qwen3.5-35B-A3B coding policy four times on each instance without injected skills, and use the average verifier score as the baseline score. The execution reward of a generated skill is then computed as the improvement over this instance-specific baseline.
+
+For rubric-based rewards, we design action-specific judge prompts for task-level extraction, event-driven extraction, skill evolution, skill-bank maintenance, and behavior alignment. Representative judge templates are provided in Figures~\ref{fig:task-level-judge}--\ref{fig:align-judge}. Each rubric consists of multiple dimensions, and each dimension is further decomposed into binary yes/no questions. The final rubric reward is computed as the number of satisfied yes/no questions divided by the total number of yes/no questions in the rubric. Thus, the relative weight of each dimension is determined by the number of questions assigned to it, while the final reward remains normalized to $[0,1]$.
+
+
+\section{Experimental Details}
+\label{app:exp-details}
+\paragraph{Skill Retrieval.}
+The frozen downstream coding policy solves each task with retrieved skills injected as prior knowledge. We build separate retrieval indexes for task-level and event-driven skills, so that the two granularities are matched with different query signals. For each skill, the retrieval document is constructed from its \texttt{title}, \texttt{when\_to\_apply}, and \texttt{rules}. We encode retrieval documents with \texttt{sentence-transformers/all-MiniLM-L6-v2} and build dense indexes separately for each benchmark and skill type \citep{sentencebert2019}. Retrieval is scoped to the same benchmark and same granularity, and skills generated from the same evaluation instance are filtered out to avoid same-instance leakage.
+
+For task-level skills, the query is constructed from the task goal, problem statement, and available repository or benchmark context. Task-level skills are retrieved once before task solving and appended to the initial downstream policy user prompt as prior knowledge. For event-driven skills, the query is constructed online from local execution signals, including the current task context, recent reasoning, executed actions, observations, error messages, command outputs, and test-output snippets when available. Each instance is solved with retrieved skills through skill-conditioned generation, and every resulting skill-conditioned trajectory is prompted to \Name as evidence for skill evolution. Each newly extracted or evolved skill is then passed to the maintenance stage, where it may be added, merged, or dropped to update the current skill bank.
+
+\paragraph{Baselines.}
+We compare \Name with no-skill execution, prompt-based skill management, and subtask-level memory. The no-skill baseline uses the same frozen downstream coding policy without any prior-knowledge section. The prompt-based skill-management baseline is designed as an adaptation of recent automatic skill-bank methods to software-engineering tasks. Many such methods follow an extraction, evolution, and maintenance pipeline, or use a subset of these operations, but do not provide a software-engineering implementation. We therefore keep the same pipeline, action space, prompts, retrieval procedure, downstream policy, and decoding settings as \Name, while replacing the learned skill-management policy with fixed prompt-based decisions.
+
+We also compare with a subtask-level memory baseline \citep{shen2026subtaskmemory}. This baseline is relevant to software-engineering tasks because long-horizon coding trajectories naturally decompose into smaller reasoning and action segments, and prior work has shown strong performance for reasoning-oriented memory in SWE settings. Since the original implementation is not publicly available, we implement a high-level reproduction. We segment each trajectory into subtasks using rule-based patterns based on agent action types and execution boundaries. Each sub-trajectory is then summarized into a memory item using a reasoning-oriented prompt, and relevant memory items are retrieved and injected into the downstream policy prompt in the same format used by other baselines.
+
+
+\section{Skill Examples}
+\label{app:skill-examples}
+
+In general, an agent skill can be represented as a structured folder that contains reusable instructions, metadata, external resources, executable scripts, APIs, or tool-specific routines for guiding future agent behavior. In this work, since the coding-agent environments already provide fixed tools and execution interfaces, we follow prior work on instruction-level agent skills and focus on the natural-language instruction file rather than generating new scripts, APIs, or tools. Each skill file contains a short title, a granularity label, an applicability condition \texttt{when\_to\_apply}, and a set of actionable rules. \Name maintains two types of skills. Task-level skills encode high-level procedures for a task or a family of related tasks, while event-driven skills encode local guidance for recurring execution signals. Figures~\ref{fig:task-level-skill-example} and~\ref{fig:event-skill-example} show representative examples from the maintained skill bank.
+
+\input{latex/pics/taskskill}
+\input{latex/pics/eventskill}
+
+\section{Prompts}
+We present the prompt template of task-level extraction in \ref{fig:task-level-prompt}, event-level extraction in \ref{fig:event-prompt}, skill evolution in \ref{fig:evolve-prompt}, and skill management in \ref{fig:maintain-prompt}.
+\label{appen:prompt}
+\input{latex/pics/task-level}
+\input{latex/pics/event}
+\input{latex/pics/evolve}
+\input{latex/pics/maintain_prompt}
+\input{latex/pics/taskjudge}
+\input{latex/pics/eventjudge}
+\input{latex/pics/evolvejudge}
+\input{latex/pics/mergejudge}
+\input{latex/pics/alignjudge}

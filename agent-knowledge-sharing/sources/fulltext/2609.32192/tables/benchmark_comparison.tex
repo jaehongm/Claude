@@ -1,0 +1,36 @@
+\begin{table}[!t]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4.2pt}
+    \renewcommand{\arraystretch}{1.12}
+    \caption{Comparison with related benchmarks.}
+    \label{tab:benchmark-comparison}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lcccccc@{}}
+        \toprule
+        \textbf{Benchmark} &
+        \makecell{\textbf{Multi-Agent}\\\textbf{Workflow}} &
+        \makecell{\textbf{Workflow Topology}\\\textbf{Diversity}} &
+        \makecell{\textbf{Artifact}\\\textbf{Handoffs}} &
+        \makecell{\textbf{Sharing}\\\textbf{Evaluation}} &
+        \makecell{\textbf{Isolation}\\\textbf{Evaluation}} &
+        \makecell{\textbf{Containerized}\\\textbf{Execution}} \\
+        \midrule
+        LoCoMo~\citep{maharana2024locomo}                    & -- & -- & -- & -- & -- & -- \\
+        LongMemEval~\citep{wu2025longmemeval}                & -- & -- & -- & -- & -- & -- \\
+        MemoryAgentBench~\citep{hu2026memoryagentbench}      & -- & -- & -- & -- & -- & -- \\
+        GroupMemBench~\citep{yang2026groupmembench}          & -- & -- & -- & -- & -- & -- \\
+        GateMem~\citep{ren2026gatemem}                       & -- & -- & -- & -- & $\checkmark$ & -- \\
+        PAC-Bench~\citep{park2026pacbench}                   & $\checkmark$ & -- & -- & -- & $\checkmark$ & -- \\
+        PeopleJoin~\citep{jhamtani2025peoplejoin}            & -- & -- & -- & -- & -- & -- \\
+        SILO-BENCH~\citep{zhang2026silobench}                & $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & -- & -- \\
+        MultiAgentBench~\citep{zhu2025multiagentbench}       & $\checkmark$ & -- & -- & -- & -- & -- \\
+        TaskBench~\citep{shen2024taskbench}                  & -- & $\checkmark$ & -- & -- & -- & -- \\
+        MASBench~\citep{ke2026masorchestra}                  & $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & -- & -- \\
+        Toolathlon~\citep{li2025toolathlon}                  & -- & -- & -- & -- & -- & $\checkmark$ \\
+        \midrule
+        \textbf{\comembench}                                 & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}

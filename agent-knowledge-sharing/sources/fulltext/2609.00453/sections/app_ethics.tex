@@ -1,0 +1,134 @@
+\section{Ethics and Limitations in Full}
+\label{sec:ethics}
+
+\paragraph{Profiles of real people.}
+\mimeo{} builds artifacts about identifiable people, most of them living.
+Making material public does not mean consenting to an AI-written profile. A
+person's web record is incomplete and dated. It also depends on which languages,
+venues, and publishers a search can reach. Distillation may preserve a position
+the person has since abandoned, turn a conditional remark into a rule, or make a
+model-written summary seem more authoritative than its sources. The named person
+did not write, approve, or endorse the artifact.
+
+The files use the third person, and the gallery labels them as generated. They
+do not claim to be the person. Matching quotations to cached source text reduces
+one risk but does not remove it. A close text match does not establish who spoke,
+and the system has already credited a quotation to the wrong source. A generated
+file should never be presented as the person's own words or as evidence of their
+endorsement.
+
+Our measurements show one way an ungrounded profile can misrepresent someone.
+On the 20 single-record E4 questions
+(Appendix~\ref{sec:regimes-knowledge}), the one-line persona and the from-memory
+profile attribute a position other than the documented one on 1--4 of 20 answers
+under every grader. The no-skill condition and \mimeo{} do so zero times. A
+persona file based on a model's impression of a person therefore converts an
+honest refusal into a confident wrong answer. This result supports grounding, but
+does not establish that grounded artifacts are safe. \mimeo{} still carries
+every risk above, and the single-record probes are a narrow test. The graded category also
+covers an answer that names a different plausible position rather than only one that
+contradicts the record, and 20 probes cannot support a probe-level test of the
+difference.
+
+The released toolkit and profiles provide no process for a named person to
+review, correct, or remove a profile. This is an unresolved deployment defect,
+not a minor feature to add later. Any hosted service should name a contact,
+publish a response time, show a visible correction history, and remove profiles
+promptly on request. It should also keep synthetic portraits off unless the
+person consents. Portrait generation is already off by default in the CLI.
+
+\paragraph{Eliciting private expertise.}
+Interviewing or shadowing an expert would create different risks from compiling
+public sources. The expert's consent would not extend to patients, colleagues,
+or organizations whose information appears during that work. In medicine or
+science, a system would need data minimization, meaning that it collects only
+the data it needs. It would also need domain-specific oversight, separate consent
+from affected people, and a review process that lets the expert correct or
+delete both the source records and the derived skill. Raw observations should
+not become reusable agent context by default.
+
+\paragraph{Copyright and source handling.}
+The pipeline caches excerpts, extracted pages, captions, and optional audio
+transcriptions. Public access does not grant redistribution rights. Users remain
+responsible for source licenses, quotation limits, database terms, and takedown
+requests. Released artifacts should use citations and short quotations instead
+of republishing cached source bodies. The toolkit and profiles released with
+this paper include neither the experiment runs nor the cached source bodies. A
+production service also needs retention limits and a way to remove cached
+content when its source is withdrawn.
+
+\paragraph{Discovery bias and identity errors.}
+The strongest corpora come from English-speaking, prolific, web-visible
+experts. Coverage is uneven when work sits behind paywalls, appears in audio
+that cannot be fetched, comes from a thin archive, or is published in another
+language. Deduplicating URLs does not detect mirrors or syndicated copies.
+Record counts can therefore overstate the number of independent sources that
+support an item.
+
+The least visible person in the original gallery exposes a more serious
+failure. Roughly a third of his retrieved records are directory pages, and one
+record belongs to a newspaper writer with the same name. Identity
+disambiguation identifies the target before discovery, but the pipeline does
+not then check each retrieved record against that identity. We exclude this
+profile from the experiments. Before publishing a profile, a deployable system
+should verify that every record belongs to the right person, detect copied
+sources, and show the source list to that person.
+
+\paragraph{Prompt injection and network safety.}
+Fetched pages are untrusted input. The implementation wraps them in data markers
+and rejects URLs that carry credentials, point into private networks, or return
+oversized responses. Those markers do not form a security boundary: a malicious
+page can still try to influence extraction or authoring. Because we did not run
+an adversarial prompt-injection benchmark, the system should run without secrets
+or write access to sensitive repositories. Future work should test these attacks
+at each stage and record which source produced a contaminated item.
+
+\paragraph{Evaluation scope.}
+The behavioral evidence comes from one commercial agent model and one
+coding-agent harness. The model keeps changing. We record model names centrally,
+but a vendor alias does not lock the underlying model weights. The committed
+outputs support offline analysis, while new runs may give different results
+after providers update their models. Any future release should therefore include
+execution dates, CLI versions, prompts, and the model metadata returned by the
+provider.
+
+The paper's author wrote the original tasks and answer keys. Three new
+generations for each keyed combination show how much answers vary. However, each
+of the four \mimeo{} profiles and four from-memory profiles is built only once.
+The design combines every task with every expert, but includes only four keyed
+tasks and four experts. Judging, rather than generation, limits the size of this
+grid: each added task or expert increases the number of answers, and those
+answers then need repeated scores from four judges and two graders. We summarize the main contrasts at the task
+level so that repeated answers within one task do not count as independent
+evidence. This is how we avoid pseudoreplication, or counting repeated answers
+as independent. Mixed-effects analysis faces the same broader problem with
+repeated items~\citep{baayen2008mixed}, but that paper does not prescribe our method. The
+resulting intervals are still estimates over a very small set of tasks.
+
+The engineering coverage test and the E6 application test are both at their
+ceiling. They rule out a large loss, but cannot measure a gain of the same size.
+E4 is mostly a test of quotation recall from the same corpus carried by the
+treatment. Its BM25 arm provides a retrieval control, but has only 40 questions
+and BM25 is not a strong retriever. E4b has 18 questions, two graders, no
+retrieval arm, and no fixed record written before the outcome was known. E5b
+tests one synthetic evidence packet; packets of other lengths or document types
+may produce different results.
+
+No human rater in this study is an expert on all four people. LLM graders
+working from corpus keys agree well with one another. They still cannot
+determine whether the distilled principles capture each person's judgment in
+context. Evaluating that claim requires human source audits and scenario ratings
+from people who know the work. We did not recruit such raters, so we do not
+describe the artifacts as digital twins, clones, or verified expert reasoning.
+
+\paragraph{Compute.}
+The study makes API calls in three places: the pipeline re-runs, the 732 agent runs,
+and the judging and grading passes. Judging and grading use most of the compute.
+Four judges repeat the pairwise and identification judgments and the main E4
+and E6 grades; two graders score E2 coverage and E4b. Generating an artifact
+uses far less compute than judging it repeatedly. Several primary-judge calls
+failed and were retried before they returned parseable results. The telemetry
+for successful outputs omits those attempts, so the recorded totals understate
+actual usage. The per-run pipeline telemetry in
+Appendix~\ref{sec:intrinsic-reruns} covers model calls only. It excludes local
+compute and the optional transcription and image stages.

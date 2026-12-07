@@ -1,0 +1,126 @@
+\section{Extended Discussion}
+\label{app:discussion}
+
+\paragraph{What transfers?}
+Section~\ref{sec:discussion} gives the four main conclusions. This appendix
+examines the questions behind them: why task materials weaken the persona, what
+a static artifact offers beyond retrieval, what the self-critique score can
+show, and why measures based only on a judge's sense of expert voice vary.
+Throughout, we distinguish knowing things from sounding like someone and
+deciding like someone.
+
+\paragraph{Why is the persona weak on engineering tasks?}
+The paired E5/E5b intervention points to one explanation: task materials
+compete with the file for the agent's attention. Adding 6.9--7.1k characters
+to the same six requests lowers identification for every persona under every
+judge. Identification remains well above the E2 level, where the tasks
+include their own materials, so context length is not the whole story. The fit
+between expert and task also matters. A Sutton profile has distinctive things
+to say about an AI research agenda and less to say about an API review. The
+base model also contains much of the common engineering advice. Across three
+separate generations, every condition covers nearly all planted issues, and
+every condition gives the keyed answer on nearly every E6 scenario.
+
+The repeated E2 results cover one commercial agent model, four profiles,
+four keyed tasks, and three generations for each combination. On these tasks,
+they rule out a large coverage loss. They leave open possible benefits on
+harder tasks, smaller models, long multi-turn work, or decisions that depend on
+recent specialist knowledge.
+
+\paragraph{What is distillation worth?}
+A static artifact has engineering advantages that E4's accuracy comparison
+does not capture. It can be read, carried, and loaded cheaply many times. It
+can also provide a stable map of a person's thinking instead of fetching fresh
+passages for every question. Looking up passages as needed can provide fresher
+material and more surrounding context, but it requires infrastructure and can
+miss the source, as it does on four E4 questions. Our evidence does not tell us
+which trade-off users prefer or whether the map is faithful. Answering those
+questions requires human source audits and a larger retrieval comparison,
+including stronger semantic-vector retrievers and combinations of keyword and
+semantic retrieval.
+
+The quotation result has a similar limit. A matching span can catch some
+invented wording, but overlapping text does not establish who said it or
+whether the claim follows. Systems for citation-supported generation treat
+citation support, citation completeness, and factual precision as separate
+measures~\citep{menick2022verified, gao2023rarr, gao2023alce,
+min2023factscore}. Future versions of \mimeo{} should measure them separately
+too.
+
+\paragraph{The self-critique loop optimizes its own checklist.}
+The authoring model scores its own draft under the same rubric it uses for
+revision, then that score selects the best draft. The increase shows that the
+loop optimizes its checklist. It does not show that a human expert would find
+the file more faithful. The clustering ablation exposes this limit: cutting the
+item count by half or more through clustering leaves the checklist score
+unchanged. An end-to-end evaluation needs raters who know the field. They must
+inspect source identity, speaker attribution, whether each claim follows from
+its source, what dissenting material was left out, and whether the system
+turned a recurring theme into a rule that is too broad.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/circularity_gen.png}
+  \caption{A possible failure mode when a judge evaluates a persona from its
+  own memory. The standard prompt asks a judge to compare an answer with what
+  it already knows about the named expert. An answer drawn from the same kind
+  of memory may therefore look more faithful than one carrying less familiar
+  corpus detail. Two of our four judges significantly prefer the
+  stereotype-based answers in the pooled test; two do not detect an effect.
+  The left box stands for both ungrounded conditions: the pooled test covers
+  112 pairs, 56 against the one-line persona and 56 against the from-memory
+  profile. The diagram states a hypothesis consistent with that split. It is
+  not a demonstrated cause, and the panel does not establish one.}
+  \label{fig:circularity}
+\end{figure}
+
+
+\paragraph{Whether an answer sounds like the expert depends on who is asked.}
+Table~\ref{tab:judges} in the main text reports the panel analyzed here. The
+original pairwise prompt asks which answer better reflects a named person's
+``publicly documented principles, heuristics, and way of reasoning,'' based on
+what the judge already knows. Four models from four developers scored the same
+112 pairs. Their pooled \mimeo{} shares are .37, .51, .41, and .47. The first
+and third are significantly below the .5 no-preference mark; the other two do
+not detect an effect. No judge significantly prefers \mimeo{}. This result
+fails to replicate across the fixed panel. It is not a sign reversal or an
+estimate over LLM judges in general. Figure~\ref{fig:circularity} sketches one
+mechanism that would produce this split.
+
+The differences between judges are larger than those produced when we shuffle
+the judge labels within each pair ($p=9.5\times10^{-4}$). This remains true when
+we shuffle once per task or task-by-expert cluster ($p=.0032$ and $.0016$).
+ICC(2,1) is .50: stable differences among answer pairs account for 49.5\% of
+the variation, judge-wide shifts for 2.0\%, and residual disagreement specific to a pair and judge for 48.5\%. Agreement between judges on individual
+alignment judgments is Krippendorff's $\alpha=.18$ in E2 and $.58$ in E5.
+JudgeBench also finds that judging preference and judging
+correctness are different things~\citep{tan2025judgebench}. A panel can expose
+this instability, but it cannot say from outside what Karpathy or Sutton would
+do.
+
+Exploratorily, the two judges that show the pooled preference for the
+stereotype are also the two most consistent with themselves when answer order
+is swapped \emph{on the alignment question}, in both E2 and E5. The pattern
+does not carry over to judged quality. There, \texttt{gpt-5.6-terra-pro} is the
+most order-consistent judge on E2 and ties \texttt{claude-opus-5} on E5. This
+pattern across two judges and two experiments is worth testing, but it does not
+yet explain judge behavior.
+
+\input{tables/consistency}
+
+Position consistency cannot be compared directly with .5 when a judge can call
+a tie. The chance rate depends on how often that judge uses wins, losses, and
+ties. We therefore report the plain fraction of swapped pairs that agree for
+each judge in Table~\ref{tab:consistency}. A future study should measure order
+effects with randomized orders, calibrate candidate judges on examples with
+known answers, and include human raters who know the experts' work.
+
+\paragraph{Why measures with an outside reference behave better.}
+Coverage of a fixed issue list, grading against a fixed answer key, quotation
+matching, and identification with shuffled names all have a reference beyond a
+judge's impression. These measures have their own limits, but changing the
+grader rarely changes the overall ordering. Judged advice quality and expert
+alignment have no outside key. The first gives a quality penalty under two
+judges and none under two; the second gives the split above. We therefore leave
+the quality penalty out of the paper's conclusions and use alignment only as a
+result about measurement.

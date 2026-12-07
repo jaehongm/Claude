@@ -1,0 +1,47 @@
+\section{Introduction}
+\label{sec:intro}
+
+\begin{figure*}[t]
+  \centering
+  \resizebox{0.97\textwidth}{!}{\input{figures/fig1_concept}}
+  \caption{\textbf{Recursively self-improving skill optimization.} \textbf{Left:} most skill optimizers follow a hand-designed procedure. Methods that evolve a meta-skill keep it inside a fixed pipeline and bound to the task skill it evolves with. \textbf{Center:} the ∞ shape shows the two loops of \method{}, which meet at the meta-skill. In the left loop, the meta-skill optimizes itself on a set of skill optimization tasks, improving from $m_0$ to $m^{\star}$. In each stacked loop on the right, the refined meta-skill is reused to optimize one task skill from $s_0$ to $s^{\star}$. \textbf{Right:} the meta-skill at the crossing is a standard skill package loaded through native skill discovery, like any other skill. Each of its parts, from instructions to scripts, falls within the scope of self-improvement.}
+  \label{fig:concept}
+\end{figure*}
+
+\emph{Recursive self-improvement} (RSI) refers to a system that improves not only its performance on tasks but also the procedure that produces these improvements~\citep{yudkowsky2007, rsisurvey2026}.
+Because each gain can then accelerate the next, RSI has figured prominently in visions of artificial general intelligence (AGI), from the intelligence explosion envisioned by \citet{good1966} to Gödel machines~\citep{godelmachine2003}.
+More recently, \emph{skills} have emerged as a common format for capturing the reusable procedural knowledge of language agents~\citep{agentskills2025}.
+This format can also encode the procedure that optimizes skills.
+Skills can thus encode both the target of improvement and the procedure that improves it, making skill optimization a direct and interpretable way to achieve RSI.
+Skills also serve as a harness-agnostic medium for RSI, since Claude Code~\citep{claudecode2025}, Codex~\citep{codexcli2025}, and OpenCode~\citep{opencode2025} all load them through the same open specification~\citep{agentskillsspec2025}.
+To realize this potential, skill optimization must improve not only skills but also the procedure that optimizes them.
+
+Recent approaches such as SkillOpt~\citep{skillopt2026}, CoEvoSkills~\citep{coevoskills2026}, and SkillEvolver~\citep{skillevolver2026} already optimize skills from execution feedback.
+Despite differences in what they edit and how they verify candidates, these methods share one design choice.
+The optimizer follows a hand-designed procedure, and what it learns while optimizing one skill does not transfer to the next.
+MetaSkill-Evolve~\citep{metaskillevolve2026} goes a step further: each search branch carries a meta-skill that configures the five agents of its pipeline, and the same pipeline refines this meta-skill.
+However, the pipeline's roles and wiring remain fixed, and each meta-skill is bound to the task skill it evolves with.
+Some methods also optimize skills in a setting that differs from deployment~\citep{skillopt2026, coevoskills2026}.
+They inject the skill or prompt the agent to load it, so optimization never tests whether the agent would load the skill on its own.
+
+We believe that an optimizer that improves skills but not its own procedure will eventually stagnate.
+RSI targets exactly this limitation.
+In this work, we propose \method{}, a framework for recursively self-improving skill optimization.
+A meta agent follows a meta-skill to optimize task skills and \emph{applies the same procedure to the meta-skill itself}.
+The ``∞'' in \method{} stands for two loops that meet at the meta-skill and feed into each other, as illustrated in \Cref{fig:concept}.
+Optimization in \method{} is \emph{agent-led}: in each iteration, the meta agent diagnoses the parent skill from execution traces, proposes and evaluates candidates within the search budget, submits each candidate to an independent reviewer, and selects the next parent.
+Self-improvement of the meta-skill refines this procedure, which in turn optimizes task skills more effectively.
+We further \emph{decouple} the meta-skill from task skills.
+The meta-skill is refined on a set of skill optimization tasks and then reused to optimize diverse task skills.
+This decoupling amortizes the cost of self-improvement over task skill optimization.
+Skills at both levels are also provided to agents through \emph{native skill discovery}, as in deployment.
+We neither inject a skill nor prompt an agent to load one.
+Agents see only a skill's name and description and decide whether to load it.
+The description is therefore also included in the scope of optimization.
+
+We evaluate \method{} on 83 agentic tasks from SkillsBench~\citep{skillsbench2026}, spanning eight domains, and on GPU kernel optimization from KernelBench~\citep{kernelbench2025}.
+In the main comparison, all methods share the Codex CLI~\citep{codexcli2025} as the harness and GPT-6 Luna~\citep{gpt6luna} as the backbone model.
+On SkillsBench, \method{} reaches a pass rate of 60.7\%, compared with 56.4\% for human-curated skills and 54.5\% for SkillEvolver, and on KernelBench it reaches a mean speedup of 1.62.
+Without the self-improvement of the meta-skill, the pass rate falls to 55.9\%.
+\method{} still outperforms human-curated skills when the backbone model or the harness is replaced.
+Case studies in Appendix~\ref{app:cases} show that self-improvement changes how the meta agent acts, not only the wording of its instructions.

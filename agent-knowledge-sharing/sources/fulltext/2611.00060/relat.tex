@@ -1,0 +1,16 @@
+\section{Related Work}
+\label{s:relwk}
+
+\myparagraph{Long-horizon agents.}
+Long-horizon agent work is attracting broad attention.
+Surveys frame tasks that cross a context window or session and call for durable history and recovery outside the model~\cite{202607.1328}.
+Other work measures growing time spans on software tasks~\cite{kwa2025measuring} and stresses ultra-long tool use~\cite{luo2026ultrahorizon}.
+A large body of benchmarks targets long-horizon software-engineering tasks~\cite{deng2026swebench,anonymous2026sweevo,xu2026roadmapbenchevaluatinglonghorizonagentic,ding2026nlrepobench,zhao2025commit,desai2026swemarathonagentsautonomouslycomplete}, long terminal workflows~\cite{li2026longhorizonterminalbenchtestinglimitsagents,feng2026longclibenchpreliminarybenchmarkstudy,merrill2026terminalbench}, research and ML pipelines~\cite{chan2025mlebenchevaluatingmachinelearning,pmlr-v267-starace25a,wijk2025rebench,lu2024aiscientistfullyautomated,yamada2025aiscientistv2workshoplevelautomated,mitchener2025kosmosaiscientistautonomous,rank2026posttrainbenchllmagentsautomate}, and office or web settings~\cite{NEURIPS2025_0d744742,anonymous2026clawmark,li2026the,zhu2026workflowgymlonghorizonevaluationcomputeruse,yoran2024assistantbenchwebagentssolve,zhou2024webarenarealisticwebenvironment,3737916.3739566,he2026ycbench}.
+These efforts evaluate long-horizon capability.
+\sys{} complements them by representing and reusing the project context such work depends on.
+
+\myparagraph{Content addressing and functional packages.}
+Prior systems identify each block or file by a hash of its contents, so identical data is kept once and older snapshots stay readable~\cite{270750,1404014.1404025,10.1145/502059.502054,271167,1267359.1267365,10.1145/502059.502052}.
+Git~\cite{chacon2014gitobjects}, Ori~\cite{10.1145/2517349.2522721}, Software Heritage~\cite{10.1145/3379597.3387510}, IPFS~\cite{10.1145/3544216.3544232}, and OSTree~\cite{ostree} use the same idea for directory trees and history.
+Nix~\cite{269552}, NixOS~\cite{10.1145/1411204.1411255}, and Guix~\cite{courtès2013functionalpackagemanagementguix} put each package under a path fixed by its build inputs, so many versions can sit side by side and an upgrade only switches which one is active.
+\sys{} builds on these ideas for agent project memory, where generation switching selects which context files a project exposes to later tasks.

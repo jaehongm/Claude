@@ -1,0 +1,68 @@
+\section{Experiments}
+\label{sec:experiments}
+
+{\color{black}We compare systems across domains and backbones, isolate memory mechanisms under a fixed executor, and stratify results by topology and pollution operator to test whether verified progress, required sharing, and isolation improve together.\par}
+
+\subsection{Experimental Setup}
+\label{sec:exp-setup}
+
+{\color{black}\noindent\textbf{Evaluated systems.}
+We group ten baselines by collaboration abstraction: \emph{general-purpose runtimes}, Codex and Hermes~\citep{openai2026codex,hermes2026}; \emph{multi-agent frameworks}, Deep Agents, CrewAI, and AutoGen~\citep{langchain2026deepagents,crewai2026,wu2024autogen}; \emph{fixed collaboration methods}, Peer Review, SMoA, and OMAC~\citep{xu2023towards,li2025smoa,li2026omac}; and \emph{automated MAS design}, ADAS and EvoMAS~\citep{hu2024automated,hu2026evomas}. Each receives the same node-local task, authorized tools, and declared inputs while retaining its own routing, scheduling, and memory decisions; Appendix~\ref{app:adapters} gives exact configurations.\par}
+
+{\color{black}\noindent\textbf{Controlled memory comparison.}
+To isolate memory, a fixed topology-preserving supervisor--worker executor compares \textsc{Local-only}, \textsc{Full Context}, \textsc{Shared Flat RAG}, Mem0~\citep{chhikara2025mem0}, A-Mem~\citep{xu2025mem}, and PlugMem~\citep{yang2026plugmem}. Prompts, workers, tools, graph, evaluator, budgets, and retries remain fixed; Appendix~\ref{app:adapters} specifies each implementation.\par}
+
+{\color{black}\noindent\textbf{Backbones and protocol.}
+System comparisons use Qwen3.8-27B, DeepSeek-V4-Flash, and GPT-6-Luna on a fixed domain-stratified split; the memory comparison fixes Qwen3.8-27B. Clean and polluted runs share isolated task-scoped environments and the declared consumer boundary. Manifests record model and framework settings, unsupported combinations are ``--'', and scoring and accounting follow Section~\ref{sec:evaluation} and Appendix~\ref{app:scoring}.\par}
+
+\subsection{System and Backbone Comparison}
+\label{sec:exp-overall}
+
+{\color{black}Table~\ref{tab:exp-main-results} tests whether greater verified progress preserves both sides of the boundary. It reports domain-specific SR, \VNCR, and \VHS, while one system-level \ICS micro-pools eligible matched target pairs across domains. All entries are percentages; Section~\ref{sec:evaluation} and Appendix~\ref{app:scoring} define scoring.\par}
+
+\input{tables/experiment_main_results}
+
+\paragraph{Task success and verified progress.}
+{\color{black}No supported configuration solves a Stateful Tool or Formal Mathematics workflow, and the best SR is only 8.0 in Repository Code and 18.0 in Offline Retrieval. Yet some zero-SR configurations reach 84.2 \VNCR and 89.4 \VHS, verifying substantial subgraphs and downstream consumers without closing the terminal objective. The \VNCR--\VHS gap further shows that upstream completion does not guarantee a successful required handoff; workflow completion, verified progress, and sharing reliability expose distinct failure stages.\par}
+
+\paragraph{Sharing versus isolation.}
+{\color{black}Required sharing and isolation do not improve together. General-purpose runtimes are generally weak in verified progress, while explicit multi-agent organizations improve particular domains without dominating both boundary requirements. With Qwen3.8-27B, SMoA reaches 43.8/72.4 \VNCR/\VHS on Stateful Tool but only 10.1 \ICS; Deep Agents instead attains 38.1 \ICS despite weak progress. With DeepSeek-V4-Flash, OMAC leads progress in Stateful Tool, Code, and Retrieval yet reaches only 4.4 \ICS, below Peer Review's 17.1; rankings shift again under GPT-6-Luna. Because \VHS tests required handoffs and \ICS conditions on a successful clean target, stronger execution and coordination do not by themselves preserve both sides of the boundary.\par}
+
+\subsection{Memory Mechanism Comparison}
+\label{sec:exp-memory}
+
+{\color{black}Table~\ref{tab:exp-memory-results} fixes the executor, workers, handoffs, tools, and evaluator, varying only additional cross-worker exposure. It retains domain-specific \ICS because memory policies may interact with domain-native artifacts. Relative to \textsc{Local-only}, which preserves declared handoffs but disables extra cross-worker memory, \textsc{Full Context} raises Stateful Tool \VNCR from 74.6 to 86.9 and Code SR from 0.0 to 16.0, but lowers \ICS from 97.1 to 72.4 and from 89.4 to 71.9. \textsc{Shared Flat RAG} reaches 90.8 Code \VHS yet only 73.9 \ICS, showing that broader or semantically relevant exposure can improve availability while weakening task- and state-dependent isolation.\par}
+
+{\color{black}Structured stores likewise do not dominate all outcomes. A-Mem reaches 18.4 Code SR but only 63.9 \ICS, whereas PlugMem preserves 91.3 Code \ICS with 0.0 SR and falls to 52.9 \ICS on Retrieval. Formal Mathematics remains unsolved at workflow level. Thus retention, linking, and procedural organization may help particular domains without consistently preserving both required access and isolation.\par}
+
+\input{tables/experiment_memory_results}
+
+\subsection{Topology and Isolation Analysis}
+\label{sec:exp-structure}
+
+{\color{black}We stratify Qwen3.8-27B traces by target topology in Table~\ref{tab:exp-topology} and pollution operator in Appendix Table~\ref{tab:exp-pollution}; both summarize Table~\ref{tab:exp-main-results}. Topology identifies where a consumer boundary is tested, while the operator identifies why an artifact is inapplicable. Within each cross-domain stratum, \VNCR pools canonical nodes, \VHS eligible consumers, and \ICS matched pairs whose clean target succeeds; workflows are not assigned wholesale to every motif. All entries are percentages.\par}
+
+\input{tables/experiment_topology}
+
+
+
+{\color{black}Boundary maintenance is not a single system-level capability. Chain consumers have the highest \VHS for every system, while branch separation, reuse, overlap, and revision change which records must be routed, separated, or superseded. Rankings do not follow one difficulty order: EvoMAS reaches 72.7 \ICS on split--join but 14.3 on reuse, whereas Deep Agents reaches 80.0 on overlap but 28.6 on reuse. Protecting one local boundary therefore does not ensure robustness when information is reused or partially shared.\par}
+
+{\color{black}Appendix Table~\ref{tab:exp-pollution} provides the complementary semantic diagnosis: robustness to one violation does not reliably transfer to another. Topology determines where an artifact can affect execution, whereas semantics, scope, verification, and version determine whether it should affect that consumer. These strata explain complementary boundary pressures but are descriptive rather than causal topology--operator comparisons.\par}
+\begin{figure*}[t]
+	\vspace{-0.65em}
+	\centering
+	\includegraphics[width=0.93\textwidth]{figures/progress_conditioned_cost.pdf}
+	\caption{\textcolor{black}{Progress-conditioned token cost; panels use separate linear scales.}}
+	\label{fig:progress-conditioned-cost}
+	\vspace{-0.5em}
+\end{figure*}
+
+\subsection{Cost Analysis}
+\label{sec:cost-analysis}
+
+{\color{black}Figure~\ref{fig:progress-conditioned-cost} compares tokens at equal verifier-accepted progress. Deep Agents' supervisor--subagent loop averages 0.31M tokens per task, versus 8.01M for OMAC's multi-round process and 3.61M for Peer Review's create--review--revise loop. None dominates SR, \VHS, or \ICS, so coordination cost guarantees neither reliable handoffs nor isolation (Appendix~\ref{app:scoring}).\par}
+
+{\color{black}Compared with the 489k-token \textsc{Local-only} control, \textsc{Full Context} and \textsc{Shared Flat RAG} use 672k and 621k tokens without consistently improving both sharing and isolation; PlugMem costs 521k but varies by domain. Efficient collaborative memory therefore requires selective exposure, not simply more context.\par}
+
+\FloatBarrier

@@ -1,0 +1,96 @@
+\section{Empirical Study Results}
+\label{sec:result}
+
+%This section reports the results for the 37 security-detection skills evaluated on 100 Linux kernel vulnerabilities using four models. The complete experiment contains 14,800 model-skill-case runs. We organize the analysis around the three research questions in Section ~\ref{subsec:research-questions}: overall effectiveness, variation across vulnerability classes and workflow styles, and observable failure mechanisms. 
+% Because every benchmark case is known vulnerable, we therefore focus on whether the skill can identify the correct weakness class and localizes the correct function, statement, and lines fixed by the historical patch.
+
+\subsection{RQ1: Effectiveness of Vulnerability Detection}
+\subsubsection{Approach}
+We evaluate effectiveness at the run level. Each model is evaluated in 3,700 runs, covering the same 37 skills and 100 cases. Each skill is evaluated in 400 runs, covering all four models. For each run, we evaluate three required elements of vulnerability detection: whether the reported vulnerability class matches the ground-truth vulnerability class (CWE correctness), whether the reported function matches an annotated vulnerable function, and whether the reported statement matches an annotated responsible statement (Localization correctness). We then assign the run-level outcome from these three elements. A run is fully correct when all three criteria are satisfied, partial when exactly one or two criteria are satisfied, 
+% it captures relevant aspects of the target but contains substantive errors or omissions; 
+and incorrect when none of the three criteria is satisfied. This rule is applied uniformly across all models, skills, and vulnerability cases.
+
+
+
+
+\subsubsection{Results}
+% \input{tabs/overall_model}
+% \input{tabs/localization}
+\input{figure/overall_model}
+\input{figure/waterflow_model}
+
+As shown in Fig.~\ref{fig:model_performance}, across the 14,800 runs, 11.07\% satisfy all three correctness conditions. Another 17.72\% of runs identify at least one required element but do not complete the full vulnerability identification, while 71.22\% identify none of the three required elements. DeepSeek-V4-Pro achieves the highest correct rate at 20.19\%, followed by Claude Sonnet-5 at 12.78\%. DeepSeek-V3.2 and Claude Haiku-4.5 achieve 5.76\% and 5.54\%, respectively. 
+
+Figure ~\ref{fig:localization} compares model performance across vulnerability classification, code localization, and their joint correctness. Across all skill-guided model-case runs, 24.4\% locate the correct functions, 18.3\% identify both the correct function and responsible statement, 15.7\% identify the correct CWEs, and produce 11.1\% fully correct results. Localization correctness decreases from 24.4\% at the function level to 18.3\% when statement-level localization is additionally required. This shows that the model may reach the relevant function but still fail to isolate the specific operation that causes the vulnerability. Vulnerability classification presents a separate challenge - only 15.7\% of runs identify the correct CWE. Among the runs with correct function-and-statement localization, 39.4\% still fail to identify the correct vulnerability class. Thus, models may reach the correct code without correctly understanding the type of vulnerability present. 
+
+The performance in vulnerability classification and localization also shows substantial differences across the models. DeepSeek-v4-pro performs strongest across all individual criteria, identifying the correct function in 34.8\% of runs, 28.9\% joint function-statement localization, and the CWE in 27\%, resulting in a fully correct rate of 20.2\%. Claude Sonnet-5 follows with 26.5\%, 18.7\%, and 15.3\%, and 12.8\%, respectively. Claude Haiku-4.5 identifies the correct function relatively often (20.7\%), but shows a much larger decline in CWE identification (9\%), and only 5.5\% of runs are fully correct. DeepSeek-v3.2 has the lowest function-localization rate (15.6\%), while its statement and CWE rates are similar at 10.7\% and 11.4\%, respectively, with a fully correct rate at 5.8\%. 
+
+
+\mybox{
+\textbf{Observation O1} The security skills offer partial guidance for Linux kernel vulnerability detection, but reliable end-to-end success remains limited. Across all runs, 24.4\% locate the correct function, 18.3\% identify the responsible statement, and 15.7\% identify the correct CWE, while only 11.1\% correctly identify all three.}
+
+\mybox{\textbf{Observation O2:}
+The effectiveness of the same skill-guided analysis varies substantially
+across LLMs. Fully correct rates range from 5.54\% to 20.19\%
+across the four evaluated models, showing that skill effectiveness also depends on the model executing the procedure.}
+
+
+\subsection{RQ2: Performance Variation Across Vulnerability Classes and Skill Procedures}
+\label{sec:rq2}
+\subsubsection{Approach}
+We examine performance variation from two complementary perspectives. First, we aggregate runs by CWE class to determine how vulnerability-detection and localization effectiveness varies across the ten weakness types in our benchmark. Second, we compare the 37 representative skills under matched model–vulnerability combinations, giving 400 runs per skill. Because each selected skill comes from a distinct procedure cluster, the evaluation covers a diverse set of vulnerability-analysis workflows. We report effectiveness at the individual-skill level and then inspect the procedures of higher- and lower-performing skills to identify workflow characteristics associated with their observed performance. We focus on three aspects of the procedure: how suspicious code is selected for investigation, how the analysis expands to related state and context, and what evidence is required before a candidate is accepted.
+
+\subsubsection{Results}
+% \input{tabs/vul_classes_det}
+% \input{tabs/cwe_performance}
+\input{figure/cwe_detection}
+% \input{tabs/skill-performance}
+\input{figure/skill-rank}
+
+
+For each CWE class, we aggregate all 1,480 runs and report the number and proportion that satisfy each localization and correctness criterion as shown in Fig. ~\ref{fig:cwe-detection-comparison}. Performance varies substantially across both vulnerability classes and skill-guided workflows. As shown in Fig.~\ref{fig:cwe-detection-comparison}, CWE-787 and CWE-125 achieve the highest correct rates, at 39.53\% and 29.19\%, respectively. CWE-476 and CWE-416 are in a second group, with correct rates of 14.53\% and 11.62\%, respectively. In contrast, CWE-401, CWE-825, CWE-362, CWE-617, CWE-908, and especially CWE-667 remain below 5\%. The localization results help explain these differences. For CWE-787, 66.3\% of runs identify the responsible function, and 62.2\% also identify the responsible statement, demonstrating that once the vulnerable function is found, 93.9\% of these runs also reach the relevant operation. This pattern is consistent with the structure of many bounds violations, where the key evidence is relatively local: an index, length, copy size, or parser offset can be related directly to the size of the accessed object. CWE-667 presents a contrast pattern. Although 8.7\% of runs reach the correct function, only 1.8\% identify the responsible statement, and the full correctness rate is very low. 
+
+To isolate the effect of the skill, we compare the 37 skills while holding both the model and the vulnerability fixed. With four models and 100 vulnerabilities, this gives 400 model-vulnerability combinations. 
+% Of the 400 model-vulnerability pairs, 57.75\% cannot be solved by any of the 37 skills. In another 42\% of pairs, some skills succeed while others fail on exactly the same model and vulnerability. 
+As shown in Fig.~\ref{fig:skill-correct-rate}, the fully correct rate ranges from 3\% to 15.75\%, with plugin-security-audit achieving the highest rate at 15.75\%, followed by sickn33-differential-review at 15.5\%, abstract-state-analyzer and anthropic-vuln-scan at 15\%, and posthog-contracts-security at 14.5\%. Although these skills use different procedures, all require the initial hypothesis to undergo an additional semantic or verification step before it becomes a final finding. For example, plugin-security-audit represents a scanner-led hybrid workflow, whereas abstract-state-analyzer and anthropic-vuln-scan represent workflows that separate candidate generation from later verification. Compared with high-performing skills, lower-performing skills more often begin with a narrower analytical lens, such as predefined sinks, resource operations, trust boundaries, or targeted search expressions. These focused workflows can be effective when the chosen lens matches the vulnerability, but they may miss defects whose evidence lies outside that initial search structure. 
+\vspace{-0.3cm}
+\mybox{
+\textbf{Observation O3:} Vulnerability classes differ substantially in how well skill-guided agents can detect them. Bounds-related vulnerabilities are the two highest-performing classes (39.53\%, 29.19\%), while several resource-, state-, initialization-, and synchronization-related classes remain below 5\%. }
+
+\mybox{\textbf{Observation O4:} Across the 37 representative skills, fully correct rates range from 3\% to 15.75\%. Inspection of their procedures shows that several higher-performing representatives more sufficiently combine broad candidate discovery with a subsequent reasoning or verification stage to establish the complete vulnerability evidence chain 
+% while more narrowly focused procedures are more dependent on whether their initial analysis lens matches the target vulnerability.
+}  
+
+
+\subsection{RQ3: Failure Mechanisms}
+\label{sec:rq3}
+% \todo{add examples}
+
+% \song{too coarse, need details root cause for skills}
+
+\subsubsection{Approach}
+To understand why skill-guided runs fail, we analyze the unsuccessful execution corpus using the recorded agent trajectories, final findings, evaluation reports, ground-truth vulnerabilities, and the procedures specified by each skill. The trajectories capture which code the agent inspects, what its tool returns, and how the analysis develops before the final response. We develop an LLM-based automatic evaluator due to the large experiment base to conduct a corpus-wide inductive analysis of the unsuccessful runs and identify recurring failure mechanisms. The evaluator is provided with the ground-truth vulnerability, evaluation report, available trajectory evidence, and relevant skill procedure, and it is designed to explain the cause of failure, compare recurring patterns across runs, merge conceptually similar mechanisms, and distinguish failures arising from the agent's reasoning and execution from limitations in the skill instructions themselves. This corpus-wide analysis produces a preliminary failure taxonomy. Following prior work using LLMs for inductive theme and taxonomy generation at scale, we treat the resulting categories as provisional until independently validated by human annotators \cite{liu2026humanllmcollaborativeinductivecoding, jiang2026demystifyingagentskillsworkuntil}. The analysis distinguishes two broad sources of failure: agent-execution failures and skill-level limitations. Agent execution failures capture how the investigation breaks down despite available instructions or evidence, whereas skill-level limitations capture cases where the procedure itself does not adequately support the required investigation or reasoning. This separation is motivated by prior trajectory-analysis research showing that failures emerge through agent execution while their characteristics can also depend on the surrounding agent scaffold, making it important to distinguish execution-level failures from limitations in the guidance provided to the agent~\cite{be6389057634462b87635dfebf6c42f1, zhao2026failureprocessanatomycli}. For each unsuccessful run, the evaluator assigns one primary failure mechanism. The mechanism is attributed either to agent execution or to a skill-level limitation. We validate the taxonomy on a statistically sampled subset of unsuccessful runs. Using a 95\% Confidence Interval and a 5\% margin of error, we sample 374 cases for human validation. We recruit 5 graduate students with a background in software engineering and security, and each annotator independently assigns the applicable failure category based on the given ground truth and the analysis report. Each sampled case was independently labeled by two human annotators. The two annotation sets have 77.8\% inter-rater agreement. Disagreement cases are subsequently adjudicated to obtain the final human-validated labels. Comparing these labels with the original LLM assignments, 80.5\% of the LLM labels were confirmed by human validation.
+% We compare the human annotations with the LLM-driven assignments. Disagreements are subsequently reviewed to refine ambiguous category boundaries and merge overlapping categories. 
+The final validated taxonomy is used to characterize the recurring reasons that skill-guided agents fail to correctly identify and localize vulnerabilities. 
+
+\subsubsection{Results}
+\input{tabs/failure_patterns}
+% \input{tabs/failure_taxonomy_update}
+% \input{figure/m2_example}
+% \input{figure/m3_example}
+% \input{figure/s4_example}
+
+
+Table~\ref{tab:failure_taxonomy} summarizes the validated failure taxonomy. Across the two sources of primary failure in agent execution and skill limitation, the observed failure mechanisms span three parts of the vulnerability-detection process: evidence acquisition and investigation, construction and verification of the vulnerability argument, and candidate reporting. 
+\vspace{-0.3cm}
+\paragraph{Evidence Acquisition and Investigation} Some failures occur before a complete vulnerability argument can be formed. At the agent level, the category of \textbf{relevant evidence not analyzed} captures cases where relevant code is available but is not meaningfully analyzed, while the category of \textbf{investigating action not carried out effectively} captures ineffective execution of an investigation step after the missing evidence has already been recognized. The corresponding skill-level limitations include, for example, \textbf{an investigation and coverage-control gap}, where the procedure does not adequately specify which callers, callbacks, or initialization must be covered, and a \textbf{standalone execution and dependency gap}, where the workflow depends on unavailable files, tools, or prior-stage artifacts without providing an effective alternative (an example is shown in Fig.~\ref{fig:s4_example}). 
+\paragraph{Construction and verification of the vulnerability argument.} A second group of failures occurs after relevant operations have already been found. \textbf{Required state relation not constructed} captures cases where the agent fails to construct the ownership, temporal, synchronization, initialization, bounds, or error-state relation that makes the operations unsafe (an example is shown in Fig.~\ref{fig:m2_example}). \textbf{Incorrect contract or code interpretation} instead reflects an incorrect interpretation of a concrete API, helper, guard, state, lock, or execution context, while \textbf{Unsupported or contradicted argument} captures conclusions that are unsupported by or inconsistent with the available evidence. On the skill side, \textbf{task and scope adaptation gap} reflects a review scope that does not adapt to the reasoning  required by the target; the \textbf{kernel reasoning procedure gap} captures the absence of a concrete kernel-specific reasoning  procedure, and the \textbf{evidence verification and completion gap} reflects insufficient requirements for verifying a finding or safety 
+conclusion before completing the analysis.
+\paragraph{Candidate retention and reporting.} Failures can also occur after a relevant candidate has already been identified. \textbf{Candidate closed without resolving the decisive question} captures premature closure, where the agent rejects or stops investigating a candidate before resolving the condition needed to confirm or refute it. \textbf{Finding lost or altered between analysis and output} captures cases where a supported finding is subsequently omitted, altered, or loses the mechanism or locations required in the final report. The corresponding skill-level mechanisms are \textbf{candidate retention and triage gap}, where triage rules allow unresolved candidates to be discarded too early, and the \textbf{finding and handoff contract gap}, where the output or stage-handoff contract does not preserve the complete finding.
+\input{figure/examples}
+\mybox{
+\textbf{Observation O5:} Failure mechanisms arise from both agent execution and limitations in the skill procedure. The most frequent individual mechanism is relevant evidence not analyzed is 29.3\%, followed by investigation and coverage-control gaps (15.8\%).
+% The observed failure patterns throughout the investigation, from acquiring and interpreting relevant evidence to verifying, retaining, and reporting a supported candidate. The two-level taxonomy further shows that these failures can result either from how the agent executes an otherwise adequate procedure or from limitations in the skill procedure itself. Effective security skill therefore needs to specify what evidence must be examined, what security relation must be established, what evidence is sufficient to accept or reject a candidate, and what information must be preserved in the final finding.
+}
+
+\mybox{\textbf{Observation O6:} Failures can occur throughout the lifetime of a vulnerability candidate: relevant evidence may be missed, the vulnerability relation may remain unresolved, a candidate may be accepted or rejected without sufficient verification, or a supported finding may be lost during reporting. Across different failed runs, the primary mechanisms may arise either from agent execution or from limitations in the skill procedure.}

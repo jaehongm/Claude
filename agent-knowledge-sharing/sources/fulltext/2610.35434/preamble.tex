@@ -1,0 +1,80 @@
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xspace}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds,shapes.geometric,shapes.misc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{listings,breakable,skins}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{xurl}
+
+\graphicspath{{figures/}}
+
+\hyphenpenalty=1000
+\uchyph=0
+\emergencystretch=1.5em
+
+\DeclareUnicodeCharacter{221E}{\ensuremath{\infty}}
+\DeclareRobustCommand{\methodsup}{\textsuperscript{\IfFontSeriesContextTF{bf}{\boldmath}{}∞}}
+\newcommand{\method}{\texorpdfstring{Skill\methodsup}{Skill∞}\xspace}
+
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+
+\definecolor{skillboxbg}{HTML}{F5F7FA}
+\definecolor{skillboxframe}{HTML}{4A5A70}
+\newtcblisting[auto counter]{skillbox}[2]{%
+  enhanced,
+  breakable,
+  height fixed for=first and middle,
+  colback=skillboxbg,
+  colframe=skillboxframe,
+  colbacktitle=skillboxframe,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={#1},
+  label={#2},
+  arc=1mm,
+  boxrule=0.5pt,
+  left=1.5mm,right=1.5mm,top=1mm,bottom=1mm,
+  listing only,
+  listing options={
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    upquote=true,
+    frame=none,
+    aboveskip=0pt,
+    belowskip=0pt,
+    extendedchars=true,
+    inputencoding=utf8,
+    literate=%
+      {—}{{\textemdash{}}}1
+      {–}{{\textendash{}}}1
+      {“}{{\textquotedblleft{}}}1
+      {”}{{\textquotedblright{}}}1
+      {‘}{{\textquoteleft{}}}1
+      {’}{{\textquoteright{}}}1
+      {→}{{$\rightarrow$}}1
+      {…}{{\ldots{}}}1
+      {─}{{-}}1
+      {├}{{+}}1
+      {└}{{+}}1
+      {│}{{|}}1,
+  },
+}
+\crefname{tcb@cnt@skillbox}{Listing}{Listings}
+\Crefname{tcb@cnt@skillbox}{Listing}{Listings}

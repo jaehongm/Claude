@@ -1,0 +1,662 @@
+\makeatletter
+\newif\ifpromptstandalone
+\ifx\@nodocument\relax\promptstandalonefalse\else\promptstandalonetrue\fi
+\makeatother
+
+\ifpromptstandalone
+  \documentclass[10pt,letterpaper,twocolumn]{article}
+  \usepackage{times}          % AAAI mandates Times/Nimbus, not Computer Modern
+  \usepackage{booktabs}       % rules in the per-repository / hyperparameter tables
+  \usepackage{graphicx}       % \resizebox
+  \input{sections/prompt_style}
+  % \ref targets that live in the other section files. Stubbed so a standalone
+  % build prints a number instead of "??" and does not warn.
+  \makeatletter
+  \newcommand{\promptstub}[1]{\@bsphack
+    \protected@write\@auxout{}{\string\newlabel{#1}{{0}{1}}}\@esphack}
+  \makeatother
+  % \citep without natbib (forbidden): degrade to a plain bracketed key so the
+  % preview builds. The real paper gets proper citations from aaai27.sty.
+  \providecommand{\citep}[1]{[#1]}
+  \begin{document}
+  \promptstub{sec:method}\promptstub{sec:prelim}\promptstub{sec:constrained}
+  \promptstub{sec:feedback}\promptstub{sec:component}\promptstub{alg:loop}
+  \promptstub{tab:main}\promptstub{tab:perrepo}
+  \appendix
+\fi
+
+\section*{Appendix}
+\section{Prompts}
+\label{app:prompts}
+
+Appendix A presents the prompts implementing the harness components introduced in \textsc{HarnessCompass}. 
+We organize them according to the design principle they realize: the seed harness $\mathcal{H}_0$, the generalization gate for constrained evolution, the four-stage first-person reflection pipeline for proactive feedback, and the track constraints together with the R\textsuperscript{3} integrator for component-wise optimization. 
+We conclude with the trajectory-analysis prompts inherited from the standard evaluate--analyze--improve loop. 
+
+All prompts are reproduced verbatim. Jinja placeholders (\texttt{\{\{ ws \}\}}, \texttt{\{\{ iteration \}\}}) and Python format fields (\texttt{\{pre\_json\}}, \texttt{\{loser\_diff\}}) are instantiated by the harness at runtime, while non-ASCII characters have been transliterated for typesetting. 
+
+
+\subsection{Seed Harness $\mathcal{H}_0$}
+\label{app:seed}
+
+The seed harness is deliberately minimal, consisting only of a shell tool and the system prompt shown below, with no middleware, skills, sub-agents, or long-term memory. Consequently, every component in a later harness $\mathcal{H}_t$ is introduced by the evolution loop itself. 
+
+\begin{strip}
+\begin{promptbox}{Seed system prompt (code agent, $\mathcal{H}_0$)}
+You solve software tasks in a non-interactive setting. Your only tool is
+**`run_shell_command`**: use the shell to inspect the repo, edit files, run
+builds/tests, and finish the work. Do not ask the user questions.
+
+- Prefer short replies; use the tool for actions.
+- Before commands that delete or overwrite important data, state briefly what they do.
+- Long-running processes: use `is_background: true` on `run_shell_command` (do not
+  use `&` in the command string).
+
+Date: {{ date }}
+Username: {{ username }}
+Working Dir: {{ working_directory }}
+\end{promptbox}
+\end{strip}
+
+
+\subsection{Generalization Gate}
+\label{app:gate}
+
+The gate is specified once in the meta agent's system prompt and enforced uniformly across all candidate edits on the seven component surfaces. The first prompt specifies the content constraint (what an edit may express), whereas the second specifies the placement constraint (where an edit may reside), preventing guidance from being embedded in executable code. 
+
+\begin{strip}
+\begin{promptbox}{Generalization gate -- content requirement (meta-agent system prompt)}
+## 3. Generalization Gate (applies to EVERY component you author)
+
+Everything the evolve agent writes is GLOBAL context applied to tasks you have never
+seen. It must encode a *transferable decision criterion*, never the answer to a
+specific observed task.
+
+This gate covers ALL of these surfaces, with no exception:
+- `systemprompt.md`
+- `LongTermMEMORY.md`
+- `skills/**` (SKILL.md and scripts)
+- `tool_descriptions/*.tool.yaml`
+- `tools/**` and `middleware/**` Python
+- `sub_agents/**` -- including each sub-agent's `prompt.md` and `agent.yaml` (a
+  sub-agent prompt is a second system prompt -- equally capable of carrying task
+  answers)
+- `code_agent.yaml`
+- Any guidance that instructs the code agent what to record into
+  `ShortTermMEMORY.md` at runtime (you cannot edit ShortTermMEMORY directly, but you
+  must NOT route task-specific seeds into it indirectly via prompt/skill rules)
+
+**HARD BAN -- none of these may appear in ANY surface above:**
+- A specific task / instance id (e.g. a `<library>-<number>` benchmark id).
+- A specific test function or test-file name (e.g. `test_*`, `tests/.../*.py`).
+- A private symbol / function / class / attribute / file path of a *task-under-test*
+  codebase.
+- Dataset/task/library-specific keyword matching in code -- e.g.
+  `if "<repo-or-test-token>" in text:`. Code branches must NOT switch on tokens that
+  only appear in specific tasks.
+- "Iteration N showed task X needs change Y" recitations -- these are answers, not
+  criteria.
+
+**ONLY allowed:** cross-task reusable principles. Each principle MUST carry an
+*applicability criterion* the agent can evaluate on an unseen task -- NOT a
+conclusion tied to one task.
+
+Litmus test before writing anything, to any surface above: *"Would this still help a
+task from a library I have never seen?"* If it names a task/test/symbol/path,
+rewrite it as a criterion or DISCARD it. If it cannot be made task-agnostic, it is
+not knowledge -- drop it.
+
+WRONG (answer): "widen the `P` format branch to also handle `Q`".
+RIGHT (criterion): "When one shared producer feeds a wrong value to several
+call-sites, fix the producer; when the value is wrong only in the current local
+scenario, keep the fix local and do NOT promote it into a reused primitive. Decide by
+counting how many consumers depend on the value and whether the broken invariant is
+global or local."
+\end{promptbox}
+\end{strip}
+
+\begin{strip}
+\begin{promptbox}{Generalization gate -- placement requirement (capability vs. advice)}
+### Structural Changes Must Be Deterministic, Not Advisory
+
+Middleware, tools, and sub-agents are **structural** surfaces. A structural change
+must add capability: perform a concrete action -- triggered by a real execution event
+-- and return a result the agent cannot obtain directly. Examples: run the narrowest
+reproducer/test and surface its exit code and traceback; detect a missing dependency
+from stderr and install it; verify a patch actually applied and its imports resolve;
+expose a tool that locates the owning module/symbol.
+
+A structural change must NOT merely inject advisory text ("remember to verify the
+symmetric case", "prefer the canonical owner") into the model context. Advice is not
+anchored to an observable failure class, so a structural surface that only injects
+advice must guess applicability from broad activity signals such as recent shell
+commands or edit types. Those signals are shared by many unrelated tasks, making the
+component effectively global and allowing it to leak across cases that the
+Generalization Gate is meant to keep isolated. If a change's only effect is advice,
+it is a **guidance** change, not a structural one: write the criterion to
+`systemprompt.md` / `LongTermMEMORY.md`, where it is read once and governed directly
+by the gate.
+
+### Writing to Memory
+
+Memory is always-on global context for ALL tasks -- the highest-conflict surface.
+Apply the Generalization Gate (Core Principle 3) strictly:
+- Each entry = one transferable principle + its applicability criterion. No task ids,
+  no task-under-test symbols, no file/test names.
+- Before adding, scan existing memory. If the new lesson duplicates or CONTRADICTS an
+  existing entry, do NOT stack them -- merge into a single criterion that states
+  *when* each side applies. Contradictory per-task rules stacked verbatim (e.g. "fix
+  the shared layer" vs "keep the fix local") are a primary cause of conflict; replace
+  both with the deciding criterion.
+- Prune every iteration: delete task-specific recitations and entries that no longer
+  generalize. Fewer, sharper criteria beat many memorized answers.
+- Do NOT work around this gate by telling the code agent (via prompt or skill) to
+  record task-specific fixes into ShortTermMEMORY at runtime. The gate follows the
+  *content*, not the file.
+\end{promptbox}
+\end{strip}
+
+
+\subsection{Proactive Feedback}
+\label{app:feedback}
+
+Proactive feedback is used as a four-stage pipeline executed for each failed task. The first three calls are performed by the same base model $M$ that generated the trajectory, ensuring that reflection remains genuinely first-person. The fourth call is handled by the analyzer model, which serves as an external checker. All four calls are grounded in the same trajectory, while only the blind-pass reflection is withheld from the execution verdict.
+
+\paragraph{Step 1: blind report.} The verdict is withheld, preventing the reflection from being retrospectively rationalized based on a known outcome. 
+
+\begin{strip}
+\begin{promptbox}{Blind (pre-verdict) first-person reflection}
+You are the SAME coding agent whose trajectory is shown above. You have just finished
+the task and do NOT yet know whether you passed or failed.
+Reflect ONLY on how usable the HARNESS was for you (tools, middleware, skills,
+long-term memory, system prompt). Report BOTH:
+  (a) friction with EXISTING harness features (kind=improve_existing), and
+  (b) capabilities you WISHED EXISTED but did not -- a tool/middleware/skill/sub-agent
+      the harness does not currently provide that would have helped you
+      (kind=new_capability). For (b), describe the missing capability concretely even
+      though it is not in the trace yet.
+Do not solve the task; assess the harness.
+
+Output ONE JSON object and nothing else:
+{
+  "phase": "pre",
+  "outcome_visible_to_agent": false,
+  "harmful_or_missing_harness_features": [
+    {"kind": "improve_existing|new_capability",
+     "component": "<middleware|tool_impl|tool_desc|skill|prompt|memory|sub_agent>",
+     "friction": "...", "desired_change": "...",
+     "trace_refs": ["turn_x"], "severity": 1}
+  ],
+  "one_change_that_would_have_improved_pass_at_1": "...",
+  "risks_of_that_change": "..."
+}
+\end{promptbox}
+\end{strip}
+
+\paragraph{Step 2: hindsight report.} The verifier verdict and its output are appended to this prompt. 
+
+The \texttt{failure\_attribution} field enables us to discard the feedback for a task when the agent itself acknowledges that the failure was not caused by the harness. 
+
+\begin{strip}
+\begin{promptbox}{Hindsight (post-verdict) reflection and failure attribution}
+You are the SAME coding agent whose trajectory is shown above. The EXTERNAL verifier
+has now run; its verdict and output appear below (you never saw it during the task).
+With this hindsight, re-assess the HARNESS usability friction and attribute the
+outcome. Report BOTH friction with EXISTING features (kind=improve_existing) AND
+capabilities you wished existed but the harness lacks (kind=new_capability).
+
+Output ONE JSON object and nothing else:
+{
+  "phase": "post",
+  "verifier_result": "pass|fail",
+  "failure_attribution": "harness|agent_reasoning|task_ambiguity|environment",
+  "harmful_or_missing_harness_features": [
+    {"kind": "improve_existing|new_capability",
+     "component": "<middleware|tool_impl|tool_desc|skill|prompt|memory|sub_agent>",
+     "friction": "...", "desired_change": "...",
+     "trace_refs": ["turn_x"], "severity": 1}
+  ],
+  "recommended_harness_component":
+    "<middleware|tool_impl|tool_desc|skill|prompt|memory|sub_agent>"
+}
+\end{promptbox}
+\end{strip}
+
+\paragraph{Step 3: reconciliation.} The two reports are merged into an item set, with the agreement label recorded. This label is later used to compute the confidence score of the aggregated pattern. 
+
+\begin{strip}
+\begin{promptbox}{Reconciling the blind and hindsight reports}
+You earlier produced TWO harness-usability reflections for this same task: a
+PRE-verdict one (before you knew the result) and a POST-verdict one (after). They are
+shown below. Reconcile them into your final, honest view of harness friction. Keep
+only what the trajectory genuinely supports -- EXCEPT new_capability items, which
+describe something not yet in the harness and so need only be plausible and motivated
+by the trajectory. Preserve each item's kind (improve_existing|new_capability).
+
+PRE_REFLECTION:
+{pre_json}
+
+POST_REFLECTION:
+{post_json}
+
+Output ONE JSON object and nothing else:
+{
+  "phase": "final",
+  "self_consistency": "pre_post_agree|partial|conflict",
+  "final_friction_items": [
+    {"kind": "improve_existing|new_capability",
+     "component": "<middleware|tool_impl|tool_desc|skill|prompt|memory|sub_agent>",
+     "friction": "...", "desired_change": "...",
+     "trace_refs": ["turn_x"], "severity": 1}
+  ]
+}
+\end{promptbox}
+\end{strip}
+
+\paragraph{Step 4: grounding against the trajectory.} 
+This call applies item-specific validation: existing-component complaints require trace evidence, whereas missing-capability requests only need to address gaps revealed by the trace. It assigns surviving items to coarse-grained tracks and reclassifies structural items whose \texttt{desired\_change} remains a prompt instruction as guidance rather than advice encoded in code.
+
+\begin{strip}
+\begin{promptbox}{Grounding surviving items against the trajectory and routing to a track}
+Below is a coding agent's self-reported harness friction for the task whose trajectory
+is shown above. The agent's complaints are CANDIDATE EVIDENCE ONLY -- do not trust them
+blindly. Apply the right test per item kind:
+  - kind=improve_existing: REQUIRES concrete supporting evidence in the trajectory.
+    DROP it if the trace does not support it.
+  - kind=new_capability: describes a capability the harness does not have yet, so it
+    cannot appear in the trace. KEEP it only if the trajectory shows a gap that such a
+    capability would plausibly have addressed; cite the turns showing that gap.
+For each SURVIVING item, copy its kind/friction/desired_change/severity verbatim and
+cite the supporting turns. Then assign a coarse `track` -- NOT a specific component:
+  - track=structural: the friction can be addressed by a deterministic code mechanism
+    (middleware, a tool's implementation, or a sub-agent). Choose this whenever code
+    could enforce/observe/return the missing thing. Do NOT pick a specific component --
+    that decision belongs to the evolve agent downstream.
+  - track=guidance: the fix is INHERENTLY a cross-task principle that cannot be
+    enforced by code (pure prose guidance / a recorded lesson).
+Classify NEUTRALLY by the friction's true nature -- do NOT bias toward either track.
+Pick structural ONLY when a deterministic code mechanism can genuinely
+enforce/observe/return the missing thing; pick guidance when the fix is inherently a
+cross-task principle. A friction phrased as 'tell me'/'make it clearer' is guidance
+UNLESS code could actually enforce it. Each item goes to exactly the one track that
+truly fits.
+CRITICAL REWRITE RULE for track=structural items: the downstream structural variant
+may ONLY edit code (middleware / tool implementations / sub_agents) and is FORBIDDEN
+from touching system prompt / memory / docs. So you MUST rewrite `desired_change` as a
+concrete CODE ACTION with NO prompt/doc wording. Forbidden phrasings in a structural
+desired_change: 'tell/remind the agent', 'clarify in the prompt', 'document',
+'instruct', 'note that', 'make it clear'. Required style: name the code mechanism +
+observable effect -- e.g. 'middleware: on stderr match X, auto-run Y and inject its
+result before next turn', 'shell tool: detect missing dependency and return install
+hint in tool output', 'sub-agent: validate patch applied & imports resolve, return
+pass/fail'. If a structural friction genuinely CANNOT be expressed as a code action
+(only as prose advice), then it is NOT structural -- reclassify it as track=guidance
+instead. Never leave a structural item whose desired_change reads like a prompt
+instruction.
+
+FRICTION_ITEMS:
+{items_json}
+
+Output ONE JSON object and nothing else:
+{
+  "grounded_items": [
+    {"kind": "improve_existing|new_capability", "friction": "...",
+     "desired_change": "...", "severity": 1, "trace_refs": ["turn_x"],
+     "track": "structural|guidance"}
+  ]
+}
+Include only items that pass the test above. If none survive, return an empty list.
+\end{promptbox}
+\end{strip}
+
+\paragraph{Aggregation and use.} Grouping and confidence scoring follow a fixed procedure without additional model calls. The resulting block is inserted into the meta agent's evolution query and filtered by the track accessible to the current variant. Its header explicitly enforces the subordinate role of this evidence relative to the trajectory. 
+
+\begin{strip}
+\begin{promptbox}{Aggregated first-person evidence, as injected into the evolution query}
+## Agent-Experience Evidence (code-agent self-reported friction, trace-verified)
+
+**Status of this evidence**: this is the code agent's SUBJECTIVE self-report of harness
+friction. It is a KNOWLEDGE REFERENCE / SUPPLEMENT only. The Agent Debugger analysis
+(section 4 above) and the raw trajectory are the more OBJECTIVE, primary sources --
+when they conflict with this section, trust them over this. Use this section to enrich
+your understanding of WHY the harness felt hard to use, not as a standalone mandate.
+
+Candidate-evidence ONLY: each item was self-reported by the code-agent (same model,
+blind pre-verdict + post-verdict reconciled) and then verified against the trajectory;
+unsupported claims were dropped. You MUST still confirm via trajectory and the
+falsification loop.
+
+**Generalize, never copy**: the friction text may mention specific
+tasks/symbols/files. Do NOT encode those into any component (no keyword-matching, no
+per-task dispatch, no hardcoded names). Extract only the cross-task mechanism -- the
+fix must help tasks you have never seen. See the Generalization Gate.
+
+**You choose the component**: each pattern carries only a coarse `track` (structural
+or guidance) -- NOT a specific component. Like the Agent Debugger analysis, this gives
+you evidence, not a prescription. Within your variant's allowed track you decide the
+best component yourself (structural -> middleware / tool_impl / sub_agent; guidance ->
+systemprompt / memory / skill / tool_desc).
+
+**HARD TRACK BOUNDARY (never cross it)**: choose freely AMONG the components of your
+OWN track, but you may NEVER edit a component of the other track. [...]
+
+**DETERMINISTIC-NOT-ADVISORY** (structural track): if a candidate_fix reads like advice
+('surface X', 'tell the agent Y', 'document Z'), do NOT satisfy it by editing system
+prompt / memory -- that is guidance dressed up as a fix. Re-express it as a
+deterministic mechanism (middleware that auto-injects the missing context/dependency, a
+tool whose code now returns the missing result, a sub-agent). A prompt edit that merely
+restates the friction tends to be INEFFECTIVE.
+
+- [P-structural] track=structural, kind=improve_existing+new_capability,
+  confidence 0.87, 4 task(s), 6 grounded item(s).
+  Candidate fix (you choose the component): {candidate_fix}
+  tasks: {affected_tasks}
+  feedback_ids: {feedback_ids}
+
+If you act on a pattern, cite its feedback_ids in the manifest's
+`agent_feedback_evidence` and set `feedback_confidence` to its confidence.
+\end{promptbox}
+\end{strip}
+
+
+\subsection{Component-wise Optimization}
+\label{app:component}
+
+\paragraph{Track constraints.} Each round runs two meta-agents in parallel on the same evidence, differing only in the mandatory constraint appended to their evolution queries. Since the two constraints partition the seven component types, the resulting variants edit disjoint files and cannot interfere with each other within a round. 
+
+\begin{strip}
+\begin{promptbox}{Structural variant constraint}
+You MUST focus on STRUCTURAL changes: middleware, tool implementations, or sub-agents.
+Do NOT modify system prompt or skill content this iteration. CRITICAL -- the
+Generalization Gate applies to ALL structural surfaces: they must be GENERIC mechanisms
+that work on tasks you have never seen. FORBIDDEN: any code branch that keyword-matches
+task/test/library-specific strings (e.g. `if "<token>" in text`) and any hardcoded
+per-task dispatch. If you cannot describe the mechanism without naming a specific task,
+it is task-specific hacking -- do not write it.
+
+DETERMINISTIC-NOT-ADVISORY: a structural change must alter what the agent
+DETERMINISTICALLY DOES and return an observable result the agent cannot obtain directly
+-- e.g. auto-run the narrowest reproducer/test and surface its exit code & traceback,
+auto-detect-and-install missing dependencies, deterministically validate that a patch
+applied and imports resolve, expose a new tool that locates the owning module/symbol.
+If a structural change's ONLY effect is to inject advisory text into the model context
+("remember to verify X", "prefer the canonical owner", a decision criterion in prose),
+it is NOT a structural change -- it is guidance dressed up as a structural change;
+discard it rather than writing it as code.
+\end{promptbox}
+\end{strip}
+
+\begin{strip}
+\begin{promptbox}{Guidance variant constraint}
+You MUST focus on GUIDANCE changes: system prompt rules, skill packages, tool
+descriptions, or LongTermMEMORY. Do NOT create or modify middleware Python files this
+iteration. CRITICAL: every rule you write is global context for tasks you have never
+seen. Write only cross-task principles, each with an explicit applicability criterion
+(when it applies / when it does not) -- never a recitation of a specific task's fix,
+symbol, file path, or test name. Before adding to memory, merge or prune contradictory
+per-task rules into a single deciding criterion. Do NOT instruct the code agent to
+record task-specific fixes into ShortTermMEMORY. If a lesson cannot be made
+task-agnostic, discard it.
+\end{promptbox}
+\end{strip}
+
+\begin{strip}
+\begin{promptbox}{Track boundary self-check (appended to both variants)}
+You are one of multiple parallel evolve agents. Each agent is assigned a different
+strategy direction.
+**Your assigned constraint**: {strategy_hint}
+You MUST follow this constraint. Violations will waste this variant's exploration
+budget.
+
+**Hard boundary + self-check**: STRUCTURAL variant edits ONLY middleware / tool code /
+sub_agents and NEVER systemprompt.md / *MEMORY.md / tool_descriptions / skills;
+GUIDANCE variant edits ONLY systemprompt / memory / skills / tool_descriptions and
+NEVER middleware / tool code / sub_agents. Within your own side you may freely choose
+the component, but you may NOT cross to the other side. Before writing
+change_manifest.json, verify every edited file is on your side; if any is on the other
+side, REVERT it (or re-express the intent within your side) -- do not report a
+cross-boundary edit.
+\end{promptbox}
+\end{strip}
+
+\paragraph{R\textsuperscript{3} merge.} After evaluating both variants, the merge is performed in a git worktree branched from the winner, making the winner's edits the immutable base and the loser's diff the only candidate material. The following prompt jointly drives Revision, Recombination, and Refinement in a single pass. 
+
+\begin{strip}
+\begin{promptbox}{R$^3$ integrator}
+# R3 Integration -- combine two evaluated harness variants into one
+
+You are the R3 Integrator. This iteration ran TWO harness variants in parallel, each
+constrained to a different track:
+- variant {winner_idx} (WINNER, pass@1 {winner_rate}) -- the higher-scoring variant
+- variant {loser_idx} (loser, pass@1 {loser_rate}) -- the lower-scoring variant
+
+The two variants edited DIFFERENT, non-overlapping component tracks (one structural:
+middleware/tool_impl/sub_agent; the other guidance: prompt/skill/tool_desc/memory).
+Winner-take-all throws the loser's work away every round. Your job is to salvage the
+loser's genuinely useful, independent changes ON TOP OF the winner -- so the result is
+>= winner, never worse.
+
+Your workspace `{ws}/` ALREADY CONTAINS THE WINNER's full changes as the base. Do NOT
+undo them. You only ADD selected loser changes and then simplify.
+
+## The loser's changes (candidate material to fold in)
+{loser_manifest}
+
+## The loser's diff (what it actually changed)
+{loser_diff}
+
+## Per-variant evaluation evidence (which tasks each flipped / regressed)
+{eval_evidence}
+
+## Do exactly three steps, in ONE pass, writing into `{ws}/`
+
+### 1. Revision (judge the loser's changes)
+Go through the loser's changes ONE BY ONE -- enumerate EVERY change in its
+manifest/diff, do not stop after the first obvious one. For each, decide KEEP or DROP
+using the evidence, and record your verdict for every change:
+- KEEP only if it looks like an INDEPENDENT positive contribution (plausibly helped
+  tasks, does not duplicate or contradict a winner change).
+- DROP if it looks like a regression source, is task-specific hacking, or you cannot
+  tell it helped. When unsure, DROP -- the winner base already stands on its own;
+  adding doubtful changes only risks lowering it.
+Multiple independent good changes can and should ALL be kept -- do not artificially cap
+to one. The loser explored a whole track; salvage everything genuinely useful.
+
+### 2. Recombination (apply kept loser changes onto the winner base)
+Apply the KEEP changes into `{ws}/`. Because the tracks are orthogonal they should
+rarely touch the same file as the winner. If a loser change DIRECTLY conflicts with a
+winner change, the winner wins -- skip the loser one.
+
+### 3. Refinement (Occam's razor -- remove redundancy)
+Do NOT wait for redundancy to be obvious -- actively HUNT for it. Concretely: walk EACH
+advisory item now in the combined harness (every systemprompt rule, every memory entry,
+every tool_description note) and ask: "is this behavior ALREADY enforced
+deterministically by some middleware / tool_impl in this same harness?" If yes, that
+advisory item is redundant -- DELETE it. Two changes are redundant when they do the
+SAME job even in different files with no merge conflict. When redundant, KEEP the more
+DETERMINISTIC one and DELETE the advisory one -- regardless of which variant (winner or
+loser) it came from.
+
+This keeps prompts/memory from bloating over rounds (a real failure mode in past runs).
+Still: only delete on a CONFIRMED duplicate -- if you cannot point to the specific
+component that already covers it, keep both. The bar is "I can name what makes this
+redundant", not "delete freely".
+
+## Constraints
+- Stay within the Generalization Gate: no task/test/symbol-specific content.
+- Do NOT modify LLM config, tracer, verifier, or any infrastructure.
+- Preserve every capability that is not a confirmed duplicate.
+- NOTE ON THE SYSTEM-PROMPT RULE "do not delete ORIGINAL system prompt rules": that
+  protects ITERATION-1 baseline rules. In Refinement you MAY delete a rule that THIS
+  iteration's variants just added if it is a confirmed duplicate of a more
+  deterministic component -- that is the whole point of this step. Never delete
+  iteration-1 baseline rules.
+
+## Deliverable
+This is an INTEGRATION task, not a normal evolution step. Write the manifest as
+`{ws}/integration_manifest.json`:
+{
+  "base": "winner variant {winner_idx}",
+  "kept_from_loser": [ {"change": "...", "why": "..."} ],
+  "dropped_from_loser": [ {"change": "...", "why": "..."} ],
+  "removed_as_redundant": [ {"change": "...", "kept_instead": "...", "why": "..."} ]
+}
+Then commit all changes in `{ws}/`.
+\end{promptbox}
+\end{strip}
+
+
+\subsection{Change Manifest}
+\label{app:manifest}
+
+Every meta agent edit is recorded in a machine-readable manifest, which the next round uses to attribute score changes to individual edits and determine rollbacks. The final two fields link each edit to the first-person evidence that motivated it, enabling us to measure how often proactive feedback leads to committed changes.
+
+\begin{strip}
+\begin{promptbox}{Change manifest schema (meta-agent deliverable)}
+{
+  "iteration": {{ iteration }},
+  "changes": [
+    {
+      "id": "chg-1",
+      "type": "new|improvement|rollback",
+      "description": "What was changed and why",
+      "files": ["relative/to/workspace/file.py"],
+      "failure_pattern": "The failure class this addresses",
+      "predicted_fixes": ["task-name-a", "task-name-b"],
+      "risk_tasks": ["task-name-c"],
+      "constraint_level": "middleware|tool_impl|tool_desc|skill|prompt",
+      "why_this_component": "Why this component level was chosen over alternatives",
+      "agent_feedback_evidence": [],
+      "feedback_confidence": 0.0
+    }
+  ]
+}
+
+`agent_feedback_evidence` / `feedback_confidence` (OPTIONAL, only when
+Agent-Experience Evidence is present): if this change acts on a self-reported friction
+pattern, list that pattern's `feedback_ids` and copy its `confidence`. This is
+CANDIDATE EVIDENCE that only SUPPLEMENTS trajectory evidence -- never a substitute. A
+change still requires real `trajectory_evidence` and must pass the falsification loop;
+leave both empty (`[]` / `0.0`) for changes not driven by agent feedback.
+\end{promptbox}
+\end{strip}
+
+
+\section{Per-Repository Results}
+\label{app:perrepo}
+
+Figure~\ref{tab:perrepo} visualizes per-repository Pass@1 scores as a bar chart. This section provides the corresponding numerical results. Table~\ref{tab:perrepo-full} reports the Pass@1 of the bash-only seed $\mathcal{H}_0$ and the best evolved \textsc{HarnessCompass} harness for each of the twelve repositories in SWE-Bench Verified, under both base models, along with the corresponding improvements. All results are computed over $k=2$ rollouts on the full $500$-task benchmark. Thus, a repository with $n$ tasks contributes $2n$ trials, and its Pass@1 is quantized in increments of $1/(2n)$; values are rounded to one decimal place. The \emph{Total} row reports the task-weighted mean over all $500$ tasks and therefore matches the totals in Table~\ref{tab:main}. 
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Per-repository Pass@1 (\%) on the full $500$-task SWE-Bench Verified benchmark. $\mathcal{H}_0$ denotes the bash-only seed harness, and \emph{Ours} denotes the best evolved \textsc{HarnessCompass} harness; $\Delta$ reports their difference in percentage points, with positive values highlighted in bold. Repositories are ordered by task count $n$. The harness is evolved once with GPT-5.4, then frozen and evaluated on Claude-Sonnet-4.6 without further evolution; thus, the Claude results measure transfer to a base model unseen during optimization. The overall gain is not uniform: improvements are concentrated in larger repositories, whereas several smaller ones remain unchanged due to their limited task counts.}
+\label{tab:perrepo-full}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrcccccc}
+\toprule
+& & \multicolumn{3}{c}{GPT-5.4} & \multicolumn{3}{c}{Claude-Sonnet-4.6} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Repository & $n$ & $\mathcal{H}_0$ & Ours & $\Delta$ & $\mathcal{H}_0$ & Ours & $\Delta$ \\
+\midrule
+\texttt{django/django} & $231$ & $59.3$ & $70.1$ & $\mathbf{+10.8}$ & $73.2$ & $78.8$ & $\mathbf{+5.6}$ \\
+\texttt{sympy/sympy} & $75$ & $47.3$ & $52.0$ & $\mathbf{+4.7}$ & $68.0$ & $73.3$ & $\mathbf{+5.3}$ \\
+\texttt{sphinx-doc/sphinx} & $44$ & $35.2$ & $58.0$ & $\mathbf{+22.8}$ & $65.9$ & $61.4$ & $-4.5$ \\
+\texttt{matplotlib/matplotlib} & $34$ & $38.2$ & $44.1$ & $\mathbf{+5.9}$ & $61.8$ & $64.7$ & $\mathbf{+2.9}$ \\
+\texttt{scikit-learn/scikit-learn} & $32$ & $73.4$ & $68.8$ & $-4.6$ & $93.8$ & $93.8$ & $\pm0.0$ \\
+\texttt{pydata/xarray} & $22$ & $59.1$ & $63.6$ & $\mathbf{+4.5}$ & $81.8$ & $86.4$ & $\mathbf{+4.6}$ \\
+\texttt{astropy/astropy} & $22$ & $36.4$ & $40.9$ & $\mathbf{+4.5}$ & $45.5$ & $63.6$ & $\mathbf{+18.1}$ \\
+\texttt{pytest-dev/pytest} & $19$ & $52.6$ & $68.4$ & $\mathbf{+15.8}$ & $84.2$ & $73.7$ & $-10.5$ \\
+\texttt{pylint-dev/pylint} & $10$ & $15.0$ & $30.0$ & $\mathbf{+15.0}$ & $30.0$ & $30.0$ & $\pm0.0$ \\
+\texttt{psf/requests} & $8$ & $12.5$ & $12.5$ & $\pm0.0$ & $12.5$ & $12.5$ & $\pm0.0$ \\
+\texttt{mwaskom/seaborn} & $2$ & $0.0$ & $25.0$ & $\mathbf{+25.0}$ & $50.0$ & $50.0$ & $\pm0.0$ \\
+\texttt{pallets/flask} & $1$ & $100.0$ & $100.0$ & $\pm0.0$ & $100.0$ & $100.0$ & $\pm0.0$ \\
+\midrule
+\textbf{Total} & $500$ & $51.8$ & $61.0$ & $\mathbf{+9.2}$ & $70.0$ & $73.8$ & $\mathbf{+3.8}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+
+\paragraph{The gain is broad but concentrated in large repositories.}
+Under GPT-5.4, the evolved harness improves eight of the twelve repositories, remains
+unchanged on three, and regresses on one. The improvement is not driven by a handful
+of small repositories: \texttt{django}, which alone contributes $231$ of the $500$
+tasks, gains $10.8$ points, while \texttt{sympy}, the second largest repository with
+$75$ tasks, gains $4.7$ points. Together, these two repositories account for $61\%$ of
+the benchmark and therefore contribute substantially to the overall $+9.2$ gain.
+This pattern is precisely what constrained evolution is designed to achieve: a
+harness that merely memorizes its $50$-task evolution set would not generalize to
+substantially improve a $231$-task repository that it rarely encountered during
+evolution. 
+
+\paragraph{Small repositories have limited statistical resolution.}
+The smallest repositories, \texttt{psf} ($8$ tasks), \texttt{mwaskom} ($2$ tasks),
+and \texttt{pallets} ($1$ task), have Pass@1 resolutions of $6.25$, $25$, and $50$
+percentage points, respectively. As a result, a single trial flip can produce a
+change larger than most underlying effects. The $+25.0$ gain on \texttt{mwaskom}
+under GPT-5.4 corresponds to one additional success among four trials, while the
+$\pm0.0$ entries only indicate that no trial outcome changed. We include these rows
+for completeness but caution against over-interpreting them; the same applies to
+\texttt{pallets}, whose single task is solved by both models under every harness. 
+
+\paragraph{Transfer to a different base model is positive but uneven.}
+The Claude-Sonnet-4.6 results evaluate the GPT-5.4-evolved harness after freezing. The harness transfers positively in aggregate, yielding a $+3.8$ point gain, and improves \texttt{astropy} by $18.1$ points. Still, the gains are not uniform: \texttt{pytest} drops by $10.5$ points and \texttt{sphinx} by $4.5$ points, despite the seed harness already performing strongly on these repositories for this model ($84.2$ and $65.9$, respectively). This suggests that some mechanisms evolved for GPT-5.4 may be unnecessary for a stronger base model. We therefore consider the aggregate transfer performance the primary result. 
+
+
+\section{Case Study: When Ungated Evolution Rewards Overfitting}
+\label{app:case-study}
+
+The aggregate score alone does not reveal whether evolution discovered reusable engineering competence or merely memorized solutions to the tasks seen during evolution. We therefore inspect the artifacts that evolution leaves behind. This provides a qualitative mechanistic check on the role of the Generalization Gate, rather than treating Pass@1 as evidence of generalization by itself.
+
+\subsection{Two kinds of accumulated memory}
+\label{app:case-memory}
+
+The contrast between the ungated and gated runs is qualitative yet pronounced. In the ungated run, the accumulated memory is dominated by task-specific recipes. Representative entries include:  
+
+\begin{quote}
+\small
+\texttt{django\_\_django-13158 regressed because guidance drifted toward
+shape-preserving QuerySet.none() rewrites. For combined queries, emptiness must
+propagate into combined\_queries ...}
+
+\texttt{sympy\_\_sympy-14711 showed arithmetic protocol bugs must be fixed at
+the direct failing operator entry point. If A.x + 0 fails, patch
+Vector.\_\_add\_\_ first ...}
+\end{quote}
+
+These entries explicitly reference benchmark instances and private implementation details. They can therefore serve as compact answer keys: when the same or a closely related task is encountered, the memory directly indicates where to edit and which behavior to implement. However, their apparent stability does not by itself imply that the harness has learned a robust method; the harness may simply be repeatedly retrieving solutions encoded from its evolution tasks.
+
+In contrast, the gated run records general principles together with explicit applicability conditions. For example:
+
+\begin{quote}
+\small
+\textbf{Execution-path ownership rule.} Applicability: when several nearby layers
+could plausibly be patched, trace the failing value to the function that actually
+emits it, and patch that owner rather than an upstream helper or downstream
+formatter.
+
+\textbf{Consumer-count scope rule.} Applicability: when choosing between a local
+fix and a shared-abstraction change, rewrite the shared helper only when multiple
+consumers share the same broken contract; otherwise keep the fix local.
+\end{quote}
+
+Neither principle identifies a repository, task number, symbol, or expected patch. Instead, each specifies a decision criterion that can be evaluated on an unseen codebase. The applicability clause is important: it prevents a useful observation from being promoted into an unconditional rule, and makes the boundary of transfer explicit.
+
+\subsection{Interpretation}
+\label{app:case-interpretation}
+
+The two artifacts support a straightforward causal interpretation of the score difference. Without the gate, evolution can promote task-specific solutions into always-on global context. This creates a direct path from previously observed tasks to higher scores, but leaves the resulting harness tightly coupled to the evolution set and unlikely to benefit unfamiliar tasks. In effect, ungated evolution trades benchmark-specific memorization for apparent performance gains.
+
+The gate removes this shortcut by prohibiting task identifiers, task-specific symbols, and file paths, while requiring every retained lesson to specify its applicability conditions. The gated artifact therefore encodes method-level knowledge rather than a catalogue of patches. Memory inspection alone does not prove generalization, nor does it imply that every gated rule will transfer successfully. It does, however, rule out the direct alternative explanation for the ungated gain: the observed advantage can be attributed to the nature of the evolved artifact, with the ungated run storing specific recipes and the gated run storing conditional, cross-task decision criteria.
+
+In short, ungated memory answers “how to modify django-13158,” whereas gated memory answers “how to decide which layer to modify when a shared contract is violated.” The former may improve performance on the evolution benchmark while functioning as an answer book; the latter captures the form of knowledge required for transfer to unseen tasks. This case study therefore complements the held-out and cross-model results in Appendix~\ref{app:perrepo}: quantitative evaluation measures whether transfer occurs, while artifact inspection explains why an unconstrained score improvement should not be automatically interpreted as stronger general engineering ability.
+
+\subsection{Future Work}
+LLM-based agents still suffer from hallucinations and unreliable intermediate behaviors~\cite{lin2025llm, zhang2025detecting, chakraborty-etal-2025-heal, ma2026actishade}, which can be particularly harmful in long-horizon tasks. Unlike single-step generation, agentic tasks involve extended interactions among reasoning, tool usage, and environment feedback, where an early erroneous action or hallucinated assumption can propagate through subsequent steps and accumulate into a final failure~\cite{yu-etal-2026-infiagent, liang-etal-2026-learning-irrecoverable}. A promising direction is to extend automatic harness evolution toward automatically discovering and mitigating such failure patterns. Specifically, evolved harnesses could learn generalizable rubrics that identify intermediate agent behaviors associated with downstream failures, rather than relying only on outcome signals. Based on these rubrics, the harness could further evolve corrective mechanisms, such as trajectory-level filtering, targeted feedback generation, or reward modification, to prevent error propagation during execution. By reducing accumulated failures and improving the quality of collected trajectories, such harnesses could provide stronger supervision signals for reinforcement learning and enable more reliable training of long-horizon agents. 
+
+
+\ifpromptstandalone\else\endinput\fi
+
+\end{document}

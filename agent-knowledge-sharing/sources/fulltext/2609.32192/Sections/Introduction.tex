@@ -1,0 +1,20 @@
+\section{Introduction}
+\label{sec:introduction}
+
+
+{\color{black}Large language model agents increasingly tackle complex tasks through teams of specialized workers~\citep{zhu2025multiagentbench,ke2026masorchestra}. These workers act on different instructions, observations, and execution histories, making selective information reuse central to collaboration. A downstream task must receive the evidence, state, or intermediate result it requires, while contextually inapplicable information---such as a sibling-branch result, an unverified output, or a superseded state---must not alter its execution. We call this task- and state-dependent distinction a \emph{collaborative memory boundary}. Maintaining such a boundary has two requirements: required information must remain available to the appropriate consumer, and inapplicable information must not change that consumer's verified behavior.\par}
+
+\begin{wrapfigure}[22]{r}{0.65\textwidth}
+    \vspace{-1.35em}
+    \centering
+    \includegraphics[width=\linewidth]{figures/ComemBench-Fig1.pdf}
+    \caption{\textcolor{black}{\textbf{Topology-conditioned memory boundaries.} Five dependency motifs change where workflow records are required, branch-specific, reused, partially shared, or superseded.}}
+    \label{fig:memory-boundary-motivation}
+    \vspace{-1.2em}
+\end{wrapfigure}
+
+{\color{black}Workflow topology makes this boundary vary across consumers and execution states. Figure~\ref{fig:memory-boundary-motivation} illustrates five recurring cases. A chain transfers a required result to its successor; a split--join keeps branch-specific records separate before combining their outputs; reuse makes one verified result relevant to several consumers; overlap creates both shared and branch-specific dependencies; and bounded revision supersedes an earlier result after verification failure. These motifs do not define different kinds of memory; they change the consumers, workflow states, and dependency regions under which the same record is applicable. The same intermediate result may therefore be required along one edge, inapplicable to a sibling branch, reusable by several consumers, or superseded after revision. Our central question is whether multi-agent systems can maintain both sides of the collaborative memory boundary as these structural conditions change.\par}
+
+{\color{black}Existing benchmarks cover complementary aspects of this problem, including long-context memory, governed or privacy-constrained group memory, multi-agent orchestration, and executable tool use~\citep{maharana2024locomo,wu2025longmemeval,hu2026memoryagentbench,yang2026groupmembench,ren2026gatemem,park2026pacbench,zhu2025multiagentbench,shen2024taskbench,ke2026masorchestra,li2025toolathlon}. As Table~\ref{tab:benchmark-comparison} shows, they do not jointly evaluate whether systems deliver required information and resist contextually inapplicable information across topology-diverse, executable workflows. A checkmark denotes a capability explicitly instantiated and evaluated. End-to-end success alone cannot distinguish a missing required handoff from an otherwise valid consumer being altered by an inappropriate record.\par}
+
+{\color{black}We introduce \comembench, an execution-grounded benchmark of 800 source-grounded workflows across four domains. \comembench makes three contributions: \textbf{benchmark formulation}, operationalizing collaborative memory boundaries through declared handoffs and matched isolation interventions across diverse workflow topologies; \textbf{dataset and construction}, providing executable workflows with node-local specifications, verifiable artifact handoffs, and native evaluators; and \textbf{evaluation and findings}, separating terminal completion, verified progress, required sharing, and isolation robustness across systems, backbones, and memory mechanisms. Experiments show that broader information availability can improve progress without preserving isolation, while system behavior varies across workflow topology and artifact-violation type.\par}

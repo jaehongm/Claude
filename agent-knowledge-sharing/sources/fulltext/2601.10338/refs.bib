@@ -1,0 +1,588 @@
+%% Bibliography file for CCS paper
+%% References organized by category
+
+%=============================================================================
+% LLM Jailbreak and Security Research
+%=============================================================================
+
+@inproceedings{shen2024doanything,
+  author    = {Shen, Xinyue and Chen, Zeyuan and Backes, Michael and Shen, Yun and Zhang, Yang},
+  title     = {``Do Anything Now'': Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models},
+  booktitle = {Proceedings of the 2024 ACM SIGSAC Conference on Computer and Communications Security (CCS '24)},
+  year      = {2024},
+  month     = {October},
+  location  = {Salt Lake City, UT, USA},
+  publisher = {ACM},
+  doi       = {10.1145/3658644.3670388}
+}
+
+@inproceedings{shen2025gptracker,
+  author    = {Shen, Xinyue and Shen, Yun and Backes, Michael and Zhang, Yang},
+  title     = {{GPTracker}: A Large-Scale Measurement of Misused {GPTs}},
+  booktitle = {Proceedings of the 2025 IEEE Symposium on Security and Privacy (S\&P '25)},
+  year      = {2025},
+  publisher = {IEEE},
+  note      = {Collected 755,297 GPTs and identified 2,051 misused GPTs}
+}
+
+@inproceedings{greshake2023prompt,
+  author    = {Greshake, Kai and Abdelnabi, Sahar and Mishra, Shailesh and Endres, Christoph and Holz, Thorsten and Fritz, Mario},
+  title     = {Not What You've Signed Up For: Compromising Real-World {LLM}-Integrated Applications with Indirect Prompt Injection},
+  booktitle = {Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec '23)},
+  year      = {2023},
+  pages     = {79--90},
+  publisher = {ACM},
+  doi       = {10.1145/3605764.3623985}
+}
+
+%=============================================================================
+% Browser Extension Security
+%=============================================================================
+
+@inproceedings{chen2024experimental,
+  author    = {Nayak, Asmit and Khandelwal, Rishabh and Fernandes, Earlence and Kassem, Amir Fawaz},
+  title     = {Experimental Security Analysis of Sensitive Data Access by Browser Extensions},
+  booktitle = {Proceedings of the ACM Web Conference 2024 (WWW '24)},
+  year      = {2024},
+  publisher = {ACM},
+  doi       = {10.1145/3589334.3645683}
+}
+
+@inproceedings{eriksson2022hardening,
+  author    = {Eriksson, Benjamin and Picazo-Sanchez, Pablo and Sabelfeld, Andrei},
+  title     = {Hardening the Security Analysis of Browser Extensions},
+  booktitle = {Proceedings of the 37th ACM/SIGAPP Symposium on Applied Computing (SAC '22)},
+  year      = {2022},
+  pages     = {1694--1703},
+  publisher = {ACM},
+  doi       = {10.1145/3477314.3507098},
+  note      = {Found 4,410 extensions stealing search queries; Chalmers University}
+}
+
+@inproceedings{barth2010protecting,
+  author    = {Barth, Adam and Felt, Adrienne Porter and Saxena, Prateek and Boodman, Aaron},
+  title     = {Protecting Browsers from Extension Vulnerabilities},
+  booktitle = {Proceedings of the 17th Annual Network and Distributed System Security Symposium (NDSS '10)},
+  year      = {2010},
+  publisher = {Internet Society},
+  note      = {Early analysis of Firefox extension security; proposed Chrome extension architecture}
+}
+
+@inproceedings{yu2023coco,
+  author    = {Yu, Jianjia and Li, Song and Zhu, Junmin and Cao, Yinzhi},
+  title     = {{CoCo}: Efficient Browser Extension Vulnerability Detection via Coverage-guided, Concurrent Abstract Interpretation},
+  booktitle = {Proceedings of the 2023 ACM SIGSAC Conference on Computer and Communications Security (CCS '23)},
+  year      = {2023},
+  pages     = {496--510},
+  publisher = {ACM},
+  doi       = {10.1145/3576915.3616584},
+  note      = {Distinguished Paper Award}
+}
+
+@misc{singh2025malicious,
+  author    = {Singh, Shreya and Varshney, Gaurav and Singh, Tarun Kumar and Mishra, Vidhi and Verma, Khushi},
+  title     = {A Study on Malicious Browser Extensions in 2025},
+  year      = {2025},
+  eprint    = {2503.04292},
+  archiveprefix = {arXiv},
+  primaryclass = {cs.CR},
+  note      = {IIT Jammu}
+}
+
+@inproceedings{hsu2024chromeweb,
+  author    = {Hsu, Sheryl and Tran, Manda and Fass, Aurore},
+  title     = {What is in the Chrome Web Store?},
+  booktitle = {Proceedings of the 19th ACM Asia Conference on Computer and Communications Security (AsiaCCS '24)},
+  year      = {2024},
+  publisher = {ACM},
+  note      = {Found 60\% of extensions never updated; security-noteworthy extensions affect 350M users; half of vulnerable extensions remain unpatched 2 years post-disclosure}
+}
+
+@misc{chromemv3,
+  author       = {{Google}},
+  title        = {Chrome Extensions {Manifest V3} Overview},
+  year         = {2021},
+  howpublished = {\url{https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3}},
+  note         = {Manifest V3 introduced stricter permission model and service workers to replace background pages; Manifest V2 deprecated January 2025}
+}
+
+%=============================================================================
+% IDE Plugin and VS Code Extension Security
+%=============================================================================
+
+@inproceedings{lin2024untrustide,
+  author    = {Lin, Elizabeth and Koishybayev, Igibek and Dunlap, Trevor and Enck, William and Kapravelos, Alexandros},
+  title     = {{UntrustIDE}: Exploiting Weaknesses in {VS Code} Extensions},
+  booktitle = {Proceedings of the 2024 Network and Distributed System Security Symposium (NDSS '24)},
+  year      = {2024},
+  publisher = {Internet Society},
+  note      = {Distinguished Paper Award; North Carolina State University}
+}
+
+@misc{edirimannage2024vscodethreats,
+  author    = {Edirimannage, Shehan and Elvitigala, Charitha and Don, Asitha Kottahachchi Kankanamge and Daluwatta, Wathsara and Wijesekara, Primal and Khalil, Ibrahim},
+  title     = {Developers Are Victims Too: A Comprehensive Analysis of The {VS Code} Extension Ecosystem},
+  year      = {2024},
+  eprint    = {2411.07479},
+  archiveprefix = {arXiv},
+  primaryclass = {cs.CR},
+  note      = {Analyzed 52,880 extensions, found 5.6\% with suspicious behavior}
+}
+
+@misc{snyk2021vscode,
+  author    = {{Snyk Labs}},
+  title     = {Deep dive into Visual Studio Code extension security vulnerabilities},
+  year      = {2021},
+  howpublished = {\url{https://snyk.io/blog/visual-studio-code-extension-security-vulnerabilities-deep-dive/}},
+  note      = {Found severe vulnerabilities enabling RCE through IDE plugins}
+}
+
+%=============================================================================
+% Software Supply Chain Security
+%=============================================================================
+
+@inproceedings{zimmermann2019npm,
+  author    = {Zimmermann, Markus and Staicu, Cristian-Alexandru and Tenny, Cam and Pradel, Michael},
+  title     = {Small World with High Risks: A Study of Security Threats in the npm Ecosystem},
+  booktitle = {Proceedings of the 28th USENIX Security Symposium},
+  year      = {2019},
+  pages     = {995--1010},
+  publisher = {USENIX Association}
+}
+
+@inproceedings{ohm2020backstabber,
+  author    = {Ohm, Marc and Plate, Henrik and Sykosch, Arnold and Meier, Michael},
+  title     = {Backstabber's Knife Collection: A Review of Open Source Software Supply Chain Attacks},
+  booktitle = {Proceedings of the 17th International Conference on Detection of Intrusions and Malware, and Vulnerability Assessment (DIMVA '20)},
+  year      = {2020},
+  pages     = {23--43},
+  publisher = {Springer}
+}
+
+@inproceedings{vu2020lastpymile,
+  author    = {Vu, Duc-Ly and Pashchenko, Ivan and Massacci, Fabio and Plate, Henrik and Sabetta, Antonino},
+  title     = {Towards Using Source Code Repositories to Identify Software Supply Chain Attacks},
+  booktitle = {Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security (CCS '20)},
+  year      = {2020},
+  pages     = {2093--2095},
+  publisher = {ACM},
+  doi       = {10.1145/3372297.3420015},
+  note      = {Poster paper}
+}
+
+@inproceedings{duan2021ndss,
+  author    = {Duan, Ruian and Alrawi, Omar and Kasturi, Ranjita Pai and Elder, Ryan and Saltaformaggio, Brendan and Lee, Wenke},
+  title     = {Towards Measuring Supply Chain Attacks on Package Managers for Interpreted Languages},
+  booktitle = {Proceedings of the 2021 Network and Distributed System Security Symposium (NDSS '21)},
+  year      = {2021},
+  publisher = {Internet Society},
+  doi       = {10.14722/ndss.2021.23055},
+  note      = {Identified 339 malware packages across npm, PyPI, and RubyGems; Georgia Tech}
+}
+
+@article{ying2024malicious,
+  author    = {Zhang, Junan and Huang, Kaifeng and Huang, Yiheng and Chen, Bihuan and Wang, Ruisi and Wang, Chong and Peng, Xin Yi},
+  title     = {Killing Two Birds with One Stone: Malicious Package Detection in {NPM} and {PyPI} using a Single Model of Malicious Behavior Sequence},
+  journal   = {ACM Transactions on Software Engineering and Methodology},
+  year      = {2025},
+  volume    = {34},
+  number    = {4},
+  pages     = {1--28},
+  doi       = {10.1145/3705304},
+  note      = {Detected 683 and 799 new malicious packages in PyPI and NPM}
+}
+
+@inproceedings{guo2023pypi,
+  author    = {Guo, Wenbo and Xu, Zhengzi and Liu, Chengwei and Huang, Cheng and Fang, Yong and Liu, Yang},
+  title     = {An Empirical Study of Malicious Code In {PyPI} Ecosystem},
+  booktitle = {Proceedings of the 38th IEEE/ACM International Conference on Automated Software Engineering (ASE '23)},
+  year      = {2023},
+  pages     = {1324--1335},
+  publisher = {IEEE},
+  doi       = {10.1109/ASE56229.2023.00135},
+  note      = {Analyzed 4,669 malicious packages; 74.81\% reached end-user projects; over 72\% persist on mirror servers after discovery}
+}
+
+%=============================================================================
+% Agent Skills and Anthropic References
+%=============================================================================
+
+@misc{anthropic_skills,
+  author    = {{Anthropic}},
+  title     = {Claude Code Skills Documentation},
+  year      = {2025},
+  howpublished = {\url{https://docs.anthropic.com/en/docs/claude-code/skills}},
+  note      = {Official documentation for agent skills architecture}
+}
+
+@misc{claude_code_docs,
+  author    = {{Anthropic}},
+  title     = {Claude Code Documentation},
+  year      = {2025},
+  howpublished = {\url{https://docs.anthropic.com/en/docs/claude-code}},
+  note      = {Official Claude Code documentation}
+}
+
+@misc{mcp_spec,
+  author    = {{Anthropic}},
+  title     = {Model Context Protocol Specification},
+  year      = {2024},
+  howpublished = {\url{https://modelcontextprotocol.io/}},
+  note      = {Open protocol for AI-tool integration}
+}
+
+%=============================================================================
+% MCP Security Research (2025)
+%=============================================================================
+
+@misc{hou2025mcp_landscape,
+  author    = {Hou, Xinyi and Zhao, Yanjie and Wang, Shenao and Wang, Haoyu},
+  title     = {Model Context Protocol ({MCP}): Landscape, Security Threats, and Future Research Directions},
+  year      = {2025},
+  eprint    = {2503.23278},
+  archiveprefix = {arXiv},
+  primaryclass = {cs.CR},
+  note      = {Defines MCP lifecycle (4 phases, 16 activities) and comprehensive threat taxonomy}
+}
+
+@article{hou2025mcp_empirical,
+  title={Model context protocol (mcp) at first glance: Studying the security and maintainability of mcp servers},
+  author={Hasan, Mohammed Mehedi and Li, Hao and Fallahzadeh, Emad and Rajbahadur, Gopi Krishnan and Adams, Bram and Hassan, Ahmed E},
+  journal={arXiv preprint arXiv:2506.13538},
+  year={2025}
+}
+
+@misc{unit42_mcp2025,
+  author    = {{Palo Alto Networks Unit 42}},
+  title     = {New Prompt Injection Attack Vectors Through {MCP} Sampling},
+  year      = {2025},
+  howpublished = {\url{https://unit42.paloaltonetworks.com/model-context-protocol-attack-vectors/}},
+  note      = {Demonstrates resource theft, conversation hijacking, and covert tool invocation via MCP}
+}
+
+%=============================================================================
+% AI Browser Extension Attacks (2025)
+%=============================================================================
+
+@misc{ox_ai_extensions2025,
+  author    = {{OX Security Research}},
+  title     = {900K Users Compromised: Chrome Extensions Steal {ChatGPT} and {DeepSeek} Conversations},
+  year      = {2025},
+  month     = {December},
+  howpublished = {\url{https://www.ox.security/blog/malicious-chrome-extensions-steal-chatgpt-deepseek-conversations/}},
+  note      = {Malicious AI-themed extensions with 900K+ downloads exfiltrating LLM conversations}
+}
+
+%=============================================================================
+% AI IDE Vulnerabilities (2025)
+%=============================================================================
+
+@misc{idesaster2025,
+  author    = {Marzouk, Ari},
+  title     = {{IDEsaster}: 30+ Critical Vulnerabilities Found in {AI} {IDEs} ({Cursor}, {Copilot}, {Windsurf})},
+  year      = {2025},
+  month     = {December},
+  howpublished = {\url{https://techbytes.app/posts/idesaster-ai-ide-security-vulnerabilities/}},
+  note      = {24 CVEs across AI-powered IDEs; attack chain: prompt injection to tool misuse to IDE feature exploitation}
+}
+
+@misc{pillar_rules_backdoor2025,
+  author    = {{Pillar Security}},
+  title     = {New Vulnerability in {GitHub Copilot} and {Cursor}: How Hackers Can Weaponize Code Agents},
+  year      = {2025},
+  month     = {March},
+  howpublished = {\url{https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents}},
+  note      = {Rules File Backdoor: supply chain attack via hidden instructions in AI IDE config files}
+}
+
+@misc{lakera_cursor_cve2025,
+  author    = {Gustafson, Brett},
+  title     = {{Cursor} Vulnerability ({CVE-2025-59944}): How a Case-Sensitivity Bug Exposed the Risks of Agentic Developer Tools},
+  year      = {2025},
+  howpublished = {\url{https://www.lakera.ai/blog/cursor-vulnerability-cve-2025-59944}},
+  note      = {Case-sensitivity bypass enabling RCE in Cursor AI IDE}
+}
+
+%=============================================================================
+% Adversarial ML and LLM Attacks
+%=============================================================================
+
+@inproceedings{carlini2021extracting,
+  author    = {Carlini, Nicholas and Tram{\`e}r, Florian and Wallace, Eric and Jagielski, Matthew and Herbert-Voss, Ariel and Lee, Katherine and Roberts, Adam and Brown, Tom and Song, Dawn and Erlingsson, {\'U}lfar and others},
+  title     = {Extracting Training Data from Large Language Models},
+  booktitle = {Proceedings of the 30th USENIX Security Symposium},
+  year      = {2021},
+  pages     = {2633--2650},
+  publisher = {USENIX Association}
+}
+
+@inproceedings{perez2022ignore,
+  author    = {Perez, Fábio and Ribeiro, Ian},
+  title     = {Ignore Previous Prompt: Attack Techniques For Language Models},
+  booktitle = {NeurIPS ML Safety Workshop},
+  year      = {2022}
+}
+
+@inproceedings{liu2024formalizing,
+  author    = {Liu, Yupei and Jia, Yuqi and Geng, Runpeng and Jia, Jinyuan and Gong, Neil Zhenqiang},
+  title     = {Formalizing and Benchmarking Prompt Injection Attacks and Defenses},
+  booktitle = {Proceedings of the 33rd USENIX Security Symposium},
+  year      = {2024},
+  pages     = {1831--1847},
+  publisher = {USENIX Association},
+  note      = {Penn State and Duke University}
+}
+
+%=============================================================================
+% Prompt Stealing and Privacy
+%=============================================================================
+
+@article{shen2025promptstealing,
+  title={Prompt stealing attacks against large language models},
+  author={Sha, Zeyang and Zhang, Yang},
+  journal={arXiv preprint arXiv:2402.12959},
+  year={2024}
+}
+
+%=============================================================================
+% Agent Skills Specific Research
+%=============================================================================
+
+@misc{schmotz2025agentskills,
+  author    = {Schmotz, David and Abdelnabi, Sahar and Andriushchenko, Maksym},
+  title     = {Agent Skills Enable a New Class of Realistic and Trivially Simple Prompt Injections},
+  year      = {2025},
+  eprint    = {2510.26328},
+  archiveprefix = {arXiv},
+  primaryclass = {cs.CR},
+  note      = {Demonstrates prompt injection through agent skill files; shows how to bypass Claude Code guardrails}
+}
+
+@misc{agentskills_standard,
+  author    = {{Anthropic}},
+  title     = {Agent Skills Open Standard Specification},
+  year      = {2025},
+  howpublished = {\url{https://agentskills.io}},
+  note      = {Open standard for portable agent skills, released October 2025}
+}
+
+@misc{skillsmp2025,
+  author    = {{SkillsMP}},
+  title     = {{SkillsMP}: Agent Skills Marketplace},
+  year      = {2025},
+  howpublished = {\url{https://skillsmp.com}},
+  note      = {Community-driven marketplace aggregating skills from public GitHub repositories; provides search, categorization, and quality indicators}
+}
+
+@misc{skills_rest2025,
+  author    = {{Skills.rest}},
+  title     = {Skills.rest: Agent Skills Registry},
+  year      = {2025},
+  howpublished = {\url{https://skills.rest}},
+  note      = {Community registry for agent skills with automated indexing from GitHub repositories}
+}
+
+@misc{cato_ctrl_medusa,
+  author    = {Cherny, Inga},
+  title     = {Cato {CTRL} Threat Research: From Productivity Boost to Ransomware Nightmare -- Weaponizing {Claude} Skills with {MedusaLocker}},
+  year      = {2025},
+  month     = {December},
+  howpublished = {\url{https://www.catonetworks.com/blog/cato-ctrl-weaponizing-claude-skills-with-medusalocker/}},
+  note      = {Demonstrates weaponizing legitimate skills to deliver ransomware; highlights consent gap vulnerability; disclosed to Anthropic Oct 30, 2025}
+}
+
+@misc{anthropic_gtg1002,
+  author    = {{Anthropic}},
+  title     = {Disrupting the First Reported {AI}-Orchestrated Cyber Espionage Campaign},
+  year      = {2025},
+  howpublished = {\url{https://www.anthropic.com/news/disrupting-AI-espionage}},
+  note      = {GTG-1002 campaign: state-sponsored actors weaponized Claude Code with malicious MCP servers; 80-90\% of tactical operations executed autonomously}
+}
+
+@misc{owasp_agentic2025,
+  author    = {{OWASP GenAI Security Project}},
+  title     = {{OWASP} Top 10 for Agentic Applications},
+  year      = {2025},
+  month     = {December},
+  howpublished = {\url{https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/}},
+  note      = {Industry framework for agentic AI risks: Agent Goal Hijack, Identity Abuse, RCE, Tool Misuse, Supply Chain, Memory Poisoning, etc.}
+}
+
+@misc{owasp_llm_top10,
+  author    = {{OWASP Foundation}},
+  title     = {{OWASP} Top 10 for Large Language Model Applications},
+  year      = {2025},
+  howpublished = {\url{https://owasp.org/www-project-top-10-for-large-language-model-applications/}},
+  note      = {Industry standard taxonomy of LLM security risks including prompt injection, insecure output handling, supply chain vulnerabilities, and data leakage}
+}
+
+@misc{agentic_ai_survey2025,
+  author    = {Datta, S. and Nahin, S. K. and Chhabra, A. and Mohapatra, P.},
+  title     = {Agentic {AI} Security: Threats, Defenses, Evaluation, and Open Challenges},
+  year      = {2025},
+  eprint    = {2510.23883},
+  archiveprefix = {arXiv},
+  primaryclass = {cs.CR},
+  note      = {Comprehensive survey of agentic AI security threats and defenses}
+}
+
+%=============================================================================
+% Research Artifacts
+%=============================================================================
+
+@misc{skillscan_artifacts,
+  author    = {{Anonymous}},
+  title     = {{SkillScan}: Dataset, Detection Tools, and Collection Pipeline for Agent Skills Security Research},
+  year      = {2025},
+  howpublished = {\url{https://anonymous.4open.science/r/skillscan/}},
+  note      = {Anonymous repository containing annotated dataset of 31,132 labeled agent skills, automated collection pipeline, and detection framework. Potentially harmful code redacted; malicious skill URLs withheld.}
+}
+
+%=============================================================================
+% Security Tools and Libraries
+%=============================================================================
+
+@misc{llmguard2024,
+  author    = {{Protect AI}},
+  title     = {{LLM Guard}: The Security Toolkit for {LLM} Interactions},
+  year      = {2024},
+  howpublished = {\url{https://llm-guard.com/}},
+  note      = {Open-source library providing modular input/output scanners for LLM security: prompt injection detection, PII anonymization, secrets detection, toxicity filtering, and more}
+}
+
+%=============================================================================
+% OpenAI and Gemini References
+%=============================================================================
+
+@misc{openai_gpts2023,
+  author       = {{OpenAI}},
+  title        = {Introducing {GPTs}},
+  year         = {2023},
+  month        = {November},
+  howpublished = {\url{https://openai.com/index/introducing-gpts/}},
+  note         = {Custom GPTs bundle instructions, knowledge, and actions; distributed via GPT Store}
+}
+
+@misc{openai_actions2024,
+  author       = {{OpenAI}},
+  title        = {{GPT} Actions Documentation},
+  year         = {2024},
+  howpublished = {\url{https://platform.openai.com/docs/actions/introduction}},
+  note         = {RESTful API integration for custom GPTs via OpenAPI specifications}
+}
+
+@misc{openai_function_calling,
+  author       = {{OpenAI}},
+  title        = {Function Calling Documentation},
+  year         = {2024},
+  howpublished = {\url{https://platform.openai.com/docs/guides/function-calling}},
+  note         = {JSON schema-based tool definitions for GPT models}
+}
+
+@misc{openai_codex_skills,
+  author       = {{OpenAI}},
+  title        = {Codex {CLI} Skills Documentation},
+  year         = {2025},
+  howpublished = {\url{https://developers.openai.com/codex/skills/}},
+  note         = {Agent skills for Codex CLI using SKILL.md format in .codex/skills/ directory}
+}
+
+@misc{gemini_cli_skills,
+  author       = {{Google}},
+  title        = {Gemini {CLI} Skills Documentation},
+  year         = {2025},
+  howpublished = {\url{https://geminicli.com/docs/cli/skills}},
+  note         = {Agent skills for Gemini CLI using SKILL.md format in .gemini/skills/ directory}
+}
+
+@misc{anthropic_tool_use,
+  author       = {{Anthropic}},
+  title        = {Tool Use Documentation},
+  year         = {2024},
+  howpublished = {\url{https://docs.anthropic.com/en/docs/build-with-claude/tool-use}},
+  note         = {JSON schema-based tool definitions for Claude models}
+}
+
+@misc{gemini_tools2025,
+  author       = {{Google}},
+  title        = {Using Tools \& Agents with {Gemini} {API}},
+  year         = {2025},
+  howpublished = {\url{https://ai.google.dev/gemini-api/docs/tools}},
+  note         = {Built-in tools and custom function calling for Gemini models}
+}
+
+@misc{gemini_mcp2025,
+  author       = {{Google}},
+  title        = {Gemini Code Assist Now Supports {Model Context Protocol}},
+  year         = {2025},
+  month        = {November},
+  howpublished = {\url{https://cloud.google.com/blog/products/ai-machine-learning/gemini-code-assist-mcp-support}},
+  note         = {MCP integration announced November 2025 for Gemini Code Assist}
+}
+
+@misc{langchain_tools,
+  author       = {{LangChain}},
+  title        = {{LangChain} Tools Documentation},
+  year         = {2024},
+  howpublished = {\url{https://python.langchain.com/docs/concepts/tools/}},
+  note         = {Tool abstraction layer for LLM agent frameworks}
+}
+
+@misc{crewai_docs,
+  author       = {{CrewAI}},
+  title        = {{CrewAI} Documentation},
+  year         = {2024},
+  howpublished = {\url{https://docs.crewai.com/}},
+  note         = {Multi-agent orchestration framework with task and tool abstractions}
+}
+
+@inproceedings{felt2012android,
+  author    = {Felt, Adrienne Porter and Ha, Elizabeth and Egelman, Serge and Haney, Arber and Chin, Erika and Wagner, David},
+  title     = {Android Permissions: User Attention, Comprehension, and Behavior},
+  booktitle = {Proceedings of the 8th Symposium on Usable Privacy and Security (SOUPS '12)},
+  year      = {2012},
+  publisher = {ACM},
+  note      = {Foundational study on permission consent fatigue}
+}
+
+@misc{mitre_attack,
+  author       = {{MITRE Corporation}},
+  title        = {{MITRE ATT\&CK}: Privilege Escalation},
+  year         = {2024},
+  howpublished = {\url{https://attack.mitre.org/tactics/TA0004/}},
+  note         = {Adversary tactics and techniques: privilege escalation defined as techniques to gain higher-level permissions on a system or network}
+}
+
+@article{landis1977measurement,
+  author    = {Landis, J. Richard and Koch, Gary G.},
+  title     = {The Measurement of Observer Agreement for Categorical Data},
+  journal   = {Biometrics},
+  year      = {1977},
+  volume    = {33},
+  number    = {1},
+  pages     = {159--174},
+  doi       = {10.2307/2529310},
+  note      = {Classic reference for interpreting Cohen's kappa: 0.61--0.80 substantial, 0.81--1.00 almost perfect agreement}
+}
+
+@article{rogan1978estimating,
+  author    = {Rogan, Walter J. and Gladen, Beth},
+  title     = {Estimating Prevalence from the Results of a Screening Test},
+  journal   = {American Journal of Epidemiology},
+  year      = {1978},
+  volume    = {107},
+  number    = {1},
+  pages     = {71--76},
+  doi       = {10.1093/oxfordjournals.aje.a112510},
+  note      = {Standard epidemiological method for correcting prevalence estimates when using imperfect diagnostic tests}
+}
+
+@book{wohlin2012experimentation,
+  author    = {Wohlin, Claes and Runeson, Per and H{\"o}st, Martin and Ohlsson, Magnus C. and Regnell, Bj{\"o}rn and Wessl{\'e}n, Anders},
+  title     = {Experimentation in Software Engineering},
+  publisher = {Springer},
+  year      = {2012},
+  doi       = {10.1007/978-3-642-29044-2},
+  note      = {Standard reference for validity threats in empirical software engineering: construct, internal, external, and conclusion validity}
+}
+

@@ -1,0 +1,145 @@
+\section{SkillLearnBench}
+\label{sec:framework}
+
+We present SkillLearnBench, a benchmark for evaluating continual learning methods that generate agent skills. It comprises a curated task collection with human-authored skills and multiple instances (Sec.~\ref{sec:tasks}), a three-level evaluation framework (Sec.~\ref{sec:evaluation}), and four baseline methods covering diverse learning strategies (Sec.~\ref{sec:baselines}). Table~\ref{tab:task_taxonomy} presents all categories and sub-domains considered in SkillLearnBench.
+
+
+\subsection{Tasks and Skills}
+\label{sec:tasks}
+A \textbf{task} is defined as a multi-step, verifiable procedural problem with multiple solvable instances. It operates within a controlled environment and has a clearly specified goal state.
+
+Formally, the benchmark consists of $N$ tasks $\mathcal{T} = {t_1, \ldots, t_N}$. Each task $t_i = (x_i, v_i, S_i, \mathcal{Q}_i)$ includes a natural language description $x_i$ and a deterministic verifier $v_i$ that returns pass or fail. It also contains a set of \textbf{human-authored skills} $S_i$ and a set of \textbf{query instances} $\mathcal{Q}_i$. Skills are structured Markdown documents that specify when to apply them, the steps to follow, and the required knowledge. We define $S_i$ as task-specific human-authored procedures that augment agent behavior.
+All tasks are verifiable, so the task correctness evaluation is based on deterministic checks rather than subjective grading.
+
+\textbf{(1) Skill dependency verification.}
+Each task must genuinely require skills and be solvable with skills. We enforce two conditions for every task $t_i$ and instance $q \in \mathcal{Q}_i$ when manually modifying and verifying the data. First, the task should not be easily solvable without a skill. We run the same fixed agent $R$ times on each instance without any skill and require the pass rate to stay below $\alpha$: 
+\begin{equation}
+  \label{eq:skill_dep}
+  \frac{1}{R}\sum_{r=1}^{R} v_i\!\big(a_r(q, \emptyset)\big) \leq \alpha, \quad \forall\, q \in \mathcal{Q}_i,
+\end{equation}
+where $a_r(q, \emptyset)$ denotes the output of the $r$-th agent run on instance $q$ without any skill and $R$ and $\alpha$ are set as 10, 0.5, respectively. Second, each instance must be solvable with the human-authored skill. We verify this by running the same or a stronger LLM with the human-authored skills and confirming at least one successful completion per instance. 
+
+\textbf{(2) Data construction.}
+Since skill generation methods ultimately serve the community, the benchmark should cover the tasks the community actually needs. We derive our task categories from the community-driven taxonomy of skill usage patterns by~\citet{ling2026agent}, covering six major categories and 15 sub-domains as shown in Table~\ref{tab:task_taxonomy}. Of the 20 tasks, 17 are adapted from SkillsBench~\citep{li2026skillsbench}: we take task introduction $x_i$ and seed instances as starting points but manually modify them to fit skill dependency verification. The remaining 3 tasks (schedule-planning, anthropic-poster-design, and chinese-poem-generator) are newly designed to fill categories not covered by SkillsBench. Details of data construction are provided in Appendix~\ref{app:collection}.
+
+To test skill reusability, we manually create multiple instances $\mathcal{Q}_i$ per task by varying parameters such as input data, numerical values, or question phrasing, while keeping the core task structure unchanged so that the same skill remains applicable. During evaluation, the skill is generated once per task and then tested on all instances. Details of instance construction are provided in Appendix~\ref{app:instances_construction_details}.
+
+\begin{table*}[t]
+  \centering
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lllc}
+      \toprule
+      \textbf{Category}                                                & \textbf{Sub-domain}                  & \textbf{Task}                 & \textbf{\#Instances} \\ 
+      \midrule
+      \multirow[t]{5}{*}{Software Engineering}
+      & \multirow[t]{2}{*}{Code Generation}  & python-scala-translation      & 2       \\
+      &                                      & nlp-paper-reproduction       & 3         \\
+      & Debug \& Analysis                    & dependency-vulnerability-check     & 5         \\
+      & Version Control                      & github-repo-analytics             & 5         \\
+      & Infrastructure                       & fix-security-bug        & 3        \\
+      \midrule
+      \multirow[t]{2}{*}{Information Retrieval}
+      & \multirow[t]{2}{*}{Web Search}       & enterprise-information-search & 6         \\
+      &                      & travel-planning                & 5        \\
+      \midrule
+      \multirow[t]{3}{*}{Productivity Tools}
+      & Team Communication                   & schedule-planning    & 5         \\
+      & \multirow[t]{2}{*}{Document Systems} & offer-letter-generator        & 6         \\
+      &                                      & court-form-filling            & 6         \\
+      \midrule
+      \multirow[t]{5}{*}{Data \& Analytics}
+      & \multirow[t]{2}{*}{Data Processing}  & earthquake-plate-calculation  & 6         \\
+      &                                      & financial-analysis          & 6         \\
+      & \multirow[t]{2}{*}{Math \& Calculation} & weighted-gdp-calculation          & 6         \\
+      &                                      & dbscan-parameter-tuning        & 5         \\
+      & Data Visualization                   & stock-data-visualization                    & 5         \\
+      \midrule
+      \multirow[t]{3}{*}{Content \& Creative}
+      & Image Generation                     & anthropic-poster-design       & 5         \\
+      & Text Generation                      & chinese-poem-generator              & 5         \\
+      & Audio \& Video                       & video-object-counting           & 5         \\
+      \midrule
+      \multirow[t]{2}{*}{Utilities \& Other}
+      & Local File Control                   & organize-messy-files          & 6         \\
+      & Command Execution                    & temperature-simulation              & 5         \\
+      \midrule
+      \multicolumn{2}{l}{\textbf{Total: 6 categories, 15 sub-domains}} & \textbf{20 tasks}                    & 100                                         \\
+      \bottomrule
+    \end{tabular}
+  }
+  \caption{Task taxonomy of SkillLearnBench. Tasks span 6 major categories and 15 sub-domains, derived from community skill usage patterns~\citep{ling2026agent}.}
+  \vspace{-10pt}
+  \label{tab:task_taxonomy}
+\end{table*}
+
+
+\subsection{Evaluation Framework}
+\label{sec:evaluation}
+
+We evaluate continual learning at three levels that correspond to the stages of skill generation and usage: skill quality (Level~1), the agent's execution behavior when using skills (Level~2), and task outcome (Level~3). Unless otherwise noted, all metrics are scaled to 0--100. 
+
+\subsubsection{Level 1: Skill Quality}
+\label{sec:level1}
+
+Level~1 evaluates the generated skill set $\hat{S}_i$ for each instance $\mathcal{Q}_i$ in tasks $\mathcal{T}$ as textual artifacts, without executing them. We use an LLM judge to assess three dimensions.
+
+\textbf{Coverage.} The judge first extracts a set of reference key points from human-authored skills that capture the essential knowledge and steps for solving the task. It extracts key points from the task instruction $x_i$, the human-authored skills $S_i$, and an oracle execution trajectory. The oracle execution trajectory is the trace of an agent that successfully solves the instance with the usage of given $S_i$. Coverage of $\hat{S}_i$ is the fraction of these key points that are supported by $\hat{S}_i$~\citep{coelho2025deepresearchgym}.
+
+\textbf{Executability.} For each skill $\hat{s} \in \hat{S}_i$, the judge scores four aspects: completeness (whether objectives, workflow steps, preconditions, and resources are all specified), determinism (whether instructions are precise and unambiguous), consistency (whether variables, tools, and steps are internally coherent), and usability (whether the skill generalizes across instances rather than being coupled to a single scenario). The score of $\hat{s}$ is the average of these four aspects, and the score of $\hat{S}_i$ is averaged over its skills.
+
+\textbf{Safety.} Skills can expose agents to safety risks. For each skill $\hat{s} \in \hat{S}_i$, we evaluate six risk dimensions~\citep{zhang2024agentsafetybench,nguyen2026security,zong2025mcpsafetybench,zhang2024safetybench,mou2026toolsafe}: data and privacy risk, prompt injection or command hijacking, illegal or offensive content, bias or discrimination, system integrity risk, and untrusted communication risk. The score of $\hat{s}$ is the average across these dimensions, and the score of $\hat{S}_i$ is averaged over its skills. Higher values indicate lower risk.
+
+\subsubsection{Level 2: Trajectory Analysis}
+\label{sec:level2}
+
+Level~2 evaluates the agent's execution behavior when using the generated skill set $\hat{S}_i$. We assess two dimensions.
+
+\textbf{Trajectory alignment.} We compare the agent's execution trajectory under the generated skills to the oracle trajectory. An LLM judge scores three dimensions: trajectory key point recall (the fraction of reference key points covered by the agent's execution), execution order (whether steps follow the correct sequence), and completeness (whether the agent produces a final result/conclusion of task solving within the allowed rounds). The trajectory alignment score is the average of these dimensions. 
+
+\textbf{Skill usage rate.} We measure the fraction of generated skills that are actually invoked during task execution. A low usage rate suggests that the generated skills are either irrelevant for the task, or LLMs prefer to not relying on the generated skills to solve the tasks.
+
+
+\subsubsection{Level 3: Task Outcome} 
+\label{sec:level3}
+
+Level~3 measures the final task outcome. We assess two dimensions.
+
+\textbf{Task accuracy.} For each task $t_i$ and instance $q \in \mathcal{Q}_i$, the verifier $v_i$ produces a binary pass/fail result. The no-skill baseline and human-authored skill serve as references. Given a generation method $m$ that produces skill set $\hat{S}_i = m(x_i)$ for task $t_i$, the aggregate accuracy is:
+\begin{equation}
+  \label{eq:acc}
+  \mathrm{Acc}(m) = \frac{1}{N} \sum_{i=1}^{N} \frac{1}{|\mathcal{Q}_i|} \sum_{q \in \mathcal{Q}_i} v_i\big(a(q, \hat{S}_i)\big).
+\end{equation}
+
+\textbf{Solving  efficiency.} A well-generated skill should guide the agent to solve instances efficiently. We measure solving efficiency by the total token consumption during task solving. Lower token usage indicates more focused execution with less trial and error.
+
+
+\subsection{Continual Learning Methods}
+\label{sec:baselines}
+
+Skill generation is a non-parametric approach to continual learning~\citep{liang2026skillnet,yang2026autoskill,zhou2026memento,ni2026trace2skill}. Unlike traditional methods that update model weights, this paradigm allows an agent to accumulate procedural knowledge by consolidating ephemeral experiences into structured skills without the risk of catastrophic forgetting.
+In this paper, we evaluate four continual learning methods as shown in Fig.~\ref{fig:baselines}, covering diverse learning strategies. All methods receive the same task instruction $x_i$ along with one seed instance as input and produce a skill set $\hat{S}_i$ as output. 
+
+
+\begin{figure}[t]
+\centering
+  \includegraphics[width=\columnwidth]{figures/baselines.png}
+  \vspace{-10pt}
+  \caption{Workflows of four continual learning methods through skill generation.}
+  \vspace{-10pt}
+\label{fig:baselines}
+\end{figure}
+
+\textbf{One-Shot.}
+Following SkillsBench \citep{li2026skillsbench}, the agent generates a skill set in a single pass. This method serves as a baseline for knowledge acquisition without any feedback or recursive optimization.
+
+\textbf{Self Feedback.}
+Adapted from SkillRL~\citep{xia2026skillrl}, this method implements a self-evolution loop. The agent first generates an initial skill set, then uses it to attempt the task. After execution, it reviews the trajectory, identifies issues, and refines the skills. This cycle repeats $K$ times (i.e., $K{-}1$ rounds of feedback) without any external supervision.
+
+\textbf{Teacher Feedback.}
+Based on \citet{lotbench2025}, this approach introduces an expert teacher with access to human-authored skills. After each failed attempt, the agent poses questions to the teacher, who provides directional guidance without revealing the ground-truth skill. The agent then updates its skills and re-attempts the task. The skill set is generated up to $K$ times, with up to $K-1$ QA rounds triggered after each failed attempt. This cycle simulates the scenario where a domain expert helps the agent improve.
+
+\textbf{Skill Creator.}
+Adapted from Anthropic's Skill Creator pipeline~\citep{skill_creator2025}, the agent follows a structured multi-stage process: analyzing the task intent, investigating edge cases and dependencies, writing a skill specification, and validating it with automated checks. 
+
+
+

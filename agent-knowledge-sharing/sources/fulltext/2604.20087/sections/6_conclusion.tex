@@ -1,0 +1,7 @@
+\section{Conclusion}
+We introduced SkillLearnBench, the first benchmark for evaluating continual learning methods that generate agent skills, comprising 20 verified tasks across 15 sub-domains with a three-level evaluation framework covering skill quality, execution trajectory, and task outcome. Our controlled comparison of four methods shows that all improve over the no-skill baseline, yet all remain well below human-authored performance. The central finding is that skill learning yields the largest gains on tasks with clear, reusable workflows, but can hurt performance on open-ended tasks where a rigid skill overconstrains the agent. The generation LLM shapes outcomes and larger models do not consistently produce better skills. Further, external feedback drives genuine skill improvement across refinement rounds, while self feedback without new signals leads to drift rather than progress. Together, these findings suggest that advancing skill generation requires moving beyond specification richness and focusing on two properties that current methods lack: grounding skills in the core task logic and ensuring they are reliably adopted and followed by agents in practice. 
+
+\section*{Acknowledgement}
+
+We would like to thank Yiyang Du, Hao Kang, Zichun Yu, and Xiaochuan Li for insightful discussions and feedback.
+This work is partially supported by grants from Amazon. The views, opinions, and findings expressed in this work are solely those of the authors and do not necessarily reflect those of the funding agencies.

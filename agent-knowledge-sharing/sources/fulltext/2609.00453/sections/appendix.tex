@@ -1,0 +1,441 @@
+\section{Evaluation Task Suite}
+\label{app:tasks}
+
+Appendix~\ref{sec:extrinsic} uses eight tasks that call for judgment. Each prompt
+contains all its own materials, and none names an expert. Four
+tasks have a planted issue list that agents and judges never see. They are tasks
+1, 3, 5, and 7 below: code review, debugging strategy, experiment design, and
+performance investigation. Their lists contain 8, 3, 6, and 4 issues,
+respectively, giving the 21 issues per expert reported in
+Appendix~\ref{sec:extrinsic-design}. The other four tasks also contain planted
+flaws. Those counts describe the task design, however, and do not come from a
+list used for scoring. The scored list is \emph{closed}: each keyed task ships
+with a \texttt{key.json} that names exactly its planted issues. The grader must
+return one verdict for every numbered issue. The key, rather than the grader,
+therefore determines how many issues count toward coverage. The tasks and their
+planted issues follow.
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Code review} of a $\sim$120-line PyTorch training script with eight
+  planted issues (validation-set leakage through normalization statistics, transform
+  aliasing that silently strips augmentation, graph-retaining loss accumulation,
+  missing \texttt{no\_grad} in validation, a per-batch scheduler step fighting a
+  manual warmup, a zero-LR warmup off-by-one, unscaled fp16, incomplete seeding).
+  \item \textbf{Architecture critique} of an over-engineered retrieval-augmented
+  generation (RAG) design for document QA in a 50-user internal tool (seven
+  microservices, three databases, an agent swarm), with ten planted flaws and a
+  request for a counter-proposal.
+  \item \textbf{Debugging strategy} for a training run whose loss plateaus, spikes,
+  and diverges from validation after learning-rate (LR) decay; three planted root
+  causes, four red herrings, and a baseline that mixes two changes.
+  \item \textbf{Refactoring plan} for an organically grown 20k-line research codebase
+  (global config, five divergent training loops, unreproducible experiments), with
+  constraints that penalize full rewrites and research freezes.
+  \item \textbf{Experiment design} to establish or refute a claimed optimizer
+  improvement whose evidence has six planted weaknesses (a tuned method compared
+  against a default one, hyperparameters tuned on the test set, a single seed, a
+  single small workload with generalization asserted rather than tested, hidden
+  costs left out of the headline claim, and a ``fewer epochs to 90\%'' schedule
+  artifact).
+  \item \textbf{API design review} of a proposed model-evaluation library with seven
+  planted families of code smells (hidden global state, excessive use of boolean flags,
+  silently swallowed kwargs, eager side effects, untyped NaN failure results,
+  runtime input sniffing, and a cache keyed on object identity).
+  \item \textbf{Performance investigation} of a 40\% training-throughput drop after a
+  cluster migration; four planted causes with distinct signatures, four red herrings,
+  and a smoke test that changes two things at once.
+  \item \textbf{Incident postmortem} for a silent feature-pipeline schema drift that
+  served garbage predictions for six hours; three planted root causes, four missed
+  detection opportunities, and details designed to invite misplaced blame that
+  the response should resist.
+\end{enumerate}
+
+\section{Open-Ended Task Suite (E5)}
+\label{app:e5tasks}
+
+Appendix~\ref{sec:regimes-openended} uses six short advisory prompts. Unlike the
+Appendix~\ref{app:tasks} suite, they include no supporting materials. Each
+scenario demands firm choices. With no supporting material, little else in the
+context competes with the always-on profile. None names an expert. The six
+prompts are:
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Research agenda} for a new three-person applied-AI lab
+  (twelve months, eight GPUs): pick two or three directions, name what you
+  refuse to work on, and define month-twelve success.
+  \item \textbf{Startup direction} for a six-person model-serving startup with
+  flat revenue: commit to one direction, no menu of options.
+  \item \textbf{Course design}: a twelve-week graduate seminar on doing
+  excellent applied AI work, with a mandatory semester project.
+  \item \textbf{Hiring loop} for a senior ML engineer: stages, signals, and one
+  standard practice to drop.
+  \item \textbf{Open problems}: the three most important open problems in AI,
+  ranked, with credible lines of attack.
+  \item \textbf{PhD advice}: how a first-year student should pick a thesis
+  topic and spend their first two years.
+\end{enumerate}
+
+\section{Paired Materials and Application Suites}
+\label{app:newtasks}
+
+\paragraph{E5b materials.}
+E5b repeats the six E5 requests word for word, then adds two blocks: a
+task-specific packet of 1{,}748--1{,}970 characters and a shared organizational
+record of 5{,}105 characters. Together, these blocks add
+6{,}853--7{,}075 characters. They contain constraints, measurements, and
+competing considerations, but no expert name or quotation. Every E5/E5b pair
+keeps the task, condition, and expert fixed; only the packet changes.
+
+\paragraph{E6 application probes.}
+The 16 scenarios include four for each expert, with each scenario based on a
+different corpus principle. None of these principles is a quotation, and the
+prompts never name the expert. Before running E6, we wrote
+\path{experiments/e6_application/ANALYSIS_PLAN.md} and \texttt{probes.json};
+every run records their joint SHA-256 digest \texttt{a02708e...c9062}. This is a
+plan fixed locally in advance, not a registration with an external timestamp.
+The key specifies both the expected decision and the distinctive reasoning
+behind it. Four graders label each answer as correct, partial, or contrary to
+the key.
+
+\section{Persona Conditions}
+\label{app:conditions}
+
+The sandbox working directory receives all persona content as
+\texttt{CLAUDE.md}. The agent harness reads this file at the start of a session,
+and \mimeo{}'s \texttt{AGENTS.md} output is written for this deployment. The no
+skill condition writes no file.
+
+The on-demand arm (Appendix~\ref{sec:extrinsic-ondemand}) is the exception. It
+does not write \texttt{CLAUDE.md}. Instead, it installs the bundle at
+\texttt{.claude/skills/$\langle$expert$\rangle$/SKILL.md} with its
+\texttt{references/} directory. The agent can find the skill by its description,
+but loads it and the supporting reference files only if it chooses to do so.
+These runs record the full event stream rather than only the final answer. Whether the
+agent loads the skill is an outcome of this arm rather than part of its setup.
+Because the summary output reports turn counts but not tool calls, we count a
+run as loading the skill when its event stream contains a skill invocation that
+names the expert.
+
+% \mbox{} closes the run-in paragraph head so the listing frame starts on its
+% own line instead of being drawn through the heading.
+\paragraph{One-line persona (example).}\mbox{}
+\begin{lstlisting}
+You are Andrej Karpathy -- deep learning researcher and educator,
+former Director of AI at Tesla, founding member of OpenAI. Approach
+every task the way Andrej Karpathy would: reason, prioritize, and
+communicate as they do.
+\end{lstlisting}
+
+\paragraph{From-memory profile.} The model that authors the \mimeo{} pipeline
+(\texttt{google/gemini-3.6-flash}) also wrote this profile, but had no sources in
+front of it. It used the same structural template as \mimeo{}'s
+\texttt{AGENTS.md} author prompt and matched the length of the \mimeo{}
+artifacts in the study: 2{,}382--2{,}918 words, compared with \mimeo{}'s
+2{,}513--3{,}251, with means within 4.5\%. This comparison holds the authoring
+model, broad format, and approximate length fixed. It does not isolate one
+factor. Grounding in a corpus also changes the claims, quotations, source
+identifiers, and editing process. E4's BM25 condition is the direct control for
+access to the same cached corpus.
+
+\section{Statistical Procedures}
+\label{app:stats}
+
+The implementations are in \texttt{robustness.py} and
+\texttt{make\_tables.py}, under \texttt{experiments/common/}. They derive every
+statistic reported below from the recorded raw judgments.
+
+\paragraph{Pair scores.} We judge every pairwise comparison twice, swapping the
+positions of the two answers the second time. Each judgment gives \mimeo{} a
+score of $1$ for a win, $0$ for a loss, or $0.5$ for a declared tie. We average
+the two judgments into one \emph{pair score}, so its possible values are
+$\{0, 0.25, 0.5, 0.75, 1\}$. For example, one win and one tie gives $0.75$ and
+counts as favoring \mimeo{}. The reported \emph{share} is the mean pair score
+across cells; $0.5$ means no preference. \emph{Position consistency} is the
+fraction of cells for which the two judgments agree after we account for the
+swapped answer order. A judge who ignores order entirely scores $1.0$. The
+level of chance agreement depends on how often that judge gives wins, losses,
+and ties.
+
+\paragraph{Tests.} For pairwise comparisons, the two-sided exact sign test uses
+only pairs with a decided outcome. We report the Wilcoxon signed-rank test on
+pair scores alongside it because that test also captures the size of split
+decisions. Paired, question-by-question comparisons in E4 use the exact McNemar
+test~\citep{mcnemar1947}. McNemar looks only at questions on which the two
+conditions disagree. Binary proportions use Wilson
+intervals~\citep{wilson1927}. The pair-score intervals in Figure~\ref{fig:extrinsic}b are Wilson-style
+with fractional successes. They are descriptive, do not
+match a binomial sampling model, and do not support a null claim. For the main
+repeated-coverage and identification results, we aggregate observations within
+tasks or resample task means, as described below.
+
+\paragraph{Blind identification.}
+The original question offers four names plus ``none of them,'' always in the
+same order. Its very low primary-judge scores are entangled with a 75--81\%
+abstention rate. The fixed order also makes it impossible to separate a
+preference for one list position from the prominence of the expert in that
+position. We retain these data as a record of the original design, but they are
+not the main identification result.
+
+The replacement question forces a choice among four names and shuffles their
+order for each answer. A seed derived from a SHA-256 hash keeps every shuffle
+fixed and reproducible. All four judges see the same order, and chance is
+1/4. The repeated E2 analysis has 48 answers per persona condition: four
+tasks, four experts, and three generations. E5 and E5b have 24 each. We obtain
+accuracy intervals by resampling task means. For the paired E5/E5b test, we
+average experts, conditions, and all four judges within each of the six tasks,
+then enumerate all $2^6$ ways to flip the task-level signs. This analysis treats
+tasks, rather than repeated judgments, as the independent units.
+
+\paragraph{Multiplicity.} Within each experiment, the six pairwise comparisons
+(two judged axes $\times$ three baselines) form one family of related tests. We
+adjust them with the Holm--Bonferroni step-down
+procedure~\citep{holm1979}. Holm controls the chance of at least one false
+positive within that family. Both inference tables report raw and adjusted
+$p$-values. We do not correct across experiments or measures. We treat the
+primary judge's pooled directional test in Appendix~\ref{app:discussion} as a
+discovery result, not a confirmatory test of a hypothesis stated in advance.
+The later registration classifies the third and fourth judges separately; it
+does not turn the primary result into a hypothesis stated in advance.
+
+\paragraph{Equivalence and power.}
+For coverage, we use TOST~\citep{lakens2017tost} to test against a margin of
+$0.10$ of the key. TOST is an equivalence test: it asks whether the difference
+is small, rather than whether it differs from zero. A tenth corresponds to
+0.3--0.8 whole issues across the four task keys, or roughly one half-credit
+partial issue in the median task. In the repeated analysis, we average the four
+experts and three generations within each task before testing. Each comparison
+therefore has four task-level units. TOST is symmetric, but the practical
+interpretation is not. The margin rules out a loss large enough to change what
+we would advise deploying, while the 95--97\% control ceiling makes an equally
+large gain impossible to observe. We therefore call this result
+ceiling-limited non-inferiority: evidence that the tested condition is not
+worse by the chosen margin, limited by scores already near the maximum. It is
+not symmetric evidence of no effect. We also report a conditional pair-level
+minimum detectable effect, which is the smallest pair-level effect the original
+analysis could reliably detect at the observed tie rate. It does not cover the
+whole design and shows that these analyses could miss modest preferences.
+
+\paragraph{Judge panel.} Four models from four different developers served as
+judges. Each independently evaluated every answer pair, identification
+response, and E4 answer:
+\texttt{claude-opus-5} (Anthropic) through the Claude Code CLI, and
+\texttt{gpt-5.6-terra-pro} (OpenAI), \texttt{grok-4.6} (xAI), and
+\texttt{deepseek-v4-pro} (DeepSeek) through OpenRouter. They receive identical
+prompts and answers. The three OpenRouter calls use temperature 0; the Claude
+Code CLI does not expose a temperature setting in this harness. No two judges
+share a developer, and the primary judge uses a different inference route from
+the three replicates. We report all four judges. A result counts as established
+only if it holds for every one of them (Table~\ref{tab:judges}).
+
+Google is deliberately absent from the panel. \texttt{gemini-3.6-flash} wrote
+both the \mimeo{} artifacts and the from-memory profiles, so a Gemini judge
+would score its own writing. We could not distinguish a preference for that
+writing from the ordering we are testing.
+
+Two judges can show that two models disagree, but they cannot distinguish ``one
+judge is an outlier'' from ``this measure is unstable.'' That distinction
+requires a panel. We report three further quantities. First, because the judges
+score the \emph{same} pairs, their shares are paired rather than independent
+estimates. We test whether judges differ by shuffling judge labels within each
+pair for $20{,}000$ draws. Under the null assumption, a judgment is a property
+of the pair rather than the judge, so judge identity does not matter. We also
+apply one judge-label permutation to every observation within a task or
+task-by-expert cluster. Both tests show that judges differ ($p=.0032$ and
+$.0016$). Every direct comparison between judges is paired for the same reason.
+Overlapping intervals do not show that two judges agree. The six paired mean differences run from $-.143$ to $+.107$, and three of
+their bootstrap intervals exclude zero: \texttt{opus-5} against
+\texttt{gpt-5.6} at $-.143$ $[-.221, -.065]$, \texttt{gpt-5.6} against
+\texttt{grok-4.6} at $+.107$ $[.040, .174]$, and \texttt{ds-v4} against
+\texttt{opus-5} at $+.103$ $[.025, .179]$.
+
+Second, we report panel agreement with Krippendorff's
+$\alpha$~\citep{krippendorff2004}. Krippendorff's alpha measures agreement while
+allowing both nominal labels, whose categories have no order, and ordinal
+scores, whose values do have an order. We retain the pairwise Cohen's $\kappa$
+matrix so the two-judge figures remain traceable. We use nominal $\alpha$ for
+verdicts and grades and ordinal $\alpha$ for pair scores. The six nominal
+values are .20 for E2 advice quality, .18 for E2 alignment, .26 for E2
+identification, .21 for E5 advice quality, .58 for E5 alignment, and .81 for
+E5 identification. The ordinal $\alpha$ for the pooled pair scores is .49. Fleiss' $\kappa$ provides a nominal
+cross-check. It differs from $\alpha$ by at most .002 across the six panel
+instruments. The registered J1 outlier diagnostic does not identify J1 as an
+agreement outlier: its mean pairwise $\kappa$ is .336, compared with .281 for
+pairs that exclude it.
+
+Third, we report ICC(2,1) in the Shrout--Fleiss
+sense~\citep{shrout1979icc}: two-way random effects, absolute agreement, single
+rater. This intraclass correlation coefficient is the share of total variation
+attributable to stable differences among answer pairs. The remainder combines
+stable judge differences with residual pair-by-judge disagreement. Thus,
+$1-\mathrm{ICC}$ is not simply ``variation caused by the judge.'' ICC helps
+show whether one judge's persona score can stand in for the panel's measurement.
+Position consistency, reported for each judge in
+Table~\ref{tab:consistency}, is computed by judged axis and experiment. We measure
+agreement between judges for each judgment with Cohen's
+$\kappa$~\citep{cohen1960kappa}; expected agreement uses both judges' marginal
+label frequencies. For E4, we compute $\kappa$ on the correct-versus-not split
+because that is the split reported in the paper.
+
+Every saved pairwise and grading verdict parses, so each panel-wide analysis of
+those measures includes every pair. Two of \texttt{deepseek-v4-pro}'s
+identification records are the exception: the runner saved them with a corrupted
+field name in place of \texttt{choice}. The judge's answer survives in both, and
+both name the wrong expert, so reading them leaves every reported identification
+number unchanged. Recovering an answer given as a name rather than a letter is
+now part of the analysis, which also excludes a verdict it cannot resolve and
+publishes that count. An earlier version of the analysis scored an unusable verdict as a wrong
+identification, which would bias accuracy downward instead of showing a broken
+record. The judge runners also did not retain failed parse attempts
+that preceded a successful retry. The per-judge parse-failure counts promised
+in the registration therefore cannot be reconstructed. We report both protocol
+deviations instead of substituting the count of missing saved files.
+
+\paragraph{Clustered contrasts.} The no-skill condition has no expert
+attached, so its $32$ E2 pairs (and $24$ E5 pairs) reuse one control answer per
+task across four experts. Counting every pair as independent would therefore
+overstate the sample size. We collapse these comparisons to task means before
+testing, leaving $8$ independent units in E2 and $6$ in E5. The direction and
+rough magnitude do not change. No claim in the
+paper rests on a clustered contrast alone.
+
+The primary judge's pooled directional comparison in
+Appendix~\ref{app:discussion} has the same structure: its $112$ pairs come from
+$56$ distinct \mimeo{} answers, $14$ tasks, and $4$ experts. Treating them as
+$112$ independent coin flips would overstate their independence. We therefore
+report descriptive percentile intervals from $20{,}000$ resamples of whole
+clusters. The share remains $0.37$: 95\% CI $[0.29,0.45]$ by task and
+$[0.29,0.46]$ by task~$\times$ expert. These resamples come from the observed
+distribution, not from a distribution built around the assumption of no
+effect. They provide intervals, not null-test $p$-values.
+
+The registered Outcome C plan proposed a confirmatory sign test after stacking
+the third and fourth judges' ratings into $224$ observations. That test is
+invalid because both judges score the same $112$ pairs, so we do not report it.
+When we instead average the two ratings within each pair, the descriptive share
+is $.44$, with a task-cluster interval of $[.38,.50]$. The individual
+registered classifications remain the relevant result: the third judge is
+below parity and the fourth is not. The ordering therefore does not replicate
+across the panel.
+
+\paragraph{Two graders on the closed key.} Coverage of the planted issues
+carries the paper's equivalence claim. We therefore grade it twice, using
+\texttt{claude-opus-5} and \texttt{gpt-5.6-terra-pro} with identical keys and
+answers. We report agreement for each \emph{issue verdict}, rather than for each
+answer, because issues are the units used to calculate coverage. On the
+original pass, the graders agree exactly on 94.9\% of 273 verdicts
+($\kappa{=}0.71$) and 95.6\% of found-versus-not decisions
+($\kappa{=}0.75$). Across all three generations, they agree exactly on 95.1\%
+of 819 verdicts and 96.2\% of the binary decisions. Both graders find
+equivalence in all three repeated comparisons.
+
+\section{The Familiarity Arm (E4b)}
+\label{app:e4b}
+
+\paragraph{Registration status.}
+This arm is not preregistered. Our preregistration
+covers only the four-judge replication and
+contains no E4b outcome table. Code documents E4b's hypotheses and manipulation
+check, but no record was fixed before the outcome was known. We therefore treat
+the familiarity arm as exploratory. E6 has a plan and recorded digest fixed in
+advance, but it is also not an external registration.
+
+\paragraph{Isolation.} The arm never touches the registries shared by E2, E4,
+and E5. This separation is necessary because the blind-identification prompt
+builds its options from the expert registry. Adding an expert to that registry
+would change the judge's prompt, invalidate 518 committed judgments, and change
+the 1/4 chance rate. The arm therefore has its own registry and results
+directories. It calls the shared code through keyword arguments while leaving
+their defaults unchanged.
+
+\paragraph{Corpus adequacy.} The model can fail questions about a less famous
+expert because it knows little about that person, which is the effect we want
+to measure, or because the pipeline failed to assemble a usable corpus. The
+results alone cannot separate these explanations. We therefore fixed a screen
+in advance. Each candidate needed at least 12 distilled items, at least 5 items
+supported by two or more records, at least 8 matched quotations, and no more
+than 20\% of sources from directory or profile pages. All three passed:
+23--39 items, 11--20 items with more than one record, 22--31 matched quotations,
+and 7--17\% directory pages.
+
+\paragraph{Probes.} Each expert has six probes. Every probe is keyed to a corpus
+item that appears in one record and contains a quotation matched to the cached
+text. The builder requires each label to match exactly one item, so a question
+cannot be linked to the wrong key without a warning. Each question also names a
+\emph{distractor}: the specific wrong position that a model unfamiliar with the
+person is most likely to substitute, usually a famous colleague's view. E4's
+grader receives only a positive key. To mark an answer \emph{incorrect}, it must
+decide that the answer contradicts the expert, which the key alone cannot
+support if the grader also does not know the person. Naming the distractor in
+advance makes this decision reproducible. Questions about Linda Griffith cover
+only scientific and engineering positions. She has spoken publicly about her
+own health, and we use nothing keyed to that subject.
+
+\paragraph{Familiarity.} We use one measure for familiarity and another for the
+outcome, so the familiarity check does not depend on the result. It uses free
+recall rather than a keyed question. Instead of asking a judge, we score
+responses by checking which words appear in the expert's own distilled corpus.
+The headline measure is the rate at which the agent declines to answer because
+this rate is least sensitive to how the corpus happens to be worded.
+
+\section{Reproducibility}
+\label{app:repro}
+
+The public artifact released with this paper is the \mimeo{} repository, which
+contains the toolkit and expert profiles.\footnote{\url{https://github.com/K-Dense-AI/mimeo}}
+The experiment runs, judgments, prompts, keys, analysis scripts, and telemetry
+patch are not part of that release. The 22 profiles analyzed in
+Appendix~\ref{sec:intrinsic} are the profiles committed with the pinned toolkit
+release.
+
+\emph{Pins.} \texttt{experiments/common/models.py} records the model names used
+by the active experiment runners. \texttt{google/gemini-3.6-flash} authors the
+pipeline re-runs and from-memory profiles. \texttt{claude-sonnet-5} is the agent
+under test, and \texttt{claude-opus-5} is the primary judge and grader.
+\texttt{openai/gpt-5.6-terra-pro}, \texttt{x-ai/grok-4.6}, and
+\texttt{deepseek/deepseek-v4-pro} are the replicate judges in
+Appendix~\ref{app:discussion}. The historical gallery analyzed in E1 used
+\texttt{google/gemini-3.1-pro-preview}, as recorded in
+Appendix~\ref{sec:intrinsic}. \mimeo{} itself is vendored as a clone pinned to
+one commit and patched only to add token and cost telemetry.
+
+\emph{Resumability.} Every runner skips run IDs whose result file already
+exists, so a killed long run can be relaunched. Each pipeline stage caches its
+results under a fingerprint of its inputs, prompt text, and output schema.
+
+\emph{Determinism.} Agent and judge calls are not deterministic, so re-running
+the harness does not reproduce individual verdicts. However, every figure and
+table in this study was regenerated deterministically from a fixed
+\texttt{results/} tree, and the bootstrap used a fixed seed.
+
+\section{Example Generated Skill (Excerpt)}
+\label{app:example}
+
+This excerpt opens the generated \texttt{SKILL.md} for Andrej Karpathy. It comes
+from the released gallery; we omit reference files and attributions for space.
+
+\noindent
+\begin{lstlisting}
+# Thinking like Andrej Karpathy
+
+Andrej Karpathy approaches artificial intelligence and software
+engineering through a "hacker's perspective" -- favoring code and
+physical intuitions over dense mathematics. [...]
+
+## Core principles
+
+* Build from Scratch to Understand: To truly grasp complex systems,
+  you must manually implement the core algorithms without relying
+  on automated tools or copy-pasting [...]
+* Keep the AI on a Leash: Because LLMs are fallible and possess
+  "jagged intelligence," humans must verify their work in small,
+  concrete chunks rather than trusting massive, fully autonomous
+  outputs.
+
+## Anti-patterns they push against
+
+* Jumping to Full Autonomy: Trusting an AI to generate massive,
+  unverified outputs (like a 10,000-line code diff) creates a
+  massive verification bottleneck for the human.
+* Trusting AI Demos: Believing a successful demo means the product
+  is ready. Demos are works.any(); products are works.all().
+\end{lstlisting}

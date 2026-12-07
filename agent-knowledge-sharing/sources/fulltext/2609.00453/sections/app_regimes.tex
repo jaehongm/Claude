@@ -1,0 +1,282 @@
+\section{Where the Corpus Matters}
+\label{sec:regimes}
+
+The engineering study leaves two questions open. Can the file supply details
+the model does not already know from training? And when does the persona remain
+visible in an answer? We examine direct recall, retrieval, application, and
+open-ended steering separately rather than treating them as one effect.
+
+\subsection{E4: direct questions about the corpus}
+\label{sec:regimes-knowledge}
+
+\paragraph{Design.}
+We wrote 40 questions about statements the four experts have made on the
+record, ten per expert. Five per expert concern \emph{canonical} material
+repeated in many places. The other five concern \emph{tail} material found in
+a single record; the body calls these the single-record questions. Here, tail
+describes where the material sits in the corpus,
+not how broad the question is: 19 of its 20 probes ask for a signature
+quotation or phrase, so this is mostly a test of exact recall. Every answer key
+comes from the cached corpus used to build the \mimeo{} file.
+
+One consequence of that construction deserves to be stated plainly. We selected
+each probe by picking a distilled item out of the same clustered corpus the
+\mimeo{} file was written from, and the key is that item. The material an answer
+has to produce is therefore material the \mimeo{} file was built to carry, and
+Appendix~\ref{sec:intrinsic} confirms the four files do carry it. A ceiling
+score for \mimeo{} on this instrument is close to guaranteed by the design and
+is not evidence about the pipeline's editorial choices. What the instrument can
+inform is the comparison among conditions that were not built from the key: the
+three closed-book controls, which show how much of this material the model holds
+without the corpus, and BM25 retrieval, which reads the same cached records and
+is the only condition with the same access to the answer.
+
+We collected one response to every question under each of the four original
+conditions. Four graders, blind to condition, scored each answer against the
+fixed key as correct, partial, incorrect, or abstained. A separate text matcher
+checked quoted spans against the cached source.
+
+This design gives \mimeo{} an open book and every original control a closed
+one. We therefore added a fifth condition: BM25 keyword search over the same
+cached records~\citep{robertson2009bm25}, given only the question. The
+retriever ranks 2{,}400-character chunks and places up to five in context,
+capped at the length of the matching \mimeo{} file. It retrieves a key source
+for 36 of the 40 questions. This is a deliberately simple retrieval baseline,
+not a tuned RAG system.
+
+\paragraph{Answering from memory fails on obscure wording.}
+Under the primary grader, \mimeo{} answers all 40 questions, including 20 of 20
+in the tail. The no-skill, one-line persona, and from-memory profile conditions
+answer 40\%, 25\%, and 45\% of the tail. All four graders score \mimeo{} at
+20/20; no closed-book control exceeds 10/20. Agreement among graders on correct
+versus not is strong (Krippendorff's $\alpha=.83$).
+
+The closed-book conditions also fail in different ways. Declining to answer is
+honest; naming a position the record does not document is not. On the 20 tail
+questions, the no-skill agent is never graded incorrect under any of the four
+graders, and neither is \mimeo{}. The two persona conditions are graded incorrect: the one-line
+persona on 3, 1, 2, and 2 of 20 answers across the four graders, and the
+from-memory profile on 3, 3, 4, and 3. BM25 retrieval is graded incorrect once under one grader
+and never under the other three. On questions where it has nothing to go on, a
+persona file written without sources therefore moves the agent from declining to
+naming the wrong position. This pattern is specific to the tail.
+On the widely repeated canonical questions, the no-skill agent errs too (5\%
+under the primary grader) because there it does have something to say. This is
+the sharpest behavioral difference we observe between a grounded and an
+ungrounded profile. It is also the only measure on which \mimeo{} clearly beats
+the cheap alternative rather than matching it.
+
+\paragraph{What the incorrect grade counts.}
+The rubric marks an answer incorrect when it attributes a position that differs
+from or contradicts the key, and the grader sees a positive key rather than a
+list of positions to rule out. Two kinds of failure therefore land in the same
+category. Some answers invert the documented distinction. Asked for Karpathy's
+line about which cognitive work can be delegated, the one-line persona and the
+from-memory profile both put thinking on the non-delegable side, which reverses
+it. Other answers name a different plausible position. Asked what Kaiming He
+calls the most important discovery of deep learning, both personas answer
+residual connections rather than the transferability of deep representations
+that the key documents. The second kind is a wrong answer about what the person
+said in that record. It is not proof that the person never held the view, and it
+is not a measure of invented content. The quotation matching in
+Figure~\ref{fig:knowledge}b measures that separately. Nor does the contrast rest
+on a probe-level test: zero against three of 20 probes is not significant. It
+rests on four graders, scoring independently, recording the same ordering in
+both persona conditions.
+
+These results establish an open-book advantage, not a benefit unique to
+\mimeo{}'s editorial pipeline. Plain BM25 answers 17/20 under the primary
+grader and 15--16 under the other three. Question by question, retrieval misses
+three to five answers that \mimeo{} gets right, while \mimeo{} misses none that
+retrieval gets right. Yet the exact McNemar tests give $p=.063$--$.25$. With
+only 20 probes, the 15--25 point difference remains unresolved. A better
+retriever might close it, while a larger study might confirm it.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/e4_knowledge}
+  \caption{\textbf{The corpus supplies obscure details, but we cannot yet
+  tell whether distillation improves on plain retrieval.} (a)~\mimeo{} answers
+  all 20 quotation-heavy questions drawn from a single record; the closed-book
+  conditions answer 5--9. Given only the question, a BM25 keyword search over
+  the same cached corpus answers 17 under this grader and 15--17 across the
+  panel. Its gap from \mimeo{} is not statistically significant under any
+  grader. The widely repeated questions are near the ceiling. (b)~The wording
+  appears in the cached corpus for 92\% of quoted spans under \mimeo{} and 86\%
+  under retrieval, against 28--50\% for the closed-book conditions. Matches
+  make quotations attested, not verified.}
+  \label{fig:knowledge}
+\end{figure}
+
+\paragraph{Access to the corpus improves quotation matching.}
+Of 38 quotations generated under \mimeo{}, 35 (92\%) are found in the cached
+source. For BM25 retrieval, the rate is 37 of 43 (86\%). The original
+closed-book conditions range from 28\% to 50\%. This difference is largely
+expected because agents often copy text placed in front of them. Access to the
+corpus reduces unsupported quotation, but the result does not show that a
+static distilled file beats retrieval when each question arrives. The
+unmatched spans are not all inventions. Some are real statements from outside
+the 25 cached records, some contain ellipses, and some fall just below the
+fuzzy threshold.
+
+\subsection{E4b: less famous experts}
+\label{sec:regimes-familiarity}
+
+Because the four original experts are unusually prominent, we ran an
+exploratory follow-up on Martha White, Zachary Lipton, and Linda Griffith. In a
+separate free-recall check, the agent model knows them less well. It declines to
+identify the three in 30--90\% of samples, against 0--10\% for the original
+four. Each corpus passes a fixed screen for item count, repeated support,
+matched quotations, and the share of sources that are directory pages.
+Figure~\ref{fig:familiarity} reports the arm.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/e4b_familiarity.png}
+  \caption{\textbf{The gap over answering from memory holds for less famous
+  experts.} (a) The agent declines much more often when asked to identify the
+  three lower-visibility researchers. (b) Squares give the share
+  answered correctly on the 18 single-record questions for these three
+  researchers, with circles repeating E4's four well-known experts for
+  comparison; bars are 95\% intervals. \mimeo{} answers 17 of the 18,
+  against 6 for the from-memory profile, 7 for the
+  one-line persona, and 6
+  with no skill. The gap between \mimeo{} and the from-memory profile is
+  similar in size to E4's, but the interval around that comparison is wide.
+  This arm has no runtime-retrieval condition.}
+  \label{fig:familiarity}
+\end{figure}
+
+The \mimeo{} condition answers 17 of 18 questions under both graders. The
+from-memory profile, one-line persona, and no-skill conditions answer 6, 7, and
+6 under the primary grader. Exact paired tests on the 18 probes give
+$p\le .002$, but do not show that the result applies beyond these three
+experts. All 13 quotations produced under \mimeo{} match the cached text,
+against half under each control. One from-memory answer produces an unattested
+quotation about endometriosis that scores .44 against the .82 matching
+threshold.
+
+We expected the gap over the from-memory profile to widen as the model became
+less familiar with an expert. This arm does not establish whether it does. The
+estimated change is +.06 with a 95\% interval of $[-.20,+.33]$ under the
+primary grader, and +.01, $[-.25,+.32]$, under the second. These percentile
+intervals use 20{,}000 bootstrap draws, resampling the three less-famous and
+four original experts separately. With so few expert clusters, the intervals
+show how sensitive our result is; they are not estimates for a wider
+population.
+
+We report E4b as exploratory. Our preregistration covers only the four-judge
+replication; the E4b hypotheses appear in code comments, with no record fixed
+before the outcome was known. Appendix~\ref{app:e4b} gives the registration
+status in full.
+
+\subsection{E6: applying principles to new scenarios}
+\label{sec:regimes-application}
+
+Questions about quotations are a weak test of judgment transfer. Before running
+E6, we fixed a local analysis plan and 16 new scenarios, four per expert. None
+names the expert. Each asks for a decision based on a principle from the corpus,
+not a quotation. Examples include choosing a residual reformulation over more
+tuning of a failing 100-layer plain network and choosing a five-to-tenfold
+scaling horizon over an unsupported thousandfold one. The five conditions are
+no skill, one-line persona, from-memory profile, \mimeo{}, and BM25 retrieval.
+To mark an answer correct, four graders require both the expected choice and
+the reasoning specific to that principle.
+
+The test hits its ceiling. The primary and second graders mark all 16 answers
+correct in every condition. The other two put each condition at 15--16 of 16,
+and no answer is graded contrary to the key. The graders agree unanimously on
+75 of the 80 condition-by-probe cells. For the two comparisons fixed in the
+analysis plan, three graders find no probe where \mimeo{} and the baseline
+differ. The remaining grader, \texttt{grok-4.6}, marks one probe correct
+only under \mimeo{} for each baseline (exact McNemar $p=1.0$; difference
+interval $[0,.19]$ formed by resampling experts). The registered rule that all four graders must agree on
+direction is therefore not met. The scenarios turned the corpus principles
+into choices that the base model already treated as ordinary good practice.
+E6 gives no evidence of judgment transfer and none against it. A useful next
+test needs cases where the expert's documented recommendation departs from the
+model's default, ideally graded by people who know the expert's work.
+
+\subsection{E5/E5b: open prompts and a paired context intervention}
+\label{sec:regimes-openended}
+
+\paragraph{Design.}
+E5 contains six short prompts asking for a research agenda, a startup
+direction, a course, a hiring loop, a ranking of open problems, or PhD advice.
+Each asks for firm choices and attaches no materials. The full condition grid
+has 78 runs. Comparing E5 with the E2 task suite would not isolate the effect
+of attached materials because the suites also differ in context length, task
+domain, and how well each expert fits the task.
+
+E5b provides the paired intervention. It keeps each E5 request word for word
+and attaches 6.9--7.1k characters of task-specific evidence and shared
+organizational records. The packet names no expert and deliberately leaves
+room for several recommendations. We rerun all 78 cells. For identification,
+we require a choice among four shuffled names instead of using the original
+question, which allowed abstention.
+
+The judge sees the same prompt the agent saw, so the packet lengthens the
+judge's context too, from about 400 characters of request to about 7{,}300. The
+paired drop therefore combines two changes: what the answer carries, and what
+the judge reads beside it. Showing the judge the packet-free request in both
+arms would separate them. We report the drop as a change in how visible the
+persona is once task material is present, not as an isolated effect on the
+answer.
+
+\paragraph{Every persona is visible on short prompts.}
+Across the four judges, identification on E5 ranges from .667 to .833 for the
+one-line persona, .708 to .958 for the from-memory profile, and .625 to .917
+for \mimeo{}. Every 95\% interval formed by resampling tasks lies above the
+25\% chance rate. Basing the profile on sources does not make it easier to spot:
+the from-memory profile is at least as identifiable as \mimeo{} for every
+judge. The persona is visible, but this is not evidence that the corpus
+transferred judgment.
+
+\paragraph{Adding materials reduces the signal.}
+With the packet attached, the same ranges are .417--.667, .542--.833, and
+.500--.625. Every judge records a drop for every persona type. Averaged over
+the four judges, the drops are .198, .177, and .229
+(Figure~\ref{fig:openended}). Treating the six tasks as
+the independent units and averaging judges and persona conditions within each
+task gives six negative differences. An exact sign-flip test gives $p=.031$.
+The packet does not erase the signal: every E5b point estimate remains above
+.25, although the intervals formed by resampling tasks are wide. The data
+support the view that task material competes with the persona. They do not show
+that adding the packet eliminates steering.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/e5_openended}
+  \caption{\textbf{Task material weakens the persona without erasing it.} How
+  often four judges name the right expert when the four names are shuffled for
+  every answer. (a)~The same three personas are near chance on the keyed tasks,
+  which carry their own materials. They are easy to spot on short open prompts,
+  then fall back partway when the paired evidence packet is attached.
+  (b)~Averaged over the four judges, the drops are 20 points for the one-line
+  persona, 18 for the from-memory profile, and 23 for \mimeo{}; every judge
+  records a drop for every persona.}
+  \label{fig:openended}
+\end{figure}
+
+\paragraph{Judged quality gives no panel result.}
+The primary judge prefers the no-skill E5 answer over the \mimeo{} answer
+(\mimeo{} share .23), as does one replicate judge (.17); the other two give .50
+and .61. Because the same no-skill answer is shared across four expert
+comparisons, we analyze the six independent tasks instead. This gives $p=.219$
+by the sign test and $p=.094$ by Wilcoxon. We therefore drop the claim that
+personas reduce advice quality. Under this measure, the experiment shows
+neither a reliable benefit nor a reliable penalty.
+
+\subsection{What the studies establish}
+\label{sec:regimes-summary}
+
+The results separate four claims that a single ``knowledge, not steering''
+verdict would blur. Access to the corpus clearly improves recall of obscure
+wording over answering from memory. Simple retrieval when each question
+arrives recovers most of that gain, and this sample does not establish an
+advantage for the static distilled file. New application scenarios hit the
+ceiling in every condition, so judgment transfer remains unmeasured. The
+persona is highly visible on short open prompts and about 20 points less
+visible once a paired evidence packet is attached. These findings support
+\mimeo{} as a compact artifact that carries its sources. They do not show that
+installing it transfers an expert's judgment.

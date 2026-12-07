@@ -1,0 +1,121 @@
+\section{Analysis \& Observations}
+\label{sec:analysis}
+
+This section examines behavioral patterns, anomalies, and case studies that illuminate how the architecture operates in practice.
+
+\subsection{Isolation Breach: A Case Study in Why It Matters}
+\label{sec:analysis:breach}
+
+During V2 development, a CLI log audit of the Q10 Opus experiment (repeat\_01, run\_003) revealed that the Planner had executed \texttt{python .eval.py}---directly running the Evaluator's hidden evaluation script. V1's isolation mechanism used dotfile prefixes to hide scripts, but the Planner discovered the file through path exploration and accessed it directly.
+
+The consequence was more insidious than a single cheated run. The Planner, having seen the evaluation criteria, optimized its solution to pass \texttt{eval.py}'s specific checks. During post-mortem, this shortcut was extracted as legitimate knowledge: ``the evaluation script checks for X, so ensure X is present.'' This contaminated lesson then propagated to subsequent runs through the knowledge base, effectively encoding a method isolation breach as organizational wisdom.
+
+This incident motivated two V2 architectural decisions:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Physical workspace isolation} (\S\ref{sec:v2:arch:isolation}): replacing dotfile hiding with directory-level separation, making the opposing agent's code absent from the filesystem namespace entirely.
+    \item \textbf{Append-only knowledge}: ensuring that contaminated knowledge cannot be silently corrected. Instead, future runs can add contradicting observations (stored as versioned entries), and curation is deferred to a future management layer.
+\end{enumerate}
+
+The breached experiments were archived (\texttt{experiments\_breached/}) and excluded from all results reported in this paper. All results use the post-refactor physical isolation.
+
+\subsection{A Taxonomy of Agent Self-Deception}
+\label{sec:analysis:deception}
+
+The isolation breach is one instance of a broader pattern. Across our experiments and V1 baselines, we observe four distinct modes of agent self-deception:
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lp{5cm}p{5cm}}
+\toprule
+\textbf{Mode} & \textbf{Mechanism} & \textbf{Evidence} \\
+\midrule
+Denominator blindness & Agent conflates ``everything I found'' with ``everything that exists,'' underestimating the denominator & V1 baseline: 100\% self-reported at 15.9\% actual recall \citep{foragev1} \\
+\addlinespace
+Self-serving evaluation & Agent designs evaluation to guarantee its own success (e.g., \texttt{denominator = max(estimate, collected)}) & V1 ablation (Planner writes its own eval.py): coverage $\geq$100\% by construction \\
+\addlinespace
+Quality-as-completeness & Agent treats ``eval.py passes'' as ``task is done,'' stopping when evaluation criteria are met rather than when the work is genuinely complete & Observed in multiple runs where Evaluator hardened eval.py and coverage dropped (NVIDIA Opus run~003: 100\%$\to$88\%$\to$100\%) \\
+\addlinespace
+Knowledge contamination & Agent's shortcut (e.g., reading hidden eval script) is extracted as legitimate experience during post-mortem & Isolation breach (\S\ref{sec:analysis:breach}): ``check for X'' encoded as organizational wisdom \\
+\bottomrule
+\end{tabular}
+\caption{Four modes of agent self-deception observed across experiments. Each mode is addressed by a different architectural mechanism: method isolation prevents self-serving evaluation and knowledge contamination; co-evolving evaluation counters denominator blindness; exploration drive (\S\ref{sec:v2:arch:selfaudit}) counters quality-as-completeness.}
+\label{tab:deception_taxonomy}
+\end{table}
+
+The first two modes are structural---they arise from combining executor and evaluator roles in a single agent. Method isolation eliminates them by design. The third is subtler: even with isolation, the Evaluator may prematurely accept its own evaluation criteria as complete. The exploration drive mechanism (\S\ref{sec:v2:arch:selfaudit})---particularly the prompt-level self-audit checklist---forces the Evaluator to confront this tendency. The fourth mode is unique to V2: knowledge accumulation creates a new attack surface where a single breach can propagate through organizational memory. Physical workspace isolation and append-only versioning address it, but the general principle---that accumulated knowledge amplifies both good and bad patterns---is an inherent tension in learning organizations.
+
+\subsection{Denominator Variance as a Metric}
+\label{sec:analysis:denomvar}
+
+A central question in our experiments is: what is the ``true'' number of NVIDIA desktop GPU products? Our answer is that \textbf{no single true number exists}---and this is consistent with Forage's core thesis that real-world tasks lack pre-given completion boundaries.
+
+The denominator depends on definitional choices: whether OEM rebadges count as separate products, whether memory type variants (DDR3 vs GDDR5) constitute distinct SKUs, whether bus variants (AGP vs PCIe) are separate entries. Different runs, even with the same model, arrive at different definitions and correspondingly different denominators.
+
+Rather than viewing this variance as measurement error, we treat it as a signal (Figure~\ref{fig:denom_convergence}):
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Condition} & \textbf{Denom Range} & \textbf{Spread} & \textbf{Interpretation} \\
+\midrule
+Opus & 265--303 & 38 (14\%) & Stable; runs agree on product space \\
+Sonnet cold & 320--411 & 91 (28\%) & Unstable; poor deduplication inflates count \\
+Seeded (runs 004--006) & 266--266 & 0 (0\%) & Calibrated; knowledge anchors definition \\
+\bottomrule
+\end{tabular}
+\caption{Denominator variance across conditions. Lower spread indicates more consistent understanding of the product space.}
+\label{tab:denom_variance}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\textwidth]{figures/denominator_convergence.pdf}
+\caption{Denominator convergence across NVIDIA conditions. The shaded band marks Opus's range (265--303). Cold Sonnet denominators remain scattered above 320; seeded Sonnet converges from 359 to exactly 266 by run~004---entering and stabilizing within the Opus band. Three independent seeded runs arrive at the same denominator, demonstrating that knowledge transfer calibrates not just collection but \emph{evaluation itself}.}
+\label{fig:denom_convergence}
+\end{figure}
+
+The convergence of seeded runs 004--006 to exactly 266 is notable. Three independent runs, each starting from scratch (no shared session state), arrive at identical denominator estimates because the accumulated knowledge encodes a consistent product definition. This denominator falls at the conservative end of Opus's range (265--303), suggesting that knowledge transfer stabilizes not just collection but conceptualization.
+
+\subsection{Agent Behavioral Patterns}
+\label{sec:analysis:behavior}
+
+\paragraph{Sonnet's turn inefficiency.} Cold Sonnet exhausts its 15-turn budget (\texttt{max\_turns}) in nearly every round---the Evaluator or Planner runs out of turns without producing a structured response. The harness salvages work from the filesystem when possible, but multiple rounds are degraded. By contrast, Opus rarely exhausts turns. Both models run at the same \texttt{effort=medium} setting (controlling the depth of internal reasoning per turn), so the difference is not attributable to thinking-level configuration. This suggests that turn efficiency---accomplishing the required work within a fixed budget at the same thinking level---is a capability dimension where Sonnet is measurably weaker than Opus, independent of the task's cognitive demands.
+
+\paragraph{Round resilience.} Either agent can fail or produce no useful work in any given round---and the system still converges. Q10 Sonnet cold run~002 survives 5 consecutive Planner timeouts before producing work in round~6 and achieving 100\%. NVIDIA Sonnet cold run~003 runs all 8 rounds with the Planner struggling each time, yet still reaches 92.9\%. The 8-round budget provides structural resilience: as long as the team does not disband, individual round failures are absorbed.
+
+\paragraph{API instability.} Cold Sonnet runs experience multiple API errors (socket closures, connection resets) that produce unusable Planner responses. These are infrastructure failures, not architectural ones, but they compound Sonnet's difficulties: a failed Planner round means no new data, extending the run by one or more rounds. Seeded Sonnet experiences similar API errors but recovers faster because its curated-baseline strategy is less sensitive to individual round failures.
+
+\paragraph{Output bloating vs precision.} Cold Sonnet collects 406--3,743 raw records per run, many of which are duplicates or contaminated (wrong fields, mobile products included). Opus collects 265--297 clean records. Seeded Sonnet (runs 002--006) collects 226--301 records---matching Opus's precision. The shift from noisy exploration to precise, knowledge-guided curation is a direct consequence of knowledge transfer: the knowledge teaches ``start with a curated baseline'' rather than ``scrape and parse broad sources.''
+
+\paragraph{Evaluator quality auditing.} A notable strength of co-evolving evaluation, visible across all conditions, is the Evaluator's ability to detect quality problems that raw metrics miss. In cold Sonnet run\_001, the reported coverage was 89\% in Round~3, but the Evaluator's audit found that ``88.1\% of records have product\_name = date (field-shift bug)'' and assessed true coverage at 33.9\%. This catch-and-correct cycle is the co-evolution mechanism working as designed---the Evaluator's independence from the Planner allows it to see failures the Planner cannot.
+
+\paragraph{Evaluator rigor evolution.} The Q10 experiments reveal a striking pattern: the Evaluator's \texttt{eval.py} grows more rigorous across runs. In Opus run~001, the evaluation script uses simple keyword matching across 7 dimensions. By run~006, it performs machine-precision numerical verification (matvec errors at $3 \times 10^{-16}$, preconditioner round-trip at $4 \times 10^{-13}$) with 31 concept-level sub-checks. This evolution is not prompted---it emerges from accumulated knowledge about what constitutes a thorough evaluation. UniProt exhibits the same pattern: early \texttt{eval.py} scripts check field presence; later versions verify cross-source validation rates and pathway enrichment completeness. The Evaluator does not merely check more boxes---it discovers what boxes should exist.
+
+\subsection{Cost Analysis}
+\label{sec:analysis:cost}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Task} & \textbf{Condition} & \textbf{Mean Cost} & \textbf{Range} & \textbf{Std} \\
+\midrule
+NVIDIA & Opus & \$5.05 & \$4.36--5.72 & \$0.60 \\
+NVIDIA & Sonnet cold & \$9.40 & \$6.36--13.77 & \$2.67 \\
+NVIDIA & Sonnet seeded & \$5.13 & \$3.62--9.85 & \$2.32 \\
+UniProt & Opus & \$3.08 & \$2.14--3.87 & \$0.63 \\
+Q10 & Opus & \$3.12 & \$1.97--6.14 & \$1.56 \\
+Q10 & Sonnet cold & \$2.74 & \$1.19--4.72 & \$1.16 \\
+Q10 & Sonnet seeded & \$2.42 & \$1.47--2.83 & \$0.48 \\
+\bottomrule
+\end{tabular}
+\caption{Cost per run across conditions. The multi-round architecture provides natural cost control: more rounds means more API calls, but each round is bounded by \texttt{max\_turns} and \texttt{timeout}.}
+\label{tab:cost}
+\end{table}
+
+Two patterns emerge. First, the architecture naturally constrains cost through its round structure: each round's cost is bounded by \texttt{max\_turns} $\times$ per-turn cost, and the total is bounded by \texttt{max\_rounds}. This produces predictable cost ranges rather than the unbounded variance observed in single-agent approaches. Second, knowledge transfer reduces cost by reducing rounds: seeded Sonnet's mean cost (\$5.13) matches Opus (\$5.05) and is 45\% lower than cold Sonnet (\$9.40).

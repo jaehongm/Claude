@@ -1,0 +1,57 @@
+% ------------------------------------------------------------
+% Table 9 : Infrastructure dimensions organised along four axes.
+% Redesigned to use a consistent categorical vocabulary (fast/costly
+% operators are drawn only from the ten-operator vocabulary; trade-offs
+% are labelled rather than described) rather than free-form prose.
+% ------------------------------------------------------------
+\begingroup
+\hfuzz=2pt
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{threeparttable}
+\noindent\resizebox{0.96\textwidth}{!}{%
+\begin{tabular}{@{} l l >{\raggedright\arraybackslash}p{3.0cm} l l >{\raggedright\arraybackslash}p{2.4cm} @{}}
+\toprule
+\textbf{Dim.} & \textbf{Class} & \textbf{Representative systems} & \textbf{Fast ops}\tnote{a} & \textbf{Costly ops}\tnote{a} & \textbf{Primary trade-off}\\
+\midrule
+\multirow{5}{*}{Package}
+ & SKILL.md      & \paper{SkillClaw}, \paper{AutoSkill}, \paper{MetaClaw}, \paper{MUSE-Autoskill}, \paper{Skilldex}, public Agent Skills spec & $\opADD, \opREFINE$ & $\opCOMPOSE$            & portability\slash lock-in \\
+ & Tool schema   & Function-calling + MCP/plugin manifests                    & $\opADD, \opCOMPOSE$ & $\opABSTRACT$          & schema\slash capability   \\
+ & Hybrid skill/memory & \paper{XSkill}, \paper{WebXSkill}, \paper{Memento}, \paper{SAGER}\tnote{b} & $\opADD, \opRERANK$  & $\opMERGE, \opPRUNE$ & portability\slash compat. \\
+ & Compiled corpus & \paper{Corpus2Skill}, \paper{SkillRepoMining}, \paper{SkillFoundry}, \paper{SkillSmith} & $\opADD, \opABSTRACT$ & $\opPRUNE$ & provenance\slash quality \\
+ & Trajectory    & \paper{SimpleMem}, \paper{MUSE}, \paper{SkillDroid}\tnote{b} & $\opADD, \opRERANK$  & $\opABSTRACT, \opDISTILL$ & read-time\slash write-time \\
+\midrule
+\multirow{4}{*}{Storage}
+ & Flat embedding    & \paper{EvoSkill}, \paper{SkillWeaver}, \paper{Agentic-Proposing} & $\opADD$            & $\opMERGE$ & admit\slash reorganise \\
+ & Hierarchical tree & \paper{AgentSkillOS}, \paper{SkillX}, \paper{Corpus2Skill}, \paper{Uni-Skill} & $\opSPLIT$           & $\opPRUNE$ & restructure\slash remove \\
+ & Graph / dependency & \paper{PSN}, \paper{CODE-SHARP}, \paper{Graph of Skills}, \paper{GraSP}, \paper{WebXSkill}, \paper{SSL}, \paper{SkillOps} & $\opCOMPOSE$\tnote{c} & $\opPRUNE$ & chain\slash remove     \\
+ & Typed ontology     & \paper{SkillOrchestra}                                         & $\opCOMPOSE$ (typed) & $\opREFINE$ & expressivity\slash cost \\
+\midrule
+\multirow{4}{*}{Market}
+ & Pull-model   & Central curated registry; \paper{Skilldex}, \paper{SkillsVote} & $\opADD, \opRERANK$   & $\opMERGE$            & curation\slash scale      \\
+ & Push-model   & \paper{SkillClaw} cross-user                      & $\opADD$              & $\opMERGE, \opPRUNE$  & velocity\slash provenance \\
+ & Hybrid       & \paper{AutoSkill} dual review                     & $\opADD, \opRERANK$   & $\opMERGE, \opPRUNE$  & review\slash throughput   \\
+ & Security scanner & \paper{SkillSieve}, \paper{Malicious-or-Not}, \paper{Semantic-Supply}, \paper{Credential Leakage} & $\opPRUNE$ & $\opREFINE$ & recall\slash false positives \\
+\midrule
+\multirow{5}{*}{Pipeline}
+ & Inline edit      & \paper{PSN}, \paper{CODE-SHARP}               & $\opREFINE, \opREWRITE$ & $\opPRUNE$          & velocity\slash rollback   \\
+ & Log-and-apply    & \paper{AutoRefine}, \paper{AgentSkillOS}, \paper{SkillGrad}, \paper{SkillOps} & $\opPRUNE$              & $\opREFINE$         & audit\slash latency       \\
+ & Compile-and-serve & \paper{SkillSmith}                         & $\opABSTRACT$           & $\opREFINE$         & compactness\slash fidelity \\
+ & Shadow exec.     & \paper{MetaClaw}, \paper{SKILL0}              & $\opDISTILL$            & $\opREFINE$         & safety\slash staleness    \\
+ & Release audit    & \paper{MedSkillAudit}, \paper{AgentDevel}     & $\opPRUNE$              & $\opREFINE$         & rigor\slash throughput    \\
+\bottomrule
+\end{tabular}%
+}
+\begin{tablenotes}[flushleft]\scriptsize
+\item[a] ``Fast'' / ``costly'' are relative within a class: listed entries are drawn from the ten-operator vocabulary (\S\ref{sec:mech:operators}) and flag which operators a given infrastructure stack admits cheaply (unit-cost edits) versus which require a heavier mechanism (locking, re-indexing, cross-user consensus, or human review).
+\item[b] \paper{SimpleMem} and \paper{MUSE} are trajectory-memory systems in which episodes themselves play the skill-like role of retrievable artifacts; \paper{SkillDroid} compiles trajectories into executable GUI templates; \paper{XSkill} and \paper{Memento} are hybrid cases that pair skill documents with case / experience stores. We include these methods when their artifact is read by an agent loop as if it were a skill. The central dynamic-skills-vs-memory distinction is preserved by the \emph{Artif.} and \emph{Trig.} columns of Table~\ref{tab:master}.
+\item[c] For \paper{PSN} and \paper{CODE-SHARP}, the graph is cheap for library-edit-level $\opCOMPOSE$ to \emph{audit} (prerequisites are explicit); admitting a composed skill as a new library entry still requires a verifier pass, so the cheapness is structural, not free.
+\end{tablenotes}
+\caption{\textbf{Four infrastructure dimensions (package, storage, market, pipeline) that materially constrain dynamic skill systems.} Each row classifies a representative deployment along the same categorical vocabulary so that the operator economy and the primary trade-off are readable at a glance. The ``fast ops'' / ``costly ops'' asymmetry is the core point of the table: infrastructure choices predetermine which operator vocabulary is economical, which is why the operator--storage diagonal of the master taxonomy (Table~\ref{tab:master}) is sparsely populated.}
+\label{tab:infrastructure}
+\end{threeparttable}
+\end{table}
+\endgroup

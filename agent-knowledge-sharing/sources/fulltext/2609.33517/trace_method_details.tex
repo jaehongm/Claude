@@ -1,0 +1,164 @@
+
+\section{Method Details and Case Studies}
+\label{app:method-details}
+\label{app:evidence}
+
+This section elaborates the admission procedure in Section~\ref{sec:method}.
+It distinguishes source provenance from current validity, defines obligation
+coverage, and explains how the selected work state controls private-memory
+reuse. Section~\ref{app:return-case} follows a complete return decision in
+the travel example from Figure~\ref{fig:return-dilemma}.
+Sections~\ref{app:benchmark-case} and~\ref{app:counterexamples} provide
+observed benchmark cases, including failures of invalidation and subsequent
+use of admitted evidence.
+
+\subsection{Memory records, provenance, and current applicability}
+
+TRACE operates on work-state statements supplied through a memory adapter.
+Each statement has a task and role scope, a validity interval, and a binding
+to its source evidence. Three relations have distinct meanings: a provenance
+relation identifies where a statement came from; an invalidation relation
+identifies a later event that changes its current applicability; and a support
+relation identifies the evidence requirement served by the statement. A
+source binding therefore cannot substitute for a validity decision. An
+authentic booking confirmation, for example, remains traceable after the
+booking has been cancelled.
+
+The predicates in Equation~\ref{eq:eligible} address separate questions.
+Authorization determines whether the returning principal and role may access
+the item. Temporal validity checks whether its applicability extends to the
+return state. Task applicability checks the current task, purpose, and item
+type. Provenance binds the item and its claimed support relations to source
+evidence. This separation follows the distinction between attribute-based
+access policies~\citep{hu2014abac} and provenance
+descriptions~\citep{moreau2013prov}. A provenance check establishes a source association;
+it does not independently prove that the source statement is true.
+
+Private episodic memories remain in the owning agent's bank. The shared
+admission procedure selects work-state items, and the resulting source set
+determines which private experiences may subsequently be retrieved. This
+prevents an experience rejected at the work-state level from re-entering
+through a separate private-memory retrieval path.
+
+\subsection{From a possible dependency to a confirmed invalidation}
+
+Explicit revocation and supersession relations can be applied directly.
+Implicit invalidation requires an additional inference: whether a later
+observation changes a premise needed to use an earlier statement in the
+current state. The scanner proposes such pairs broadly. Its output is a
+set of hypotheses, not a decision to discard every related memory.
+
+This distinction is related to truth-maintenance systems, which revise beliefs
+when their justifications change~\citep{doyle1979truth}. TRACE applies the same
+idea to source-bound, task-conditioned admission at an agent's return.
+
+The verifier then examines each proposed pair using the original observations
+and their temporal order. It asks whether treating the earlier statement as
+current would be incompatible with the later evidence. Merely sharing a
+topic is insufficient. For example, a later discussion of train travel does
+not invalidate an existing itinerary, whereas a confirmed change of
+destination can invalidate a recommendation tied to the former destination.
+The earlier recommendation may remain historically correct in either case.
+
+In the STALE adapter, scanning and verification precede the downstream
+questions and use only the supplied observation pairs, without benchmark
+answers or conflict annotations. A confirmed invalidation excludes the older
+item from current use; it does not automatically authorize the later item,
+which still undergoes the item-level checks. The scan and verifier are model
+judgments, so this design does not guarantee that every implicit dependency
+will be found. Separating the stages allows broad candidate generation
+without equating a possible dependency with established invalidation.
+
+\subsection{Obligation coverage and budgeted selection}
+
+An obligation specifies information needed for the returning role to continue
+its task. It is accompanied by a progress frontier describing what remains
+unresolved. The task adapter supplies these requirements and the relations
+linking them to candidate evidence. Coverage measures whether that evidence
+is available in the Return View; it does not mean that the agent has already
+completed the obligation.
+
+For each obligation $o\in\mathcal O$, let $R_o$ be its required dependency
+set and $K_o\subseteq R_o$ its critical dependencies. If $D(m)$ denotes the
+dependencies supported by item $m$, the evidence available from a selected
+set $S$ is $D(S)=\bigcup_{m\in S}D(m)$. The coverage measures are
+\begin{equation}
+ \operatorname{Cov}(S)=
+ \frac{1}{|\mathcal O|}\sum_{o\in\mathcal O}
+ \mathbf{1}\!\left[R_o\subseteq D(S)\right],
+ \qquad
+ \operatorname{Crit}(S)=\frac{|D(S)\cap K|}{|K|},
+ \quad K=\bigcup_{o\in\mathcal O}K_o.
+ \label{eq:coverage}
+\end{equation}
+An obligation counts as covered only when all of its required dependencies
+are present. Critical coverage counts distinct critical dependencies, even
+when several obligations share them. An empty obligation or critical set
+has coverage one by convention.
+
+The selector first reserves space for the declared open obligations and
+their progress frontiers. It then adds eligible evidence according to its
+newly covered dependencies per unit of disclosure cost:
+\begin{equation}
+ g(m\mid S)=
+ \frac{\displaystyle\sum_{d\in(D(m)\cap R)\setminus D(S)}w(d)}{c(m)},
+ \qquad R=\bigcup_{o\in\mathcal O}R_o,
+ \qquad
+ w(d)=\begin{cases}2,&d\in K,\\1,&d\notin K.\end{cases}
+ \label{eq:selection-gain}
+\end{equation}
+Here $c(m)=\max\{1,\ell(m)\}$, with $\ell(m)$ the item's character length.
+This cost controls Return View size; it differs from the total LLM token
+consumption reported in the experiments.
+Each addition must respect both item-count and character budgets. The
+selector prefers greater uncovered support, with extra weight on critical
+dependencies, rather than longer or more recent records. This is a
+constrained greedy heuristic related to weighted set
+cover~\citep{chvatal1979greedy}; the hard budgets and mandatory structure preclude
+a direct use of the classical approximation guarantee.
+
+If the mandatory structure is absent or the selected set fails the required
+coverage thresholds, TRACE does not issue that set as a sufficient Return
+View. Thus individually admissible items can still form an inadequate
+context, and a high retrieval score cannot compensate for missing critical
+evidence.
+
+\subsection{Return View validation and incomplete admission}
+
+A Return View binds the selected content to one return event, principal,
+role, task, and state epoch. Authentication protects this binding and allows
+the admission layer to detect modification or use in an incompatible return
+context. It does not certify the factual truth of the content. Before
+exposure, TRACE rechecks the binding, item eligibility, coverage, and context
+budgets against the current return conditions.
+
+When admission is incomplete, the configured policy either resets the
+returning context or blocks the return. Reset supplies no inherited memory;
+blocking withholds admission until sufficient context is available. Neither
+outcome treats a partial view as obligation-complete. This policy follows
+the fail-safe-default principle~\citep{saltzer1975protection}.
+Once a view is admitted, a private experience is eligible for readmission
+only if its bound work-state source belongs to that view. Excluded content
+may remain stored, but it is unavailable as inherited context. This is
+functional forgetting at the retrieval boundary, without modifying model
+parameters or requiring physical deletion from the backend.
+
+\subsection{Scope of the method}
+
+TRACE assumes trustworthy lifecycle identity and source bindings. Its
+evaluation addresses explicit updates, implicit invalidation, and propagated
+wrong state; it does not establish resistance to arbitrary memory poisoning
+or forged evidence. Memory-poisoning defenses such as MAPLE-Guard instead
+intervene across writing, retrieval, promotion, and cross-agent
+reuse~\citep{xiong2026mapleguard}. These mechanisms concern a broader adversarial
+memory lifecycle, while TRACE evaluates admission at an agent's return.
+The scale study supports conclusions over the tested team sizes, and the
+backend study establishes interface portability across four stores rather
+than uniform accuracy gains. The MemStrata and MemTX comparisons use
+mechanism-faithful adaptations within the common evaluation harness.
+
+\input{trace_return_case.tex}
+
+\input{trace_benchmark_case.tex}
+
+\input{trace_counterexamples.tex}

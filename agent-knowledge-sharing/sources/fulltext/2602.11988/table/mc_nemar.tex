@@ -1,0 +1,19 @@
+\begin{wraptable}[12]{r}{0.5\textwidth}
+    \vspace{-4mm}
+    \caption{Two-sided Cochran-Mantel-Haenszel test comparing the effect of different context files on the resolution rate. The null hypothesis is that resolution rates are equal.
+    We \textbf{bold} significant p-values.}\
+    \label{tab:pvalue_resolution_rate}
+    \centering
+    \small
+    \begin{tabular}{l l c}
+        \toprule
+        Benchmark & Comparison & p-value \\
+        \midrule
+        \swebench{}  & None vs LLM        & 0.87   \\
+        \planbench{} & None vs LLM        & 0.37   \\
+        \planbench{} & None vs Dev      & 0.21   \\
+        \planbench{} & \textbf{LLM vs Dev}       & \textbf{0.038}  \\
+        \bottomrule
+    \end{tabular}
+    \vspace{-0.1in}
+\end{wraptable}

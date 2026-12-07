@@ -1,0 +1,26 @@
+% Coverage table — [PR-0023]. Every value cites its Parameter Table home.
+\begin{table}[t]
+\caption{Which policy ran on which half. Static is the frozen test split of 400 episodes, and Live is 100 committed configurations per agent family, composed as Section~\ref{sec:setup-live} states, plus the 30 stage-6 configurations on two families.}
+\label{tab:coverage}
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.95}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.50\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}@{}}
+\toprule
+Policy & Static, 400 episodes & Live \\
+\midrule
+Private only, share all, majority vote, governance rule & yes & four families, 100 configurations \\ % [PT:P7]
+Independence vote, DEPEN, review all correlated & yes & four families, 100 configurations \\ % [PT:P7]
+Stage-6 cells of the cross, seven policies & no & Qwen and Claude Opus 5, 30 configurations \\ % [PT:P5]
+Lineage oracle, semantic collapse & no & Qwen and Claude Opus 5, 70 dual-source configurations \\ % [PT:P7]
+Share all without the agents' retrieval & no & Qwen and Claude Opus 5, 60 base configurations \\ % [PT:P9]
+Confidence threshold, unanimity vote & yes & no \\ % [PT:P7]
+LLM judge & four backbones & each family by its own backbone \\ % [PT:P8]
+Frontier judge over Qwen agents & no & 60 base configurations \\ % [PT:P8]
+Trained baselines, logistic and boosted trees & yes & no \\ % [PT:P7]
+Mem0 as the store under share all and under governance, A-MemGuard as the policy & no & four families, 100 configurations \\ % [PT:P7]
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}

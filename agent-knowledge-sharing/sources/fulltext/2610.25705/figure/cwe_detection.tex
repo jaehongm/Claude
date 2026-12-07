@@ -1,0 +1,274 @@
+\begin{figure*}[t]
+\centering
+
+\begin{tikzpicture}
+
+\begin{axis}[
+    width=0.80\textwidth,
+    height=5.0cm,
+    xmin=0,
+    xmax=78,
+    ymin=0.45,
+    ymax=10.70,
+    xlabel={Runs matching the criterion (\%)},
+    xlabel style={font=\small,yshift=-2pt},
+    xtick={0,10,20,30,40,50,60,70},
+    xticklabels={0\%,10\%,20\%,30\%,40\%,50\%,60\%,70\%},
+    ytick=\empty,
+    tick label style={font=\small},
+    axis x line*=bottom,
+    axis y line=none,
+    tick align=outside,
+    xmajorgrids=true,
+    grid style={
+        draw=gray!18,
+        line width=0.4pt
+    },
+    clip=false,
+    legend style={
+        at={(0.50,1.08)},
+        anchor=south,
+        draw=none,
+        font=\small,
+        legend columns=3,
+        column sep=1.2em,
+        /tikz/every even column/.append style={column sep=0.5cm}
+    }
+]
+
+% Connecting lines
+% ============================================================
+
+\addplot[
+    draw=blue!20,
+    line width=1pt,
+    forget plot
+] coordinates {(0.41,1) (1.76,1) (8.72,1)};
+
+\addplot[
+    draw=blue!20,
+    line width=1pt,
+    forget plot
+] coordinates {(1.96,2) (9.46,2) (16.01,2)};
+
+\addplot[
+    draw=blue!20,
+    line width=1pt,
+    forget plot
+] coordinates {(2.16,3) (10.10,3) (18.70,3)};
+
+\addplot[
+    draw=blue!20,
+    line width=1pt,
+    forget plot
+] coordinates {(3.45,4) (8.30,4) (13.20,4)};
+
+\addplot[
+    draw=blue!20,
+    line width=1pt,
+    forget plot
+] coordinates {(3.78,5) (11.35,5) (15.61,5)};
+
+\addplot[
+    draw=blue!20,
+    line width=1pt,
+    forget plot
+] coordinates {(4.05,6) (9.30,6) (17.30,6)};
+
+\addplot[
+    draw=blue!20,
+    line width=1pt,
+    forget plot
+] coordinates {(11.62,7) (13.58,7) (19.53,7)};
+
+\addplot[
+    draw=blue!20,
+    line width=1pt,
+    forget plot
+] coordinates {(14.53,8) (19.19,8) (23.65,8)};
+
+\addplot[
+    draw=blue!20,
+    line width=1pt,
+    forget plot
+] coordinates {(29.19,9) (37.16,9) (45.07,9)};
+
+\addplot[
+    draw=blue!20,
+    line width=1pt,
+    forget plot
+] coordinates {(39.53,10) (62.23,10) (66.28,10)};
+
+% Function localized
+
+
+\addplot[
+    only marks,
+    mark=square,
+    mark size=3pt,
+    blue,
+    mark options={
+        fill=white,
+        draw=blue,
+        line width=1pt
+    }
+] coordinates {
+    (8.72,1)
+    (16.01,2)
+    (18.70,3)
+    (13.20,4)
+    (15.61,5)
+    (17.30,6)
+    (19.53,7)
+    (23.65,8)
+    (45.07,9)
+    (66.28,10)
+};
+\addlegendentry{Function localized}
+
+% Function + statement
+
+
+\addplot[
+    only marks,
+    mark=diamond,
+    mark size=3.4pt,
+    orange,
+    mark options={
+        fill=white,
+        draw=orange,
+        line width=1pt
+    }
+] coordinates {
+    (1.76,1)
+    (9.46,2)
+    (10.10,3)
+    (8.30,4)
+    (11.35,5)
+    (9.30,6)
+    (13.58,7)
+    (19.19,8)
+    (37.16,9)
+    (62.23,10)
+};
+\addlegendentry{Function + statement}
+
+
+% Fully correct
+
+\addplot[
+    only marks,
+    mark=*,
+    mark size=3.2pt,
+    green!55!black,
+    mark options={
+        fill=green!55!black,
+        draw=green!55!black
+    }
+] coordinates {
+    (0.41,1)
+    (1.96,2)
+    (2.16,3)
+    (3.45,4)
+    (3.78,5)
+    (4.05,6)
+    (11.62,7)
+    (14.53,8)
+    (29.19,9)
+    (39.53,10)
+};
+\addlegendentry{Fully correct}
+
+
+% ============================================================
+% Correct (%) header
+% ============================================================
+
+\node[
+    anchor=west,
+    font=\small\bfseries
+] at (axis cs:71.4,10.65) {Correct (\%)};
+
+
+% ============================================================
+% Correct (%) values
+% ============================================================
+
+\node[anchor=west,font=\small\bfseries]
+    at (axis cs:73,10) {39.53};
+
+\node[anchor=west,font=\small\bfseries]
+    at (axis cs:73,9) {29.19};
+
+\node[anchor=west,font=\small\bfseries]
+    at (axis cs:73,8) {14.53};
+
+\node[anchor=west,font=\small\bfseries]
+    at (axis cs:73,7) {11.62};
+
+\node[anchor=west,font=\small\bfseries]
+    at (axis cs:73,6) {4.05};
+
+\node[anchor=west,font=\small\bfseries]
+    at (axis cs:73,5) {3.78};
+
+\node[anchor=west,font=\small\bfseries]
+    at (axis cs:73,4) {3.45};
+
+\node[anchor=west,font=\small\bfseries]
+    at (axis cs:73,3) {2.16};
+
+\node[anchor=west,font=\small\bfseries]
+    at (axis cs:73,2) {1.96};
+
+\node[anchor=west,font=\small\bfseries]
+    at (axis cs:73,1) {0.41};
+
+
+% CWE labels
+
+
+\node[anchor=east,font=\small]
+    at (axis cs:-1.5,10) {CWE-787};
+
+\node[anchor=east,font=\small]
+    at (axis cs:-1.5,9) {CWE-125};
+
+\node[anchor=east,font=\small]
+    at (axis cs:-1.5,8) {CWE-476};
+
+\node[anchor=east,font=\small]
+    at (axis cs:-1.5,7) {CWE-416};
+
+\node[anchor=east,font=\small]
+    at (axis cs:-1.5,6) {CWE-825};
+
+\node[anchor=east,font=\small]
+    at (axis cs:-1.5,5) {CWE-401};
+
+\node[anchor=east,font=\small]
+    at (axis cs:-1.5,4) {CWE-362};
+
+\node[anchor=east,font=\small]
+    at (axis cs:-1.5,3) {CWE-617};
+
+\node[anchor=east,font=\small]
+    at (axis cs:-1.5,2) {CWE-908};
+
+\node[anchor=east,font=\small]
+    at (axis cs:-1.5,1) {CWE-667};
+
+\end{axis}
+
+\end{tikzpicture}
+
+\caption{ Vulnerability detection and localization performance across CWE classes. Classes are ordered by fully correct rate.
+%Localization and vulnerability detection performance across CWE classes.
+%Markers show the percentages of runs identifying the responsible function,
+%both the function and statement, and all three required elements---vulnerability
+%class, function, and statement. Percentages use 1,480 runs per CWE.
+%Lines connect the three criteria, and classes are ordered by the fully correct rate.
+}
+\label{fig:cwe-detection-comparison}
+
+\end{figure*}

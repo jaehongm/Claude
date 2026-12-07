@@ -1,0 +1,7 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this paper, we conducted a large-scale empirical study of procedural security skills for agent-based vulnerability detection, evaluating 37 public skills across four LLMs and 100 real Linux kernel vulnerabilities. Our results show that existing skills provide useful but limited guidance: only 11.1\% of 14,800 runs correctly identified the vulnerability class, responsible function, and statement, with substantial variation across vulnerability classes and skill workflows. Our failure analysis further reveals recurring breakdowns in evidence acquisition, state-relation reasoning, verification, candidate retention, and reporting. Building on these findings, we introduced {\tool}, an iterative self-improving framework that learns from failed executions to refine security skills. Evaluation on 100 unseen vulnerabilities shows that the refined skills improve fully correct detection by up to 8$\times$, demonstrating that execution feedback can systematically improve security skills and generalize to unseen vulnerabilities.
+
+%\section*{Data Availability} 
+%A replication package is available at https://anonymous.4open.science/r/Security\_Skill\_Effectiveness-5558/

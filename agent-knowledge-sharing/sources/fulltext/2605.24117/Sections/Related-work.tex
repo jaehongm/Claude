@@ -1,0 +1,18 @@
+\section{Related Work}
+\label{sec:related-work}
+
+\textbf{\noindent{From static tasks to realistic agent work.}}
+Agent benchmarks have increasingly moved from static tasks toward interactive settings that resemble real-world work~\cite{trivedi2024appworld,merrill2026terminal}. 
+Mind2Web, MindWeb, and WebArena evaluate multi-step web navigation~\cite{deng2023mind2web,gou2026mindweb,zhou2024webarena}; SWE-bench grounds software-engineering evaluation in real GitHub issues~\cite{jimenez2024swebench}; and OSWorld, $\tau$-bench, and TheAgentCompany extend evaluation to computer use, user interaction, tool policies, and workplace workflows~\cite{xie2024osworld,yao2025taubench,xu2026theagentcompany}. 
+These benchmarks make agent evaluation more realistic, but they mainly measure whether an agent can complete a task rather than whether its experience becomes a reusable procedure for later related tasks.
+
+\textbf{\noindent{Reusing agent experience.}}
+A growing line of work studies how agents improve by reusing prior experience without updating model parameters. 
+Reflexion stores verbal feedback in episodic memory~\cite{shinn2023reflexion}, ExpeL extracts lessons from accumulated experiences~\cite{zhao2024expel}, Synapse retrieves complete past trajectories as exemplars~\cite{zheng2024synapse}, and Agent Workflow Memory induces reusable workflows from web-agent executions~\cite{wang2025agent}. 
+These methods show that trajectories and reflections contain useful task-solving evidence, but they primarily reuse episodic traces or derived lessons rather than evaluating whether such evidence becomes durable procedural artifacts.
+
+\textbf{\noindent{Agent Skills and skill evolution.}}
+Agent Skills make procedural knowledge explicit by packaging task guidance, scripts, references, and resources into loadable artifacts~\cite{anthropic2025agentskills,agentskills_spec}. 
+SkillsBench shows that curated skills can improve performance, while cold-start self-generated skills provide limited average gains~\cite{li2026skillsbench}. 
+Related systems study LLM-generated tools~\cite{qian2023creator,cai2024large}, executable code-skill libraries~\cite{wang2024voyager}, and skill discovery, memory skills, self-evolution, or trajectory-derived skill libraries~\cite{xia2026skillrl,yang2026autoskill,zhang2026memskill,zhou2026memento,zhang2026evoskills,ma2026skillclaw,chen2026skillcraft,alzubi2026evoskill,wang2026skillx}. 
+SkillEvolBench complements this work by testing whether verifier-grounded task episodes can yield external skill artifacts that persist under frozen deployment, context shift, adversarial shortcuts, and multi-skill composition.

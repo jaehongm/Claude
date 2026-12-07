@@ -1,0 +1,137 @@
+\PassOptionsToPackage{table}{xcolor}
+\PassOptionsToPackage{protrusion=true,expansion=false}{microtype}
+\documentclass[]{aidata}
+
+% single-column: \documentclass[]{aidata}
+% twocolumn: \documentclass[twocolumn]{aidata}
+
+\usepackage[toc,page,header]{appendix}
+\usepackage{minitoc}
+\usepackage{latexsym}
+\usepackage[utf8]{inputenc}
+\usepackage{inconsolata}
+\usepackage{booktabs}
+\usepackage{makecell}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[most]{tcolorbox}
+\usepackage{fvextra}
+\usepackage{tikz}
+\usetikzlibrary{fit,calc}
+\usepackage{enumitem}
+
+\newcolumntype{C}{>{\Centering\arraybackslash}X}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newenvironment{proofsketch}{\begin{proof}[lemma]}{\end{proof}}
+\newcommand{\algorithmautorefname}{Algorithm}
+
+\definecolor{OverallCyan}{HTML}{F7FEFE}
+\definecolor{OverallGray}{HTML}{F5F5F5}
+\definecolor{BlockLavender}{HTML}{EFEAFB}
+\definecolor{OursPink}{HTML}{F7DDE8}
+\definecolor{GainGreen}{HTML}{0B7D2B}
+\definecolor{RuleGray}{HTML}{BDBDBD}
+\colorlet{algorange}{orange!30}
+\colorlet{algpink}{OursPink}
+\colorlet{algpurple}{BlockLavender}
+
+\tcbset{
+  appendixbox/.style={
+    enhanced,
+    breakable,
+    colback=gray!2,
+    colframe=gray!35,
+    boxrule=0.35pt,
+    arc=1pt,
+    left=4pt,
+    right=4pt,
+    top=3pt,
+    bottom=3pt,
+    fonttitle=\bfseries
+  }
+}
+
+\newtcbox{\hlprimarytab}{on line, rounded corners, box align=base,
+  colback=green!10, colframe=white, size=fbox, arc=3pt,
+  before upper=\strut, top=-2pt, bottom=-4pt, left=-2pt, right=-2pt, boxrule=0pt}
+
+\newtcbox{\hlsecondarytab}{on line, rounded corners, box align=base,
+  colback=red!10, colframe=white, size=fbox, arc=3pt,
+  before upper=\strut, top=-2pt, bottom=-4pt, left=-2pt, right=-2pt, boxrule=0pt}
+
+\newcommand{\dashifted}{\raisebox{0.5\depth}{\tiny$\downarrow$}}
+\newcommand{\uashifted}{\raisebox{0.5\depth}{\tiny$\uparrow$}}
+\newcommand{\dar}[1]{{\raisebox{0.6ex}{\tiny\hlsecondarytab{\dashifted\,#1}}}}
+\newcommand{\uar}[1]{{\raisebox{0.6ex}{\tiny\hlprimarytab{\uashifted\,#1}}}}
+\newcommand{\nodiff}{{\raisebox{0.6ex}{\tiny\hlprimarytab{\textemdash}}}}
+\newcommand*{\tikzmk}[1]{\tikz[remember picture,overlay,] \node (#1) {};\ignorespaces}
+\newcommand{\boxit}[1]{\tikz[remember picture,overlay]{\node[xshift=-7.5em,yshift=-1em,fill=#1,opacity=.25,fit={(A)($(B)+(1.1\linewidth,1\baselineskip)$)}] {};}\ignorespaces}
+\newcommand{\boxittwo}[1]{\tikz[remember picture,overlay]{\node[xshift=-4.15em,yshift=-1em,fill=#1,opacity=.25,fit={(A)($(B)+(1.025\linewidth,1\baselineskip)$)}] {};}\ignorespaces}
+\newcommand{\boxithree}[1]{\tikz[remember picture,overlay]{\node[xshift=-4.15em,yshift=-1em,fill=#1,opacity=.25,fit={(A)($(B)+(0.475\linewidth,1\baselineskip)$)}] {};}\ignorespaces}
+\newcommand{\vnum}[1]{\makebox[3.6em][l]{#1}}
+\newcommand{\varr}[1]{\makebox[2.2em][l]{#1}}
+\newcommand{\ogray}[1]{\cellcolor{OverallGray}#1}
+\newcommand{\gain}[1]{\textcolor{GainGreen}{\textsuperscript{\scriptsize$\uparrow$#1}}}
+
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\graphicspath{{figures/}}
+
+\title{Socratic-SWE: Self-Evolving Coding Agents via Trace-Derived Agent Skills}
+
+\author[2,*]{Chuan Xiao}
+\author[1,2,*]{Zhengbo Jiao}
+\author[2]{Shaobo Wang}
+\author[1]{Wei Wang}
+\author[1]{Bing Zhao}
+\author[1,\dagger]{HU WEI}
+\author[2,\dagger]{Linfeng Zhang}
+\author[1]{Lin Qu}
+
+\affiliation[1]{AI Data, Alibaba Group}
+\affiliation[2]{Shanghai Jiao Tong University}
+
+\contribution[*]{Equal contribution}
+\contribution[\dagger]{Corresponding authors}
+
+\abstract{\input{sections/abstract}}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/method}
+\input{sections/experiments}
+\input{sections/analysis}
+\input{sections/conclusion}
+\input{sections/limitations}
+
+\clearpage
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\clearpage
+
+\beginappendix
+
+\input{sections/appendix}
+
+\end{document}

@@ -1,0 +1,132 @@
+\vspace{-1mm}
+\section{Experimental Evaluation}
+\label{sec:experiments}
+\vspace{-1mm}
+
+In this section, we investigate the effect of both LLM-generated and developer-provided \agentsmds{} on coding agent performance across models and agent harnesses.
+
+\subsection{Experimental Setup}
+\vspace{-1mm}
+
+We describe the experimental setup below, deferring further details to \cref{app:experiments:setup}.
+\vspace{-1mm}
+
+\paragraph{Coding Agents}
+We consider four coding agents, paired with suitable models: \claudecode{} \citep{ClaudeCodeDocsOverview} with \sonnet{}~\citep{sonnet45}, \codex{} \citep{openaiCodex2026} with \gptfive{} and \gptfivemini{} \citep{singh2025openaigpt5card}, and \qwencode{}~\citep{QwenLMQwen3Coder} with \qwen{}~\citep{qwen3}.
+For \claudecode{}, we use the default settings and set the temperature of \sonnet{} to $0$.
+Similarly, for \codex{}, we also use the default settings and set the temperature of \gptfive{} and \gptfivemini{} to $0$.
+For \qwencode{}, we enable chat compression upon reaching $60$\% of the total context limit (set to $256$K tokens), restrict shell outputs to $2000$ tokens, and set the temperature of \qwen{} to $0.7$ with top-$p$ sampling at $0.8$. We deploy \qwen{} locally using vLLM~\citep{vllm}. We sample completions for each agent once.
+For all agents, the \agentsmd{} is fed into their context, either by writing it to \texttt{AGENTS.md} for \codex{} and \qwencode{}, or to \texttt{CLAUDE.md} for \claudecode{}.
+\vspace{-1mm}
+
+\paragraph{Datasets}
+We use the \textsc{Lite} split of \swebench{} \citep{swebench}, which consists of 300 tasks sourced from GitHub issues across 11 popular Python repositories, none containing developer-provided \agentsmds{}, and our novel \planbench{}, consisting of 138 instances from 12 repositories, all containing developer-provided \agentsmds{} (see \cref{sec:method}).
+\vspace{-1mm}
+
+\paragraph{Settings}
+We consider three \agentsmd{} settings:
+\par\vspace{-1mm}
+\begin{tabular}[t]{l@{\hspace{2mm}}p{\dimexpr\linewidth-16mm\relax}@{}}
+\noalign{}\vspace{1mm}
+\noplan{} & No \agentsmd{} is available, i.e., we remove developer-provided files for \planbench{}. \\
+\noalign{}\vspace{1mm}
+\autoplan{} & An LLM-generated \agentsmd{} is available. We use the recommended initialization command and model for each agent individually to generate the \agentsmd{} using the pre-patch repository state $R$. \\
+\humanplan{} & A developer-provided \agentsmd{} is available. We use the \agentsmd{} of the pre-patch repository state $R$. Only available for \planbench{}.
+\end{tabular}
+
+\paragraph{Metrics}
+The main metric for agent performance is success rate (\cref{sec:notation-success}), i.e., the portion of instances for which the agent produces a patch that leads to all tests passing. 
+We additionally consider the number of \emph{steps} the agent requires to complete a task. 
+Each step is one interaction with the environment, e.g., calling a shell tool or modifying a file. 
+Finally, we report the total \emph{cost} of LLM inference required to complete a task.
+For \qwen{}, we estimate the cost from the average OpenRouter API price.
+We report the statistical significance of changes in these metrics in \cref{tab:pvalue_resolution_rate,tab:cost_pvalue}.
+
+\subsection{Main Results: Context Files Don't Improve Performance but Increase Cost}
+\label{sec:eval:main}
+
+\input{figures/main_eval/perf/experiment1_perf.tex}
+\input{table/main_table_cost.tex}
+
+\input{table/mc_nemar.tex}
+
+\paragraph{LLM-generated \agentsmds{} increase cost and don't improve performance}
+LLM-generated \agentsmds{} cause performance drops in 5 out of 8 settings across \swebench{} and \planbench{} (see \cref{fig:experiment1_perf}).
+Specifically, the average resolution rate is reduced by $0.5\%$ and $2\%$ on average on \swebench{} and \planbench{}, respectively.
+With p-values of $87\%$ and $37\%$ (see \cref{tab:pvalue_resolution_rate}) under a two-sided test, this indicates that they have no significant effect on performance.
+Meanwhile, they increase the \# steps in every setting, on average by $2.45$ and $3.92$, respectively, leading to a significant (p-value < 0.001\%) cost increase of 20\% and 23\% on average, respectively (see \cref{tab:main_cost}).
+
+
+\paragraph{Developer-provided \agentsmds{} increase cost and outperform LLM-generated ones}
+Developer-provided \agentsmds{} improve agent performance by $2.4\%$ on average ($p = 21\%$), significantly outperforming LLM-generated ones ($p=3.8\%$) (see \cref{tab:pvalue_resolution_rate}). Despite not being agent-specific, they improve performance for all agents but \claudecode{} (see \cref{fig:experiment1_perf} right).
+However, developer-provided \agentsmds{} also increase the average number of steps and the cost, on average by $3.34$ steps and at most 19\%, respectively.
+
+\subsection{Understanding Behavioral Changes Induced by Context Files}
+\label{sec:eval:trace}
+
+In this section, we investigate why \agentsmds{} do not affect performance meaningfully while increasing costs.
+We find that, while instructions provided in \agentsmds{} are well followed, explaining the increase in cost, they do not provide effective repository overviews.
+
+\input{figures/main_eval/interaction_speed/experiment1_speed.tex}
+
+\paragraph{\Agentsmds{} do not provide effective overviews}
+One recommendation for \agentsmds{} is to include a codebase overview~\citep{AGENTSMd2025}.
+Across the 12 developer-provided \agentsmds{} in \planbench{}, 8 include a dedicated codebase overview, with 4 explicitly enumerating and describing the directories and subdirectories in the repository.
+Similarly, both the \codex{} and \qwencode{} \agentsmd{} generation prompts explicitly instruct the agent to include an overview section, while the \claudecode{} prompt advocates for a high-level overview only and warns against listing components that are easily discoverable.
+We use \gptoss{} as a judge to assess which of the LLM-generated \agentsmds{} contain codebase overviews.
+Surprisingly, $100\%$ of \sonnet{}-generated \agentsmds{} are flagged for overviews, and $95\%$ and $99\%$ are flagged for \qwen{} and \gptfive{}, respectively. Only \gptfivemini{} has significantly fewer overviews ($36\%$).
+
+To assess the usefulness of these overviews, we measure how quickly agents discover files relevant to the described issue $I$.
+In particular, we measure the average number of steps before the coding agent interacts with any file modified in the original PR patch $X^{*}$.
+We exclude the $3\%$ of instances in which the agent never interacts with any file modified in $X^{*}$. 
+Both on \swebench{} and \planbench{}, and for all agents, the \agentsmds{} do not meaningfully reduce this metric, while increasing the number of required steps significantly for \gptfivemini{}, as shown in \cref{fig:experiment1_speed}.
+
+Inspecting the traces of \gptfivemini{} manually, we observe that the significant increase in the required number of steps is due to it (i) issuing multiple commands to find the \agentsmds{} and (ii) reading them (multiple times) despite them being already included in the agent's context. Interestingly, we only observed this behavior if \agentsmds{} were present at all.
+We conclude that \agentsmds{} are not effective at providing a repository overview.
+
+
+\paragraph{\Agentsmds{} lead to more testing, exploration, and specialized tool use}
+Many \agentsmds{} contain recommendations on how to interact with the repository when solving issues.
+To inspect whether agents follow these, we analyze the type and frequency of tool calls in agent traces.
+For tools included in the agentic framework (\eg Read, Write, or Todo), we simply record the name of the tool being called.
+For shell commands, we use an LLM-as-a-judge approach (using \textsc{GPT-OSS-120B}) to extract the executed commands (\eg \texttt{uv}, \texttt{pytest}, \texttt{cat}) and to categorize the intent of the tool call (\eg install dependencies, run tests, read files).
+We build these categories iteratively, starting with an empty set, and allowing the judge to create new categories as needed (see \cref{app:experiments}).
+\input{figures/main_eval/tool_freq/experiment1_tool_freq.tex}
+
+In \cref{fig:experiment1_tool_freq}, we show the increase in average tool use when including LLM-generated (bright green) or developer-provided (dark green) \agentsmds{}. Negative values imply a decrease in tool use. We find that, across all models, when \agentsmds{} are present, the coding agents run more tests.
+They also tend to navigate the repository more: they search more files (\texttt{grep}), read more files, and write more files.
+Lastly, adding \agentsmds{} causes agents to use more repository-specific tooling (\eg \texttt{uv} and \texttt{repo\_tool}).
+In \cref{fig:experiment1_toolintent_freq} (\cref{app:experiments}), we perform a similar analysis using the intent of the tool call, and our conclusion is the same: \agentsmds{} lead to more testing and exploration.
+
+
+\input{figures/main_eval/ttc/experiment1_ttc.tex}
+With respect to recommendations to use specific tools, we find that agents generally abide by them.
+For instance, \texttt{uv} is used 1.6 times per instance on average when mentioned in the \agentsmds{}, compared to fewer than 0.01 times when it is not mentioned, and repository-specific tools are used 2.5 times per instance on average when mentioned, compared to fewer than 0.05 times when they are not mentioned.
+In particular, this result implies that the absence of improvements when using \agentsmds{} is not due to a lack of instruction-following capabilities.
+We defer a more in-depth analysis to \cref{app:prompts:trace_analysis}.
+
+\paragraph{Following \agentsmds{} requires more thinking}
+We hypothesize that these additional instructions make the task harder.
+We analyze the average number of reasoning tokens used by \gptfive{} and \gptfivemini{}, as their adaptive reasoning~\citep{adaptive_reasoning} allows them to use more reasoning tokens for tasks that they deem harder.
+\cref{fig:experiment1_ttc} shows the paired relative change compared to the no-\agentsmds{} baseline: LLM-generated \agentsmds{} increase the average number of reasoning tokens by 22\% for \gptfive{} and 10\% for \gptfivemini{} on \swebench{} (respectively 14\% and 10\% on \planbench{}), and developer-provided \agentsmds{} increase it by 20\% for \gptfive{} and 2\% for \gptfivemini{}.
+
+\vspace{-0.1mm}
+\subsection{Ablations}
+\vspace{-0.1mm}
+
+\input{figures/ablation_big_plan/experiment2_main.tex}
+
+To investigate whether the poor performance of LLM-generated context files stems from a lack of model capabilities or bad prompts, we analyze differences between the \agentsmds{} generated by different models and the impact of the prompt used to create the \agentsmds{}.
+
+\paragraph{Stronger models don't generate better \agentsmds{}}
+We compare \agentsmds{} generated with \gptfive{} + \codex{} and \sonnet{} + \claudecode{} against self-generated ones when used by \gptfivemini{} and \qwen{}.
+While performance improves on \swebench{} (2\% on average), it worsens on \planbench{} (3\% on average), showing that stronger models do not necessarily generate superior \agentsmds{}.
+
+\input{figures/ablation_prompt/experiment3_main.tex}
+\paragraph{No difference between the specific prompts}
+We compare \agentsmds{} generated using the prompts of \codex{} and \claudecode{} across all agents and models in \cref{fig:experiment3_perf}.
+Surprisingly, \claudecode{} performs better with \agentsmds{} generated using the \codex{} prompt, while both \gptfive{} and \gptfivemini{} perform better on \swebench{} with the \codex{} prompt but worse on \planbench{}.
+Overall, neither the prompt that matches the underlying agent nor a specific prompt performs consistently best, indicating that sensitivity to good prompts is overall small.
+
+\paragraph{Neither \agentsmd{} length nor specific instruction categories have a strong effect on performance}
+In \cref{app:ablations}, we show that the length of \agentsmds{} has no significant impact on our results, that removing specific categories from LLM-generated \agentsmds{} does not change the results, and that contamination with task-specific knowledge cannot explain why \agentsmds{} do not improve performance.

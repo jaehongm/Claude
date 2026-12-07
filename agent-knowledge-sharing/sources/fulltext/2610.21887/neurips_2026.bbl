@@ -1,0 +1,129 @@
+\begin{thebibliography}{18}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Carbonell and Goldstein(1998)]{carbonell1998use}
+Jaime Carbonell and Jade Goldstein.
+\newblock The use of mmr, diversity-based reranking for reordering documents
+  and producing summaries.
+\newblock In \emph{Proceedings of the 21st annual international ACM SIGIR
+  conference on Research and development in information retrieval}, pages
+  335--336, 1998.
+
+\bibitem[Good(1966)]{good1966speculations}
+Irving~John Good.
+\newblock Speculations concerning the first ultraintelligent machine.
+\newblock In \emph{Advances in computers}, volume~6, pages 31--88. Elsevier,
+  1966.
+
+\bibitem[Hu et~al.(2024)Hu, Lu, and Clune]{hu2024automated}
+Shengran Hu, Cong Lu, and Jeff Clune.
+\newblock Automated design of agentic systems.
+\newblock \emph{arXiv preprint arXiv:2408.08435}, 2024.
+
+\bibitem[Kirsch and Schmidhuber(2022)]{kirsch2022eliminating}
+Louis Kirsch and J{\"u}rgen Schmidhuber.
+\newblock Eliminating meta optimization through self-referential meta learning.
+\newblock \emph{arXiv preprint arXiv:2212.14392}, 2022.
+
+\bibitem[Lehman and Stanley(2011)]{lehman2011abandoning}
+Joel Lehman and Kenneth~O Stanley.
+\newblock Abandoning objectives: Evolution through the search for novelty
+  alone.
+\newblock \emph{Evolutionary computation}, 19\penalty0 (2):\penalty0 189--223,
+  2011.
+
+\bibitem[Luong et~al.(2025)Luong, Hwang, Nguyen, Ghiasi, Chervonyi, Seo, Kim,
+  Bingham, Lee, Mishra, et~al.]{luong2025towards}
+Minh-Thang Luong, Dawsen Hwang, Hoang~H Nguyen, Golnaz Ghiasi, Yuri Chervonyi,
+  Insuk Seo, Junsu Kim, Garrett Bingham, Jonathan Lee, Swaroop Mishra, et~al.
+\newblock Towards robust mathematical reasoning.
+\newblock In \emph{Proceedings of the 2025 Conference on Empirical Methods in
+  Natural Language Processing}, pages 35406--35430, 2025.
+
+\bibitem[Madaan et~al.(2023)Madaan, Tandon, Gupta, Hallinan, Gao, Wiegreffe,
+  Alon, Dziri, Prabhumoye, Yang, et~al.]{madaan2023self}
+Aman Madaan, Niket Tandon, Prakhar Gupta, Skyler Hallinan, Luyu Gao, Sarah
+  Wiegreffe, Uri Alon, Nouha Dziri, Shrimai Prabhumoye, Yiming Yang, et~al.
+\newblock Self-refine: Iterative refinement with self-feedback.
+\newblock \emph{Advances in neural information processing systems},
+  36:\penalty0 46534--46594, 2023.
+
+\bibitem[Mouret and Clune(2015)]{mouret2015illuminating}
+Jean-Baptiste Mouret and Jeff Clune.
+\newblock Illuminating search spaces by mapping elites. corr abs/1504.04909
+  (2015).
+\newblock \emph{arXiv preprint arXiv:1504.04909}, 2015.
+
+\bibitem[Pugh et~al.(2016)Pugh, Soros, and Stanley]{pugh2016quality}
+Justin~K Pugh, Lisa~B Soros, and Kenneth~O Stanley.
+\newblock Quality diversity: A new frontier for evolutionary computation.
+\newblock \emph{Frontiers in Robotics and AI}, 3:\penalty0 40, 2016.
+
+\bibitem[Schmidhuber(2003)]{schmidhuber2003godel}
+J{\"u}rgen Schmidhuber.
+\newblock Godel machines: Self-referential universal problem solvers making
+  provably optimal self-improvements.
+\newblock \emph{arXiv preprint cs.LO/0309048}, 2003.
+
+\bibitem[Shinn et~al.(2024)Shinn, Cassano, Berman, Gopinath, Narasimhan, and
+  Yao]{shinn2024reflexion}
+Noah Shinn, Federico Cassano, Edward Berman, Ashwin Gopinath, Karthik
+  Narasimhan, and Shunyu Yao.
+\newblock Reflexion: Language agents with verbal reinforcement learning, 2023.
+\newblock \emph{URL https://arxiv. org/abs/2303.11366}, 8, 2024.
+
+\bibitem[Wang et~al.(2022)Wang, Wei, Schuurmans, Le, Chi, Narang, Chowdhery,
+  and Zhou]{wang2022self}
+Xuezhi Wang, Jason Wei, Dale Schuurmans, Quoc Le, Ed~Chi, Sharan Narang,
+  Aakanksha Chowdhery, and Denny Zhou.
+\newblock Self-consistency improves chain of thought reasoning in language
+  models.
+\newblock \emph{arXiv preprint arXiv:2203.11171}, 2022.
+
+\bibitem[Weng et~al.(2026)Weng, Antoniades, Nathani, Zhang, Pu, and
+  Wang]{weng2026group}
+Zhaotian Weng, Antonis Antoniades, Deepak Nathani, Zhen Zhang, Xiao Pu, and
+  Xin~Eric Wang.
+\newblock Group-evolving agents: Open-ended self-improvement via experience
+  sharing.
+\newblock \emph{arXiv preprint arXiv:2602.04837}, 2026.
+
+\bibitem[Zelikman et~al.(2024)Zelikman, Lorch, Mackey, and
+  Kalai]{zelikman2024self}
+Eric Zelikman, Eliana Lorch, Lester Mackey, and Adam~Tauman Kalai.
+\newblock Self-taught optimizer (stop): Recursively self-improving code
+  generation.
+\newblock In \emph{First conference on language modeling}, 2024.
+
+\bibitem[Zhang et~al.(2025)Zhang, Hu, Lu, Lange, and Clune]{zhang2025darwin}
+Jenny Zhang, Shengran Hu, Cong Lu, Robert Lange, and Jeff Clune.
+\newblock Darwin godel machine: Open-ended evolution of self-improving agents.
+\newblock \emph{arXiv preprint arXiv:2505.22954}, 2025.
+
+\bibitem[Zhang et~al.(2026)Zhang, Zhao, Yang, Foerster, Clune, Jiang, Devlin,
+  and Shavrina]{zhang2026hyperagents}
+Jenny Zhang, Bingchen Zhao, Wannan Yang, Jakob Foerster, Jeff Clune, Minqi
+  Jiang, Sam Devlin, and Tatiana Shavrina.
+\newblock Hyperagents.
+\newblock \emph{arXiv preprint arXiv:2603.19461}, 2026.
+
+\bibitem[Zhao et~al.(2024)Zhao, Huang, Xu, Lin, Liu, and Huang]{zhao2024expel}
+Andrew Zhao, Daniel Huang, Quentin Xu, Matthieu Lin, Yong-Jin Liu, and Gao
+  Huang.
+\newblock Expel: Llm agents are experiential learners.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~38, pages 19632--19642, 2024.
+
+\bibitem[Zheng et~al.(2023)Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li,
+  Li, Xing, et~al.]{zheng2023judging}
+Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao
+  Zhuang, Zi~Lin, Zhuohan Li, Dacheng Li, Eric Xing, et~al.
+\newblock Judging llm-as-a-judge with mt-bench and chatbot arena.
+\newblock \emph{Advances in neural information processing systems},
+  36:\penalty0 46595--46623, 2023.
+
+\end{thebibliography}

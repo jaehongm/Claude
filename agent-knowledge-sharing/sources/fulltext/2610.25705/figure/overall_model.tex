@@ -1,0 +1,146 @@
+\setlength{\floatsep}{6pt plus 1pt minus 2pt}
+
+\definecolor{softblue}{RGB}{91,128,165}
+\definecolor{softorange}{RGB}{213,166,91}
+\definecolor{softpurple}{RGB}{145,123,168}
+\definecolor{softrose}{RGB}{194,132,132}
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}
+
+\begin{axis}[
+    ybar,
+    bar width=8pt,
+    width=\linewidth,
+    height=3.6cm,
+    ymin=0,
+    ymax=92,
+    ylabel={Percentage (\%)},
+    symbolic x coords={
+        Fully Correct,
+        Partial,
+        Incorrect,
+        Vulnerabilities Covered
+    },
+    xtick=data,
+    xticklabel style={
+        text width=2.2cm,
+        align=center,
+        font=\small
+    },
+    ytick={0,20,40,60,80},
+    yticklabel style={
+        font=\small
+    },
+    ymajorgrids=true,
+    grid style={
+        dashed,
+        gray!25
+    },
+    axis line style={
+        gray!60
+    },
+    tick style={
+        gray!60
+    },
+    enlarge x limits=0.10,
+    legend style={
+        at={(0.5,1.04)},
+        anchor=south,
+        legend columns=4,
+        draw=none,
+        font=\small,
+        column sep=7pt
+    },
+    nodes near coords,
+    point meta=explicit symbolic
+]
+
+% Claude Haiku-4.5
+\addplot[
+    fill=softblue,
+    draw=softblue,
+    every node near coord/.append style={
+        font=\tiny,
+        rotate=30,
+        anchor=south west,
+        xshift=-3pt,
+        yshift=-1pt
+    }
+] coordinates {
+    (Fully Correct,5.54) [5.54\%]
+    (Partial,18.70) [18.70\%]
+    (Incorrect,75.76) [75.76\%]
+    % (Vulnerabilities Covered,37) [37\%]
+};
+
+% Claude Sonnet-5
+\addplot[
+    fill=softorange,
+    draw=softorange,
+    every node near coord/.append style={
+        font=\tiny,
+        rotate=30,
+        anchor=south west,
+        xshift=-3pt,
+        yshift=2pt
+    }
+] coordinates {
+    (Fully Correct,12.78) [12.78\%]
+    (Partial,15.97) [15.97\%]
+    (Incorrect,71.24) [71.24\%]
+    % (Vulnerabilities Covered,41) [41\%]
+};
+
+% DeepSeek-V3.2
+\addplot[
+    fill=softpurple,
+    draw=softpurple,
+    every node near coord/.append style={
+        font=\tiny,
+        rotate=30,
+        anchor=south west,
+        xshift=-2pt,
+        yshift=-3pt
+    }
+] coordinates {
+    (Fully Correct,5.76) [5.76\%]
+    (Partial,15.73) [15.73\%]
+    (Incorrect,78.51) [78.51\%]
+    % (Vulnerabilities Covered,32) [32\%]
+};
+
+% DeepSeek-V4-Pro
+\addplot[
+    fill=softrose,
+    draw=softrose,
+    every node near coord/.append style={
+        font=\tiny,
+        rotate=30,
+        anchor=south west,
+        xshift=1pt,
+        yshift=3pt
+    }
+] coordinates {
+    (Fully Correct,20.19) [20.19\%]
+    (Partial,20.46) [20.46\%]
+    (Incorrect,59.35) [59.35\%]
+    % (Vulnerabilities Covered,59) [59\%]
+};
+
+\legend{
+    Claude Haiku-4.5,
+    Claude Sonnet-5,
+    DeepSeek-V3.2,
+    DeepSeek-V4-Pro
+}
+
+\end{axis}
+
+\end{tikzpicture}
+\vspace{-0.2cm}
+\caption{Model performance and vulnerability coverage. Fully correct, partial, and incorrect results are reported as percentages of the 3,700 runs per model, while vulnerability coverage represents the percentage of the 100 vulnerabilities covered by each model.}
+\label{fig:model_performance}
+\vspace{-0.2cm}
+\end{figure}

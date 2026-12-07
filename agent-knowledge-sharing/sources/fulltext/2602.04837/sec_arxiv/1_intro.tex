@@ -1,0 +1,27 @@
+\section{Introduction}
+
+
+Open-endedness and cumulative progress are key characteristics of scientific breakthroughs~\citep{stanley2017open,zhang2025darwin,stanley2015greatness}. However, most existing AI systems rely on pre-defined model architectures designed by humans. Although such systems can accumulate experience through training, they often struggle to transcend the capability boundaries imposed by their initial designs, as they lack the ability to modify their own structural configurations~\citep{yin2025godel}. Thus, progress remains heavily dependent on continuous human intervention.
+
+
+Existing open-ended self-improving systems are largely inspired by biological evolution and designed around individual-centric evolutionary processes~\citep{zhang2025darwin,yin2025godel,schmidhuber2003godel,robeyns2025self,novikov2025alphaevolve}. At each iteration, a single agent is selected as the parent and refined to produce one or more offspring(Figure~\ref{fig:pipeline-overall}a). The overall structure follows chain- or tree-structured evolution, where different branches remain strictly isolated. Consequently, although such systems often exhibit substantial exploratory diversity, this diversity rarely serves as effective stepping stones~\citep{mouret2015illuminating, pugh2016quality}. Instead, many agents provide only temporary diversity, producing short-lived variants that fail to contribute to long-term cumulative progress.
+
+It is time to rethink agent evolution. \emph{AI agents are not biological individuals; why should their evolution remain constrained by biological paradigms?}
+In fact, AI agents can directly share trajectories, tools, and learned artifacts, and they can aggregate complementary skills without the constraints of reproduction or lineage.
+
+Therefore, we introduce \textbf{Group-Evolving Agents (GEA)}, a new paradigm for open-ended self-improvement that treats a \emph{group of agents}, rather than an individual agent, as the fundamental unit of evolution (Figure~\ref{fig:pipeline-overall}b). 
+This shift enables explicit experience sharing and reuse across agents within a group, naturally allowing exploratory discoveries from different agents to be consolidated and accumulated into long-term progress rather than remaining as short-lived variants.
+At each iteration, GEA first selects a parent group of agents using a Performance-Novelty criterion that balances immediate performance gains with evolutionary diversity. The parent agents then jointly produce a child group through a shared pool of aggregated experience from all members.
+
+We evaluate GEA on challenging coding benchmarks, achieving success rates of 71.0\% on SWE-bench Verified and 88.3\% on Polyglot, significantly outperforming state-of-the-art open-ended self-evolving methods (56.7\% and 68.3\%, respectively). Analysis reveals that GEA more effectively consolidates the diversity generated during open-ended exploration, yielding sustained progress and stronger performance given the same number of evolved agents. By leveraging experience from better-performing agents, GEA also exhibits stronger robustness to framework-level perturbations. Furthermore, its improvements stem from workflow and tool enhancements rather than model-specific optimizations, thus transferring consistently across GPT- and Claude-series models.
+
+Additionally, by leveraging meta-learning for self-improvement in open-ended exploration, without any human intervention, GEA achieves performance comparable to or even surpassing human-designed state-of-the-art frameworks on both benchmarks (71.0\% vs. 71.8\% on SWE-bench Verified, 88.3\% vs. 52.0\% on Polyglot).
+
+
+In summary, we propose \textbf{Group-Evolving Agents}, a new paradigm for open-ended self-improvement that:
+
+\begin{enumerate}
+    \item Overcomes the limitation of inefficient utilization of exploratory diversity caused by branch isolation in existing tree-structured evolution, by enabling explicit experience sharing and reuse within the group during evolution.
+    \item More effectively consolidates and reuses experience and evolutionary diversity from other agents, achieving significant performance gains and stronger robustness over state-of-the-art open-ended self-evolving methods, with improvements that transfer consistently across different coding models.
+    \item Matches or surpasses human-designed state-of-the-art frameworks through meta-learning-based self-improvement without human intervention.
+\end{enumerate}

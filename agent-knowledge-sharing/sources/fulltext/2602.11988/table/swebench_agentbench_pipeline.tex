@@ -1,0 +1,20 @@
+\begin{table}[t]
+        \caption{Resolution rate on \swebench{} for different models with either LLM-generated or original issue descriptions, under two context-file settings: no context files (None) and LLM-generated context files (LLM). Values in parentheses indicate the change relative to the corresponding no-context setting.}
+    \label{tab:swebench_resolution_merged}
+    \centering
+    \small
+    \begin{tabularx}{\linewidth}{l
+        >{\centering\arraybackslash}X
+        >{\centering\arraybackslash}X
+        >{\centering\arraybackslash}X
+        >{\centering\arraybackslash}X}
+        \toprule
+        & \multicolumn{2}{c}{No Context Files} & \multicolumn{2}{c}{LLM Context Files} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        Model & LLM-generated Desc. & Original Desc. & LLM-generated Desc. & Original Desc. \\
+        \midrule
+        \textsc{GPT-5.2}     & 70.8\% & 57.0\% & 66.8\% (-4\%)  & 54.9\% (-2\%)  \\
+        \textsc{Qwen3-30B}   & 46.9\% & 30.3\% & 44.9\% (-2\%)  & 32.4\% (+2\%)  \\
+        \bottomrule
+    \end{tabularx}
+\end{table}

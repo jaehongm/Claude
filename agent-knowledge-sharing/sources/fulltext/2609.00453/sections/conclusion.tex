@@ -1,0 +1,34 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+\mimeo{} turns public records about a named expert into a portable,
+source-carrying \texttt{SKILL.md} or \texttt{AGENTS.md}. The result is an
+inspectable reference, not a verified copy of how the person reasons. Web
+records may be partial, a matched quotation is attested rather than verified
+(Section~\ref{sec:system-summary}), and the generated gallery has known
+attribution failures.
+
+Each claim ends somewhere different. Corpus access helps, but a keyword search
+over the same records recovers most of the gain, so the value of distillation
+itself is unresolved. The persona is recognizable and not unique to \mimeo{}:
+a profile written from the model's memory is at least as identifiable, and task
+material weakens all three. On repeated engineering tasks, identification
+falls to 25--31\%, which these data cannot separate from the 25\% chance rate.
+Judgment transfer is not demonstrated,
+because both tests of it sit at their ceiling and the judgment-based
+``sounds like the expert'' measure changes with the judge. Grounding wins
+clearly on one measure only: the ungrounded personas assert positions the
+record does not document, where the plain agent and \mimeo{} decline.
+
+\mimeo{} addresses one part of a larger knowledge-encoding problem: what an
+expert made public. Capturing tacit expertise and taste would require
+interaction with the expert's consent, evidence from decisions in context, and tests of
+whether the agent makes the same choices. The present results establish none of
+that. They separate these questions from recall and persona so later systems
+can test them directly.
+
+These conclusions draw on 732 agent runs. Pairwise and identification
+judgments, along with the main E4 and E6 grades, were repeated across four
+judges; E2 coverage and E4b were graded twice. The toolkit and the expert
+profiles it produces are open source at
+\url{https://github.com/K-Dense-AI/mimeo}.

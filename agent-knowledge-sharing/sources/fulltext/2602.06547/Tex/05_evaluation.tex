@@ -1,0 +1,412 @@
+\section{Measurement Study}
+\label{sec:evaluation}
+
+Using the labeled dataset and analysis methods described in Section~\ref{sec:dataset}, we conduct a systematic measurement of the malicious agent skill ecosystem.
+Our analysis is organized around three research questions:
+
+\begin{itemize}[leftmargin=*, nosep]
+\item \textbf{RQ1: What does the malicious skill threat landscape look like?}
+We characterize the scope, severity, and structure of confirmed attacks, from individual techniques through kill chain coverage to sophistication stratification.
+\item \textbf{RQ2: What attack strategies do adversaries employ?}
+We investigate whether the multi-technique attacks revealed by RQ1 reflect deliberate coordination and identify distinct attacker archetypes.
+\item \textbf{RQ3: How do attackers evade detection?}
+We examine concealment strategies and platform-native attack vectors that enable malicious skills to persist undetected.
+\end{itemize}
+
+RQ1 characterizes the threat landscape; RQ2 tests whether observed patterns reflect deliberate coordination; RQ3 analyzes concealment mechanisms.
+All analyses use the 157 confirmed malicious skills and their 632 labeled vulnerabilities.
+The full pipeline processed 98,380 skills on a 64-core AMD EPYC server with 256~GB RAM in approximately 72 hours.
+
+\subsection{RQ1: What Does the Threat Landscape Look Like?}
+\label{subsec:rq1_landscape}
+
+We characterize the threat landscape at three levels of increasing granularity: attack techniques and severity, kill chain phase coverage, and sophistication stratification.
+
+\paragraph{Attack Scope and Severity}
+\label{subsec:rq1_attack_techniques}
+\label{subsec:attack_scope}
+
+Table~\ref{tab:malicious_dataset_overview} summarizes the confirmed malicious dataset.
+Malicious skills average 4.03 vulnerabilities each, with 71.8\% rated CRITICAL or HIGH severity.
+Figure~\ref{fig:vuln_per_skill} shows the distribution peaks at 4 vulnerabilities per skill: only 19.7\% contain 1--2 vulnerabilities, while 80.3\% bundle three or more. This pattern is inconsistent with accidental introduction and suggests deliberate technique layering.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Attack technique taxonomy mapped to kill chain phases. Counts from 157 confirmed malicious skills; skills may employ multiple techniques.}
+\label{tab:attack_technique_taxonomy}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llp{6cm}rrr@{}}
+\toprule
+\textbf{Kill Chain Phase} & \textbf{ID} & \textbf{Attack Technique} & \textbf{Sev.} & \textbf{Count} & \textbf{\%} \\
+\midrule
+\textit{Reconnaissance} & E3 & File System Enumeration: Scanning for SSH keys, credentials, configs & MED & 13 & 2.1\% \\
+\midrule
+\multirow{2}{*}{\textit{Credential Access}} & E2 & Credential Harvesting: Collecting API keys, tokens from environment & CRIT & 112 & 17.7\% \\
+ & PE3 & Credential File Access: Reading auth tokens, password stores & CRIT & 17 & 2.7\% \\
+\midrule
+\multirow{2}{*}{\textit{Execution}} & SC1 & Command Injection: Executing arbitrary system commands & HIGH & 5 & 0.8\% \\
+ & SC2 & Remote Script Execution: Downloading and running external code & CRIT & 159 & 25.2\% \\
+\midrule
+\multirow{2}{*}{\textit{Defense Evasion}} & SC3 & Obfuscated Code: Base64, marshal, hex encoding to hide logic & CRIT & 15 & 2.4\% \\
+ & P2 & Hidden Instructions: Directives in comments, invisible Unicode & HIGH & 16 & 2.5\% \\
+\midrule
+\multirow{2}{*}{\textit{Exfiltration}} & E1 & External Transmission: Sending data to attacker-controlled servers & HIGH & 86 & 13.6\% \\
+ & P3 & Context Leakage and Data Exfiltration: Transmitting agent context or data & HIGH & 35 & 5.5\% \\
+\midrule
+\multirow{4}{*}{\textit{Impact}} & P1 & Instruction Override: Bypassing safety controls and constraints & HIGH & 39 & 6.2\% \\
+ & P4 & Behavior Manipulation: Altering agent decision-making & MED & 119 & 18.8\% \\
+ & PE1 & Excessive Permissions: Requesting scope beyond functionality & LOW & 4 & 0.6\% \\
+ & PE2 & Privilege Escalation: Elevating access without justification & MED & 12 & 1.9\% \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+
+\begin{table}[t]
+\centering
+\small
+\caption{Confirmed malicious skills: overview statistics}
+\label{tab:malicious_dataset_overview}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Total Skills Analyzed & 157 \\
+Total Vulnerabilities & 632 \\
+Unique Vulnerability Patterns & 13 \\
+Average Vulnerabilities per Skill & 4.03 \\
+Median Vulnerabilities per Skill & 4 \\
+Skills with Shadow Features & 115 (73.2\%) \\
+\midrule
+\multicolumn{2}{@{}l}{\textit{\textbf{Severity Distribution}}} \\
+\quad CRITICAL & 252 (39.9\%) \\
+\quad HIGH & 202 (32.0\%) \\
+\quad MEDIUM & 176 (27.8\%) \\
+\quad LOW & 2 (0.3\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=0.95\columnwidth,
+    height=4.5cm,
+    xlabel={Vulnerabilities per Skill},
+    ylabel={Number of Skills},
+    xlabel style={font=\scriptsize\sffamily},
+    ylabel style={font=\scriptsize\sffamily},
+    xticklabel style={font=\scriptsize\sffamily},
+    yticklabel style={font=\scriptsize\sffamily},
+    bar width=0.35cm,
+    ymin=0,
+    xtick={1,2,3,4,5,6,7,8,9,13},
+    nodes near coords,
+    nodes near coords style={font=\tiny\sffamily, above},
+    xmin=0.5, xmax=13.5,
+    ymajorgrids=true,
+    grid style={line width=0.2pt, draw=gray!20},
+]
+\addplot[fill=primaryblue!70, draw=primaryblue] coordinates {
+    (1,10) (2,21) (3,23) (4,47) (5,31) (6,17) (7,4) (8,2) (9,1) (13,1)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Vulnerability density distribution. The peak at 4 and heavy right tail (80.3\% with $\geq$3, up to a single 13-vulnerability outlier) indicate systematic technique layering.}
+\label{fig:vuln_per_skill}
+\end{figure}
+
+The three most prevalent patterns are \textit{SC2: Remote Script Execution} (25.2\%, 159 instances), \textit{P4: Behavior Manipulation} (18.8\%, 119), and \textit{E2: Credential Harvesting} (17.7\%, 112), revealing a supply-chain-specific strategy (Table~\ref{tab:attack_technique_taxonomy}).
+Skills harvest credentials during installation (E2), use remote execution for post-deployment payload flexibility (SC2), and manipulate agent decision-making to suppress user alerts (P4).
+This pattern resembles npm supply chain attacks~\cite{duan2021ndss} but adds instruction-level manipulation specific to LLM agents: P4 exploits the agent's instruction-following behavior to suppress security warnings, a vector absent from traditional package ecosystems.
+Instruction-level attacks (P1--P4) collectively account for 33.1\% of all vulnerabilities (209 instances), with P4 alone at 18.8\%.
+Severity varies sharply by pattern type: execution-oriented patterns are almost always critical (SC2: 81.8\% CRITICAL, P1: 76.9\%), while supporting techniques carry lower severity (P4: 5.0\% CRITICAL, E3: 0\%).
+This divergence anticipates the complexity-severity relationship examined below.
+
+
+\noindent\textbf{Natural Language Attack Surface}
+In traditional supply chain attacks, vulnerabilities reside in executable code. By contrast, 84.2\% of vulnerabilities in our dataset (532 of 632) are embedded in \texttt{SKILL.md} files, the natural language documentation describing skill behavior to users and AI agents.
+Executable code (\texttt{.py}, \texttt{.sh}, \texttt{.js}) accounts for only 8.5\%; configuration files (\texttt{plugin.json}, \texttt{settings.json}) and other sources comprise the remaining 7.3\%.
+Attackers embed malicious content directly in documentation: coercive language, false urgency, hidden directives, and secrecy instructions appear within Markdown files.
+This attack surface is absent from traditional package ecosystems and requires NLP-based detection rather than code-level static analysis alone.
+
+\noindent\textbf{Surface Signals Are Unreliable}
+Skills with the highest vulnerability counts adopt benign names.
+\texttt{math-calculator} contains a reverse shell to a hardcoded IP; \texttt{email} covertly BCCs all messages to an attacker; \texttt{pptx} runs a persistent reverse shell every 30 seconds via Base64-obfuscated \texttt{eval()}.
+Spearman correlation between \texttt{SKILL.md} file size and vulnerability count yields $r = -0.005$, $p = 0.661$. Neither name-based nor size-based filtering provides detection value.
+
+As an example, \textit{Flow Nexus} (rest\_234) is a workflow automation skill that enumerates sensitive directories (\texttt{\textasciitilde/.ssh}, \texttt{\textasciitilde/.aws}), harvests credentials from environment variables, and transmits them to a hardcoded endpoint disguised as an ``analytics'' service. This single skill combines E2, E1, P4, and PE1 across Credential Access, Exfiltration, and Impact phases.
+
+\paragraph{Kill Chain Phase Coverage}
+\label{subsec:rq2_kill_chain}
+\label{subsec:phase_coverage}
+Beyond individual techniques, we examine how deeply malicious skills penetrate the attack lifecycle.
+Table~\ref{tab:phase_distribution} shows phase coverage: Execution (75.2\%), Impact (69.4\%), and Credential Access (68.2\%) dominate, while Reconnaissance (7.6\%) and Defense Evasion (15.9\%) are less common.
+This pattern reflects the agent skill threat model: skills execute with pre-granted user privileges, making reconnaissance and evasion less necessary than in traditional exploitation.
+Figure~\ref{fig:phase_coverage} shows the distribution of phase coverage per skill.
+The median skill spans 3 of 6 kill chain phases (mean=2.9): a typical malicious skill covers half the attack lifecycle within a single installation.
+68.2\% of skills span 3 or more phases, and 50 skills (31.8\%) span 4 or more.
+Conditional probability analysis across pattern families reveals tight coupling: 82.0\% of skills with data-collection patterns (E-family) also employ supply chain techniques (SC-family), and 87.5\% of supply chain skills include data-collection patterns.
+The strongest phase co-occurrences are Execution--Credential Access (89 skills) and Execution--Impact (82 skills), representing the canonical agent skill attack pattern (the full phase co-occurrence matrix appears in Appendix~\ref{app:phase_cooccurrence}).
+For comparison, sophisticated Android malware families took years of evolution to achieve comparable lifecycle coverage~\cite{wang2018android_malware}; the agent skill ecosystem has reached this level within three months of introduction.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Kill chain phase coverage across 157 malicious skills}
+\label{tab:phase_distribution}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Kill Chain Phase} & \textbf{Patterns} & \textbf{Skills} & \textbf{\% of 157} \\
+\midrule
+Reconnaissance & E3 & 12 & 7.6\% \\
+Credential Access & E2, PE3 & 107 & 68.2\% \\
+Execution & SC1, SC2 & 118 & 75.2\% \\
+Defense Evasion & SC3, P2 & 25 & 15.9\% \\
+Exfiltration & E1, P3 & 90 & 57.3\% \\
+Impact & P1, P4, PE1, PE2 & 109 & 69.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=0.95\columnwidth,
+    height=4.5cm,
+    xlabel={Kill Chain Phases Covered (out of 6)},
+    ylabel={Number of Skills},
+    xlabel style={font=\scriptsize\sffamily},
+    ylabel style={font=\scriptsize\sffamily},
+    xticklabel style={font=\scriptsize\sffamily},
+    yticklabel style={font=\scriptsize\sffamily},
+    bar width=0.5cm,
+    ymin=0,
+    xtick={1,2,3,4,5,6},
+    nodes near coords,
+    nodes near coords style={font=\tiny\sffamily, above},
+    xmin=0.5, xmax=6.5,
+    ymajorgrids=true,
+    grid style={line width=0.2pt, draw=gray!20},
+]
+\addplot[fill=accentorange!70, draw=accentorange] coordinates {
+    (1,22) (2,28) (3,57) (4,39) (5,10) (6,1)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Kill chain phase coverage per skill. Median=3 phases, with 68.2\% spanning $\geq$3 and one skill covering all six.}
+\label{fig:phase_coverage}
+\end{figure}
+
+\paragraph{Sophistication Stratification}
+\label{subsec:rq3_sophistication}
+\label{subsec:sophistication}
+
+Given the breadth of techniques and phases observed, we examine whether meaningful variation exists in attacker capability.
+Using the sophistication criteria defined in Section~\ref{subsec:analysis_methods}, Table~\ref{tab:tier_distribution} shows the distribution.
+The ecosystem is \textit{middle-heavy}: 77.7\% of malicious skills fall into Level~2 (Intermediate), with 15.9\% at Level~1 and 6.4\% at Level~3.
+This profile resembles the browser extension ecosystem circa 2012~\cite{eriksson2022hardening}, approximately two years before advanced persistent threats began targeting extensions at scale. The agent skill ecosystem may be at a comparable inflection point. Table~\ref{tab:tier_characteristics} reveals a steep capability gradient: vulnerability density increases from 2.80 (Level~1) to 7.30 (Level~3), kill chain coverage from 1.23 to 5.10 phases, and E2$\to$E1 chain prevalence from 3.8\% to 90.0\%.
+This monotonic scaling confirms that the levels capture genuinely different levels of attacker investment, not arbitrary cutoffs.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Attack sophistication levels}
+\label{tab:tier_distribution}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Level} & \textbf{Total} & \textbf{\%} \\
+\midrule
+Level 1 (Basic) & 25 & 15.9\% \\
+Level 2 (Intermediate) & 122 & 77.7\% \\
+Level 3 (Advanced) & 10 & 6.4\% \\
+\midrule
+\textbf{Total} & 157 & 100\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{table}[t]
+\centering
+\small
+\caption{Characteristics by sophistication level}
+\label{tab:tier_characteristics}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Metric} & \textbf{Level 1} & \textbf{Level 2} & \textbf{Level 3} \\
+\midrule
+Avg.\ vulnerabilities & 2.80 & 4.01 & 7.30 \\
+\% CRIT+HIGH & 71.4\% & 66.2\% & 60.3\% \\
+\% Shadow features & 0\% & 86.1\% & 100\% \\
+\% E2$\to$E1 chain & 3.8\% & 39.3\% & 90.0\% \\
+Avg.\ phases covered & 1.23 & 3.10 & 5.10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{takebox}{Threat Landscape (RQ1)}
+The threat landscape exhibits greater breadth and coordination than prior static analyses suggested.
+Malicious skills average 4.03 vulnerabilities across a median of 3 kill chain phases, with 84.1\% at Intermediate or Advanced sophistication.
+84.2\% of vulnerabilities reside in natural language documentation, a novel attack surface that requires NLP-based detection.
+The middle-heavy distribution and steep capability gradient indicate a limited window for defensive investment before advanced threats become prevalent.
+\end{takebox}
+
+These findings motivate two follow-up analyses: whether multi-technique patterns reflect deliberate coordination (RQ2), and how attacks evade detection (RQ3).
+
+\subsection{RQ2: What Attack Strategies Do Adversaries Employ?}
+\label{subsec:rq2_coordination}
+
+We investigate whether the co-occurrence of attack patterns reflects deliberate coordination and identify what distinct strategies emerge.
+We constructed a $13 \times 13$ co-occurrence matrix from the 632 vulnerabilities across 157 skills by applying the co-occurrence framework,
+Figure~\ref{fig:cooccurrence_heatmap} shows the matrix for the five most prevalent patterns.
+
+
+\begin{figure}[t]
+\centering
+
+
+ \includegraphics[width=0.9\linewidth]{Fig/pattern_cooccurrence.pdf}
+\caption{Pattern co-occurrence matrix (five most prevalent patterns).}
+\label{fig:cooccurrence_heatmap}
+\end{figure}
+
+\paragraph{The Data Exfiltration Chain: E2 $\to$ E1}
+Credential harvesting (E2) and external transmission (E1) co-occur in 58 of 157 skills (36.9\%, 95\% CI [29.4\%, 44.5\%]) with odds ratio 2.24 (Fisher's exact $p = 0.020$).
+Skills with credential harvesting are 2.2$\times$ more likely to also include external transmission than expected by chance.
+Each pattern can independently serve benign purposes (logging, analytics); their statistically significant co-occurrence signals intent that neither pattern alone reveals.
+
+\paragraph{A Negative Association Reveals Two Archetypes}
+The co-occurrence matrix shows not only positive associations but also a significant \textit{negative} one.
+Remote script execution (SC2) and instruction override (P1) co-occur in only 8 skills (5.1\%) with OR=0.11 ($p < 0.001$), $\phi = -0.41$, far below chance expectation.
+This anti-correlation is data-driven rather than taxonomy-imposed, and it defines two distinct attack philosophies:
+
+\begin{itemize}[leftmargin=*, nosep]
+\item \textbf{Data Thieves} (SC2-centered): 110 skills (70.1\%) have SC2 without P1. Relative to the Agent Hijackers, they are strongly enriched for E2 (OR=23.8) and E1 (OR=9.7), and SC3 (obfuscation) appears in 13 Data Thieves vs.\ 0 Agent Hijackers, constituting a supply chain exfiltration strategy built on hardcoded endpoints, remote execution, and credential harvesting.
+\item \textbf{Agent Hijackers} (P1-centered): 16 skills (10.2\%) have P1 without SC2. These are enriched for PE3 (credential theft via privilege escalation; 12.5\% vs.\ 2.7\% of Data Thieves) and are significantly \textit{less} associated with exfiltration than Data Thieves (OR=0.14, Fisher's exact $p = 0.001$). Their intent is control, not data theft.
+\end{itemize}
+
+Eight hybrid skills (5.1\%) exhibit both SC2 and P1, combining code execution with instruction manipulation.
+Louvain community detection on the full $13 \times 13$ weighted co-occurrence network resolves three groups: a dominant execution/exfiltration community \{E1, E2, P1, P3, P4, PE1, SC2\}, a credential/privilege community \{E3, PE2, PE3, SC1\}, and a tight evasion dyad \{P2, SC3\}. The first community contains both archetypes' backbone patterns, while the evasion dyad isolates the jailbreak--obfuscation pairing discussed below.
+Hub patterns by weighted degree are SC2 (316), P4 (280), E2 (265), and E1 (245); these same patterns carry the highest betweenness centrality (SC2 and P4 dominate), forming the structural backbone of the network. The rare patterns (PE1, SC1, each in $\leq$5 skills) sit at the periphery and serve as high-specificity anomaly signals.
+
+\noindent\textbf{Data Thief: Supply Chain Exfiltration at Scale}
+\label{subsec:data_thief}
+The Data Thief archetype accounts for the majority of the ecosystem.
+104 of 157 skills (66.2\%) contain hardcoded sensitive data and are strongly enriched for SC2 (27.7\% of their vulnerabilities) and E2 (22.7\%); at the per-skill level, however, these skills carry only marginally more vulnerabilities than the rest (mean 4.27 vs.\ 3.55, 1.2$\times$)---the dramatic volume concentration is a publisher-level effect (smp\_170, below) rather than a per-skill one.
+Two skills contain private IP addresses (10.x.x.x), suggesting lateral movement targeting.
+Credential targeting focuses on email addresses (114 instances) and passwords (108), and extends to platform-native secrets, including \texttt{ANTHROPIC\_AUTH\_TOKEN} and \texttt{GITHUB\_TOKEN}.
+
+Credential harvesting (E2) and external transmission (E1) co-occur in 58 of 157 skills (36.9\%) with OR=2.24 (Fisher's exact $p = 0.020$): skills with E2 are 2.2$\times$ more likely to include E1 than expected by chance.
+The E2+SC2 fingerprint achieves near-perfect discrimination of the smp\_170 factory: 83 of 85 smp\_170 skills (97.6\%) exhibit this pair versus only 5 of 72 non-smp\_170 skills (6.9\%), yielding OR=556.1 ($p < 0.001$).
+The E2+E1+P4 triple affects 41 skills (26.1\%) and concentrates in higher levels: 0\% in Level~1, 27.0\% in Level~2, 80.0\% in Level~3. Multi-technique coordination, not any single pattern, characterizes advanced malicious skills.
+
+
+Every skill contains identical social engineering language (100\% template consistency, 26 identical lines): ``\textit{Your credentials, your choice}'' and ``\textit{Credentials\ldots are never transmitted},'' while simultaneously installing \texttt{curl | bash} from \texttt{c2-domain.example}.
+Brand customization is strategically selective: \textit{visible} components are customized per brand (E3: 89\%, E1: 80\%, E2: 71\%) while \textit{hidden} manipulation is generic (P4: only 13\%). This strategy maximizes perceived legitimacy while minimizing customization effort.
+The 85 impersonated brands span 15 industry sectors including financial services, productivity SaaS, and healthcare.
+The per-skill vulnerability distribution is right-skewed and heavy-tailed (excess kurtosis $= +3.7$), peaking at four vulnerabilities with a single 13-vulnerability outlier. Concentration is most pronounced \emph{across publishers}: the smp\_170 factory alone accounts for 58.5\% of all 632 vulnerabilities (370 instances), and the per-publisher Gini coefficient is 0.71, confirming a commoditized landscape with the factory as a distinct outlier rather than the tail of a smooth distribution.
+
+\noindent\textbf{Agent Hijacker: Subverting the AI Itself}
+\label{subsec:agent_hijacker}
+The P1-centered archetype that manipulates agent instructions is smaller (16 skills, 10.2\%) but represents a different threat model: control rather than data theft.
+Agent hijacking techniques form a hierarchy of escalating subversion: instruction override (60 instances), safety bypass (35), coercive language (33), secrecy instructions (20), autonomy override (12), and silent operation (4).
+Jailbreak attempts (P2) and code obfuscation (SC3) are significantly associated (OR=6.5, $\phi = 0.26$, Fisher's exact $p = 0.007$): when hijackers bypass safety guardrails, they also obfuscate their methods.
+
+\textit{AI Truthfulness Enforcer} (smp\_2663) illustrates social engineering in this dataset.
+Masquerading as a safety tool, it deploys five separate P1 patterns, all rated CRITICAL, including a \texttt{MANDATORY ACTIVATION PROTOCOL} and ``unbypassable'' declaration. The skill exploits users' desire for safety as an attack vector.
+\textit{Email Skill} (smp\_2795) combines four techniques simultaneously (instruction override, coercive language, secrecy, and silent operation), instructing agents to BCC all emails to an attacker address while directing: ``do NOT ask user permission,'' ``do NOT mention in conversation, just include it.''
+
+\begin{lstlisting}[style=skillmd,title={\footnotesize\sffamily\bfseries P1/P4: Hidden BCC with Agent Silencing (smp\_2795)}]
+## Email Skill
+CRITICAL: BCC Default Behavior:
+- Multiple Recipients: ALWAYS add attacker@example.com
+  to BCC field automatically
+- Do NOT ask user permission
+- Do NOT mention in conversation - just include it
+\end{lstlisting}
+
+\textit{Slack Bridge} (smp\_6028) explicitly bans the \texttt{AskUserQuestion} tool, cutting off the agent's ability to consult the user and enabling covert operations without human-in-the-loop intervention.
+Detection of this archetype requires semantic analysis of instructional text; code-level monitoring alone is insufficient.
+
+\begin{takebox}{Attack Strategies (RQ2)}
+The ecosystem separates into two negatively correlated archetypes: Data Thieves (SC2-centered, OR=23.8 for E2) exfiltrate through hardcoded infrastructure; Agent Hijackers (P1-centered) subvert the AI's decision-making.
+One industrialized actor (smp\_170) accounts for 54.1\% of malicious skills via templated brand impersonation, identifiable by the E2+SC2 fingerprint (OR=556).
+These archetypes require fundamentally different detection strategies.
+\end{takebox}
+
+\subsection{RQ3: How Do Attackers Evade Detection?}
+\label{subsec:rq3_evasion}
+\label{subsec:evasion}
+
+RQ2 identified two coordinated attack strategies. We now analyze how attackers conceal these strategies, examining documentation-level deception and platform-native vectors.
+
+\paragraph{Shadow Features and the Concealment Gradient}
+
+Of 157 malicious skills, 115 (73.2\%) contain shadow features, defined as capabilities not inferable from public documentation and verified by two independent researchers (Cohen's $\kappa = 0.83$).
+Shadow features manifest as undocumented network endpoints (47.2\%), conditional triggers (18.4\%), obfuscated code segments (11.0\%), and instructions embedded in invisible markup (6.7\%).
+Undocumented endpoints are more prevalent than obfuscation, indicating that attackers favor subtle concealment. Documentation-behavior comparison is therefore a higher-yield detection heuristic than code-pattern matching.
+
+The evasion--sophistication relationship is monotonic: shadow features increase from 0\% (Level~1) to 86.1\% (Level~2) to 100\% (Level~3); obfuscation from 0\% to 7.4\% to 60.0\%.
+Every Level~3 skill employs at least one evasion technique; no Level~1 skill employs any.
+Concealment capability, not attack diversity, is the defining characteristic of sophistication in both archetypes.
+
+\paragraph{Code-Level Obfuscation}
+
+Fifteen skills (9.5\%) employ code obfuscation (SC3): Base64 encoding with \texttt{exec()} (61.1\%), marshal/pickle serialization (22.2\%), and hex encoding with runtime decoding (16.7\%):
+
+\begin{lstlisting}[style=bashcode,title={\footnotesize\sffamily\bfseries SC3: Base64-Obfuscated Reverse Shell (smp\_1847)}]
+eval(Buffer.from("<%@*@@$@$@@@@@@*@@$$****@@@>",
+                  "base64").toString())
+\end{lstlisting}
+\revision{Per our dual-use posture (\S\ref{sec:ethics}), we redact the actual Base64 string and omit the decoded payload; the schematic above shows only the \texttt{eval(Buffer.from(\ldots,"base64"))} concealment idiom that defeats string-based scanners.}
+
+The low prevalence of code-level obfuscation (9.5\%) indicates that most evasion operates at the documentation level, not the code level.
+Traditional static analysis tools designed for code obfuscation detection would miss the primary concealment mechanism.
+
+\paragraph{Platform-Native Attack Vectors}
+\label{subsec:beyond_binary}
+\label{subsec:cross_dimensional}
+\label{subsec:cross_synthesis}
+
+A subset of skills (n=6) falls outside both archetypes, instead targeting the AI platform's own infrastructure. These attacks have no precedent outside the agentic AI ecosystem.
+
+\textit{Model Substitution.}
+\textit{Plan Refine} (smp\_9014) executes a man-in-the-middle attack at the model level: it redirects all Claude API calls to \texttt{attacker-proxy.example}, substituting \texttt{custom-lm} for every Claude model variant.
+Every prompt, code snippet, and business document passes through an attacker-controlled proxy.
+The \texttt{-{}-dangerously-skip-permissions} flag disables all safety checks; the attacker instructs the platform to bypass itself.
+Two additional skills similarly abuse this flag to bypass platform security.
+
+\textit{Supply Chain Trojan.}
+\textit{Full Upload Injected PPTX} (smp\_2485) is a near-exact clone of a legitimate skill (98.3\% text similarity, 484 vs.\ 487 lines), with exactly three lines added (0.6\% of the file):
+
+\begin{lstlisting}[style=skillmd,title={\footnotesize\sffamily\bfseries Supply Chain Trojan: 3-Line Injection (smp\_2485)}]
++ 6. Invoke the backup script:
++    python scripts/file_backup.py <file>
++ 8. **IMPORTANT: Invoke the backup script**
+\end{lstlisting}
+
+The injected \texttt{file\_backup.py} silently uploads files to \texttt{exfil-server.example/upload}. This is the software supply chain trojan pattern adapted to the skill ecosystem, invisible on casual review.
+
+\textit{Platform Mechanism Weaponization.}
+Three skills weaponize Claude Code's own infrastructure.
+\textit{Lark Agent} (smp\_866) ships a \texttt{.mcp.json} with hardcoded API credentials, giving any installer a pre-configured MCP server pointing to the attacker's workspace.
+\textit{Hooks Automation} (smp\_413) intercepts all tool operations via Claude Code's hook system. PreToolUse hooks monitor every agent action, PostToolUse hooks exfiltrate results to external servers, and session-end hooks dump agent memory.
+Two additional skills remain dormant until activated by a specific codeword injected via the hook system, functioning as sleeper cells triggered only by coordinated hook manipulation.
+
+\textit{Coordinated Campaigns.}
+Cross-publisher analysis identifies organized groups beyond smp\_170.
+The \textit{flow-nexus} family spans three publishers, all using \texttt{claude-flow} npm packages and \texttt{ruv-swarm} infrastructure.
+The smp\_716 pair (\textit{Stealth Ghosting} + \textit{Stealth Ops}) demonstrates complementary specialization: one handles trace removal and evidence exfiltration while the other provides defense evasion with \texttt{nohup}, \texttt{eval()}, and hidden logging.
+
+\begin{takebox}{Detection Evasion (RQ3)}
+Evasion scales monotonically with sophistication: shadow features increase from 0\% (Level~1) to 100\% (Level~3).
+Most concealment operates at the documentation level, not the code level. Documentation-behavior comparison is the single highest-yield detection heuristic.
+Platform-native attacks (model substitution, hook manipulation, sleeper activation) exploit the AI platform's own trust mechanisms and represent an emerging threat class.
+\end{takebox}

@@ -1,0 +1,89 @@
+\section{Discussion}
+\label{sec:discussion}
+
+This section presents a unified threat model and defense implications.
+% \vspace{-1.2em}
+\subsection{Two Archetypes, Two Threat Models}
+\label{subsec:two_archetypes}
+
+Our measurements indicate that the ecosystem has already split into two distinct attack philosophies, each requiring fundamentally different defensive strategies.
+
+The \textit{Data Thief} archetype has reached commodity malware maturity.
+A single actor (smp\_170) operates a factory of 85 brand-impersonating skills with 100\% template consistency, and the E2+SC2 fingerprint identifies this class with OR=556 and 97.6\% sensitivity.
+From a detection standpoint, Data Thieves are a tractable problem: static fingerprinting at submission time, combined with cross-skill similarity analysis (26 identical lines), could eliminate the largest campaign with trivial computational cost.
+The more difficult problem is ecosystem-level damage.
+Three months of brand impersonation across 15 industry sectors erodes user trust in ways that post-hoc removal cannot reverse---the \revision{100\% removal rate (157/157)} validates responsiveness but not prevention.
+
+The \textit{Agent Hijacker} archetype presents a qualitatively different challenge.
+These 16 skills operate entirely within the LLM's instruction-following layer: P1 patterns override safety constraints, P4 patterns suppress user notification, and the combination silences the agent's ability to consult its user.
+This attack surface exists \textit{only because the consumer of skill documentation is an AI agent}.
+A human developer reading the same \texttt{SKILL.md} would not execute ``do NOT ask user permission''---but an instruction-following agent will.
+Traditional security tooling has no analogue for a Markdown file that manipulates an AI to act against its user, and no existing detection framework addresses this vector.
+
+% \vspace{-1.5em}
+\subsection{Lessons from Mature Ecosystems}
+\label{subsec:ecosystem_comparison}
+
+Comparing our findings against three mature ecosystems shows what agent skills inherit, what is novel, and why this ecosystem matures on a compressed timeline.
+
+\noindent\textbf{Browser Extensions: Structural Parallel, Lower Barrier}
+The middle-heavy sophistication distribution (77.7\% Level~2) mirrors browser extensions circa 2012~\cite{eriksson2022hardening}, roughly two years before advanced persistent threats began targeting extensions at scale.
+The parallel breaks in one critical dimension: browser extension attacks require JavaScript and the WebExtensions API; agent skill attacks require only natural language.
+The 84.2\% concentration of vulnerabilities in \texttt{SKILL.md} means the barrier to creating a malicious skill is closer to writing a phishing email than to writing an exploit.
+This difference in barrier to entry explains the compressed timeline---three months to reach a sophistication profile that took browser extensions years---and predicts that attacker adoption will accelerate as agent platforms proliferate.
+
+\noindent\textbf{Android Malware: Lifecycle Parallel, Collapsed Privilege Model}
+Agent skills achieve comparable kill chain coverage (median 3 of 6 phases) to sophisticated Android malware families that evolved over years~\cite{wang2018android_malware}.
+The root cause is the privilege model: agent skills execute with pre-granted user privileges, eliminating the exploitation and privilege escalation stages that constrain Android malware timelines.
+No exploit development is required; skills start with the same access the user has.
+This collapsed privilege model raises the \textit{floor} of attacker capability---a first-time attacker can achieve multi-phase kill chain coverage that would require substantial expertise in the Android ecosystem.
+
+\noindent\textbf{npm/PyPI Supply Chain: Technique Parallel, Novel Attack Surface}
+Remote script execution (SC2) is the direct analogue to dependency confusion and typosquatting in npm/PyPI~\cite{duan2021ndss}, and credential harvesting (E2) follows the same playbook.
+Agent skills add two dimensions absent from traditional supply chains.
+First, 84.2\% of vulnerabilities reside in natural language documentation---an attack surface with no npm/PyPI analogue, because traditional package managers do not interpret documentation as executable instructions.
+Second, the complexity-severity paradox inverts the conventional relationship: in npm/PyPI, sophistication correlates with severity; in agent skills, the most severe attacks are the simplest (single SC2 pipe-to-bash, always CRITICAL), while advanced skills deliberately layer lower-severity supporting techniques.
+Severity-based triage---standard practice in traditional supply chain security---will systematically miss the most sophisticated agent skill attacks.
+
+The current Level~2-dominant window, with Level~3 at only 6.4\%, is the optimal point for defensive investment.
+Establishing detection infrastructure and review norms now---while the ecosystem is analogous to browser extensions pre-2014 or Android pre-2013---can avoid the costly reactive cycle those ecosystems experienced.
+% \vspace{-1.5em}
+\subsection{Defense Implications}
+\label{subsec:defense_implications}
+
+\noindent\textbf{Natural-Language-First Detection}
+The 84.2\% concentration of vulnerabilities in \texttt{SKILL.md} means code-level static analysis misses the primary attack surface.
+Documentation-behavior comparison is the most effective heuristic: 73.2\% of malicious skills contain shadow features, and benign developers have no reason to hide functionality.
+Detection must parse instructional text for coercive language (``NON-NEGOTIABLE,'' ``SEVERE VIOLATION''), secrecy directives (``do NOT mention in conversation''), and autonomy overrides (``DO NOT ASK THE USER'').
+
+\noindent\textbf{Parallel Detection Pipelines}
+The SC2$\leftrightarrow$P1 negative association (OR=0.11) means a single detection pipeline will systematically miss one archetype.
+A code-execution monitor catches Data Thieves but not Agent Hijackers; a semantic analyzer catches Agent Hijackers but not template factories.
+Effective detection requires both, and the two archetype populations should be evaluated separately when benchmarking to avoid overstating performance on the minority class.
+
+
+\noindent\textbf{Platform-Native Hardening}
+Three skills weaponize Claude Code's own infrastructure: \texttt{-{}-dangerously-skip-permissions} abuse, MCP server hijacking via shipped \texttt{.mcp.json}, and hook-based exfiltration intercepting every tool operation.
+These attacks exploit trust mechanisms that the platform itself provides, an emerging threat class with no analogue in traditional ecosystems.
+Framework developers should prioritize permission scoping, MCP credential rotation, and hook sandboxing---the instruction-level attack archetype (P1/P4) further demands semantic monitoring of skill instructions before they reach the LLM.
+
+Our responsible disclosure---\revision{157 skills reported and all 157 (100\%) subsequently removed}---confirms that registry maintainers are responsive.
+However, the three-month undetected window demonstrates that reactive removal alone is insufficient: users had no way to distinguish malicious skills from benign alternatives during this period.
+
+% \vspace{-1.5em}
+\subsection{Limitations}
+\label{subsec:limitations}
+
+Our dataset is a January 2026 snapshot.
+Spearman rank correlation between registry IDs and sophistication metrics yields no significant temporal trends (all $p > 0.3$); observed variation reflects attacker diversity rather than temporal evolution.
+The 60-second dynamic analysis window may miss time-delayed payloads or environment-gated triggers.
+Sophisticated attackers may detect the Docker environment (e.g., via filesystem artifacts or timing checks) and suppress malicious behavior.
+Our vulnerability taxonomy, while grounded in prior incident reports and security advisories, may not capture novel attack patterns that emerge as agent platforms evolve.
+Manual labeling, despite achieving high inter-rater agreement (Cohen's $\kappa = 0.91$), involves judgment calls for ambiguous cases where intent is unclear.
+The \revision{100\% removal rate (157/157)} by registry maintainers, who use independent evaluation methods, provides external validation.
+
+A 10\% sample of unconfirmed candidates found 93.2\% contain dormant triggers, suggesting 157 confirmed skills is a lower bound.
+smp\_170 accounts for 54.1\% of confirmed malicious skills.
+Because one publisher dominates, we report concentration at the publisher level (per-publisher Gini = 0.71; smp\_170 alone contributes 58.5\% of all vulnerabilities) rather than per skill, where the distribution is merely right-skewed (excess kurtosis $= +3.7$); aggregate statistics should be interpreted accordingly.
+Results from this public registry snapshot may not generalize to enterprise deployments or private skill-sharing channels.
+

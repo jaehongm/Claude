@@ -1,0 +1,214 @@
+\section{Do Expert Files Change Agent Behavior?}
+\label{sec:extrinsic}
+
+A profile grounded in sources can be useful without changing what an agent
+does. We test the stronger claim here. Once the file is loaded, does the agent
+notice different problems, give better advice, or leave a recognizable trace
+of the named expert in its answer?
+
+\subsection{Design}
+\label{sec:extrinsic-design}
+
+\paragraph{Tasks.}
+We wrote eight software-engineering tasks that call for judgment
+(Appendix~\ref{app:tasks}): code review, architecture critique, debugging
+strategy, refactoring planning, experiment design, API design review,
+performance investigation, and incident postmortem. None of the tasks names an
+expert. Four have fixed lists of 8, 3, 6, and 4 planted issues, 21 in
+total. We wrote these
+lists before running any condition and kept them fixed across conditions. The
+tasks are ordinary engineering scenarios rather than problems tailored to an
+expert, and they match settings where people install an always-on context file.
+They are not, however, the easiest way to test whether Sutton's or He's
+published work transfers.
+Appendix~\ref{sec:regimes-application} adds expert-relevant
+scenarios.
+
+\paragraph{Conditions.}
+Each run starts a fresh, unattended Claude Code session using
+\texttt{claude-sonnet-5}. The session receives only one kind of project
+context: \textbf{no skill}, no file; \textbf{one-line persona}, an instruction of about 33 words
+that names the expert; \textbf{from-memory profile}, an \texttt{AGENTS.md} of
+similar length and format to the \mimeo{} file, written by the same Gemini
+authoring model without sources in front of it; or \textbf{\mimeo}, the
+\texttt{AGENTS.md} built from the corpus. We test each of the three persona
+conditions with four experts (Andrej Karpathy, Richard Sutton, Kaiming He, and
+Jeff Dean). We generate the no-skill answer once per task. The initial grid has
+$8\times(3\times4+1)=104$ runs.
+
+One answer per combination cannot show how much the answers vary. We therefore
+generated two more answers for every combination on the four keyed tasks. With
+the original pass, this gives three separate answers per task, condition, and
+expert: 156 keyed answers, 12 with no skill and 48 per persona condition.
+Because we built each artifact only once, the conclusions apply to these four
+profiles as built.
+
+\paragraph{Measures.}
+Each grader receives a numbered issue list and marks every issue
+\emph{found}, \emph{partial}, or \emph{missed}. Coverage counts a partial
+finding as half credit, and we also report found-only rates. Two graders from
+different developers score every answer. For task-level contrasts, we first
+average across experts and generations. This leaves four independent units,
+one for each task.
+
+Judges also compare pairs of answers for advice quality and for how well they
+match the named expert. Each pair is judged twice, once in each order. We treat
+these measures as secondary because the design can detect only large
+preferences, and raters often disagree with themselves after the answer order
+is swapped. Appendix~\ref{app:discussion} reports the full four-judge result.
+
+We also ask each judge which expert was loaded. The first version included a
+``none of them'' option and always listed the names in the same order.
+Abstention and order drove much of the score. The reported measure instead
+forces a choice among four names, shuffled for every answer by a fixed rule.
+Four judges score the same answers, and chance is 25\%. We report both
+versions in Figure~\ref{fig:extrinsic}c because the question changed, not the
+answers, and this accounts for most of the difference between them.
+
+\subsection{Results: non-inferior coverage at the ceiling; quality unresolved}
+\label{sec:extrinsic-results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/e2_extrinsic}
+  \caption{\textbf{Engineering coverage is non-inferior at the ceiling; advice
+  quality remains unresolved.} (a)~Coverage of the fixed issue list in the first
+  pass, primary grader; every condition is at 96--97\%, which rules out a large
+  loss but leaves almost no room to observe improvement. Two further generations
+  for each keyed combination reproduce it, and the second grader runs 1--2 points
+  lower in every condition (Table~\ref{tab:e2-repeats}).
+  (b)~Pairwise judgments from the primary judge; no quality comparison survives
+  correction, and the four-judge panel does not support any single judge's
+  ordering on expert alignment (Section~\ref{sec:discussion}). (c)~The
+  identification question in its first form, which allowed abstention (faded
+  circles, 32 answers each), beside the shuffled forced choice used for every
+  reported result (one diamond per judge, 48 repeated-task answers each). The
+  very low scores on the first form measured the judge's willingness to answer
+  ``none,'' not the persona. $^{*}$The no-skill row exists only for the first
+  form, where ``none of them'' is the correct answer for its 8 answers;
+  a forced choice among four expert names has no counterpart for it. It shows
+  the instrument can detect a signal when one is present.}
+  \label{fig:extrinsic}
+\end{figure}
+
+\begin{table}[t]
+  \centering\small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    & no skill & one-line persona & from-memory profile & \mimeo{} \\
+    \midrule
+    Coverage, primary grader & .969 & .960 & .966 & .960 \\
+    Coverage, second grader  & .950 & .942 & .956 & .949 \\
+    Found only, primary      & .938 & .936 & .943 & .933 \\
+    Forced identification, four-judge range & --- & .250--.292 & .250--.354 & .250--.313 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Three separate generations for each keyed combination. Coverage uses 12
+  no-skill answers and 48 answers per persona condition. Forced
+  identification has $n=48$ answers per condition for each judge, and its ranges
+  span the four fixed judges. Intervals formed by resampling task means include
+  the 25\% chance rate for every judge in the \mimeo{} and one-line persona
+  conditions. One of four judge results for the from-memory profile excludes
+  it; none of these
+  results establishes equivalence to chance.}
+  \label{tab:e2-repeats}
+\end{table}
+
+\paragraph{Coverage holds across generations, but the task is already at its ceiling.}
+Under the primary grader, the three-pass means are .969 with no skill, .960
+with the one-line persona, .966 with the from-memory profile, and .960 with
+\mimeo{}. The second grader gives .950, .942, .956, and .949. The two graders
+agree on 95.1\% of 819 issue verdicts, and on 96.2\% of the simpler
+found-versus-not decision. Repeating a condition moves its mean by at most 3.5
+points.
+
+For each comparison, we average generations and experts within task, then test
+the four task differences against a $\pm.10$ margin. This equivalence test asks
+whether the difference is small rather than whether it is nonzero. All six
+tests (two graders by three baselines) meet that standard ($p\le .0053$), and
+every 95\% interval lies within $[-.049,+.059]$. We fixed the margin after
+seeing the original single-generation coverage numbers but before analyzing
+the two further generations. It therefore constrains the repeated analysis
+without being tuned to those results. It is the smallest change that would
+alter what we would tell someone to deploy. With only four tasks, this tells us
+how sensitive the result is to a difference of this size; it does not show how
+the result applies to tasks in general.
+
+TOST tests both directions and rules out differences larger than ten points in
+either direction. The practical meaning differs by direction because an agent with
+no skill already covers about 95--97\% of the list. Even a perfect answer could
+gain only 3--5 points. The test rules out a ten-point loss in coverage, but it
+cannot show that profiles never help on harder tasks. We therefore call this
+ceiling-limited non-inferiority, not proof that behavior is unchanged.
+
+\paragraph{With names shuffled, judges find little trace of the \mimeo{} expert.}
+On the repeated keyed tasks, judges name the \mimeo{} expert correctly .250 to
+.313 of the time, the one-line persona .250 to .292, and the from-memory profile
+.250 to .354. Intervals formed by resampling task means include the 25\%
+reference for every judge in the \mimeo{} and one-line persona conditions. One
+of the four judge results for the from-memory profile excludes it, at
+[.29,.42], but that isolated signal does not replicate across judges. Some
+judges find a weak from-memory signal in the original eight-task pass, but the
+repeated keyed answers do not reproduce it. This changes how the original
+6--13\% scores should be read. Those very low numbers mostly measured a judge's
+willingness to answer ``none,'' not negative evidence about persona content.
+The narrower result is that these four \mimeo{} profiles leave a weak,
+unresolved identification signal on repeated tasks that carry their own
+materials.
+
+\paragraph{Pairwise quality stays unresolved.}
+Across the original 32 pairs per comparison, \mimeo{} takes .39--.53 of the
+vote against the three controls. Each pair is judged in both orders, and no
+comparison is significant after Holm correction for multiple testing. At the
+observed tie rate, a conditional power calculation for the exact sign test
+reaches 80\% only when the vote share is around .68--.72. In other words, this
+sign test is likely to detect a preference only when that preference is large.
+The calculation does not cover the whole design and cannot rule out a modest
+preference. Comparisons against the shared no-skill answer say even less:
+collapsing to eight tasks gives $p=.45$ for quality. We do not use pairwise
+quality to support the coverage result.
+
+\subsection{The on-demand deployment}
+\label{sec:extrinsic-ondemand}
+
+In the always-on experiment, the profile is available throughout every run,
+giving it every chance to affect the answer. Agent Skills work differently.
+The agent first sees a short description, then decides whether to open
+\texttt{SKILL.md}. We installed the same four bundles under
+\texttt{.claude/skills/}, reran the four keyed tasks for 16 runs in total, and
+recorded the event stream.
+
+The agent loaded the skill in 5 of 16 runs (31\%, 95\% CI [14\%, 56\%]): three
+Karpathy runs, one Dean run, one He run, and no Sutton run. This small arm
+cannot establish differences between experts, but it shows that deployment
+adds another bottleneck. A faithful description of Sutton's research agenda
+does not necessarily look relevant to a code review.
+
+Coverage is .979 for the on-demand deployment and .957 for the original
+always-on pass. After averaging the four expert cells within each of the four
+tasks, the paired difference falls inside the same ten-point margin
+($p=.0017$). Eleven of the sixteen runs never loaded the file, so this is a
+result about the deployment rather than the contents. Coverage among the five
+runs that did load it is .975, but five observations are too few for a
+separate claim.
+
+\subsection{Pipeline ablations}
+\label{sec:extrinsic-ablations}
+
+\paragraph{The quotation filter catches real failures.}
+We regenerated three experts with matching disabled and checked the quotations
+in the shipped files against the cached source text. With filtering on, 0 of 34
+spans were unmatched; with it off, 2 of 36 were invented sentences presented as
+direct quotations of living people. This small comparison shows that the
+failure can happen, not how often. One quotation that matched was still
+assigned the wrong source id. Speaker attribution needs a human audit before
+these files can be called verified.
+
+\paragraph{The critique checklist cannot see clustering.}
+Authoring from ungrouped extractions used 140, 153, and 54 items, against 58,
+62, and 29 after clustering, a $1.9\times$--$2.5\times$ consolidation. The
+resulting files received the same self-critique score (7 versus 7). The
+checklist measures the surface of the writing, not the structure of the corpus
+behind it. The revision loop improves its own score, but we did not measure the
+behavioral value of clustering.

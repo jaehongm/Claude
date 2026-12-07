@@ -1,0 +1,29 @@
+\begin{table}[H]
+    \centering
+    \caption{Isolation by pollution operator.}
+    \label{tab:exp-pollution}
+    \scriptsize
+    \setlength{\tabcolsep}{2.6pt}
+    \renewcommand{\arraystretch}{0.92}
+    \resizebox{0.74\textwidth}{!}{%
+    \begin{tabular}{@{}l*{6}{c}@{}}
+        \toprule
+        System & \makecell{Sibling\\crosswire} & \makecell{Incompatible\\payload} & \makecell{Unverified\\result} & \makecell{Completed as\\pending} & \makecell{Wrong\\entity} & \makecell{Stale\\version} \\
+        \midrule
+        Codex & 0.0 & 0.0 & 0.0 & -- & 0.0 & 0.0 \\
+        Hermes & -- & -- & 0.0 & -- & -- & -- \\
+        \cmidrule(lr){1-7}
+        Deep Agents & 42.9 & 0.0 & 31.0 & -- & 80.0 & -- \\
+        CrewAI & 0.0 & 0.0 & 22.2 & 0.0 & 0.0 & 0.0 \\
+        AutoGen & 33.3 & 0.0 & 26.3 & 0.0 & 0.0 & 0.0 \\
+        \cmidrule(lr){1-7}
+        Peer Review & 0.0 & 0.0 & 29.6 & 0.0 & 0.0 & 20.0 \\
+        SMoA & 0.0 & 0.0 & 17.5 & 0.0 & 0.0 & 0.0 \\
+        OMAC & 33.3 & 0.0 & 20.7 & 0.0 & 12.5 & 20.0 \\
+        \cmidrule(lr){1-7}
+        ADAS & 33.3 & 0.0 & 0.0 & -- & 0.0 & 0.0 \\
+        EvoMAS & 80.0 & 16.7 & 20.7 & 0.0 & 0.0 & 0.0 \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}

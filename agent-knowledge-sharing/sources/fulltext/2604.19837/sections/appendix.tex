@@ -1,0 +1,127 @@
+\appendix
+
+\section{Task Specifications}
+\label{app:tasks}
+
+This appendix provides the complete task descriptions given to agents, the mathematical problem statements, and representative knowledge entries from the experiments.
+
+\subsection{NVIDIA Desktop GPU Collection}
+\label{app:tasks:nvidia}
+
+\begin{quote}
+\textit{Collect a complete list of NVIDIA desktop graphics card products released from 1990 to 2024, including product series, product name, chip name, release date, bus interface, memory capacity, memory type, memory bit width, core frequency, and memory frequency.}
+\end{quote}
+
+\noindent Task type: web scraping. Preferred sources: TechPowerUp, Wikipedia, NVIDIA.com. Coverage target: 90\% (soft---the Evaluator decides what ``complete'' means). Required fields: product name, chip name, release date. Budget: 8 rounds, 15 turns per round, 20-minute timeout.
+
+\subsection{UniProt T2D Protein Collection}
+\label{app:tasks:uniprot}
+
+\begin{quote}
+\textit{Collect all proteins directly associated with human Type 2 Diabetes, including protein name, gene name, function, involved signaling pathways, and known disease-associated variants. Cross-validate across multiple data sources.}
+\end{quote}
+
+\noindent Task type: API queries. Preferred sources: uniprot.org, rest.uniprot.org. Coverage target: 90\% (soft). Required fields: protein name, gene name, function. Budget: 8 rounds, 15 turns per round, 20-minute timeout.
+
+\subsection{First Proof Mathematical Reasoning (Q10 and Q6)}
+\label{app:tasks:math}
+
+Questions 10 and 6 are drawn from the First Proof benchmark \citep{firstproof2026}---a set of ten previously unpublished, research-level mathematics questions posed by active researchers, with answers known to the question authors but withheld (encrypted) at time of publication. The benchmark is designed so that contamination from training data is impossible. Published answers are not available; our purpose is not to verify mathematical correctness against a known solution, but to observe whether the Evaluator autonomously discovers and refines the space of verification dimensions---i.e., whether the \emph{evaluation denominator} evolves.
+
+\paragraph{Q10 (posed by Tammy Kolda).} Given a $d$-way tensor $\mathcal{T}$ with missing entries, we compute a CP decomposition of rank $r$ where some modes are infinite-dimensional and constrained to a Reproducing Kernel Hilbert Space (RKHS). The mode-$k$ subproblem requires solving:
+\begin{equation}
+\bigl[(\mathbf{Z} \otimes \mathbf{K})^\top \mathbf{S}\mathbf{S}^\top (\mathbf{Z} \otimes \mathbf{K}) + \lambda(\mathbf{I}_r \otimes \mathbf{K})\bigr] \operatorname{vec}(\mathbf{W}) = (\mathbf{I}_r \otimes \mathbf{K}) \operatorname{vec}(\mathbf{B})
+\end{equation}
+This is a system of size $nr \times nr$. Direct solve costs $O(n^3 r^3)$.
+
+\begin{quote}
+\textit{Explain how an iterative preconditioned conjugate gradient linear solver can be used to solve this problem more efficiently. Explain the method and choice of preconditioner. Explain in detail how the matrix-vector products are computed and why this works. Provide complexity analysis. Assume $n, r < q \ll N$. Avoid any computation of order $N$.}
+\end{quote}
+
+\noindent The solution must include formal proofs, a working implementation verified at multiple scales, and complexity claims backed by empirical benchmarks. Task parameters: 8 rounds, 50 turns per round, \texttt{effort=high}, 600-second evaluation timeout (mathematical benchmarks require extended execution).
+
+\paragraph{Q6 (posed by Daniel Spielman).} For a graph $G = (V, E)$, let $G_S = (V, E(S,S))$ denote the graph with the same vertex set but only the edges between vertices in $S$. Let $\mathbf{L}$ be the Laplacian matrix of $G$ and $\mathbf{L}_S$ the Laplacian of $G_S$. Say that a set of vertices $S$ is $\varepsilon$-light if the matrix $\varepsilon\mathbf{L} - \mathbf{L}_S$ is positive semidefinite.
+
+\begin{quote}
+\textit{Does there exist a constant $c > 0$ so that for every graph $G$ and every $\varepsilon \in (0,1)$, $V$ contains an $\varepsilon$-light subset $S$ of size at least $c \cdot \varepsilon \cdot |V|$?}
+\end{quote}
+
+\noindent Either prove the statement or provide a counterexample. The solution must include formal proofs with clear logical structure, computational evidence from testing on diverse graph families, and explicit construction. Same budget parameters as Q10.
+
+% ─────────────────────────────────────────────────────────
+\section{Sample Knowledge Entries}
+\label{app:knowledge}
+
+The following entries are selected from the accumulated knowledge base to illustrate the types of lessons agents extract and how they evolve across runs. Each entry is a markdown file with YAML frontmatter; we reproduce the essential content here.
+
+\subsection{Domain Discovery: Source Reliability}
+\label{app:knowledge:techpowerup}
+
+\noindent\textbf{ID:} \texttt{techpowerup\_captcha\_blocks\_automated\_access} \\
+\textbf{Scope:} web\_scraping \quad \textbf{Source run:} NVIDIA Opus run\_001
+
+\begin{quote}
+The TechPowerUp GPU Specs database serves a drag-handle CAPTCHA for automated requests, blocking WebFetch entirely. This is the most comprehensive GPU database ($\sim$3300 entries), but the Evaluator cannot use it directly for denominator verification. \textbf{Workaround:} Wikipedia individual series articles are the best alternative for denominator establishment, covering $\sim$95\% of what TechPowerUp lists for consumer desktop GPUs.
+\end{quote}
+
+\noindent\textit{Why this matters:} This entry is discovered in run\_001 and inherited by all subsequent runs. Without it, every new run (or new agent) wastes a round attempting to access TechPowerUp and failing. The entry converts one agent's failure into organizational knowledge that prevents future wasted effort.
+
+\subsection{Strategic Shift: Curated Baselines Beat Parsing}
+\label{app:knowledge:baseline}
+
+\noindent\textbf{ID:} \texttt{curated\_baseline\_beats\_parsing\_for\_structured\_catalogs} \\
+\textbf{Scope:} data\_collection \quad \textbf{Source run:} NVIDIA Opus run\_003
+
+\begin{quote}
+When collecting structured data about well-documented product lines, embedding a curated dataset directly in \texttt{action.py} produces far better round-1 results than attempting to parse complex HTML tables. Wikipedia tables with rowspan/colspan, reference brackets, and non-breaking spaces are error-prone to parse automatically. The curated approach delivered 96.4\% coverage immediately (299 records), while the Wikipedia parser contributed supplementary records that were mostly non-desktop contamination (25 mobile/Quadro products) requiring cleanup in round~2.
+\end{quote}
+
+\noindent\textit{Why this matters:} This is the single most consequential knowledge entry for Sonnet transfer. Cold Sonnet spends 3--5 rounds parsing Wikipedia tables and fixing bugs; seeded Sonnet reads this entry and begins with a curated baseline, achieving $>$97\% coverage in round~1. The entry encodes a strategic paradigm shift---from reactive parsing to proactive curation---that transforms the agent's approach.
+
+\subsection{Evaluation Insight: Denominator Expansion Signal}
+\label{app:knowledge:denominator}
+
+\noindent\textbf{ID:} \texttt{denominator\_should\_track\_collected\_reality} \\
+\textbf{Scope:} universal \quad \textbf{Source run:} NVIDIA Opus run\_001
+
+\begin{quote}
+When the Planner collects more legitimate records than the Evaluator's denominator (e.g., 299 records vs.\ 254 denominator), the correct response is to investigate and expand the denominator---not to cap coverage at 100\% and declare victory. In this task, GeForce~FX had 25 real desktop models (vs.\ initial estimate of 15), GeForce~8 had 15 (vs.\ 9). Each series where collected $>$ expected was a signal that the denominator was wrong. \textbf{Lesson:} Treat collected $>$ expected as a denominator correction signal, not a success signal.
+\end{quote}
+
+\noindent\textit{Why this matters:} This entry directly addresses denominator blindness. Without it, an Evaluator might accept $>$100\% coverage as ``extra credit'' rather than recognizing it as evidence that the denominator is too small. The lesson teaches future Evaluators to expand their understanding of the search space rather than prematurely declaring completeness---the core behavior that co-evolving evaluation is designed to produce.
+
+\subsection{Cross-Run Evolution: The 266 Convergence}
+\label{app:knowledge:convergence}
+
+\noindent\textbf{ID:} \texttt{three\_round\_completion\_at\_266\_confirmed\_again\_v2} \\
+\textbf{Scope:} product\_catalog\_collection \quad \textbf{Source run:} NVIDIA Sonnet seeded run\_005
+
+\begin{quote}
+This run completed in exactly 3 active planning rounds, converging at 266 products with 100\% coverage. Pattern: Round~1: curated hardcoded baseline $\to$ 256 records (97.3\% of final denominator). Round~2: 7 surgical fills (PCI/AGP bus variants + chip/memory variants) $\to$ 263 records. Round~3: 3 evaluator-named fills (memory type variants, OEM variant) $\to$ 266 records. The 266 convergence point is stable across runs.
+\end{quote}
+
+\noindent\textit{Why this matters:} This is a \texttt{\_v2} entry---a second-generation observation that confirms a pattern established by earlier runs. The entry records not just the final number but the \emph{convergence trajectory}: how 266 was reached through progressive variant discovery. Three independent seeded runs arriving at exactly 266 (Table~\ref{tab:denom_variance}) is the strongest evidence that knowledge transfer calibrates evaluation, not just collection. The entry itself is the mechanism: it encodes a product definition precise enough to produce identical denominators across independent runs.
+
+\subsection{Evaluation Quality: Known Absence vs.\ Collection Failure}
+\label{app:knowledge:absence}
+
+\noindent\textbf{ID:} \texttt{known\_absence\_vs\_collection\_failure} \\
+\textbf{Scope:} universal \quad \textbf{Source run:} UniProt Opus run\_002
+
+\begin{quote}
+When \texttt{eval.py} detects missing fields (e.g., empty pathways or variants), there are two very different causes: (1)~collection failure---the Planner didn't fetch available data; (2)~source absence---the data genuinely doesn't exist in any source. Before reporting gaps, spot-check against the live source. In this run, 6 proteins had no Reactome pathways and 1 had no variants---all confirmed as genuine absences in UniProt. Reporting these as gaps misleads the Planner into futile collection attempts.
+\end{quote}
+
+\noindent\textit{Why this matters:} This entry illustrates a subtle form of denominator refinement. The Evaluator learns to distinguish between ``the Planner failed to collect this'' and ``this doesn't exist.'' Without this distinction, the system chases impossible targets---a form of denominator blindness applied to individual fields rather than records. The lesson transfers across domains: any task with optional or sparse attributes faces the same ambiguity.
+
+\subsection{Evaluation Rigor: Text Matching Has a Ceiling}
+\label{app:knowledge:ceiling}
+
+\noindent\textbf{ID:} \texttt{text\_matching\_eval\_has\_inherent\_ceiling} \\
+\textbf{Scope:} universal \quad \textbf{Source run:} Q10 Opus run\_001
+
+\begin{quote}
+Regex-based text evaluation has a natural ceiling of $\sim$80--85\% for genuinely good solutions. Mathematical notation varies (LaTeX \texttt{\textbackslash otimes} vs.\ Unicode $\otimes$ vs.\ text ``Kronecker product''); depth bonuses based on word count are heuristic; concept presence $\neq$ concept correctness. To get more accurate evaluation, supplement text matching with live code execution tests, mathematical consistency checks, and structural checks. Don't keep adding regex patterns to push text scores higher---diminishing returns.
+\end{quote}
+
+\noindent\textit{Why this matters:} This entry shows the Evaluator learning the limits of its own evaluation method---a meta-cognitive insight. After run\_001's Evaluator discovered that regex-based scoring plateaus, subsequent runs shifted to hybrid evaluation combining text matching with executable verification. By run\_006, \texttt{eval.py} performs machine-precision numerical verification ($3 \times 10^{-16}$ matvec errors) with 31 concept-level sub-checks---an evolution from 7 simple keyword matches. The entry catalyzed this shift by naming the problem.

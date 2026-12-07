@@ -1,0 +1,40 @@
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\caption{Training settings for \Name.}
+\label{tab:app-training-settings}
+\begin{tabular}{ll}
+\toprule
+Setting & Value \\
+\midrule
+\multicolumn{2}{l}{\textit{General settings}} \\
+Backbone model & Qwen3.5-4B-Instruct \\
+Training method & LoRA fine-tuning \\
+Prompt template & \texttt{qwen3\_nothink} \\
+Max sequence length & 14k tokens \\
+Precision & bf16 \\
+Hardware & 4$\times$H100 80GB \\
+\midrule
+\multicolumn{2}{l}{\textit{SFT settings}} \\
+Epochs & 2 \\
+batch size & 4 \\
+Gradient accumulation & 8 \\
+Learning rate & $1\times10^{-4}$ \\
+Scheduler & cosine \\
+Training time & $\sim$20 hours \\
+\midrule
+\multicolumn{2}{l}{\textit{RL settings}} \\
+Group size & 6 generations per prompt \\
+Gradient accumulation & 2 \\
+Quality reward weight $\lambda$ & 0.25 \\
+KL coefficient & 0.02 \\
+Learning rate & $2\times10^{-6}$ \\
+Training steps & 500 \\
+Rollout temperature & 0.7 \\
+Judge model & GPT-5.4-mini \\
+Frozen coding policy & Qwen3.5-35B-A3B \\
+Training time & $\sim$210 hours\\
+\bottomrule
+\end{tabular}
+\end{table}

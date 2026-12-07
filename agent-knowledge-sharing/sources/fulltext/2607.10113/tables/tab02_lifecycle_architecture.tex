@@ -1,0 +1,29 @@
+% ------------------------------------------------------------
+% Table 2 : Lifecycle architecture for dynamic skill systems.
+% ------------------------------------------------------------
+\begin{table}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.35cm}
+                  >{\raggedright\arraybackslash}p{2.65cm}
+                  >{\raggedright\arraybackslash}p{2.1cm}
+                  >{\raggedright\arraybackslash}p{4.85cm}
+                  >{\raggedright\arraybackslash}p{2.35cm} @{}}
+\toprule
+\textbf{Lifecycle stage} & \textbf{Design question} & \textbf{Main operators} & \textbf{Representative evidence} & \textbf{Characteristic failure} \\
+\midrule
+Evidence acquisition & What observation justifies a library change? & -- & Trajectory/rubric evidence (\paper{Trace2Skill}, \paper{SkillFlow-Bench}, \paper{Raw-Experience}); web, mobile, embodied, and visual rollouts (\paper{ASI}, \paper{WebXSkill}, \paper{SkillDroid}, \paper{EmbodiSkill}, \paper{XSkill}); reward, failure, or resource signals (\paper{SAGE}, \paper{SkillRL}, \paper{MACRO}, \paper{SkillForge}, \paper{SkillFoundry}). & noisy evidence; non-stationary utility \\
+Proposal / artifact creation & How is evidence converted into an artifact? & $\opADD$, $\opABSTRACT$ & Retrospective lessons (\paper{ERL}, \paper{RetroAgent}); executable code and templates (\paper{SkillWeaver}, \paper{EvoSkill}, \paper{ASI}, \paper{ContractSkill}, \paper{SkillDroid}, \paper{HASP}); file patches, repository mining, corpus compilation, and contrastive synthesis (\paper{SkillFlow-Bench}, \paper{SkillRepoMining}, \paper{Corpus2Skill}, \paper{SkillGen}). & task-specific or overgeneral skills \\
+Verification and admission & What gate decides whether the candidate enters? & $\opREFINE$, $\opREWRITE$ & Execution checks (\paper{SkillWeaver}, \paper{ASI}, \paper{ContractSkill}, \paper{SkillDroid}); Pareto, surrogate, multi-test, rollback, learned, and validation-utility gates (\paper{EvoSkill}, \paper{SkillMOO}, \paper{CoEvoSkills}, \paper{SkillFoundry}, \paper{PSN}, \paper{CODE-SHARP}, \paper{SkillOpt}, \paper{SkillMaster}). & plausible but wrong skills; verifier hacking \\
+Organization and storage & Where does the admitted artifact live? & $\opSPLIT$, $\opMERGE$, $\opRERANK$ & Capability trees, prerequisite DAGs, invocation/URL graphs, typed ecosystem graphs, structured views, ontologies, dependency retrieval, and scoped packages (\paper{AgentSkillOS}, \paper{CODE-SHARP}, \paper{PSN}, \paper{WebXSkill}, \paper{SkillOps}, \paper{SSL}, \paper{SkillNet}, \paper{Graph of Skills}, \paper{Skilldex}). & flat-retrieval collapse; stale structure \\
+Retrieval and composition & Which skills affect the next action? & $\opRERANK$, $\opCOMPOSE$ & Large-library routing and retrieval (\paper{SkillRouter}, \paper{SRA}, \paper{SkillFlow-2025}, \paper{Wild-Skills}); graph, typed-DAG, visual, and orchestrated composition (\paper{Graph of Skills}, \paper{GraSP}, \paper{XSkill}, \paper{SkillOrchestra}); adaptive skill-context construction (\paper{SkillsInjector}). & usage without utility; distractor load \\
+Maintenance and repair & How is the library kept compact and correct? & $\opPRUNE$, $\opMERGE$, $\opREFINE$, $\opREWRITE$ & Pruning/merging ablations and local repair (\paper{AutoRefine}, \paper{ContractSkill}); recompilation, consolidation, audit, technical-debt diagnosis, maturity gating, optimization, and failure diagnosis (\paper{SkillDroid}, \paper{XSkill}, \paper{AgentSkillOS}, \paper{SkillOps}, \paper{PSN}, \paper{SkillForge}, \paper{SkillFlow-Bench}, \paper{SkillGrad}, \paper{SkillOpt}, \paper{EmbodiSkill}). & unbounded growth; negative transfer \\
+Distillation and portability & What moves between external artifacts, weights, and agents? & $\opDISTILL$, $\opABSTRACT$ & Fast--slow internalization and adapter-level transfer (\paper{MetaClaw}, \paper{K2-Agent}, \paper{SKILL0}, \paper{SkillsCrafter}); cross-agent reuse and package compilation (\paper{CoEvoSkills}, \paper{XSkill}, \paper{MUSE-Autoskill}, \paper{SkillSmith}). & parametric collapse; compatibility failure \\
+Governance and provenance & Can edits be audited, attributed, and rolled back? & logged $\opADD$--$\opPRUNE$ sequence & Audited graphs and release workflows (\paper{ASG-SI}, \paper{AgentDevel}); threat taxonomies, scanners, registry studies, request-conditioned audit, release audit, and semantic supply-chain analysis (\paper{Secure-Skills}, \paper{SkillSieve}, \paper{AgentSkills-Wild}, \paper{Malicious-Skills-Wild}, \paper{Credential Leakage}, \paper{Malicious-or-Not}, \paper{STARS}, \paper{MedSkillAudit}, \paper{SkillsVote}, \paper{Semantic-Supply}). & skill injection; leakage; attribution loss \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Lifecycle architecture for dynamic skill systems.} The table is not a method ranking; it identifies the recurring stages at which a system must make design commitments. Later tables specialize this architecture into system families, verification architectures, evidence-graded patterns, and open problems.}
+\label{tab:lifecycle}
+\end{table}

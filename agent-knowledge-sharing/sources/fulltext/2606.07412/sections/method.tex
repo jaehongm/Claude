@@ -1,0 +1,170 @@
+\section{Methodology}
+\label{sec:method}
+
+% ============================================================
+% 3.1 Overview
+% ============================================================
+\subsection{Socratic-SWE Framework}
+\label{sec:method_overview}
+
+% Socratic-SWE 是一个面向 SWE 任务的共进化自博弈框架。同一个模型交替扮演 Generator 和 Solver 两个角色。Generator 从 Agent Skill Registry 中检索 skill，在代码仓库中构造具有可执行验证标准的修复任务；Solver 在仓库环境中求解这些任务。框架依赖两类外部信号：(1) 从历史 agent 轨迹中提炼并结构化注册的 Agent Skill Registry，用于引导任务构造；(2) 基于执行证据的分层验证流程，用于决定生成任务是否可被接受。
+We introduce \textbf{Socratic-SWE}, a co-evolutionary self-play framework for software engineering agents. A shared policy $\pi_\theta$ alternates between two roles: a \textbf{Generator} that constructs repository-grounded repair tasks and a \textbf{Solver} that produces patches for them. The framework learns from two external signals: an \textbf{Agent Skill Registry} $\mathcal{S}$ distilled from historical interaction traces, and a staged execution-grounded validation pipeline that filters generated tasks before they enter training. Figure~\ref{fig:method} illustrates the overall loop.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{method.pdf}
+\caption{
+An overview of the Socratic-SWE framework, illustrating the co-evolution of the Solver and the Generator. \textbf{On the Solver side}, the model consumes tasks from the task pool, solves them in the repository sandbox, and produces solving traces. These traces are distilled into the Agent Skill Registry, where recurring model gaps and repository-understanding patterns are captured as reusable skills. \textbf{On the Generator side}, the model uses the Skill Registry to synthesize targeted tasks in the repository sandbox. Candidate tasks are then filtered by the Verifier Gate along format, grounding, execution, and semantics to ensure that they are well-formed, reproducible, solvable, and meaningful. Accepted tasks receive an alignment reward from the held-out validation gradient, enter the task pool as the next generation of tasks, and are consumed again by the Solver, forming a closed task-trace-skill-task loop.
+}
+  \label{fig:method}
+\end{figure*}
+
+% 符号定义
+Let $\mathcal{R}$ denote the repository corpus and $\mathcal{S}$ the Agent Skill Registry. At iteration $t$, the system maintains a curriculum of tasks $\mathcal{D}_t = \{(r, \tau, v)\}$, where $r \in \mathcal{R}$ is a sandboxed repository, $\tau$ is a repair task grounded in $r$, and $v$ is an executable verification signal. The Solver trains on $\mathcal{D}_t$ and produces trajectories that expose capability gaps. The Generator then uses skills $s \in \mathcal{S}$ to propose tasks targeting these gaps, and the validation pipeline filters proposals so that only executable, reproducible, and solvable tasks enter the curriculum:
+\begin{align}
+(\tau', v') &\sim \pi_\theta(\cdot \mid r, s, \mathcal{E}_t, \mathrm{role}{=}G), \\
+\label{eq:curriculum_update}
+\mathcal{D}_{t+1} &= \mathcal{D}_t \cup \{(r, \tau', v') \mid \mathcal{V}_{\mathrm{alid}}(\tau', v', r) = 1\},
+\end{align}
+where $\mathcal{E}_t$ denotes Solver-side evidence collected on $\mathcal{D}_t$, and $\mathcal{V}_{\mathrm{alid}}(\cdot)$ is a staged validation function defined in \S\ref{sec:method_generator}. Algorithm~\ref{alg:socratic-swe-training} details the procedure.
+
+% ============================================================
+% 3.2 Agent Skill Registry
+% ============================================================
+\subsection{Agent Skill Registry}
+\label{sec:method_skills}
+
+% skill distillation 的动机和流程
+A central challenge in skill-guided task generation is obtaining skills that are both structured for retrieval and grounded in real agent behavior. We distill an \textbf{Agent Skill Registry} from historical interaction traces through a three-stage pipeline.
+
+We define a \emph{skill} as a structured document with four fields: a \emph{name}, a natural-language \emph{description}, a set of \emph{applicability conditions}, and an ordered list of \emph{operations}. This representation lets the Generator retrieve and condition on skills programmatically rather than through free-form text.
+
+% Stage 1: Trace Collection
+\textbf{Stage 1: Trace Collection.}
+We deploy $\pi_\theta$ at its current checkpoint on the seed task set and collect a trace corpus $\mathcal{T} = \{\tau_1, \ldots, \tau_N\}$. Each trace records repository inspection, code edits, command execution, and verification outcomes. We split $\mathcal{T}$ into successful traces $\mathcal{T}^{+} = \{\tau : r(\tau) = 1\}$ and failed traces $\mathcal{T}^{-} = \{\tau : r(\tau) = 0\}$, and retain both since failure traces expose capability gaps.
+
+% Stage 2: Skill Extraction
+\textbf{Stage 2: Skill Extraction.}
+A distillation model $\mathcal{M}_{\mathrm{distill}}$ processes the trace corpus and extracts recurring behavioral patterns as candidate skills. For successful traces, it identifies generalizable strategies; for failed traces, it summarizes failure lessons and corrective principles. Formally:
+\begin{equation}
+\label{eq:skill_extract}
+\hat{\mathcal{S}} = \mathcal{M}_{\mathrm{distill}}\!\big(\mathcal{T}^{+},\, \mathcal{T}^{-}\big),
+\end{equation}
+where $\hat{\mathcal{S}}$ is the set of candidate skills.
+
+% Stage 3: Registry Construction
+\textbf{Stage 3: Registry Construction.}
+Candidate skills are deduplicated by semantic similarity and filtered by trace coverage to form the Skill Registry:
+\begin{equation}
+\label{eq:registry}
+\mathcal{S} = \mathrm{Dedup}\!\big(\hat{\mathcal{S}},\, \delta_{\mathrm{sim}}\big) = \{s_1, \ldots, s_M\},
+\end{equation}
+where $\delta_{\mathrm{sim}}$ is the similarity threshold and $M$ is the number of retained skills. During training, the Generator samples $s \sim \mathcal{S}$ and uses it to bias task proposal toward the behavioral pattern.
+% ============================================================
+% 3.3 Generator: Skill-Guided Task Construction
+% ============================================================
+\subsection{Skill-Guided Task Generator}
+\label{sec:method_generator}
+
+% Generator 的职责
+When acting as Generator, $\pi_\theta$ constructs executable SWE repair tasks that expose Solver weaknesses. Given a repository $r \in \mathcal{R}$ and a skill $s \in \mathcal{S}$, the Generator produces a candidate task $\tau$ and its verification signal $v$:
+\begin{equation}
+\label{eq:generator_proposal}
+(\tau, v) \sim \pi_\theta(\cdot \mid r, s, \mathcal{E}_t, \mathrm{role}{=}G).
+\end{equation}
+Here, $\tau$ specifies a repository-grounded repair objective and $v$ specifies the executable tests or commands used to evaluate patches. Conditioning on Solver evidence $\mathcal{E}_t$ makes generation adaptive as the Solver improves.
+
+% 任务验证流程
+\textbf{Task Validation.}
+Not all generated tasks are suitable for training. Before entering the curriculum, each candidate $(\tau, v)$ passes four checks in the repository sandbox $r$: format, grounding, execution, and semantics. A candidate is accepted iff all stages pass:
+\begin{enumerate}
+\item \emph{Format} ($f_1$): $\tau$ and $v$ are well-formed, parseable, and syntactically valid.
+\item \emph{Grounding} ($f_2$): $\tau$ references artifacts that actually exist in $r$.
+\item \emph{Execution} ($f_3$): $v$ runs without infrastructure errors and is stable across repeated runs.
+\item \emph{Semantics} ($f_4$): $v$ separates failing from repaired states, and at least one valid repair exists.
+\end{enumerate}
+We write:
+\begin{equation}
+\label{eq:validation}
+\mathcal{V}_{\mathrm{alid}}(\tau, v, r) = \prod_{l=1}^{4} f_l(\tau, v, r) \;\in\; \{0, 1\},
+\end{equation}
+where each $f_l$ is evaluated only if all preceding stages pass. Only accepted candidates enter $\mathcal{D}_{t+1}$.
+
+\textbf{Generator Reward.}
+Validation ensures a task is executable and solvable, but not useful. We reward the Generator by whether the Solver update by a task aligns with a validation direction.
+
+We maintain a held-out set of trusted validation tasks $\mathcal{V}_{\text{val}} = \{(\tau_j^v, v_j^v, r_j^v)\}_{j=1}^{|\mathcal{V}_{\text{val}}|}$. For each validation task, we roll out $K$ Solver trajectories, compute executable feedback rewards, and estimate the per-task policy gradient:
+\begin{equation}
+\label{eq:val_grad}
+g_j^v = \tfrac{1}{K}\textstyle\sum_{k=1}^{K} \hat{A}_{j,k}\, \nabla_\theta \log \pi_\theta(\hat{y}_{j,k} \mid \tau_j^v, r_j^v, v_j^v).
+\end{equation}
+Averaging over the validation set yields the target gradient direction
+$G_v = \frac{1}{|\mathcal{V}_{\text{val}}|}\sum_j g_j^v$.
+
+For each candidate task $(\tau, v)$ in repository $r$, we estimate the Solver policy gradient $g_\tau$ from $K$ rollouts. The Generator reward is:
+\begin{equation}
+\label{eq:generator_reward}
+R_G(\tau, v, r) = \mathcal{V}_{\mathrm{alid}}(\tau, v, r) \cdot \cos(g_\tau,\, G_v).
+\end{equation}
+The validation factor zeros out invalid tasks, and the cosine term favors tasks whose induced updates align with the validation gradient. We recompute $G_v$ periodically as the Solver evolves.
+
+% ============================================================
+% 3.4 Solver: Repository Repair
+% ============================================================
+\subsection{Repository Repair Solver}
+\label{sec:method_solver}
+
+% Solver 的职责
+When acting as Solver, $\pi_\theta$ solves accepted tasks by interacting with the repository environment. The Solver sees the task specification and repository feedback, but not the reference solution or verifier internals used by the Generator.
+
+% Patch Generation
+\textbf{Patch Generation.}
+Given a task $(\tau, v)$ and repository $r$, the Solver samples a trajectory:
+\begin{equation}
+\label{eq:solver_generation}
+\hat{y} \sim \pi_\theta(\cdot \mid \tau, r, v, \mathrm{role}{=}S).
+\end{equation}
+The trajectory may include inspection, code localization, file edits, and validation attempts.
+
+% Solver Reward: executable feedback
+\textbf{Executable Feedback Reward.}
+For each trajectory $\hat{y}$, we apply the generated patch and run the verification suite. Let $\mathcal{F}$ denote the set of originally failing tests and $\mathcal{P}$ the set of originally passing tests; let $\mathcal{F}_{\checkmark} \subseteq \mathcal{F}$ and $\mathcal{P}_{\checkmark} \subseteq \mathcal{P}$ be the subsets that pass after patching. The Solver reward is:
+\begin{equation}
+\label{eq:solver_reward}
+r_S = \lambda_1\, \mathbf{1}\!\left[\mathcal{F}_{\checkmark} {=} \mathcal{F} \wedge \mathcal{P}_{\checkmark} {=} \mathcal{P}\right] + \lambda_2\, \frac{|\mathcal{F}_{\checkmark}|}{|\mathcal{F}|} + \lambda_3\, \frac{|\mathcal{P}_{\checkmark}|}{|\mathcal{P}|},
+\end{equation}
+where the three terms reward full-suite pass, partial repair rate, and regression avoidance.
+
+% ============================================================
+% 3.5 Training with Role-Specific Objectives
+% ============================================================
+\subsection{Training with Role-Specific Objectives}
+\label{sec:method_training}
+
+We optimize both roles jointly with shared weights:
+\begin{align}
+\label{eq:joint_objective}
+J(\theta) = \;&\mathbb{E}_{r,s}\!\big[\mathbb{E}_{(\tau,v) \sim \pi_G}\![R_G(\tau,v,r)]\big] \notag \\
++\;&\mathbb{E}_{\tau,r,v}\!\big[\mathbb{E}_{\hat{y} \sim \pi_S}\![r_S(\hat{y},\tau,v,r)]\big],
+\end{align}
+where $\pi_G(\cdot \mid r, s) := \pi_\theta(\cdot \mid r, s, \mathrm{role}{=}G)$ and
+$\pi_S(\cdot \mid \tau, r, v) := \pi_\theta(\cdot \mid \tau, r, v, \mathrm{role}{=}S)$.
+
+We optimize a clipped surrogate objective:
+\begin{equation}
+\label{eq:grpo_objective}
+\mathcal{L}(\theta) = \mathbb{E}\!\left[\tfrac{1}{K}\textstyle\sum_{i=1}^{K} \hat{\mathcal{L}}_i - \beta\, D_{\mathrm{KL}}[\pi_\theta \,\|\, \pi_{\mathrm{ref}}]\right],
+\end{equation}
+where $\hat{\mathcal{L}}_i = \min\!\big(\rho_i \hat{A}_i,\; \mathrm{clip}(\rho_i, 1{-}\epsilon, 1{+}\epsilon)\,\hat{A}_i\big)$ and
+$\rho_i = \frac{\pi_\theta(o_i \mid x)}{\pi_{\theta_{\mathrm{old}}}(o_i \mid x)}$ is the importance ratio.
+
+For the Generator, which receives a single scalar reward $R_G$ (Eq.~\eqref{eq:generator_reward}), we apply GRPO with $R_i := R_G^i$. The Solver reward $r_S$ (Eq.~\eqref{eq:solver_reward}) combines three heterogeneous components ($\mathit{pass}$, $\mathit{repair}$, $\mathit{regr}$) on different scales. We adopt GDPO~\citep{liu2026gdpo}, which normalizes each component within its own group before aggregation:
+\begin{equation}
+\label{eq:gdpo_per_reward}
+\hat{A}^{(m)}_i = \frac{r_S^{(m,i)} - \mathrm{mean}(\{r_S^{(m,j)}\}_{j=1}^K)}{\mathrm{std}(\{r_S^{(m,j)}\}_{j=1}^K) + \delta},
+\end{equation}
+\begin{equation}
+\label{eq:gdpo_objective}
+\hat{A}_{S}^{i} = \mathrm{BatchNorm}\!\Big(\textstyle\sum_{m=1}^{3} \hat{A}^{(m)}_i\Big),
+\end{equation}
+where $m \in \{1,2,3\}$ indexes reward components and $\mathrm{BatchNorm}$ rescales advantages across the batch. This normalization lets the Solver distinguish partial repair from full fix and yields informative gradients from a single summed reward. Both roles share the clipped objective in Eq.~\eqref{eq:grpo_objective}, with $\hat{A}_i := \hat{A}_{S}^{i}$ for the Solver. The total loss is $\mathcal{L}(\theta) = \mathcal{L}_G(\theta) + \mathcal{L}_S(\theta)$.

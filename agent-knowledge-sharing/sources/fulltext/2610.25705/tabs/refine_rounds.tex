@@ -1,0 +1,232 @@
+% % Header / baseline
+% \definecolor{HeaderBG}{HTML}{EEF1F4}
+% \definecolor{BaselineBG}{HTML}{F2F4F6}
+
+% % Performance change
+% \definecolor{ImproveBG}{HTML}{E8EEF3}   % muted blue-gray
+% \definecolor{DecreaseBG}{HTML}{F0EBF0}  % muted gray-lavender
+% \definecolor{SameBG}{HTML}{F2F0EC}      % warm gray
+
+% % Frozen versions: same hue, slightly stronger
+% \definecolor{ImproveFrozenBG}{HTML}{D9E4EC}
+% \definecolor{SameFrozenBG}{HTML}{E6E0D8}
+
+% % Missing / not executed
+% \definecolor{MissingBG}{HTML}{F5F5F5}
+
+% % Summary row
+% \definecolor{GainBG}{HTML}{E9EEF2}
+
+
+% \begin{table*}[t]
+% \centering
+% \caption{Fully correct refinement cases by refinement round.
+% Each cell gives the score out of 100, followed by newly correct
+% cases ($+G$) and regressions ($-L$) relative to the preceding round.
+% Bold scores identify the frozen revisions used for testing;
+% \texttt{-} denotes a round not executed.}
+% \label{tab:sif-rounds}
+
+% \footnotesize
+% \setlength{\tabcolsep}{3pt}
+% \renewcommand{\arraystretch}{0.78}
+
+% \begin{tabular}{@{}lccccc@{}}
+
+% \toprule
+
+% % \rowcolor{HeaderBG}
+% \diagbox{\textbf{Round}}{\textbf{Skills}}
+% &
+% \makecell{\textbf{security-audit}}
+% &
+% \makecell{\textbf{differential-review}}
+% &
+% \makecell{\textbf{abstract-state-analyzer}}
+% &
+% \makecell{\textbf{vuln-scan}}
+% &
+% \makecell{\textbf{security-review}}
+% \\
+
+% \midrule
+
+% % ------------------------------------------------
+% % Round 0: baseline
+% % ------------------------------------------------
+% \rowcolor{BaselineBG}
+% 0
+% & $4$
+% & $7$
+% & $5$
+% & $6$
+% & $2$
+% \\
+
+% % ------------------------------------------------
+% % Round 1
+% % All improve
+% % vuln-scan and security-review are frozen
+% % ------------------------------------------------
+% 1
+% & \cellcolor{ImproveBG}$13\;(+11,-2)$
+% & \cellcolor{ImproveBG}$12\;(+8,-3)$
+% & \cellcolor{ImproveBG}$11\;(+8,-2)$
+% & \cellcolor{ImproveFrozenBG}$\mathbf{11}\;(+6,-1)$
+% & \cellcolor{ImproveFrozenBG}$\mathbf{14}\;(+13,-1)$
+% \\
+
+% % ------------------------------------------------
+% % Round 2
+% % security-audit improves
+% % differential-review unchanged
+% % abstract-state improves and frozen
+% % vuln-scan / security-review decrease
+% % ------------------------------------------------
+% 2
+% & \cellcolor{ImproveBG}$14\;(+5,-4)$
+% & \cellcolor{SameBG}$12\;(+4,-4)$
+% & \cellcolor{ImproveFrozenBG}$\mathbf{12}\;(+4,-3)$
+% & \cellcolor{DecreaseBG}$7\;(+1,-5)$
+% & \cellcolor{DecreaseBG}$11\;(+3,-6)$
+% \\
+
+% % ------------------------------------------------
+% % Round 3
+% % ------------------------------------------------
+% 3
+% & \cellcolor{DecreaseBG}$13\;(+3,-4)$
+% & \cellcolor{ImproveBG}$13\;(+5,-4)$
+% & \cellcolor{DecreaseBG}$9\;(+1,-4)$
+% & \cellcolor{ImproveBG}$10\;(+6,-3)$
+% & \cellcolor{DecreaseBG}$9\;(+4,-6)$
+% \\
+
+% % ------------------------------------------------
+% % Round 4
+% % ------------------------------------------------
+% 4
+% & \cellcolor{ImproveBG}$14\;(+4,-3)$
+% & \cellcolor{ImproveBG}$14\;(+5,-4)$
+% & \cellcolor{SameBG}$9\;(+2,-2)$
+% & \cellcolor{ImproveBG}$11\;(+7,-6)$
+% & \cellcolor{MissingBG}-
+% \\
+
+% % ------------------------------------------------
+% % Round 5
+% % ------------------------------------------------
+% 5
+% & \cellcolor{SameBG}$14\;(+5,-5)$
+% & \cellcolor{SameBG}$14\;(+4,-4)$
+% & \cellcolor{MissingBG}-
+% & \cellcolor{DecreaseBG}$9\;(+4,-6)$
+% & \cellcolor{MissingBG}-
+% \\
+
+% % ------------------------------------------------
+% % Round 6
+% % security-audit unchanged but frozen
+% % ------------------------------------------------
+% 6
+% & \cellcolor{SameFrozenBG}$\mathbf{14}\;(+5,-5)$
+% & \cellcolor{ImproveBG}$16\;(+7,-5)$
+% & \cellcolor{MissingBG}-
+% & \cellcolor{DecreaseBG}$8\;(+3,-4)$
+% & \cellcolor{MissingBG}-
+% \\
+
+% % ------------------------------------------------
+% % Round 7
+% % ------------------------------------------------
+% 7
+% & \cellcolor{MissingBG}-
+% & \cellcolor{DecreaseBG}$12\;(+5,-9)$
+% & \cellcolor{MissingBG}-
+% & \cellcolor{MissingBG}-
+% & \cellcolor{MissingBG}-
+% \\
+
+% % ------------------------------------------------
+% % Round 8
+% % differential-review improves and frozen
+% % ------------------------------------------------
+% 8
+% & \cellcolor{MissingBG}-
+% & \cellcolor{ImproveFrozenBG}$\mathbf{17}\;(+7,-2)$
+% & \cellcolor{MissingBG}-
+% & \cellcolor{MissingBG}-
+% & \cellcolor{MissingBG}-
+% \\
+
+% % ------------------------------------------------
+% % Round 9
+% % ------------------------------------------------
+% 9
+% & \cellcolor{MissingBG}-
+% & \cellcolor{SameBG}$17\;(+3,-3)$
+% & \cellcolor{MissingBG}-
+% & \cellcolor{MissingBG}-
+% & \cellcolor{MissingBG}-
+% \\
+
+% % ------------------------------------------------
+% % Round 10
+% % ------------------------------------------------
+% 10
+% & \cellcolor{MissingBG}-
+% & \cellcolor{DecreaseBG}$14\;(+6,-9)$
+% & \cellcolor{MissingBG}-
+% & \cellcolor{MissingBG}-
+% & \cellcolor{MissingBG}-
+% \\
+
+% \midrule
+
+% % ------------------------------------------------
+% % Final gain
+% % ------------------------------------------------
+% % \rowcolor{GainBG}
+% \textbf{Gain over round 0}
+% & $\mathbf{+10}$
+% & $\mathbf{+10}$
+% & $\mathbf{+7}$
+% & $\mathbf{+5}$
+% & $\mathbf{+12}$
+% \\
+
+% \bottomrule
+
+% \end{tabular}
+% \end{table*}
+
+
+
+\begin{table*}[t]
+\centering
+\caption{Fully correct refinement cases by refinement round. Each cell gives the score out of 100, followed by newly correct cases ($+G$) and regressions ($-L$) relative to the preceding round. Bold scores identify the frozen revisions used for testing; \texttt{-} denotes a round not executed.}
+\label{tab:sif-rounds}
+\footnotesize
+\setlength{\tabcolsep}{1pt}
+\renewcommand{\arraystretch}{0.6}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\diagbox{\textbf{Round}}{\textbf{Skills}} & \makecell{\textbf{security-audit}} & \makecell{\textbf{differential-review}} & \makecell{\textbf{abstract-state-analyzer}} & \makecell{\textbf{vuln-scan}} & \makecell{\textbf{security-review}} \\
+\midrule
+0 & $4$ & $7$ & $5$ & $6$ & $2$ \\
+1 & $13\;(+11,-2)$ & $12\;(+8,-3)$ & $11\;(+8,-2)$ & $\mathbf{11}\;(+6,-1)$ & $\mathbf{14}\;(+13,-1)$ \\
+2 & $14\;(+5,-4)$ & $12\;(+4,-4)$ & $\mathbf{12}\;(+4,-3)$ & $7\;(+1,-5)$ & $11\;(+3,-6)$ \\
+3 & $13\;(+3,-4)$ & $13\;(+5,-4)$ & $9\;(+1,-4)$ & $10\;(+6,-3)$ & $9\;(+4,-6)$ \\
+4 & $14\;(+4,-3)$ & $14\;(+5,-4)$ & $9\;(+2,-2)$ & $11\;(+7,-6)$ & - \\
+5 & $14\;(+5,-5)$ & $14\;(+4,-4)$ & - & $9\;(+4,-6)$ & - \\
+6 & $\mathbf{14}\;(+5,-5)$ & $16\;(+7,-5)$ & - & $8\;(+3,-4)$ & - \\
+7 & - & $12\;(+5,-9)$ & - & - & - \\
+8 & - & $\mathbf{17}\;(+7,-2)$ & - & - & - \\
+9 & - & $17\;(+3,-3)$ & - & - & - \\
+10 & - & $14\;(+6,-9)$ & - & - & - \\
+\midrule
+\textbf{Gain over round 0} & $+10$ & $+10$ & $+7$ & $+5$ & $+12$ \\
+% \textbf{CWE: r0 $\rightarrow$ selected} & $9\rightarrow23$ & $14\rightarrow23$ & $14\rightarrow21$ & $9\rightarrow22$ & $3\rightarrow27$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

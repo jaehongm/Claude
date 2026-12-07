@@ -1,0 +1,54 @@
+% ------------------------------------------------------------
+% Table 6 : Seven evidence-graded patterns with supporting papers and caveats.
+% Columns: One-line claim | Evidence grade | Primary supporting papers | Key caveat / exception
+% ------------------------------------------------------------
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.7cm} c >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{5.2cm} @{}}
+\toprule
+\textbf{Observed pattern} & \textbf{Grade} & \textbf{Primary supporting papers} & \textbf{Key caveat / evidence boundary} \\
+\midrule
+Admission gates matter: curated skills beat unverified self-generated skills.
+   & A/B
+   & \paper{EvoSkill}, \paper{CoEvoSkills}, \paper{SkillWeaver}, \paper{ASI}, \paper{WebXSkill}, \paper{ContractSkill}, \paper{Trace2Skill}, \paper{SkillGen}, \paper{SkillOpt}, \paper{SkillMaster}, \paper{SkillsVote}, \paper{SkillFoundry}, \paper{SkillForge}, \paper{AutoRefine}, \paper{AgentSkillOS}
+   & Case-based memory (\paper{SimpleMem}, parts of \paper{MUSE}) where admission = retrieval relevance; hard admission filters can remove rare-task cases. \\
+\addlinespace[2pt]
+In skill-aware RL, verifier \emph{quality} is often one of the most decisive engineering choices.
+   & B
+   & \paper{CoEvoSkills}, \paper{CODE-SHARP}, \paper{Agentic-Proposing}, \paper{Co-Evolving}, \paper{SELAUR}, \paper{SkillMaster}, \paper{SkillFlow-Recursive}
+   & \paper{ASG-SI} is architectural corroboration, not benchmark-strength ablation evidence; executable-library regimes with strong execution verifiers can see diminishing returns. \\
+\addlinespace[2pt]
+Flat retrieval often drops at moderate library scale (roughly one hundred skills).
+   & B/C
+   & \paper{Single-Agent-Skills}, \paper{Wild-Skills}, \paper{AgentSkillOS}, \paper{SkillRouter}, \paper{SRA}, \paper{Graph of Skills}, \paper{SkillsInjector}
+   & \paper{Single-Agent-Skills} supplies the controlled 64--128-skill curve; \paper{SkillRouter} and \paper{SRA} supply large-corpus routing/incorporation evidence rather than smooth size sweeps. \\
+\addlinespace[2pt]
+Several studies report larger relative gains for weaker backbones.
+   & C
+   & \paper{SkillWeaver}, \paper{MetaClaw}, \paper{EvoSkill}, \paper{Agentic-Proposing}
+   & Libraries of rare-task specializations can invert the effect: strong models route reliably to them while weaker models cannot; \paper{XSkill} shows transferred knowledge can improve Pass@$4$ while hurting Average@$4$ on weaker backbones. \\
+\addlinespace[2pt]
+Focused libraries often beat comprehensive ones even when the focused one is a subset.
+   & B/C
+   & \paper{SkillX}, \paper{Wild-Skills}, \paper{CASCADE}, \paper{SkillMOO}, \paper{SWE-Skills-Bench}, \paper{SkillLearnBench}, \paper{SkillFlow-Bench}, \paper{SkillsInjector}, \paper{Raw-Experience}, SKILL.md-trimming literature
+   & Non-stationary deployment (\paper{SkillClaw}, \paper{AutoSkill}, \paper{MetaClaw}): a focused library staleness-dominates; the result becomes an argument for fast $\opPRUNE$. \\
+\addlinespace[2pt]
+At moderate-to-large library sizes, maintenance becomes load-bearing.
+   & B
+   & \paper{AutoRefine} (TravelPlanner maintenance ablation: $35.6\!\to\!31.1$, $4.5\times$ repository growth, $0.71\!\to\!0.08$ utilization), \paper{SkillOps}, \paper{ContractSkill}, \paper{SkillDroid}, \paper{EmbodiSkill}, \paper{AgentSkillOS}, \paper{Wild-Skills}, \paper{EffiSkill}, \paper{PSN}, \paper{SkillFlow-Bench}, \paper{SkillGrad}, \paper{SkillOpt}, \paper{MetaClaw}, \paper{SKILL0}
+   & Very short task horizons (a handful of tasks pre-evaluation) where maintenance cost cannot amortize; \paper{SkillFlow-Bench} is benchmark corroboration, not a maintenance-off ablation. \\
+\addlinespace[2pt]
+Write-time abstraction ($\opABSTRACT$/$\opDISTILL$ at authoring) is usually the stronger backbone than read-time abstraction alone.
+   & B/C
+   & \paper{Trace2Skill}, \paper{CASCADE}, \paper{SimpleMem}, \paper{XSkill}, \paper{SkillFlow-Bench}, \paper{SkillGen}, \paper{SkillOpt}, \paper{SkillGrad}, \paper{Raw-Experience}
+   & \paper{SimpleMem} and \paper{XSkill} are adjacent memory / dual-store evidence; \paper{SkillFlow-Bench} is a structured artifact-creation control rather than a clean write/read ablation; \paper{SkillTTA} shows read-time transient skills can still help. \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Seven evidence-graded patterns in the dynamic-skills literature (2023--2026).} Each row summarizes an observed pattern (\S\ref{sec:regularities}), an evidence grade using the convention in \S\ref{sec:protocol:evidence}, the methods that provide supporting ablations or measurements, and the main evidence boundary. Grades are deliberately conservative: they reflect heterogeneous backbones, task surfaces, evaluators, and artifact types rather than pooled effect sizes. The strongest themes concern write-time discipline; the retrieval-scaling and focus rows argue for smaller libraries from the retrieval-resolution and distractor-load ends respectively; the weaker-backbone row is suggestive and deployment-facing. The open-problem agenda in \S\ref{sec:open} is organized around these patterns.}
+\label{tab:regularities}
+\end{table}

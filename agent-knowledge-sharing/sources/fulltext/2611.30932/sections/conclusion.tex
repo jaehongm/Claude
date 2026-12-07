@@ -1,0 +1,10 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This paper presents a registry-scale study of the supply chain attack surface arising from unintentional vulnerabilities in agent skills, combining a manual census of every flagged case with reachability measured by execution.
+Classical dependency risk carries over in a born-vulnerable form that later maintenance rarely repairs.
+The LLM runtime adds exposure that package ecosystems lack, through install instructions in \texttt{SKILL.md} and credentials printed to stdout.
+Reachability depends on how the agent invokes a skill.
+In the harness, almost all first-party flaws are exploited end to end, while dependency CVEs almost never are.
+A live agent executes the injected payload mostly in its own shell.
+Therefore, securing this ecosystem needs reachability-aware triage at the registry and boundary controls in the runtime.

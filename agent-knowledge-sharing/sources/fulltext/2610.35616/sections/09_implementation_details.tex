@@ -1,0 +1,48 @@
+\section{Implementation Details}
+\label{sec:implementation-details}
+
+HSE maintains the skill library and writer/evaluator policies outside the frozen
+coding model. The coding agent receives the exported skills, and the external
+policies manage their construction and assessment.
+
+\subsection{Hierarchical State}
+
+\begin{table}[!htbp]
+\caption{Three levels of evidence aggregation in HSE.}
+\label{tab:levels}
+\begin{center}
+\small
+\begin{tabular}{@{}c L{0.27\linewidth} L{0.55\linewidth}@{}}
+\toprule
+Level & Object & Role \\
+\midrule
+L1 & Task evidence & Organizes trajectory evidence into reproduce, locate,
+edit, validate, and recover stages. \\
+L2 & Repository candidate & Summarizes procedures supported by recurring
+evidence within one repository. \\
+L3 & Transferable skill & Retains success or recovery procedures supported
+across multiple repositories. \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+The writer and evaluator are external policies for candidate construction
+and assessment at L2 and L3. During training, L1 records include verifier
+outcomes and the outcome-transition labels described in
+Section~\ref{sec:method-overview}.
+
+\subsection{Candidate Representation}
+
+Repository candidates and transferable skills share the representation
+\[
+  c=(\text{trigger},\text{evidence},\text{actions},
+     \text{validation},\text{stop condition}).
+\]
+The trigger identifies when the skill applies, and the evidence gate specifies what must be observed before acting. 
+Actions define the repair procedure, validation checks the changed behavior, and the stop condition determines when to abandon or re-localize the current direction.
+
+Repository-conditioned candidates may refer to local APIs, paths, and tests.
+L3 distills these candidates into reusable procedural instructions. 
+Procedural skills aggregate positively supported trajectories, and recovery skills aggregate recurring failure signatures and corrective actions across repositories.
+The evaluator accepts, revises, or rejects candidates based on their support, scope, and safety.

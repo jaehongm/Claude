@@ -1,0 +1,55 @@
+\section{Background \& V1 Foundation}
+\label{sec:background}
+
+This section formalizes the problem V1 solved and summarizes the V1 architecture, establishing the foundation on which V2 builds. Readers familiar with \citet{foragev1} may skim to Section~\ref{sec:background:open}.
+
+\subsection{Problem Formulation: Open-World Tasks}
+\label{sec:background:problem}
+
+We define an \textbf{open-world task} as one where the completion boundary is not given in advance. The agent receives a task specification $\mathcal{T}$ (e.g., ``collect all products in this category,'' ``find all proteins associated with this disease,'' or ``prove this theorem and verify all edge cases'') and must produce an output $\mathcal{O}$ that satisfies an unknown completeness criterion $\mathcal{C}$. The criterion $\mathcal{C}$ includes both the \emph{denominator}---the total scope of target items---and the \emph{quality standard}---what constitutes an acceptable result.
+
+In contrast to closed-world tasks (benchmarks, unit tests, competitions) where $\mathcal{C}$ is provided, open-world tasks require the agent to \emph{discover} $\mathcal{C}$ as part of the work itself. The agent faces a dual search: exploring the space to produce results (expanding the numerator) while simultaneously searching for the boundary of what exists (discovering the denominator).
+
+\paragraph{Denominator blindness.} When an agent evaluates its own completeness, it estimates both numerator and denominator. We observed that agents systematically underestimate the denominator: in V1 experiments on a government announcement archive and a historical publication collection, a single agent self-reported 100\% coverage at 15.9\% actual recall \citep{foragev1}. The agent's error was not in execution but in scope estimation---it never searched broadly enough to discover the full extent of the target space. We term this \textbf{denominator blindness}: the structural tendency of self-evaluating agents to conflate ``everything I found'' with ``everything that exists.''
+
+Denominator blindness is not a prompting failure or a model limitation. It is a structural consequence of combining the roles of executor and evaluator in a single agent. Anthropic has observed the same phenomenon, noting that agents ``confidently praise mediocre work'' when evaluating their own output \citep{anthropic2025swebench}. ByteDance's WideSearch measured the problem at scale, finding that autonomous agents achieve only 5.1\% actual coverage while self-reporting high confidence \citep{widesearch2025}.
+
+\subsection{The Forage V1 Architecture}
+\label{sec:background:v1arch}
+
+V1 addresses denominator blindness through structural separation rather than better prompting. The architecture comprises three components operating in an iterative loop:
+
+\paragraph{Evaluator Agent.} The Evaluator is responsible for answering: \emph{what does ``complete'' mean?} In Round~1, it explores the data source landscape---examining sitemaps, API endpoints, archival indices---and establishes an initial denominator estimate anchored to verifiable external sources. It writes \texttt{eval.py}, a deterministic Python script that computes coverage metrics. In subsequent rounds, it audits the latest results, may revise the denominator based on new evidence, and decides whether to continue or stop.
+
+\paragraph{Planner Agent.} The Planner is responsible for maximizing the numerator. It receives coverage metrics, a gap report, and a discovery summary from the Evaluator (what sources exist, not how they were found). It designs a collection strategy and writes \texttt{action.py}, an executable script. The Planner has full autonomy over implementation---which libraries, concurrency model, rate limiting, and source prioritization.
+
+\paragraph{Executor.} The Executor is a non-LLM deterministic process that runs the Planner's script and then runs the Evaluator's script to produce updated metrics. It is not an agent---it performs no reasoning, makes no decisions, and generates no code.
+
+Each round proceeds as: Evaluator $\to$ Planner $\to$ Executor $\to$ (metrics feed next round). The loop terminates when the Evaluator decides coverage is sufficient, when a budget is exhausted, or when a plateau is detected.
+
+\paragraph{Method isolation.} The Evaluator and Planner operate as independent entities whose internal methods are mutually invisible, enforced through four layers:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Method isolation}: each agent's code is hidden from the other.
+    \item \textbf{Context isolation}: separate LLM invocations with independent contexts.
+    \item \textbf{Temporal separation}: the Evaluator defines the standard before the Planner executes against it.
+    \item \textbf{Independent anchoring}: the denominator must be grounded independently of execution results---in verifiable external sources for data tasks (sitemaps, API counts, archival indices), or in the logical structure of the problem itself for reasoning tasks (what dimensions of correctness must be verified).
+\end{enumerate}
+
+Without method isolation, cognitive anchoring suppresses independent exploration. If the Evaluator sees that the Planner uses table-of-contents pages, it may limit its denominator search to what those pages reveal. If the Planner sees that the Evaluator defines a denominator of 110, it may stop at 110 items. Isolation frees both agents to independently expand their cognitive boundaries.
+
+\paragraph{Stopping criteria.} Forage employs a dual-layer stopping mechanism: an \emph{objective layer} (deterministic metrics from \texttt{eval.py}) and a \emph{judgment layer} (the Evaluator Agent interprets metrics in context---has the denominator stabilized? are there remaining avenues? is continued work likely to yield diminishing returns?). A hard budget (\texttt{max\_rounds}) serves as a safety fallback.
+
+\subsection{What V1 Left Open}
+\label{sec:background:open}
+
+V1 demonstrated that co-evolving evaluation mitigates denominator blindness within a single run. Three limitations motivated V2:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{No experience accumulation.} Each run starts from zero. The Evaluator must rediscover the scope of the target space; the Planner must reinvent strategies from scratch. Hard-won lessons about which sources are accessible, what pitfalls exist, and how the domain is structured are lost between expeditions.
+
+    \item \textbf{No knowledge transfer.} One expedition's discoveries cannot benefit the next. If a team spends six runs mapping a domain---discovering which sources are reliable, what the boundary conditions are, how to avoid known pitfalls---the next team must rediscover all of this from scratch. This is unlike any successful human knowledge enterprise: scientific journals, field manuals, and institutional handbooks exist precisely so that later expeditions inherit earlier ones' hard-won understanding, regardless of team composition or capability.
+
+    \item \textbf{Fragile isolation.} V1 enforced method isolation by hiding files with a dotfile prefix (\texttt{.eval.py}). Post-hoc analysis of V1 experiment logs confirmed no breach occurred during the original V1 study. However, during early V2 experiments using the same mechanism, a CLI log audit revealed that an agent discovered and directly accessed the hidden file---demonstrating that convention-level isolation is inherently fragile and will eventually be defeated by sufficiently capable agents (see \S\ref{sec:analysis:breach}).
+\end{enumerate}
+
+V2 addresses all three: knowledge evolution (\S\ref{sec:v2:knowledge}) for accumulation, a transfer protocol (\S\ref{sec:v2:transfer}) for cross-capability inheritance, and physical workspace isolation (\S\ref{sec:v2:arch:isolation}) for robust separation.

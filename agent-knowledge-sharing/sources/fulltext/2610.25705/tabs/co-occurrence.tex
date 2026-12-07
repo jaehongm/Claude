@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\caption{Most common mismatch co-occurrence patterns. Sink and root-cause fields are proxy comparisons derived from changed statements.}
+\label{tab:failure-cooccurrence}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lc}
+\toprule
+Mismatch pattern & Count \\
+\midrule
+CWE + function + line + statement + sink + root cause & 1451 \\
+Function + line + statement + sink + root cause & 310 \\
+CWE + line + statement + sink + root cause & 70 \\
+CWE + function + line + statement + sink & 50 \\
+CWE + sink only & 50 \\
+Sink only & 47 \\
+No mismatch on core/proxy fields & 45 \\
+Line + statement + sink + root cause & 37 \\
+CWE only & 27 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}

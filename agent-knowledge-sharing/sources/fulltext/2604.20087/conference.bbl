@@ -1,0 +1,214 @@
+\begin{thebibliography}{40}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Alzubi et~al.(2026)Alzubi, Provenzano, Bingham, Chen, and Vu]{alzubi2026evoskill}
+Salaheddin Alzubi, Noah Provenzano, Jaydon Bingham, Weiyuan Chen, and Tu~Vu.
+\newblock Evoskill: Automated skill discovery for multi-agent systems.
+\newblock \emph{arXiv preprint arXiv:2603.02766}, 2026.
+
+\bibitem[{Anthropic}(2025{\natexlab{a}})]{agentskills_spec2025}
+{Anthropic}.
+\newblock Agent skills: A simple, open format for giving agents new capabilities and expertise.
+\newblock \url{https://agentskills.io}, 2025{\natexlab{a}}.
+
+\bibitem[{Anthropic}(2025{\natexlab{b}})]{anthropic_skills2025}
+{Anthropic}.
+\newblock Agent skills overview.
+\newblock \url{https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview}, 2025{\natexlab{b}}.
+
+\bibitem[{Anthropic}(2025{\natexlab{c}})]{skill_creator2025}
+{Anthropic}.
+\newblock Skill creator, 2025{\natexlab{c}}.
+\newblock URL \url{https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md}.
+
+\bibitem[Berry(2008)]{10.1007/978-3-540-89778-1_1}
+Daniel~M. Berry.
+\newblock Ambiguity in natural language requirements documents.
+\newblock In Barbara Paech and Craig Martell (eds.), \emph{Innovations for Requirement Analysis. From Stakeholders' Needs to Formal Designs}, pp.\  1--7, Berlin, Heidelberg, 2008. Springer Berlin Heidelberg.
+\newblock ISBN 978-3-540-89778-1.
+
+\bibitem[Cai et~al.(2023)Cai, Wang, Ma, Chen, and Zhou]{cai2023large}
+Tianle Cai, Xuezhi Wang, Tengyu Ma, Xinyun Chen, and Denny Zhou.
+\newblock Large language models as tool makers.
+\newblock \emph{arXiv preprint arXiv:2305.17126}, 2023.
+
+\bibitem[Cao et~al.(2025)Cao, Wang, Jing, Peng, Bai, Cao, Fang, Feng, Wang, Liu, et~al.]{cao2025safedialbench}
+Hongye Cao, Yanming Wang, Sijia Jing, Ziyue Peng, Zhixin Bai, Zhe Cao, Meng Fang, Fan Feng, Boyan Wang, Jiaheng Liu, et~al.
+\newblock Safedialbench: A fine-grained safety benchmark for large language models in multi-turn dialogues with diverse jailbreak attacks.
+\newblock \emph{arXiv preprint arXiv:2502.11090}, 2025.
+
+\bibitem[Coelho et~al.(2025)Coelho, Ning, He, Mao, Paladugu, Setlur, Jin, Callan, Magalh{\~a}es, Martins, et~al.]{coelho2025deepresearchgym}
+Jo{\~a}o Coelho, Jingjie Ning, Jingyuan He, Kangrui Mao, Abhijay Paladugu, Pranav Setlur, Jiahe Jin, Jamie Callan, Jo{\~a}o Magalh{\~a}es, Bruno Martins, et~al.
+\newblock Deepresearchgym: A free, transparent, and reproducible evaluation sandbox for deep research.
+\newblock \emph{arXiv preprint arXiv:2505.19253}, 2025.
+
+\bibitem[de~Zarz{\`a} et~al.(2026)de~Zarz{\`a}, de~Curt{\`o}, Cabot, Manzoni, and Calafate]{de2026semantic}
+I~de~Zarz{\`a}, J~de~Curt{\`o}, Jordi Cabot, Pietro Manzoni, and Carlos~T Calafate.
+\newblock Semantic invariance in agentic ai.
+\newblock \emph{arXiv preprint arXiv:2603.13173}, 2026.
+
+\bibitem[Debois(2026)]{tessl_task_evals2026}
+Patrick Debois.
+\newblock Introducing task evals: Measure whether your skills actually work.
+\newblock \url{https://tessl.io/blog/introducing-task-evals-measure-whether-your-skills-actually-work/}, 2026.
+\newblock Tessl Blog, February 2026.
+
+\bibitem[Frakes et~al.(1991)Frakes, Biggerstaff, Prieto-Diaz, Matsumura, and Schaefer]{frakes1991software}
+William~B Frakes, Ted~J Biggerstaff, Ruben Prieto-Diaz, Kazuo Matsumura, and Wilhelm Schaefer.
+\newblock Software reuse: is it delivering?
+\newblock In \emph{Proceedings of the 13th international conference on Software engineering}, pp.\  52--59, 1991.
+
+\bibitem[Huang et~al.(2025)Huang, Zhong, Zhou, Gao, Zitnik, and Lin]{lotbench2025}
+Zhongzhan Huang, Shanshan Zhong, Pan Zhou, Shanghua Gao, Marinka Zitnik, and Liang Lin.
+\newblock A causality-aware paradigm for evaluating creativity of multimodal large language models.
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 2025.
+
+\bibitem[Koohestani(2025)]{koohestani2025agentguard}
+Roham Koohestani.
+\newblock Agentguard: Runtime verification of ai agents.
+\newblock In \emph{2025 40th IEEE/ACM International Conference on Automated Software Engineering Workshops (ASEW)}, pp.\  74--77. IEEE, 2025.
+
+\bibitem[Li et~al.(2026)Li, Chen, Liu, Zheng, Chen, He, Li, You, Shen, Sun, et~al.]{li2026skillsbench}
+Xiangyi Li, Wenbo Chen, Yimin Liu, Shenghan Zheng, Xiaokun Chen, Yifeng He, Yubo Li, Bingran You, Haotian Shen, Jiankai Sun, et~al.
+\newblock Skillsbench: Benchmarking how well agent skills work across diverse tasks.
+\newblock \emph{arXiv preprint arXiv:2602.12670}, 2026.
+
+\bibitem[Liang et~al.(2026)Liang, Zhong, Xu, Jiang, Zhong, Fang, Gu, Deng, Yao, and Zhang]{liang2026skillnet}
+Yuan Liang, Ruobin Zhong, Haoming Xu, Chen Jiang, Yi~Zhong, Runnan Fang, Jia-Chen Gu, Shumin Deng, Yunzhi Yao, and Ningyu Zhang.
+\newblock Skillnet: Create, evaluate, and connect ai skills.
+\newblock \emph{arXiv preprint arXiv:2603.04448}, 2026.
+
+\bibitem[Ling et~al.(2026)Ling, Zhong, and Huang]{ling2026agent}
+George Ling, Shanshan Zhong, and Richard Huang.
+\newblock Agent skills: A data-driven analysis of claude skills for extending large language model functionality.
+\newblock \emph{arXiv preprint arXiv:2602.08004}, 2026.
+
+\bibitem[Liu et~al.(2026)Liu, Ren, Qian, Shao, Xie, Li, Yang, Luo, Wang, et~al.]{liu2026agentdog}
+Dongrui Liu, Qihan Ren, Chen Qian, Shuai Shao, Yuejin Xie, Yu~Li, Zhonghao Yang, Haoyu Luo, Peng Wang, et~al.
+\newblock Agentdog: A diagnostic guardrail framework for ai agent safety and security.
+\newblock \emph{arXiv preprint arXiv:2601.18491}, 2026.
+
+\bibitem[Liu et~al.(2023)Liu, Iter, Xu, Wang, Xu, and Zhu]{liu2023g}
+Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang, Ruochen Xu, and Chenguang Zhu.
+\newblock G-eval: Nlg evaluation using gpt-4 with better human alignment.
+\newblock In \emph{Proceedings of the 2023 conference on empirical methods in natural language processing}, pp.\  2511--2522, 2023.
+
+\bibitem[Mi et~al.(2026)Mi, Ma, Yang, Li, Wang, Zhang, and Wang]{mi2026procmem}
+Qirui Mi, Zhijian Ma, Mengyue Yang, Haoxuan Li, Yisen Wang, Haifeng Zhang, and Jun Wang.
+\newblock Procmem: Learning reusable procedural memory from experience via non-parametric ppo for llm agents.
+\newblock \emph{arXiv preprint arXiv:2602.01869}, 2026.
+
+\bibitem[Mou et~al.(2026)Mou, Xue, Li, Liu, Zhang, Ye, and Shao]{mou2026toolsafe}
+Yutao Mou, Zhangchi Xue, Lijun Li, Peiyang Liu, Shikun Zhang, Wei Ye, and Jing Shao.
+\newblock Toolsafe: Enhancing tool invocation safety of llm-based agents via proactive step-level guardrail and feedback.
+\newblock \emph{arXiv preprint arXiv:2601.10156}, 2026.
+
+\bibitem[Nguyen et~al.(2026)Nguyen, Ndebugre, and Arremsetty]{nguyen2026security}
+Tam Nguyen, Moses Ndebugre, and Dheeraj Arremsetty.
+\newblock Security considerations for multi-agent systems.
+\newblock \emph{arXiv preprint arXiv:2603.09002}, 2026.
+
+\bibitem[Ni et~al.(2026)Ni, Liu, Liu, Sun, Zhou, Cheng, Wang, Jiang, and Jiang]{ni2026trace2skill}
+Jingwei Ni, Yihao Liu, Xinpeng Liu, Yutao Sun, Mengyu Zhou, Pengyu Cheng, Dexin Wang, Xiaoxi Jiang, and Guanjun Jiang.
+\newblock Trace2skill: Distill trajectory-local lessons into transferable agent skills.
+\newblock \emph{arXiv preprint arXiv:2603.25158}, 2026.
+
+\bibitem[Qian et~al.(2023)Qian, Han, Fung, Qin, Liu, and Ji]{qian2023creator}
+Cheng Qian, Chi Han, Yi~Fung, Yujia Qin, Zhiyuan Liu, and Heng Ji.
+\newblock Creator: Tool creation for disentangling abstract and concrete reasoning of large language models.
+\newblock In \emph{Findings of the Association for Computational Linguistics: EMNLP 2023}, pp.\  6922--6939, 2023.
+
+\bibitem[Qiu et~al.(2025)Qiu, Qi, Zhang, Juan, Guo, Lu, Wang, Yao, Ren, Jiang, et~al.]{qiu2025alita}
+Jiahao Qiu, Xuan Qi, Tongcheng Zhang, Xinzhe Juan, Jiacheng Guo, Yifu Lu, Yimin Wang, Zixin Yao, Qihan Ren, Xun Jiang, et~al.
+\newblock Alita: Generalist agent enabling scalable agentic reasoning with minimal predefinition and maximal self-evolution.
+\newblock \emph{arXiv preprint arXiv:2505.20286}, 2025.
+
+\bibitem[Shi et~al.(2025)Shi, Xu, Wang, Qin, Wang, Wang, Wang, Ebrahimi, and Wang]{shi2025continual}
+Haizhou Shi, Zihao Xu, Hengyi Wang, Weiyi Qin, Wenyuan Wang, Yibin Wang, Zifeng Wang, Sayna Ebrahimi, and Hao Wang.
+\newblock Continual learning of large language models: A comprehensive survey.
+\newblock \emph{ACM Computing Surveys}, 58\penalty0 (5):\penalty0 1--42, 2025.
+
+\bibitem[Takeda(2026)]{takeda2026claudeskill}
+Hajime Takeda.
+\newblock How to build a production-ready claude code skill.
+\newblock Towards Data Science, 2026.
+\newblock URL \url{https://towardsdatascience.com/how-to-build-a-production-ready-claude-code-skill/}.
+
+\bibitem[Wang et~al.(2023)Wang, Xie, Jiang, Mandlekar, Xiao, Zhu, Fan, and Anandkumar]{wang2023voyager}
+Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu, Linxi Fan, and Anima Anandkumar.
+\newblock Voyager: An open-ended embodied agent with large language models.
+\newblock \emph{arXiv preprint arXiv:2305.16291}, 2023.
+
+\bibitem[Wang et~al.(2024)Wang, Mao, Fried, and Neubig]{wang2024agent}
+Zora~Zhiruo Wang, Jiayuan Mao, Daniel Fried, and Graham Neubig.
+\newblock Agent workflow memory.
+\newblock \emph{arXiv preprint arXiv:2409.07429}, 2024.
+
+\bibitem[Wang et~al.(2025)Wang, Gandhi, Neubig, and Fried]{wang2025inducing}
+Zora~Zhiruo Wang, Apurva Gandhi, Graham Neubig, and Daniel Fried.
+\newblock Inducing programmatic skills for agentic tasks.
+\newblock \emph{arXiv preprint arXiv:2504.06821}, 2025.
+
+\bibitem[Weyssow et~al.(2026)Weyssow, Kamanda, Zhou, and Sahraoui]{weyssow2026codeultrafeedback}
+Martin Weyssow, Aton Kamanda, Xin Zhou, and Houari Sahraoui.
+\newblock Codeultrafeedback: An llm-as-a-judge dataset for aligning large language models to coding preferences.
+\newblock \emph{ACM Transactions on Software Engineering and Methodology}, 35\penalty0 (3):\penalty0 1--36, 2026.
+
+\bibitem[Wu \& Zhang(2026)Wu and Zhang]{wu2026agent}
+Yaxiong Wu and Yongyue Zhang.
+\newblock Agent skills from the perspective of procedural memory: A survey.
+\newblock 2026.
+\newblock URL \url{https://www.techrxiv.org/users/1016212/articles/1376445}.
+\newblock TechRxiv preprint.
+
+\bibitem[Xia et~al.(2026)Xia, Chen, Wang, Liu, Zeng, Wang, Han, Zhou, Zhao, Chen, et~al.]{xia2026skillrl}
+Peng Xia, Jianwen Chen, Hanyang Wang, Jiaqi Liu, Kaide Zeng, Yu~Wang, Siwei Han, Yiyang Zhou, Xujiang Zhao, Haifeng Chen, et~al.
+\newblock Skillrl: Evolving agents via recursive skill-augmented reinforcement learning.
+\newblock \emph{arXiv preprint arXiv:2602.08234}, 2026.
+
+\bibitem[Xu(2026)]{langchain_evaluating_skills2026}
+Robert Xu.
+\newblock Evaluating skills.
+\newblock \url{https://blog.langchain.com/evaluating-skills/}, 2026.
+\newblock LangChain Blog, March 5 2026.
+
+\bibitem[Yang et~al.(2026)Yang, Li, Pan, Zhan, Cai, Du, Zhou, Chen, Chen, Li, et~al.]{yang2026autoskill}
+Yutao Yang, Junsong Li, Qianjun Pan, Bihao Zhan, Yuxuan Cai, Lin Du, Jie Zhou, Kai Chen, Qin Chen, Xin Li, et~al.
+\newblock Autoskill: Experience-driven lifelong learning via skill self-evolution.
+\newblock \emph{arXiv preprint arXiv:2603.01145}, 2026.
+
+\bibitem[Zhang et~al.(2024{\natexlab{a}})Zhang, Cui, Lu, Zhou, Yang, Wang, and Huang]{zhang2024agentsafetybench}
+Zhexin Zhang, Shiyao Cui, Yida Lu, Jingzhuo Zhou, Junxiao Yang, Hongning Wang, and Minlie Huang.
+\newblock Agent-safetybench: Evaluating the safety of llm agents.
+\newblock \emph{arXiv preprint arXiv:2412.14470}, 2024{\natexlab{a}}.
+
+\bibitem[Zhang et~al.(2024{\natexlab{b}})Zhang, Lei, Wu, Sun, Huang, Long, Liu, Lei, Tang, and Huang]{zhang2024safetybench}
+Zhexin Zhang, Leqi Lei, Lindong Wu, Rui Sun, Yongkang Huang, Chong Long, Xiao Liu, Xuanyu Lei, Jie Tang, and Minlie Huang.
+\newblock Safetybench: Evaluating the safety of large language models.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)}, pp.\  15537--15553, 2024{\natexlab{b}}.
+
+\bibitem[Zhao et~al.(2024)Zhao, Huang, Xu, Lin, Liu, and Huang]{zhao2024expel}
+Andrew Zhao, Daniel Huang, Quentin Xu, Matthieu Lin, Yong-Jin Liu, and Gao Huang.
+\newblock Expel: Llm agents are experiential learners.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, volume~38, pp.\  19632--19642, 2024.
+
+\bibitem[Zheng et~al.(2025)Zheng, Fatemi, Jin, Wang, Gandhi, Song, Gu, Srinivasa, Liu, Neubig, et~al.]{zheng2025skillweaver}
+Boyuan Zheng, Michael~Y Fatemi, Xiaolong Jin, Zora~Zhiruo Wang, Apurva Gandhi, Yueqi Song, Yu~Gu, Jayanth Srinivasa, Gaowen Liu, Graham Neubig, et~al.
+\newblock Skillweaver: Web agents can self-improve by discovering and honing skills.
+\newblock \emph{arXiv preprint arXiv:2504.07079}, 2025.
+
+\bibitem[Zhou et~al.(2026)Zhou, Guo, Liu, Yu, Gong, Zhao, Chen, Zhang, Chen, Li, et~al.]{zhou2026memento}
+Huichi Zhou, Siyuan Guo, Anjie Liu, Zhongwei Yu, Ziqin Gong, Bowen Zhao, Zhixun Chen, Menglong Zhang, Yihang Chen, Jinsong Li, et~al.
+\newblock Memento-skills: Let agents design agents.
+\newblock \emph{arXiv preprint arXiv:2603.18743}, 2026.
+
+\bibitem[Zong et~al.(2025)Zong, Shen, Wang, Lan, and Yang]{zong2025mcpsafetybench}
+Xuanjun Zong, Zhiqi Shen, Lei Wang, Yunshi Lan, and Chao Yang.
+\newblock Mcp-safetybench: A benchmark for safety evaluation of large language models with real-world mcp servers.
+\newblock \emph{arXiv preprint arXiv:2512.15163}, 2025.
+
+\end{thebibliography}

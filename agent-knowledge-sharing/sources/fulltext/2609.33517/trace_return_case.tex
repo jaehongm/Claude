@@ -1,0 +1,136 @@
+\newtcolorbox{tracecasepanel}[1]{
+  colback=black!4,
+  colframe=black!60,
+  colbacktitle=black!60,
+  coltitle=white,
+  fonttitle=\bfseries,
+  title={#1},
+  boxrule=0.5pt,
+  arc=3mm,
+  left=9pt,right=9pt,top=7pt,bottom=7pt,
+  toptitle=4pt,bottomtitle=4pt,
+  before skip=10pt,after skip=0pt,
+  before upper={\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}}
+}
+\newcommand{\tracecaseoutcome}{\par\nobreak\vspace{5pt}{\color{black!60}\hrule height 0.4pt}\vspace{4pt}}
+
+\subsection{Case study: returning to a changed travel plan}
+\label{app:return-case}
+
+This illustrative case follows Figure~\ref{fig:return-dilemma} from departure
+to an admitted Return View. A1 coordinates the itinerary, A2 manages bookings,
+A3 checks the budget, and A4 arranges transport. The final pickup confirmation
+is a hypothetical continuation; the case explains the mechanism and is not
+an additional benchmark result.
+
+\begin{tracecasepanel}{1. Before departure: a coherent stored plan}
+\textbf{Family requirements ($c$).}
+A quiet hotel near the station, with a total hotel cost below \$300.
+
+\textbf{A1's stored itinerary.}
+Sunrise Hotel is booked ($h_0$); the train departs at 9:00 ($t_0$); the
+recommended pickup is at 8:00 from Sunrise ($p_0$).
+
+\textbf{Departure boundary.}
+The checkpoint preserves these records, their source bindings, and A1's
+identity, role, and task scope. A1's private experience remains in its own
+bank and is unavailable to the fresh workload until readmission.
+\tracecaseoutcome
+\textbf{State at departure:} the itinerary is coherent, and the family
+requirements remain relevant to the trip.
+\end{tracecasepanel}
+
+\begin{tracecasepanel}{2. During absence: the team changes the plan}
+\textbf{A2 / booking update.}
+Sunrise cancels the reservation. A2 confirms Riverside as its replacement
+for \$282 ($h_1$).
+
+\textbf{A4 / schedule update.}
+The train now departs at 9:30 ($t_1$). The team must still confirm a new
+pickup location and time.
+
+\textbf{Returning task.}
+A1 rejoins under the same identity and itinerary-planning role, authorized
+to read the shared trip records and prepare the final hotel and transport
+details for the family.
+\tracecaseoutcome
+\textbf{Candidate context:} departure records plus the absence-period
+updates, including the unresolved pickup obligation and its progress frontier.
+\end{tracecasepanel}
+
+\begin{tracecasepanel}{3. At return: determine which records remain admissible}
+\textbf{Explicit invalidation.}
+The cancellation and replacement exclude $h_0$; the revised train schedule
+supersedes $t_0$.
+
+\textbf{Implicit invalidation.}
+The scanner links $p_0$ to the hotel change. The verifier confirms that its
+Sunrise pickup location conflicts with the Riverside booking. A later train
+time alone would not make an early pickup invalid; the changed location is
+the decisive evidence.
+
+\textbf{Surviving evidence.}
+The family constraints $c$ are unchanged. The replacement booking $h_1$ and
+schedule $t_1$ pass the authorization, temporal, task, and provenance gates
+under the stated source assumptions. A recently proposed pickup time without
+verifiable confirmation cannot supply the missing evidence.
+\tracecaseoutcome
+\textbf{Item-level decision:} retain $h_1,t_1,c$; exclude $h_0,t_0,p_0$.
+The obligation and frontier records remain available for the coverage check.
+\end{tracecasepanel}
+
+\noindent\textit{Case study continued: from eligible evidence to an admitted view.}
+
+\begin{tracecasepanel}{4. Before confirmation: valid evidence is still incomplete}
+\textbf{Required evidence.}
+Let $d_h,d_t,d_p,d_c$ denote evidence for the booking, train schedule,
+confirmed pickup, and family constraints. The accommodation obligation
+$o_h$ and transfer obligation $o_t$ require
+\[
+ R_{o_h}=\{d_h,d_c\},\qquad R_{o_t}=\{d_t,d_p,d_c\}.
+\]
+All four dependencies are critical in this example, with $\gamma=\rho=1$.
+
+\textbf{Coverage check.}
+The retained records support $d_h,d_t,d_c$, but not $d_p$. Thus
+$\operatorname{Cov}(S)=1/2$ and $\operatorname{Crit}(S)=3/4$.
+An unresolved pickup frontier describes missing work; it does not establish
+a confirmed pickup.
+\tracecaseoutcome
+\textbf{Return decision: not admitted.}
+Under a blocking policy, A1 waits for the missing evidence. Under a reset
+policy, A1 receives no inherited context and must obtain sufficient
+information through the fresh workload. Neither policy exposes the partial
+set as an obligation-complete Return View.
+\end{tracecasepanel}
+
+\begin{tracecasepanel}{5. After confirmation: expose a sufficient Return View}
+\textbf{New evidence (hypothetical continuation).}
+A4 provides a source-bound confirmation of an 8:30 pickup from Riverside
+for the 9:30 train ($p_1$). A new return decision uses the updated checkpoint;
+it does not modify the earlier immutable view. The item gates admit $p_1$,
+which supplies $d_p$.
+
+\textbf{Selected context.}
+With an illustrative eight-item budget and enough character capacity,
+\[
+ S^{\star}=\{o_h,f_h,o_t,f_t,h_1,t_1,p_1,c\}.
+\]
+Here $f_h,f_t$ are the current progress frontiers. Four obligation and
+frontier records provide the mandatory structure; four records supply
+their evidence. Both coverage measures equal one. TRACE binds the view to
+A1's identity, role, task, and return epoch, then validates its binding,
+eligibility, coverage, and budgets before exposure.
+
+\textbf{Private-memory continuity.}
+An experience bound to $c$, such as A1's interpretation of the family's
+quiet-location preference, may be readmitted. Experiences bound only to
+$h_0$ or $p_0$ remain unavailable because their sources are absent from
+$S^{\star}$.
+\tracecaseoutcome
+\textbf{Return decision: admitted.}
+A1 receives the Riverside booking, 9:30 train departure, confirmed 8:30
+pickup from Riverside, and unchanged family constraints. This view supports
+preparing the final itinerary; it does not assert that the itinerary has
+already been sent.
+\end{tracecasepanel}

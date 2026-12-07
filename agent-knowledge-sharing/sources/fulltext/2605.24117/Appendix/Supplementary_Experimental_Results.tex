@@ -1,0 +1,104 @@
+\section{Full Tier-3 Capacity Ablation Results}
+\label{app:tier3_full_results}
+
+Finally, this section reports the full per-model and per-metric results for the Tier-3 capacity diagnostic in \Cref{sec:capacity_diagnostic}. 
+The main text summarizes the central pattern: forced Tier-3 resource bundling increases library size, but does not reliably improve frozen deployment success. 
+Here we provide the complete ablation table for the always-update conditions, including acquisition success, replay success, frozen deployment success, and the three deployment-role metrics.
+
+\input{Table_tex/No-skill_vs_tier_3}
+
+\Cref{tab:noskill_vs_always_tier3_compact} compares \textsc{Curated-Always} and \textsc{SelfGen-Always} with their Tier-3 variants against the corresponding \textsc{No-Skill} baselines. 
+The table shows that Tier-3 resource bundling can improve some local metrics, especially LSR or RSR, but those gains do not consistently carry over to ESR, CSSR, ARSR, or CompSR. 
+For example, some models benefit from \textsc{SelfGen-Always+Tier3} or \textsc{Curated-Always+Tier3}, while others lose frozen deployment performance despite larger libraries. 
+This supports the main-text conclusion that the limiting factor is not simply storage capacity, but selective resource persistence: agents must decide which trace-derived details are stable enough to become reusable procedural resources.
+% \input{Appendix/Tier3}
+% \subsection{Environment-Level Success Patterns}
+% \label{app:environment_level_success_patterns}
+% \input{Figure_tex/environment-level}
+% \Cref{fig:environment_metric_heatmaps} shows that environment structure is anthoer large source of variation. Across baselines, the gap between the easiest and hardest environments is 67.3 percentage points for LSR and 42.1 points for ESR.
+% By contrast, the corresponding ranges across baselines are only 1.9 and 5.4 points.
+% This suggests that SkillEvolBench is not merely measuring a single global effect of adding memory.
+% Instead, it exposes domain-specific differences in how easily experience can be converted into reusable procedural knowledge.
+
+% The deployment roles reveal distinct bottlenecks.
+% E2 Tool/API has the highest context-shift success, with mean CSSR of 84.7\%, indicating that agents can often reuse procedural patterns for changed API contexts once the relevant interface discipline is available.
+% E3 Data has the highest adversarial success, with mean ARSR of 69.8\%, but its mean CompSR is only 4.5\%.
+% Thus, robustness to adversarial perturbations and skill composition are not interchangeable deployment capabilities.
+% Similarly, E1 Code and E4 Docs are comparatively strong on composition, while E6 Communication remains difficult across all conditions.
+% In particular, E6 obtains 0.0\% CompSR for every baseline, highlighting communication and scheduling as a hard setting for multi-constraint procedural reuse.
+
+% The heatmaps also show that skill-based abstraction does not uniformly dominate direct episodic reuse.
+% \textsc{Raw-Trajectory} is the strongest baseline by mean RSR, ESR, ARSR, and CompSR, with averages of 48.2\%, 37.6\%, 44.7\%, and 25.7\%, respectively.
+% It is especially competitive in E4 Document Parsing \& Transformation and E5 Research \& Information Synthesis, where retaining concrete traces can preserve useful task-specific details that may be lost during abstraction.
+% At the same time, replay improvements in structured environments such as E1 Code and E4 Docs indicate that experience can become reusable after acquisition.
+% Together, these patterns suggest that skill evolution is most reliable when the environment supports stable procedural abstractions, whereas open-ended information and communication tasks remain sensitive to missing context, underspecified constraints, and brittle composition.
+
+
+% \subsection{Cost--Success Analysis}
+% \label{app:cost_success_pairwise}
+
+% \begin{figure*}[t]
+% \centering
+% \includegraphics[width=\linewidth]{Figures/no_skill_vs_baseline_pairwise_scatter_grid.pdf}
+% \caption{
+% \textbf{Model-specific cost--success trade-offs relative to \textsc{No-Skill}.}
+% Each panel compares \textsc{No-Skill} against one memory variant using the same ten models.
+% The \(x\)-axis reports cost per attempted task in USD on a log scale, and the \(y\)-axis reports frozen evaluation success rate (ESR).
+% Blue markers denote the \textsc{No-Skill} run and red markers denote the compared variant.
+% Dashed gray segments connect the two points from the same model.
+% Marker shape indicates the agent harness.
+% The dark line marks the Pareto frontier within each pairwise comparison.
+% }
+% \label{fig:noskill_pairwise_cost_success}
+% \end{figure*}
+
+% \textbf{\noindent{Overall Pattern.}}
+% \Cref{fig:noskill_pairwise_cost_success} shows that memory mechanisms do not form a uniform cost--success frontier across models.
+% Most variants increase cost per attempted task relative to \textsc{No-Skill}, but the corresponding ESR gain is highly model- and variant-dependent.
+% This is visible from the direction of the paired segments: many move rightward with little vertical movement, while only a smaller subset move both rightward and upward.
+
+% \textbf{\noindent{Static Curated Skills Are Not Sufficient.}}
+% \textsc{Curated-Static} underperforms \textsc{No-Skill} on average.
+% It improves 2 models, ties 1, and hurts 7, with a mean ESR change of \(-2.44\) percentage points.
+% This suggests that fixed curated procedures are not automatically useful under deployment shift.
+% When the skill cannot be revised, it may overfit to the canonical procedure or introduce misleading constraints for later roles.
+% The cost also increases by \(+\$0.077\) per attempted task on average, so the static skill condition is generally dominated by \textsc{No-Skill} and \textsc{Raw-Trajectory}.
+
+% \textbf{\noindent{Revision Helps Curated Skills, but Only Partially.}}
+% Allowing curated skills to be revised makes the curated family more competitive, but the effect is still mixed.
+% \textsc{Curated-Revision} has an average change of \(-0.67\) percentage points, with 3 wins, 4 ties, and 3 losses.
+% \textsc{Curated-Always} is the strongest curated variant, with a mean gain of \(+0.78\) percentage points and 4 wins, 3 ties, and 3 losses.
+% The benefit is concentrated in particular models: \textsc{GPT-5.4} improves by \(+6.7\) percentage points under \textsc{Curated-Always}, and \textsc{Opus 4.5} improves by \(+4.4\) percentage points.
+% Thus, frequent curated-skill updating can help, but it does not produce a model-agnostic advantage.
+
+% \textbf{\noindent{Tier-3 Authoring Does Not Reliably Improve the Frontier.}}
+% \textsc{Curated-Tier3} and \textsc{SelfGen-Tier3} do not produce stable gains despite their higher authoring cost.
+% \textsc{Curated-Tier3} has a mean ESR change of \(0.00\) percentage points, with 3 wins, 2 ties, and 5 losses, while increasing cost by \(+\$0.119\) per attempted task on average.
+% \textsc{SelfGen-Tier3} averages \(-1.11\) percentage points, with 4 wins, 1 tie, and 5 losses.
+% These results suggest that a more detailed or more strongly constrained authoring prompt is not automatically better.
+% In this setting, additional authoring effort can increase cost without reliably improving deployment success.
+
+% \textbf{\noindent{Self-Generated Skills Need Frequent Updates.}}
+% The self-generated variants show a clear distinction between update policies.
+% \textsc{SelfGen-Revision}, which updates only after eligible failures, is weak: it improves only 1 model, ties 1, and hurts 8, with an average change of \(-2.56\) percentage points.
+% \textsc{SelfGen-Always} is substantially healthier, improving 5 models, tying 2, and hurting 3, with an average change of \(+0.44\) percentage points.
+% This supports the interpretation that self-generated procedural memory benefits from dense update opportunities.
+% Failure-only revision appears too sparse or too reactive to reliably produce reusable skills.
+
+% \textbf{\noindent{Zero-Shot Skill Generation Is Brittle.}}
+% \textsc{SelfGen-ZeroShot} is also negative on average, with a mean ESR change of \(-2.56\) percentage points.
+% It helps \textsc{Gemini 3 Flash} by \(+4.4\) percentage points, but hurts \textsc{Gemini 2.5 Pro} by \(-11.1\) percentage points.
+% The large spread indicates that metadata-only skills can act as useful prior knowledge for some models but harmful procedural bias for others.
+% This brittleness motivates separating zero-shot initialization from experience-based skill evolution in the main analysis.
+
+% \textbf{\noindent{Model Dependence.}}
+% The paired plots also reveal strong model dependence.
+% \textsc{Opus 4.5} benefits from 7 of the 9 compared variants, with an average ESR change of \(+2.72\) percentage points.
+% \textsc{GPT-5.4} benefits from 5 variants, averaging \(+2.22\) percentage points.
+% In contrast, \textsc{Gemini 2.5 Pro} is harmed by 7 variants and averages \(-3.70\) percentage points.
+% Thus, the usefulness of procedural memory is not only a property of the memory mechanism; it also depends on the base model's ability to interpret, select, and apply the provided memory.
+
+% \textbf{\noindent{Takeaway.}}
+% The cost--success analysis reinforces three main conclusions.
+% First, skill abstraction is not automatically beneficial: static curated skills and sparse self-generated revision often add cost without improving ESR.
+% Second, the most promising skill-based conditions are the always-update variants, but their gains remain model-specific and do not yet dominate direct trajectory retrieval.

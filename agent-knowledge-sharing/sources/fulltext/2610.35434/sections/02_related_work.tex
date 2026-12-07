@@ -1,0 +1,38 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Recursive Self-Improvement}
+The idea of RSI dates back to the argument for an intelligence explosion~\citep{good1966}.
+Gödel machines~\citep{godelmachine2003} later formalized it as a program that rewrites its own code once a rewrite is proven useful.
+Long a vision of AGI, RSI has since been partly realized in agents built on language models.
+STOP~\citep{stop2024} runs a code-improving scaffold on its own code but notes that this is not full RSI, because the language model itself is not altered.
+Research on self-evolving agents~\citep{selfevolvingsurvey2025} has introduced systems that rewrite their own logic or code~\citep{godelagent2025, dgm2026, hgm2026} or search over agent designs~\citep{adas2025}.
+More recent systems make the meta-level modification procedure itself editable~\citep{hyperagents2026} or compose data, harness, and model updates~\citep{metarsi2026}.
+R$^2$ Flow~\citep{r2flow2026} trains a policy that orchestrates a skill library and commits verified edits to it.
+These systems implement the optimizer as a program or a trained policy.
+\looseness=-1 \method{}, however, encodes the optimizer's procedure as a skill, which makes its recursive self-improvement direct, interpretable, and harness-agnostic.
+
+\paragraph{Agent Skills and Skill Optimization}
+Agent skills package reusable procedures as portable directories that agents load on demand~\citep{agentskills2025, agentskillsspec2025, skillsurvey2026}.
+This format has precedents in skill libraries, induced workflows, and programmatic web skills~\citep{voyager2024, awm2025, asi2025, skillweaver2025}.
+A growing line of work learns skills from experience~\citep{trace2skill2026, skillrl2026} or optimizes them from execution feedback~\citep{evoskill2026, skillopt2026, skillboost2026, skillscoach2026, coevoskills2026, skillhex2026}.
+SkillEvolver~\citep{skillevolver2026} writes its optimization procedure as a fixed meta-skill that audits candidate skills in separate agents.
+Some methods go further and operate at the meta level, evolving meta-skills that guide skill optimization~\citep{metaskillevolve2026, hisme2026}, multi-agent system design~\citep{skillmas2026}, or context engineering~\citep{mce2026}.
+These methods still evolve the meta-skill with a hand-designed procedure.
+MetaSkill-Evolve~\citep{metaskillevolve2026}, for instance, fixes the roles and wiring of its five-agent pipeline and binds each meta-skill to the task skill it evolves with.
+\method{} instead writes an agent-led optimization procedure into the meta-skill and refines it through self-improvement on several skill optimization tasks.
+Decoupled from task skills, the same meta-skill then optimizes diverse task skills.
+
+\paragraph{Prompt and Context Optimization}
+Skill optimization builds on prompt optimization.
+Early methods select instructions that a language model proposes~\citep{ape2023, opro2024} or evolve populations of prompts~\citep{evoprompt2024, promptbreeder2024}.
+Subsequent methods optimize compound systems of model calls~\citep{textgrad2025, dspy2024, gepa2026}, accumulate strategies in evolving contexts~\citep{dynamiccheatsheet2025, ace2026}, or meta-learn system prompts that transfer across tasks~\citep{metaspo2025, sepo2026}.
+These methods optimize text that the surrounding system inserts into the model's context.
+By contrast, \method{} optimizes skills, which bundle executable scripts and reference files, are loaded only when the agent judges them useful, and can even package the procedure that optimizes them.
+
+\begin{figure*}[t]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/fig2_overview}}
+  \caption{\textbf{Overview of \method{}.} \textbf{Center:} in each iteration, the meta agent follows six steps defined in the meta-skill, which is editable by self-improvement. The target is a task skill or the meta-skill itself. In the latter case, the meta agent revises the meta-skill while following it. \textbf{Left:} the archive records the optimization history. Drawing on this history, the meta agent steers the search and decides when to stop. An independent reviewer accepts or rejects each candidate. \textbf{Right:} the panels show one iteration on a task that exports the parts of a 3D scene. The meta agent attributes a failed check to one action of the task agent and proposes an exporter script as the fix.}
+  \label{fig:overview}
+\end{figure*}

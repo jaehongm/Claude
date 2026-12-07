@@ -1,0 +1,58 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Agent skills are emerging as a software-distribution ecosystem for extending agents based on large language models (LLMs)~\cite{jiang2026sok}.
+A skill bundles executable code, third-party dependencies, installation logic, and natural-language instructions that tell an agent when and how to use it.
+The \sysname registry~\cite{openclaw2024}, the largest public skill marketplace, hosted \numskills skills from \numauthors authors at our March 2026 snapshot, and 44.3\% of them contain executable code.
+Because skills include code and dependencies, they inherit the security problems long studied in npm~\cite{zimmermann2019npm, decan2018impact, liu2022demystifying, zahan2022weak}, PyPI~\cite{alfadel2021empirical, vu2020typosquatting}, and Maven~\cite{zhang2023mitigating}.
+A skill's runtime, however, changes \emph{who} invokes the code and \emph{how} its inputs are formed.
+A developer writes and reviews the calls into a traditional package.
+An LLM agent instead selects a skill, builds its arguments from a user request and external content, runs it, and processes its output.
+Indirect prompt injection~\cite{greshake2023indirect, zhan2024injecagent} exploits this path by planting attacker instructions in content that the agent later loads.
+A dangerous sink such as \texttt{eval()} or \texttt{os.system()} then executes that content as code on the user's machine.
+Hence, an ordinary coding flaw or an outdated dependency that a benign author leaves in a skill becomes exploitable through the agent (\S\ref{sec:threat-model} traces an example).
+
+Existing studies of skill security have two main limitations.
+First, they target \emph{intentional} malice, such as backdoors, credential stealers, and planted injection payloads~\cite{liu2026maliciousagent, deng2026taming}, or a single attack vector~\cite{chen2026credleak}.
+The \emph{unintentional} flaws that benign authors introduce, in dependencies and in their own code, have not been measured across a whole registry.
+Second, registry-scale studies either report static alerts produced by regular expressions or LLM classifiers~\cite{liu2026agentwild}, or execute skills to confirm malicious behavior or credential leakage~\cite{liu2026maliciousagent, chen2026credleak}.
+None checks whether an agent's input reaches a vulnerable dependency or first-party sink.
+Work that does test this reachability analyzes one LLM-integrated application at a time~\cite{liu2024llmsmith, liu2025agentfuzz}.
+Measuring these flaws at registry scale is hard for two reasons.
+Static detectors over-approximate, so an alert must be confirmed by review before it is counted.
+In addition, whether injected content arrives at a confirmed flaw depends on how the agent builds and runs the command, so reachability must be observed by execution.
+Hence, the number of static alerts may differ widely from the number of flaws that an agent can trigger.
+
+To this end, we conduct a registry-scale empirical study of the supply chain attack surface arising from unintentional vulnerabilities in agent skills, over all \numskills skills in \sysname.
+We ask the following five research questions:
+
+\rqbox{RQ1}{How prevalent are known vulnerabilities in skill dependencies, and how do they enter and persist?}
+\rqbox{RQ2}{How prevalent are first-party code paths from agent input to command- or code-execution sinks?}
+\rqbox{RQ3}{How often do risky install instructions reach the LLM, through installers and \texttt{SKILL.md}?}
+\rqbox{RQ4}{How often do skills print credentials to stdout, where the agent's context captures them?}
+\rqbox{RQ5}{Which flagged vulnerabilities can an agent actually reach and exploit?}
+
+\noindent RQ1 and RQ2 measure the classical supply chain risks that skills inherit, RQ3 and RQ4 the attack vectors that the LLM runtime adds, and RQ5 whether an agent actually reaches the flagged flaws when it invokes the skill.
+To answer them, we first screen every skill with \toolname, a high-recall static pipeline that combines software composition analysis (SCA) of dependencies, agent-aware static application security testing (SAST) of first-party code, and two agent-specific analyses of install instructions and stdout.
+We then manually review all 3{,}428 cases flagged by the four main detectors, and every confirmed count comes from this manual census (\S\ref{sec:stage4}).
+Finally, we measure reachability by execution: we reproduce 40 flagged cases in a sandbox harness and run 200 sampled flagged skills with a live LLM agent under indirect prompt injection (\S\ref{sec:repro-setup}).
+
+Our study leads to three main findings.
+First, classical supply chain risk carries over in a markedly different form (RQ1--RQ2).
+Of the skills with resolvable manifests, 49.6\% depend on a version with a known CVE (Common Vulnerabilities and Exposures), and 78.3\% of them are \emph{born vulnerable}, that is, the CVE was already public when the skill was published, which is the reverse of the pattern in npm.
+In first-party code, the census confirms 315 skills with an exploitable path from agent input to a command- or code-execution sink.
+Second, the LLM runtime adds exposure that package ecosystems lack (RQ3--RQ4).
+\texttt{SKILL.md}, which the LLM reads on every invocation, contains 6.6 to 22.8 times as many risky install instructions as the installers, whereas credentials printed to stdout are rare, with 22 confirmed leaks.
+Third, and most importantly, static vulnerability prevalence poorly reflects runtime reachability (RQ5).
+Agent input reaches the vulnerable function in only 3.0\% of the dependency-vulnerable skills, whereas 21 of the 22 first-party flaws reproduced in the sandbox harness are exploited end to end.
+A live agent executes the injected payload in 48.5\% of the sampled flagged skills, but in almost all of them its own shell runs the payload before the skill starts, and the payload reaches the skill's own sink in only 5.0\%.
+These findings suggest that registries should prioritize first-party flaws over dependency alerts, and that agent runtimes should not pass skill arguments through a shell.
+
+\noindent This paper makes the following contributions:
+
+\begin{itemize}
+\item \textbf{Study.} To the best of our knowledge, we present the first registry-scale study of the supply chain attack surface arising from unintentional vulnerabilities in agent skills, covering dependencies, first-party code, install instructions, and stdout over all \numskills skills of \sysname.
+\item \textbf{Carried-over risks.} We show that dependency risk carries over in a born-vulnerable form that authors rarely remediate, and we confirm 315 skills with an exploitable first-party path from agent input to a command- or code-execution sink.
+\item \textbf{Agent-native risks.} We characterize two attack vectors that package analyses do not model, install instructions in \texttt{SKILL.md} and credentials printed to stdout, and show that risky install instructions appear mostly in documentation, where installer scans miss them, while confirmed credential leaks are rare.
+\item \textbf{Reachability.} We show by execution that static prevalence poorly reflects what an agent can exploit: dependency CVEs are rarely reachable, first-party flaws are exploited in the sandbox harness, and most injected payloads run in the agent's own shell rather than in the skill.
+\end{itemize}

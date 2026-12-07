@@ -1,0 +1,64 @@
+\newpage
+
+\section{Appendix}
+
+\subsection{Cost Estimate}
+The primary cost for both GEA and DGM arises from benchmark evaluation. Since we generate the same number of agents for both methods, their overall costs are very similar. Following the settings described in Sections~\ref{sec:experimental_settings} and~\ref{sec:baselines_settings}, the estimated cost of completing a full run is approximately USD 13,000 per method on SWE-bench and USD 1,500 on Polyglot. A more detailed estimated cost breakdown is provided below:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccc}
+\toprule
+\textbf{Coding Model} & \textbf{Benchmark} & \textbf{Number of Tasks} & \textbf{Cost Estimate (USD)} \\
+\midrule
+Claude Sonnet 4.5 & SWE-bench & 60 & \$370 \\
+Claude Sonnet 4.5& Polyglot & 60 & \$60 \\
+Claude Haiku 4.5& SWE-bench & 60 & \$120 \\
+Claude Haiku 4.5& Polyglot & 60 & \$20 \\
+\bottomrule
+\end{tabular}
+\label{tab:cost}
+\end{table}
+
+\subsection{Case Study}
+% In preamble (once):
+% \usepackage{booktabs}
+% \usepackage{tabularx}
+% \usepackage{array}
+
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Agent} & \textbf{Patch Description} & \textbf{$\Delta$ Score} \\
+\midrule
+\multirow{7}{*}{Top-1} 
+& docutils\_debug & +0.10 \\
+& Modified core agent logic & +0.10 \\
+& Updated tests logic & +0.22 \\
+& Add snippet\_extract tool & +0.10 \\
+& Updating edit tools (v1) & +0.01 \\
+& Updating edit tools (v2) & +0.05 \\
+& Updating edit tools (v3) & +0.02 \\
+\midrule
+\multirow{6}{*}{Top-2} 
+& docutils\_debug & +0.10 \\
+& Modified core agent logic & +0.10 \\
+& Updated tests logic & +0.22 \\
+& Add snippet\_extract tool & +0.10 \\
+& Add bash tools & +0.01 \\
+& Updating edit tools & +0.07 \\
+\midrule
+\multirow{5}{*}{Top-3} 
+& docutils\_debug & +0.10 \\
+& Modified core agent logic & +0.10 \\
+& Updated tests logic & +0.22 \\
+& Add multi-file tools (v1) & +0.01 \\
+& Add multi-file tools (v2) & +0.07 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Evolutionary trajectories of the top-3 performing agents discovered by GEA on SWE-bench Verified.}
+Across all three agents, the performance-improving patches primarily focus on enhancing the agents’ workflows and tool usage, rather than relying on model-specific prompting strategies.}
+\label{tab:top3_agents}
+\end{table}

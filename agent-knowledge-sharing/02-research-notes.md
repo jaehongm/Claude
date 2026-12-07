@@ -28,10 +28,10 @@
 
 | 날짜 | 자료 | 유형 | 한 줄 요지 |
 |---|---|---|---|
-| 2025-06 | [EmbedBench](https://arxiv.org/abs/2506.11003) | 프리프린트 | 임베디드 프로그래밍·회로 설계·플랫폼 이식 벤치마크 |
+| 2025-04 | [EmbedAgent](https://arxiv.org/abs/2506.11003) | 논문 (ICSE) | 임베디드 시스템 개발에서 LLM을 평가하는 벤치마크 |
 | 2025-07 | [IFScale: How Many Instructions Can LLMs Follow at Once?](https://arxiv.org/abs/2507.11538) | 논문 (NeurIPS 2025) | 동시 지시 수가 늘면 준수율 하락, 500개에서 최고 68% |
 | 2025-10 | [ACE: Agentic Context Engineering](https://arxiv.org/abs/2510.04618) | 논문 (ICLR 2026) | 전체 재작성은 context collapse를 부름, 항목 단위 delta 갱신 |
-| 2025-10 | [Measuring Epistemic Diversity in LLMs](https://arxiv.org/abs/2510.04226) | 프리프린트 | LLM 출력의 인식적 다양성 측정법 |
+| 2025-10 | [What and Whose Knowledge? Measuring Epistemic Diversity in LLMs](https://arxiv.org/abs/2510.04226) | 논문 (EMNLP 2026) | LLM 출력의 인식적 다양성 측정법 |
 | 2025-12 | [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296) | 프리프린트 (Google) | 독립 에이전트 오류 증폭 17.2배, 중앙 조정 시 4.4배 |
 | 2025-12 | [Memory in the Age of AI Agents](https://arxiv.org/abs/2512.13564) | 프리프린트 | 에이전트 메모리 서베이 |
 | 2025-12 | [Epistemic diversity mitigates knowledge collapse](https://arxiv.org/abs/2512.15011) | 프리프린트 | 모델 간 다양성이 지식 붕괴를 완화 |
@@ -49,7 +49,7 @@
 | 2026-02 | [SkillsBench](https://arxiv.org/abs/2602.12670) | 프리프린트 | 큐레이션 skill +16.6pp(v4, 18개 구성), 자가 생성 skill은 세 구성 모두 −8.1~−11.5pp |
 | 2026-02 | [Malicious Agent Skills](https://arxiv.org/abs/2602.06547) | 논문 (USENIX Security 2026) | 9.8만 개 중 악성 157개 확인, 보고 후 전부 삭제 |
 | 2026-02 | [SoK: Agentic Skills](https://arxiv.org/abs/2602.20867) | 프리프린트 | skill 체계 정리 (미분석) |
-| 2026-02 | [ACTA 기반 암묵지 연구](https://arxiv.org/abs/2602.00496) | 프리프린트 | 시니어 엔지니어 대상 인지 과제 분석 |
+| 2026-01-31 | [From Junior to Senior (ACTA 기반 연구)](https://arxiv.org/abs/2602.00496) | 논문 (CHI 2026) | 숙련자는 세밀한 위임으로 통제, 초보자는 과의존과 회피 사이에서 흔들림 |
 | 2026-02 | [Skill-Inject](https://arxiv.org/abs/2602.20156) | 프리프린트 | skill 파일 주입 공격 성공률이 최상위 모델에서 최대 80% |
 | 2026-03-09 | [Multi-Agent Memory, Computer Architecture Perspective](https://arxiv.org/abs/2603.10062) | 프리프린트 (UCSD) | 최대 난제는 일관성 |
 | 2026-03-20 | [IoT-SkillsBench](https://arxiv.org/abs/2603.19583) | 프리프린트 (ACM CAIS 2026 데모) | HIL 378회, 전문가 skill 거의 100%, LLM skill은 불안정 |
@@ -59,7 +59,7 @@
 | 2026-04 | [Karpathy: LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) | 업계 (gist) | 원자료를 위키로 "컴파일", 주기적 "lint" |
 | 2026-04 | [SkillLearnBench](https://arxiv.org/abs/2604.20087) | 프리프린트 | 지속 학습은 명확한 워크플로에서만 효과 |
 | 2026-04 | [HARBOR](https://arxiv.org/abs/2604.20938) | 프리프린트 | 하네스 설정을 베이지안 최적화 |
-| 2026-04 | [Mesh Memory Protocol](https://arxiv.org/abs/2604.19540) | 프리프린트 | 공유 메모리 접근 프로토콜(권한·범위·단위) |
+| 2026-04 | [Mesh Memory Protocol](https://arxiv.org/abs/2604.19540) | 프리프린트 | 필드 단위 수용, 주장마다 출처 추적으로 되돌아온 주장을 에코로 식별 |
 | 2026-04 | [Towards Secure Agent Skills](https://arxiv.org/abs/2604.02837) | 프리프린트 | 위협 7범주·19시나리오, 가장 심각한 위협은 구조적(데이터·지시 경계 부재, 일회 승인 영구 신뢰) |
 | 2026-04 | [Governable Consensus Layer](https://arxiv.org/abs/2604.17883) | 프리프린트 | 요청·증거·승인 책임을 잇는 기록 구조 |
 | 2026-05 | [SkillGenBench](https://arxiv.org/abs/2605.18693) | 프리프린트 | 재사용 가능한 skill 추출은 어렵다 |
@@ -98,12 +98,12 @@
 | 2026-08 말 | [Repo2Skill-Evo](https://arxiv.org/abs/2608.21964) | 프리프린트 | 릴리스 후 skill이 경고 없이 낡음, 최상위 에이전트의 수정 F1 29.9~69.7% |
 | 2026-08-31 | [Spec-Driven Development for Agentic SE](https://arxiv.org/abs/2609.00252) | 프리프린트 (개념 분석) | 명세를 사람-에이전트 계약으로, 영속 공유 지식을 하네스 요소로 |
 | 2026-08-31 | [Measure Before You Manage](https://arxiv.org/abs/2608.31057) | 프리프린트 | 메모리 평가는 저장 상태·전달 컨텍스트·관리 작업·결과의 네 수준으로 |
+| 2026-08-31 | [mimeo](https://arxiv.org/abs/2609.00453) | 프리프린트 | 공개 전문가 자료를 skill로 컴파일 (미분석) |
 | 2026 | [VentureBeat: Tencent Team Memory 비판](https://venturebeat.com/data/tencents-team-memory-shares-ai-agent-memory-across-a-team-with-no-governance-yet-for-when-its-wrong) | 2차 | 잘못된 사실의 정정·만료 절차 부재 |
 | 2026 | [Tan & Zhang: 공유 메모리 주입 (EMNLP Findings 2026)](https://aclanthology.org/2026.findings-emnlp.1312.pdf) | 논문 | 질의 효율적 메모리 주입 공격 |
 | 2026-09-29 | [KUPAS MASTER](https://arxiv.org/abs/2609.37673) | 기술보고서 | 작업 기록 + 인터뷰로 암묵지 코퍼스 구축, 이견 보존, 원문 RAG 79.75 → 89.58 |
-| 2026-09 | [mimeo](https://arxiv.org/abs/2609.00453) | 프리프린트 | 공개 전문가 자료를 skill로 컴파일 (미분석) |
 | 2026-09 | [AIM](https://arxiv.org/abs/2609.12320) | 프리프린트 | 다중 사용자 메모리 프라이버시 (미분석) |
-| 2026-09 | [Kernel-Managed Shared Memory](https://arxiv.org/abs/2609.10144) | 프리프린트 | 시스템 단위 공유 메모리 (미분석) |
+| 2026-09-09 | [Kernel-Managed Shared Memory](https://arxiv.org/abs/2609.10144) | 프리프린트 (NeurIPS 2026 AgenticOS 워크숍) | 시스템 단위 공유 메모리 (미분석) |
 | 2026-09 | [Rep2Skill](https://arxiv.org/abs/2609.39149) | 프리프린트 | 표현 기반 skill 자가 진화 (미분석) |
 | 2026-09-14 | [CoMem](https://arxiv.org/abs/2609.15009) | 프리프린트 | 메모리 오염 = 노이즈 축적 + 행동 동질화, 개인·집단 메모리 양방향 |
 | 2026-09-25 | [Epistemic Admission in Shared Agent Memory](https://arxiv.org/abs/2609.30813) | 프리프린트 | 복사·바꿔 쓴 주장이 독립 증거로 오인됨, 출처 계보 없이는 거짓을 막지 못함 |
@@ -297,7 +297,7 @@
 
 **메모리 오염(poisoning) 공격과 방어**
 - **Misattribution Gap** (2026-05): 문서 업로드 권한만으로 가능한 Semantic Norm Drift 공격. 공유 벡터 저장소에 들어간 오염 문서가 이후 세션에서 신뢰된 시스템 컨텍스트로 재등장하고 출처는 영구 손실된다. 겉보기에는 모델 정렬 실패처럼 보인다. 방어로 MP-IFC, RCM, CCT를 제안한다.
-- **SMSR** (2026-06): 쓰기 시점 HMAC-SHA256 출처 태깅으로 서명 없는 주입을 차단하고, 무작위 제거(ablation)와 다수결 판정을 더한다. 기업 KB 시나리오 15개로 평가. MINJA의 공유 메모리 주입 성공률 약 98%를 인용한다.
+- **SMSR** (2026-06): 쓰기 시점 HMAC-SHA256 출처 태깅으로 서명 없는 주입을 차단하고, 무작위 제거(ablation)와 판정 기반 다수결을 더한다. 기업 시나리오 15개(3,150회)에서 서명 없는 주입의 공격 성공률을 93~100%에서 0%로 낮췄다(초록). 인용된 MINJA는 이상적 조건에서 주입 성공률 95% 이상, 공격 성공률 70%로 보고됐다(2601.05504 초록).
 - **MAPLE-Guard** (2026-08): 메모리를 관리 대상 상태로 보고 쓰기·검색·승격·에이전트 간 재사용 4지점에서 검사한다. 위조된 메타데이터나 임계값 이하로 쪼갠 페이로드는 회피 가능하다는 한계를 명시한다.
 - **Tan & Zhang** (EMNLP Findings 2026): 공유 다중 에이전트 메모리에 대한 질의 효율적 주입 공격.
 - **Sunil 외** (2026-01): 신뢰 점수 기반 조정과 정제. 정상 메모리가 이미 많이 있는 현실적 조건에서는 공격 효과가 크게 줄었다.
@@ -354,7 +354,7 @@
 - **Embedded-Arena** (논문, NeurIPS 2026 포스터): MCU에서 AI를 돌리는 HIL 코딩 에이전트. Claude Opus 4.7, Gemini 3.1 Pro 등 최상위 모델도 하드웨어 피드백 없이는 배포 성공 0%. 폐루프 구성은 3회 반복 안에 첫 배포에 성공했다.
 - **LoopHIL** (프리프린트, 2026-10): 무선 임베디드 시스템. 에이전트가 다중 장치 RF 벤치와 스펙트럼 분석기·로직 분석기·전력 측정기를 제어한다. 소형 모델은 검증되지 않은 주장을 자주 보고하므로 독립적인 하드웨어 검사가 필요하다.
 - **EmbedGym** (프리프린트, 2026-11): 실물 하드웨어 없이 명령어 수준 MCU 에뮬레이터로 개발·디버깅한다. EmbedGym-Bench는 제출 바이너리를 숨겨진 시간 제약 테스트 벡터로 채점한다.
-- **EmbedBench** (프리프린트, 2025-06): 임베디드 프로그래밍·회로 설계·이식 벤치마크.
+- **EmbedAgent** (ICSE, arXiv 2025-04): 임베디드 시스템 개발에서 LLM을 평가하는 벤치마크(프로그래밍·회로 설계·플랫폼 이식).
 - **공통 시사점**: 컴파일·플래시가 되는 코드도 실제 하드웨어에서는 실패할 수 있다. 하드웨어 피드백과 전문가 지식의 효과가 크다.
 
 ### H. 암묵지 추출

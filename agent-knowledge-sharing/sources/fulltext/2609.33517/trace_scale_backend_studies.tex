@@ -1,0 +1,98 @@
+\clearpage
+\section{Agent-Scale and Backend Studies}
+\label{app:scale-backend}
+
+These studies examine two distinct questions: whether return-time admission
+remains stable as the team grows, and whether the same admission boundary can
+operate above different memory representations. The first varies the number
+of active agents in ManBench-Return; the second varies the memory backend in
+Memora while holding the return condition fixed.
+
+\subsection{Agent-scale diagnostic}
+\label{app:agent-scale-study}
+
+We vary the number of active agents over 4, 8, 16, and 32 while keeping
+one returning agent. Static and TRACE use the same balanced Old-Valid/Old-Stale
+construction at each scale. Overall measures final-answer correctness;
+VIA and IIR distinguish preservation of valid state from rejection of invalid
+state. Table~\ref{tab:agent-scale} gives the scale-specific results, and
+Table~\ref{tab:agent-scale-average} summarizes them with equal weight per scale.
+
+\begin{table}[htbp]
+\centering
+\caption{Macro-average across the four agent scales in
+Table~\ref{tab:agent-scale} (\%). WSAR is the complement of IIR in this
+admission diagnostic. Bold marks the better value in each column.}
+\label{tab:agent-scale-average}
+\small
+\setlength{\tabcolsep}{12pt}
+\begin{tabular}{lcccc}
+\toprule
+Method & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ & WSAR$\downarrow$ \\
+\midrule
+Static & 76.51 & 44.24 & 44.24 & 55.76 \\
+TRACE & \textbf{96.07} & \textbf{96.76} & \textbf{98.83} & \textbf{1.17} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+TRACE's Overall ranges from 95.85\% to 96.21\%, VIA from 96.62\% to
+96.92\%, and IIR from 98.72\% to 98.94\%. The corresponding macro-average
+gains over Static are 19.56, 52.52, and 54.59 percentage points. These results
+support stability within the evaluated range, without a monotonic increase
+in performance or advantage as the team grows. This full-coverage diagnostic
+is separate from the frozen five-agent comparison in
+Table~\ref{tab:main-results}.
+
+\subsection{Backend integration and paired evaluation}
+\label{app:backend-study}
+
+\paragraph{What changes with the backend.}
+ScopedMem is our agent-scoped versioned reference store. Mem0 extracts,
+consolidates, and retrieves conversational memories~\citep{chhikara2025mem0};
+Memobase organizes user profiles and events;
+A-MEM constructs linked notes whose attributes and connections can evolve
+as new memories arrive~\citep{xu2025amem}. The adapters preserve these native
+formation and retrieval operations. TRACE controls eligibility at return
+through a common representation of record identity, text, retrieval score,
+and source bindings. It does not replace each backend with a shared store
+or use reference-store text as a fallback for native retrieval.
+
+\paragraph{Admission across different representations.}
+Backend substitution requires more than a common search API: a retrieved
+profile or linked note may combine several historical inputs. The adapter
+must retain the evidence associations needed to decide whether that memory
+can enter the returning agent's context. A source association identifies
+origin; it does not establish current validity. Where the native system
+does not expose exact dependencies, conservative source associations can
+restrict retention. Thus the granularity of source attribution is an
+integration constraint, and native retrieval relevance cannot substitute
+for TRACE's validity decision. Appendix~\ref{app:method-details} details
+the source-bound readmission rule.
+
+\paragraph{Paired protocol.}
+The study uses the 137 Memora episodes at 50\% departure with Qwen3.5-122B-A10B
+as the actor and \texttt{gpt-5.6-terra} as the scorer. Within each backend,
+Static and TRACE share the episode history and pre-return memory formation.
+Static follows the ordinary retrieval path; TRACE restricts readmission
+using the admitted work state. Branch construction imports the stored
+records without repeating memory formation, and retrieval remains native
+to the selected backend. This comparison measures the effect of attaching
+TRACE within each backend. It does not require identical retrieved text
+across backends, whose memory construction and ranking differ.
+
+\input{trace_backend_results_table.tex}
+
+\paragraph{Results and interpretation.}
+In Table~\ref{tab:backend-portability}, TRACE increases IIR by 6.42, 1.13,
+0.39, and 1.11 percentage points for ScopedMem, Mem0, Memobase, and A-MEM,
+respectively. VIA decreases by 3.03, 0.05, 1.35, and 1.33 percentage points.
+FAMA changes by $+0.18$, $+0.48$, $-1.35$, and $-1.12$ percentage points:
+greater rejection of invalid information does not consistently improve
+the combined remembering-and-forgetting score. The paired results support
+the feasibility of applying return-time admission above all four tested
+backends, while showing a retention--rejection trade-off on Memora's explicit
+updates. They do not isolate which representation or source-binding choice
+causes a particular gain or loss. The results also do not establish
+compatibility with arbitrary stores, or comparative backend latency and
+token efficiency.

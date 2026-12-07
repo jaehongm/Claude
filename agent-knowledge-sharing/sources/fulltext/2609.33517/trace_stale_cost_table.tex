@@ -1,0 +1,37 @@
+% The subset study is separate from the six-method comparison in Table 1.
+% The preamble limits top floats to one so the scaling/ablation pair stays
+% on the following page. Both groups use top-only placement.
+\begin{table}[t]
+\caption{Accuracy and token cost on the STALE Type~II subset.
+Left: Overall (the mean of SR, PR, and IPA) and two native probe accuracies
+(\%), with column maxima in bold.
+Right: LS versus tokens per episode, with a magnified baseline cluster.
+All methods are scored over the same 20 planned episodes per bucket; one
+CUPMem episode exceeded the serving context window and is scored as a
+failure on all three probes.}
+\label{tab:stale-cost}
+\centering
+\begin{minipage}[t]{0.43\linewidth}
+\vspace{0pt}
+\centering
+\small
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Method & Overall$\uparrow$ & PR$\uparrow$ & IPA$\uparrow$ \\
+\midrule
+Static & 33.33 & 26.67 & 45.00 \\
+MemStrata & 31.11 & 36.67 & 35.00 \\
+MemTX & 30.00 & 35.00 & 33.33 \\
+CUPMem & \textbf{80.56} & \textbf{85.00} & \textbf{75.00} \\
+TRACE (Ours) & 58.89 & 55.00 & 60.00 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.54\linewidth}
+\vspace{0pt}
+\centering
+\includegraphics[width=0.85\linewidth]{figures/stale_cost_scatter.pdf}
+\end{minipage}
+\end{table}

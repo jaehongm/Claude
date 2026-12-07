@@ -1,0 +1,22 @@
+\begin{table}[t]
+    \caption{The success rate (in \%) plus or minus the standard error per \swebench{} and \planbench{}. We \textbf{bold} the best setting.}
+    \label{tab:main_success}
+    \centering
+    \resizebox{0.7\linewidth}{!}{%
+    \begin{tabular}{ll c c c c}
+        \toprule
+        & \multirow{1}{*}{Type} & \textsc{Sonnet-4.5} & \textsc{GPT-5.2} & \textsc{GPT-5.1 M.} & \textsc{Qwen3-30B} \\
+        \midrule
+        \multirow[c]{2}{*}{\shortstack[c]{\textsc{SWE-}\\\textsc{Bench}}} & None & $\mathbf{59.9 \pm 3.0}$ & $\mathbf{56.6 \pm 2.9}$ & $\mathbf{47.7 \pm 3.1}$ & $31.1 \pm 2.7$ \\
+        \cmidrule{2-6}
+        & LLM & $58.7 \pm 2.9$ & $54.4 \pm 2.9$ & $47.6 \pm 3.2$ & $\mathbf{32.4 \pm 2.7}$ \\
+        \midrule
+        \multirow[c]{3}{*}{\shortstack[c]{\textsc{Plan-}\\\textsc{Bench}}} & None & $\mathbf{73.2 \pm 3.8}$ & $65.2 \pm 4.1$ & $54.3 \pm 4.3$ & $45.7 \pm 4.3$ \\
+        \cmidrule{2-6}
+        & LLM & $65.2 \pm 4.1$ & $\mathbf{68.1 \pm 4.0}$ & $50.7 \pm 4.3$ & $47.1 \pm 4.3$ \\
+        \cmidrule{2-6}
+        & \textsc{Dev.} & $70.3 \pm 3.9$ & $\mathbf{68.1 \pm 4.0}$ & $\mathbf{55.8 \pm 4.2}$ & $\mathbf{53.6 \pm 4.3}$ \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}

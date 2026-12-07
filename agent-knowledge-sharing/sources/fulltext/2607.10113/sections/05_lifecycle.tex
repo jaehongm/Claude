@@ -1,0 +1,36 @@
+\section{Dynamic Skill Systems as Lifecycle-Managed Stores}
+\label{sec:lifecycle}
+
+Section~\ref{sec:static_failure} gives the negative case: static skill libraries fail because they make authoring, verification, retrieval, provenance, and adaptation one-time decisions. The positive object is therefore not just a larger skill library. It is a controlled state machine over an evolving store of artifacts. A dynamic skill system observes interaction evidence, proposes a skill or library edit, verifies the candidate, admits it into a storage topology, retrieves or composes it at future invocation time, maintains it as the library ages, and records enough provenance to support rollback, transfer, and governance.
+
+This section defines that reference architecture. The next section uses it as a taxonomy for the surveyed papers; Section~\ref{sec:mechanisms} then analyzes the implementation choices that make particular lifecycle stages possible. Keeping these roles separate is important: the lifecycle is the \emph{architecture}; the taxonomy is the \emph{classification of systems}; the mechanism design space is the \emph{choice of operators, verifiers, and clocks}.
+
+\subsection{Reference Architecture}
+\label{sec:lifecycle:architecture}
+
+Figure~\ref{fig:lifecycle-architecture} gives the high-level architecture; Table~\ref{tab:lifecycle} records the corresponding design questions, operators, evidence, and failure modes. We decompose a dynamic skill system into eight recurring stages. \emph{Evidence acquisition} decides what observation can justify a library change: a trajectory, reward, failure trace, user edit, cross-user signal, or external resource. \emph{Proposal} converts that evidence into a candidate artifact or edit. \emph{Verification and admission} decides whether the candidate is allowed to enter the library, and whether it enters as mature, tentative, quarantined, or rejected. \emph{Organization and storage} assigns the admitted artifact to a flat index, hierarchy, DAG, invocation graph, ontology, dual memory/skill store, or parametric subspace. \emph{Retrieval and composition} decides which artifacts influence a future action. \emph{Maintenance and repair} keeps the library compact and correct by pruning, merging, splitting, reranking, refining, or rewriting artifacts. \emph{Distillation and portability} moves procedural knowledge between external artifacts, model weights, agents, users, or task domains. \emph{Governance and provenance} records lineage, authorship, safety checks, release state, and rollback handles; in implementations this usually means audit logs over admitted candidates, verifier decisions, operator edits, and rollback events.
+
+The stage order should not be read as a waterfall. Many systems loop between proposal and verification, perform retrieval before maintenance, or run distillation only periodically. The point is that each stage asks a different design question. A system that performs strong retrieval has not necessarily solved admission; a system that frequently uses a skill has not necessarily shown utility; a system that can add skills has not necessarily learned how to remove or repair them.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/dynamic-skill-lifecycle.png}
+\caption{\textbf{Dynamic skill systems as lifecycle-managed artifact stores.} Interaction evidence drives proposal and verification; admitted artifacts enter an evolving skill store, where retrieval and execution create further evidence. Maintenance repairs, prunes, merges, or reranks the store over time. Governance and provenance wrap the lifecycle through shields, audit logs, lineage records, and rollback handles, while distillation and portability form a slower side loop. The illustration compresses the textual eight-stage lifecycle: organization/storage is represented by the central store, execution is the action point that produces new evidence, and governance/distillation are wrapper or side-loop functions rather than extra linear stages.}
+\label{fig:lifecycle-architecture}
+\end{figure}
+
+\input{tables/tab02_lifecycle_architecture}
+
+\subsection{The Admission Boundary}
+\label{sec:lifecycle:admission}
+
+The most important boundary in the lifecycle is between \emph{candidate} artifacts and \emph{admitted} library state. Dynamic systems can generate many plausible skills cheaply, but the library only improves when the admission gate filters them with an appropriate verifier. Execution-grounded systems such as \paper{SkillWeaver}, \paper{EvoSkill}, and \paper{SkillFoundry} place the gate close to write time; maintenance-heavy systems such as \paper{AutoRefine} and \paper{AgentSkillOS} re-run the gate as the library ages; rollback systems such as \paper{PSN} treat admission as tentative until recent-task utility remains stable. This boundary explains why verification is not a side module. It is the selection mechanism that turns skill generation into library learning.
+
+Admission also determines what provenance must be stored. If a skill was admitted because of a trajectory, validator, cross-user signal, or release audit, the system must retain that justification so that future maintenance can demote, revise, or remove the artifact. Without this lineage, dynamic skills become append-only memories with a more polished file format.
+
+\subsection{What Counts as Dynamic}
+\label{sec:lifecycle:dynamicity}
+
+We use ``dynamic'' for systems with a non-trivial library transition $\lib_t \to \lib_{t+1}$, not for any system that retrieves a skill at inference time. Retrieval changes the context; dynamic update changes the store. A method can therefore be skill-using without being dynamic, and it can be dynamic in a narrow way if it implements only one transition such as $\opADD$ after each task. Lifecycle maturity increases as systems add admission, maintenance, lineage, governance, and two-timescale consolidation.
+
+This distinction sets up the taxonomy in Section~\ref{sec:taxonomy}. The lifecycle table above defines the design commitments a complete dynamic skill system must make; the taxonomy asks which subsets of those commitments each paper actually implements.

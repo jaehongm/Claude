@@ -1,0 +1,63 @@
+\begin{figure*}[t]
+\centering
+\begin{promptbox}{Skill-Bank Maintenance Merge Judge}
+
+\promptfield{System Prompt}
+You are an expert judge for skill-manager \texttt{maintain} outputs. You are strict and critical by default. When in doubt, give a lower score.
+
+The action under review is \texttt{merge}. The model decided to merge the candidate prior knowledge into one specific existing entry, identified by \texttt{merge\_target\_skill\_id}, producing a single merged \texttt{skill} that replaces the target.
+
+\noindent Note: maintain decisions are made without a trajectory. The input is the candidate prior-knowledge item and the existing prior-knowledge entries. Judge the merge purely on the textual evidence of the two sides and the merged result.
+
+\promptfield{Task}
+Judge a proposed \texttt{merge} decision in skill-bank maintenance. The goal is to merge a candidate with one substantially overlapping existing entry, producing a stronger entry that preserves both sides' useful content, avoids becoming an over-general umbrella, and remains high-quality reusable prior knowledge.
+
+\promptfield{Evaluation Input}
+\begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item \texttt{\{\{CANDIDATE\_PRIOR\_KNOWLEDGE\}\}}
+    \item \texttt{\{\{EXISTING\_PRIOR\_KNOWLEDGE\}\}}
+    \item \texttt{\{\{PROPOSED\_OUTPUT\}\}}
+\end{itemize}
+
+\promptfield{Scoring Rule}
+For each dimension, answer the listed sub-questions with yes or no. The score is the number of yes answers. A yes requires clear evidence. When in doubt, answer no.
+
+\promptfield{Dimensions}
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=1pt]
+    \item \textbf{target\_choice\_correct, 0--3.} Q1: the chosen target's \texttt{when\_to\_apply} directly matches the candidate's trigger condition. Q2: the chosen target has the closest underlying capability among all existing entries. Q3: no other existing entry would be equally good or better.
+    
+    \item \textbf{target\_overlap\_substantive, 0--3.} Q1: candidate and target have at least 30\% conceptual rule overlap. Q2: their \texttt{when\_to\_apply} fields describe truly overlapping situations. Q3: keeping both separately would harm the bank through duplicate retrieval, conflict, or noise.
+    
+    \item \textbf{merge\_integration\_quality, 0--3.} Q1: overlapping rules are deduplicated and consolidated. Q2: the merged \texttt{when\_to\_apply} covers both original trigger conditions. Q3: the merged skill is internally consistent.
+    
+    \item \textbf{identity\_preserved, 0--3.} Q1: the merged title preserves the target's broad capability. Q2: the merged granularity matches or sensibly subsumes the target's granularity. Q3: the merged skill would be retrieved in roughly the same situations as the original target.
+    
+    \item \textbf{no\_critical\_loss\_target, 0--3.} Q1: every actionable rule from the original target is preserved, absorbed, or correctly deduplicated. Q2: target-specific orderings, exceptions, or cautions remain represented. Q3: target edge cases and trigger qualifiers remain intact.
+    
+    \item \textbf{no\_critical\_loss\_candidate, 0--3.} Q1: every actionable rule from the candidate is preserved, absorbed, or deduplicated. Q2: the candidate's distinctive insights are preserved or strengthened. Q3: candidate-specific trigger conditions are reflected in the merged result.
+    
+    \item \textbf{merged\_when\_to\_apply\_tightness, 0--3.} Q1: the merged applicability is no broader than the union of candidate and target triggers. Q2: it retains enough cues for a future agent to decide when not to retrieve it. Q3: it contains no over-generalized trigger such as ``any build issue'' or ``any failure with logs''.
+    
+    \item \textbf{format\_validity, 0--1.} The output is structurally valid for a \texttt{merge} decision, including a valid \texttt{merge\_target\_skill\_id}, a present merged \texttt{skill}, and required fields \texttt{title}, \texttt{granularity}, \texttt{when\_to\_apply}, and non-empty \texttt{rules}.
+\end{itemize}
+
+
+\promptfield{Output Format}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "target_choice_correct": 0,
+  "target_overlap_substantive": 0,
+  "merge_integration_quality": 0,
+  "identity_preserved": 0,
+  "no_critical_loss_target": 0,
+  "no_critical_loss_candidate": 0,
+  "merged_when_to_apply_tightness": 0,
+  "format_validity": 0,
+  "reason": "short explanation"
+}
+\end{lstlisting}
+
+\end{promptbox}
+\caption{Rubric template for judging merge decisions in skill-bank maintenance.}
+\label{fig:maintain-merge-judge}
+\end{figure*}

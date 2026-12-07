@@ -1,0 +1,93 @@
+\newcommand{\mnum}[1]{\makebox[5.2em][l]{#1}}
+\newcommand{\mdelta}[1]{\makebox[4.2em][l]{#1}}
+
+\begin{table*}[!t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.88}
+\arrayrulecolor{RuleGray}
+
+\caption{
+Main results on software engineering benchmarks.
+All self-evolving methods use identical Solver (Qwen3.5-9B), harness (mini-swe-agent), and training budget (12k instances $\times$ 3 iterations).
+TB2 is evaluated with little-coder.
+Overall is the mean score across four benchmarks.
+Green and red arrows indicate improvements and degradations relative to the Base Agent, respectively.
+}
+\label{tab:main_results}
+
+\resizebox{\textwidth}{!}{
+\begin{tabular}{l|c|cccc|c}
+\specialrule{1.1pt}{0pt}{0pt}
+\multicolumn{1}{c|}{} &
+\multicolumn{1}{c|}{} &
+\multicolumn{4}{c|}{\textbf{Benchmarks}} &
+\multicolumn{1}{c}{} \\
+\cmidrule(lr){3-6}
+\textbf{Method} &
+\cellcolor{OverallGray}\textbf{Overall} &
+\makecell{\textbf{SWE-bench}\\\textbf{Verified}} &
+\makecell{\textbf{SWE-bench}\\\textbf{Lite}} &
+\makecell{\textbf{SWE-bench}\\\textbf{Pro}} &
+\makecell{\textbf{Terminal-Bench}\\\textbf{2.0}} &
+\makecell{\textbf{$\Delta$ vs.}\\\textbf{Base}} \\
+\midrule
+
+Qwen3.5-9B & & & & & & \\
+
+\quad + Base Agent & \mnum{\ogray{24.91}} & \mnum{42.60} & \mnum{29.67} & \mnum{17.24} & \mnum{10.11} & \mdelta{---} \\
+
+\midrule
+\rowcolor{BlockLavender}
+\emph{R-Zero} & & & & & & \\
+{\scriptsize\quad + Iteration 1} & \mnum{\ogray{\scriptsize 25.29}} & \mnum{\scriptsize 43.20\uar{0.60}} & \mnum{\scriptsize 30.33\uar{0.66}} & \mnum{\scriptsize 17.51\uar{0.27}} & \mnum{\scriptsize 10.11\nodiff} & \mdelta{\scriptsize \uar{0.38}} \\
+{\scriptsize\quad + Iteration 2} & \mnum{\ogray{\scriptsize 24.25}} & \mnum{\scriptsize 42.00\dar{0.60}} & \mnum{\scriptsize 29.33\dar{0.34}} & \mnum{\scriptsize 16.69\dar{0.55}} & \mnum{\scriptsize 8.99\dar{1.12}} & \mdelta{\scriptsize \dar{0.66}} \\
+{\scriptsize\quad + Iteration 3} & \mnum{\ogray{\scriptsize 24.02}} & \mnum{\scriptsize 41.80\dar{0.80}} & \mnum{\scriptsize 29.00\dar{0.67}} & \mnum{\scriptsize 16.28\dar{0.96}} & \mnum{\scriptsize 8.99\dar{1.12}} & \mdelta{\scriptsize \dar{0.89}} \\
+
+\midrule
+\rowcolor{BlockLavender}
+\emph{SPIRAL} & & & & & & \\
+{\scriptsize\quad + Iteration 1} & \mnum{\ogray{\scriptsize 25.67}} & \mnum{\scriptsize 43.80\uar{1.20}} & \mnum{\scriptsize 31.00\uar{1.33}} & \mnum{\scriptsize 17.78\uar{0.54}} & \mnum{\scriptsize 10.11\nodiff} & \mdelta{\scriptsize \uar{0.76}} \\
+{\scriptsize\quad + Iteration 2} & \mnum{\ogray{\scriptsize 26.29}} & \mnum{\scriptsize 44.40\uar{1.80}} & \mnum{\scriptsize 31.33\uar{1.66}} & \mnum{\scriptsize 18.19\uar{0.95}} & \mnum{\scriptsize 11.24\uar{1.13}} & \mdelta{\scriptsize \uar{1.38}} \\
+{\scriptsize\quad + Iteration 3} & \mnum{\ogray{\scriptsize 25.72}} & \mnum{\scriptsize 44.00\uar{1.40}} & \mnum{\scriptsize 31.00\uar{1.33}} & \mnum{\scriptsize 17.78\uar{0.54}} & \mnum{\scriptsize 10.11\nodiff} & \mdelta{\scriptsize \uar{0.81}} \\
+
+\midrule
+\rowcolor{BlockLavender}
+\emph{Absolute-Zero} & & & & & & \\
+{\scriptsize\quad + Iteration 1} & \mnum{\ogray{\scriptsize 26.21}} & \mnum{\scriptsize 44.20\uar{1.60}} & \mnum{\scriptsize 31.33\uar{1.66}} & \mnum{\scriptsize 18.06\uar{0.82}} & \mnum{\scriptsize 11.24\uar{1.13}} & \mdelta{\scriptsize \uar{1.30}} \\
+{\scriptsize\quad + Iteration 2} & \mnum{\ogray{\scriptsize 26.75}} & \mnum{\scriptsize 45.00\uar{2.40}} & \mnum{\scriptsize 32.00\uar{2.33}} & \mnum{\scriptsize 18.74\uar{1.50}} & \mnum{\scriptsize 11.24\uar{1.13}} & \mdelta{\scriptsize \uar{1.84}} \\
+{\scriptsize\quad + Iteration 3} & \mnum{\ogray{\scriptsize 26.01}} & \mnum{\scriptsize 44.40\uar{1.80}} & \mnum{\scriptsize 31.33\uar{1.66}} & \mnum{\scriptsize 18.19\uar{0.95}} & \mnum{\scriptsize 10.11\nodiff} & \mdelta{\scriptsize \uar{1.10}} \\
+
+\midrule
+\rowcolor{BlockLavender}
+\emph{Socratic-Zero} & & & & & & \\
+{\scriptsize\quad + Iteration 1} & \mnum{\ogray{\scriptsize 26.83}} & \mnum{\scriptsize 45.20\uar{2.60}} & \mnum{\scriptsize 32.00\uar{2.33}} & \mnum{\scriptsize 18.88\uar{1.64}} & \mnum{\scriptsize 11.24\uar{1.13}} & \mdelta{\scriptsize \uar{1.92}} \\
+{\scriptsize\quad + Iteration 2} & \mnum{\ogray{\scriptsize 27.87}} & \mnum{\scriptsize 46.40\uar{3.80}} & \mnum{\scriptsize 33.00\uar{3.33}} & \mnum{\scriptsize 19.70\uar{2.46}} & \mnum{\scriptsize 12.36\uar{2.25}} & \mdelta{\scriptsize \uar{2.96}} \\
+{\scriptsize\quad + Iteration 3} & \mnum{\ogray{\scriptsize 27.57}} & \mnum{\scriptsize 45.80\uar{3.20}} & \mnum{\scriptsize 32.67\uar{3.00}} & \mnum{\scriptsize 19.43\uar{2.19}} & \mnum{\scriptsize 12.36\uar{2.25}} & \mdelta{\scriptsize \uar{2.66}} \\
+
+\midrule
+\rowcolor{BlockLavender}
+\emph{SSR} & & & & & & \\
+{\scriptsize\quad + Iteration 1} & \mnum{\ogray{\scriptsize 26.31}} & \mnum{\scriptsize 44.20\uar{1.60}} & \mnum{\scriptsize 31.33\uar{1.66}} & \mnum{\scriptsize 18.47\uar{1.23}} & \mnum{\scriptsize 11.24\uar{1.13}} & \mdelta{\scriptsize \uar{1.40}} \\
+{\scriptsize\quad + Iteration 2} & \mnum{\ogray{\scriptsize 27.63}} & \mnum{\scriptsize 45.80\uar{3.20}} & \mnum{\scriptsize 32.67\uar{3.00}} & \mnum{\scriptsize 19.70\uar{2.46}} & \mnum{\scriptsize 12.36\uar{2.25}} & \mdelta{\scriptsize \uar{2.72}} \\
+{\scriptsize\quad + Iteration 3} & \mnum{\ogray{\scriptsize 28.51}} & \mnum{\scriptsize 47.00\uar{4.40}} & \mnum{\scriptsize 34.00\uar{4.33}} & \mnum{\scriptsize 20.66\uar{3.42}} & \mnum{\scriptsize 12.36\uar{2.25}} & \mdelta{\scriptsize \uar{3.60}} \\
+
+\midrule
+\rowcolor{BlockLavender}
+\emph{Socratic-SWE (Ours)} & & & & & & \\
+{\scriptsize\quad + Iteration 1} & \mnum{\ogray{\scriptsize 27.82}} & \mnum{\scriptsize 46.20\uar{3.60}} & \mnum{\scriptsize 33.00\uar{3.33}} & \mnum{\scriptsize 19.70\uar{2.46}} & \mnum{\scriptsize 12.36\uar{2.25}} & \mdelta{\scriptsize \uar{2.91}} \\
+{\scriptsize\quad + Iteration 2} & \mnum{\ogray{\scriptsize 29.64}} & \mnum{\scriptsize 48.40\uar{5.80}} & \mnum{\scriptsize 35.33\uar{5.66}} & \mnum{\scriptsize 21.34\uar{4.10}} & \mnum{\scriptsize 13.48\uar{3.37}} & \mdelta{\scriptsize \uar{4.73}} \\
+\rowcolor{OursPink}
+{\scriptsize\quad + \textbf{Iteration 3}} &
+\cellcolor{OursPink}{\mnum{\scriptsize\textbf{31.13}}} &
+\mnum{\scriptsize\textbf{50.40\uar{7.80}}} &
+\mnum{\scriptsize\textbf{36.67\uar{7.00}}} &
+\mnum{\scriptsize\textbf{22.85\uar{5.61}}} &
+\mnum{\scriptsize\textbf{14.61\uar{4.50}}} &
+\mdelta{\scriptsize\textbf{\uar{6.22}}} \\
+
+\specialrule{1.1pt}{0pt}{0pt}
+\end{tabular}
+}
+\end{table*}

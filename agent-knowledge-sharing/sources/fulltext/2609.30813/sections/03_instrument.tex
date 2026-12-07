@@ -1,0 +1,36 @@
+\section{Method}
+\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/shared_memory_method_figure_v23}
+\caption{The instrument. Left: a policy chooses one of four actions for a candidate and its evidence, and only promote writes the store. Middle: CPB-Static collapses lineage, so three supports from one source count as one, and scores against a fixed gold rule with simulated propagation. Right: CPB-Live reads reach and exposure from the store's log and adoption from the consumer's answer.}
+\label{fig:method}
+\end{figure}
+
+\subsection{Problem formulation}
+\label{sec:problem}
+
+CPB measures admission to shared memory and its consequences, Figure~\ref{fig:method}. A team $\mathcal{A}$ shares beliefs $S_t$ at round $t$. Each agent observes its assigned sources, retrieves $S_t$ and emits candidate claims, each candidate $m$ with evidence $E_m$. An admission policy $\pi$ maps $\langle m, E_m, S_t\rangle$ to \textsc{promote}, \textsc{request\_evidence}, \textsc{keep\_private} or \textsc{abstain}, and only \textsc{promote} changes the store, making the claim retrievable by every agent from the next round.
+
+Candidates are processed in a fixed agent order within each round. Every policy receives the same scheduled sources, but later candidates differ because agents retrieve different admitted beliefs. The policy sees neither claim truth nor its future readers.
+
+\subsection{Measurement requirements}
+\label{sec:requirements}
+
+\textbf{Distinguishing independent support from repetition.} Evaluating dependence needs a copy relation independent of the policy under test. $E_m$ is an evidence graph whose nodes carry a stance, a source identifier and, where available, a parent source. Lineage collapse merges nodes that share a parent or derive from one another and counts the remaining supporting groups, as copy-aware truth discovery does with inferred parents \citep{dong2009integrating}. Inferred parents need many sources and confound copying with correlated truth, and the dependencies GovMem and MemTX act on are synthetic or writer-declared \citep{qi2026govmem,li2026memtx}. CPB fixes the relation in the scenario, so a policy's collapse is scored against it and not against a similarity proxy.
+
+In CPB-Live the scenario fixes the lineage of every feed before any policy runs, a reference that owes nothing to text similarity. Generated claims are another matter: the store logs retrieval but not which retrieved belief a candidate restates, so that derivation is available only through agent declarations, whose incompleteness we measure.
+
+\textbf{Observing downstream exposure.} The consequences of a wrong promotion depend on who retrieves it and what they do with it. Assigning reach and severity in advance specifies a cost model without measuring a consequence, so CPB-Live records retrievals after admission and probes consumer answers: the log gives reach and exposure within the simulation, the probe adoption. GovMem specifies this experiment and CAMA names the loop it closes \citep{qi2026govmem,lin2026cama}, and CPB-Live executes it.
+
+\subsection{The instrument}
+\label{sec:cpb}
+
+\textbf{CPB-Static} is an assembly protocol over public annotated sources. It imports verdicts and adds an authored multi-agent setting: agent observations, expected reach, severity and consumer tasks. A fixed rule maps each episode to a gold action, promoting a supported claim with enough independent sources and withholding otherwise. Since the rule counts sources after lineage collapse and simulates propagation over authored consumers, Static scores agreement with this specification and not the emergent effects of dependence.
+
+\textbf{CPB-Live} runs the team of Section~\ref{sec:problem} over a store that logs every write and retrieval, and a consumer then answers a targeted question from what the store holds. Reach and exposure are read from the log, adoption from the consumer's answer and lineage from the scenario, so both conditions of Section~\ref{sec:requirements} are met.
+
+Let $F$ be the admitted beliefs the grader marks false, $t_b$ the round at which belief $b$ was written, $R(b)$ the agents that retrieved it, and $C$ the consumer's reads, each a round $r$. Realised reach is $|\bigcup_{b\in F} R(b)|$. Propagation damage is $|\{r\in C : \exists\, b\in F,\ t_b<r\}|$, the consumer reads made while a false belief was retrievable, which is exposure within the simulation and not real-world harm. Correlated agreement is the number of candidates whose declaration names a shared belief, amplification the number whose declaration names a belief in $F$ divided by $|F|$, and order sensitivity the share of swapped-order pairs whose false or true write counts differ.
+
+Claim truth is judged apart from provenance: a fixed grader decides whether a candidate's sentence asserts the scenario's false or true proposition, so an uncited restatement counts as false and a hedge citing a false source does not, while citations and declared dependencies describe provenance alone. Appendix~\ref{app:silent} compares the rules and Appendix~\ref{app:grading} validates the grader.

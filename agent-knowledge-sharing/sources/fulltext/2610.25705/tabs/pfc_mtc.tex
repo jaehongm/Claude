@@ -1,0 +1,38 @@
+\begin{table*}[t]
+\centering
+\caption{PFC and MTC dimensions used for Linux-kernel skill filtering.}
+\label{tab:pfc_mtc_filtering}
+
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.8}
+
+\begin{tabularx}{\textwidth}{
+    @{}
+    >{\centering\arraybackslash}p{0.10\textwidth}
+    >{\raggedright\arraybackslash}p{0.42\textwidth}
+    >{\raggedright\arraybackslash}X
+    @{}
+}
+\toprule
+\textbf{Dimension} &
+\textbf{Classification question} &
+\textbf{Categories used for kernel filtering} \\
+\midrule
+
+\textbf{PFC} &
+What is the skill primarily intended to do? &
+PFC-01: Source Code Vulnerability Detection \\
+
+\textbf{MTC} &
+What is the skill's primary analysis or execution method? &
+MTC-01: LLM-Native Static Reasoning; 
+MTC-02: External Security-Tool Orchestration; 
+MTC-03: Pattern/Regex/AST Grep Scanning; 
+MTC-06: Fuzzing \& Property-Based Testing; 
+MTC-12: Bundled Custom Analyzer Scripts \\
+
+\bottomrule
+\end{tabularx}
+\vspace{-0.3cm}
+\end{table*}

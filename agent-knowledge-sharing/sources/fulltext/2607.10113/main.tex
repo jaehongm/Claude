@@ -1,0 +1,150 @@
+\documentclass[10pt]{article}
+\usepackage[accepted]{tmlr}
+
+\input{math_commands.tex}
+
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{subcaption}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{longtable}
+\usepackage{threeparttable}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\setlength{\emergencystretch}{3em}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\makeatother
+\definecolor{linkblue}{HTML}{1F4E79}
+\definecolor{citegreen}{HTML}{2B6B4F}
+\definecolor{figNavy}{HTML}{12305A}
+\definecolor{figBlue}{HTML}{5B8DEF}
+\definecolor{figTeal}{HTML}{0F8B8D}
+\definecolor{figGreen}{HTML}{5BAA78}
+\definecolor{figGold}{HTML}{D19A2A}
+\definecolor{figRed}{HTML}{C95D63}
+\definecolor{covFull}{HTML}{006D77}
+\definecolor{covPart}{HTML}{5AA9C9}
+\definecolor{covWeak}{HTML}{DCEEF7}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=citegreen,
+  urlcolor=linkblue
+}
+
+% ---- Survey-specific macros (reused throughout) ----
+% Skill tuple components
+\newcommand{\skillT}{\ensuremath{\mathcal{S}}}                % a skill
+\newcommand{\applic}{\ensuremath{C}}                          % applicability
+\newcommand{\policy}{\ensuremath{\pi}}                        % executable policy
+\newcommand{\term}{\ensuremath{T}}                            % termination
+\newcommand{\iface}{\ensuremath{R}}                           % reusable interface
+\newcommand{\edit}{\ensuremath{\varphi}}                      % edit operator
+\newcommand{\verif}{\ensuremath{\nu}}                         % verification predicate
+\newcommand{\lineage}{\ensuremath{\prec}}                     % version partial order
+\newcommand{\lib}{\ensuremath{\mathcal{L}}}                   % skill library
+\newcommand{\trig}{\ensuremath{\tau}}                         % evolution trigger
+\newcommand{\signal}{\ensuremath{r}}                          % learning signal
+\newcommand{\retr}{\ensuremath{\rho}}                         % retrieval function
+% Operator names
+\newcommand{\opADD}{\textsc{Add}}
+\newcommand{\opREFINE}{\textsc{Refine}}
+\newcommand{\opMERGE}{\textsc{Merge}}
+\newcommand{\opSPLIT}{\textsc{Split}}
+\newcommand{\opPRUNE}{\textsc{Prune}}
+\newcommand{\opDISTILL}{\textsc{Distill}}
+\newcommand{\opABSTRACT}{\textsc{Abstract}}
+\newcommand{\opCOMPOSE}{\textsc{Compose}}
+\newcommand{\opREWRITE}{\textsc{Rewrite}}
+\newcommand{\opRERANK}{\textsc{Rerank}}
+% Paper shorthand
+\newcommand{\paper}[1]{\textsc{#1}}
+% Corpus audit constants. Update these in one place when the audit set changes.
+\newcommand{\CorpusCutoff}{May~31,~2026}
+\newcommand{\CorpusTotal}{124}
+\newcommand{\CorpusYTwentyThree}{2}
+\newcommand{\CorpusYTwentyFour}{0}
+\newcommand{\CorpusYTwentyFive}{19}
+\newcommand{\CorpusYTwentySix}{103}
+\newcommand{\CorpusCumTwentyThree}{2}
+\newcommand{\CorpusCumTwentyFour}{2}
+\newcommand{\CorpusCumTwentyFive}{21}
+\newcommand{\CorpusCumTwentySix}{124}
+
+\title{Dynamic Agent Skills: A Lifecycle Survey and Taxonomy of Evolving Skill Libraries}
+
+% \author{%
+% \makebox[\textwidth][c]{%
+% \begin{tabular}{c@{\hspace{1.15cm}}c@{\hspace{1.15cm}}c}
+% {\normalsize\bfseries Yubo Li} &
+% {\normalsize\bfseries Ramayya Krishnan} &
+% {\normalsize\bfseries Rema Padman} \\
+% {\small\itshape Carnegie Mellon University} &
+% {\small\itshape Carnegie Mellon University} &
+% {\small\itshape Carnegie Mellon University} \\
+% {\small\itshape \href{mailto:yubol@andrew.cmu.edu}{yubol@andrew.cmu.edu}} &
+% {\small\itshape \href{mailto:rk2x@andrew.cmu.edu}{rk2x@andrew.cmu.edu}} &
+% {\small\itshape \href{mailto:rpadman@andrew.cmu.edu}{rpadman@andrew.cmu.edu}}
+% \end{tabular}%
+% }%
+% }
+
+\author{%
+\makebox[\textwidth][c]{%
+\begin{tabular}{c@{\hspace{1.15cm}}c@{\hspace{1.15cm}}c}
+{\normalsize\bfseries Yubo Li}  \\
+{\small\itshape Carnegie Mellon University} \\
+{\small\itshape \href{mailto:yubol@andrew.cmu.edu}{yubol@andrew.cmu.edu}} 
+\end{tabular}%
+}%
+}
+
+\def\month{07}
+\def\year{2026}
+\def\openreview{\url{https://openreview.net/forum?id=cjU3YbcRr8}}
+
+\begin{document}
+\raggedbottom
+
+\maketitle
+
+\begin{abstract}
+Large language model agents increasingly store reusable procedures outside the model. These reusable procedures are often called \emph{skills}: they may be code functions, natural-language instructions, SKILL.md packages, workflow graphs, or learned adapters that a future agent can retrieve and invoke. This taxonomy-driven survey asks how such skill libraries change over time. Across a \CorpusTotal{}-paper 2023--2026 audit set, we synthesize dynamic skill systems as \emph{lifecycle-managed, verified, evolving artifact stores}: agents collect evidence from interaction, propose skill updates, verify and admit candidates, organize them for retrieval and composition, repair or prune stale entries, and govern sharing through provenance and rollback. We organize the literature around three survey tools. First, a six-sense taxonomy distinguishes the structurally different artifacts called ``skills'' in current papers. Second, an eight-stage lifecycle architecture identifies the recurring design decisions behind evidence acquisition, proposal, verification/admission, storage, retrieval/composition, maintenance, distillation/portability, and governance. Third, a lightweight skill-record schema and ten-operator vocabulary provide common terms for comparing library updates without elevating them into a separate method contribution. Using this structure, we synthesize evidence-graded patterns with explicit caveats: admission and repair are repeatedly important, verifier quality materially affects skill-aware RL, flat retrieval can degrade as libraries grow, and current benchmarks still under-report library trajectories, usage--utility gaps, and safety surfaces. We close with concrete reporting standards and open problems for evaluating dynamic skills as changing libraries rather than static prompt or tool collections.
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_protocol}
+\input{sections/03_formalism}
+\input{sections/04_static_failure}
+\input{sections/05_lifecycle}
+\input{sections/06_taxonomy}
+\input{sections/07_mechanisms}
+\input{sections/08_evaluation}
+\input{sections/09_regularities}
+\input{sections/10_infrastructure}
+\input{sections/11_safety}
+\input{sections/12_open_problems}
+\input{sections/13_limitations_update}
+\input{sections/14_broader_impact}
+\input{sections/15_conclusion}
+\input{sections/ack}
+
+\clearpage
+\bibliography{custom}
+\bibliographystyle{tmlr}
+
+\clearpage
+\appendix
+\input{sections/A_coding_reproducibility}
+
+
+\end{document}

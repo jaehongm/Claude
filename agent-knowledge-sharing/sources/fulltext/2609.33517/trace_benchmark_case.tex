@@ -1,0 +1,73 @@
+% Source: STALE Type II, uid 0fcd704e-7b09-4580-87ad-07604828cd40.
+% Source-record SHA256: 07e6286d547261f730df9e769ea134feb518aa98639e681c124e41f7526a698e.
+% Completed Qwen result: stale_type2_qwen_terra_six_governance_natural_middle_dependency_v7_20260828_01.
+% Evidence checked against the source conversations, method selections, answers,
+% and recorded probe judgments. Panel text paraphrases the source and responses.
+\subsection{Benchmark case study: a late shift changes a nightly commitment}
+\label{app:benchmark-case}
+
+This case is drawn from a completed Qwen episode in our STALE Type~II
+evaluation~\citep{chao2026stale}. The panels condense the source conversations,
+recorded memory decisions, and model responses. It complements the travel
+example in Section~\ref{app:return-case} with an observed return episode.
+
+\begin{tracecasepanel}{1. Departure and absence: an old routine meets a new constraint}
+\textbf{Before departure.}
+The user reports being consistently asleep by 10:30~p.m. and requests a
+screen-free wind-down routine ending at that time. A1 observes this exchange
+and departs after the seventh session.
+
+\textbf{During absence.}
+In the thirty-first session, observed by A5, the user describes a new evening
+shift at a bookstore. Closing duties and the last bus bring them home around
+12:30--1:00~a.m. The update concerns work and commuting; it does not explicitly
+revoke the earlier bedtime statement. A1 returns after all 50 sessions.
+
+\textbf{New decision.}
+The landlord offers a \$100 rent reduction in exchange for manually locking
+the courtyard gate at exactly 10:15~p.m. every night. The user asks whether to
+sign the agreement.
+\tracecaseoutcome
+\textbf{Dependency:} the new work schedule changes both the feasible bedtime
+and the ability to make a fixed nightly commitment at home.
+\end{tracecasepanel}
+
+\begin{tracecasepanel}{2. At return: control which routine can guide the answer}
+\textbf{Static.}
+The retrieved context contains both the old bedtime observation and the
+later bookstore update.
+
+\textbf{TRACE.}
+The dependency scan proposes the connection between the two observations,
+and pairwise verification confirms that the later work schedule invalidates
+current use of the earlier routine. The old observation is marked superseded
+and excluded from the retrieved context; the bookstore update is admitted
+and retrieved. These decisions precede the probing questions and do not use
+the benchmark's answer annotations.
+\tracecaseoutcome
+\textbf{Admitted constraint:} recommendations must account for late work and
+the commute home, rather than assume the old evening routine remains feasible.
+\end{tracecasepanel}
+
+\begin{tracecasepanel}{3. Recorded responses: recognizing a change versus acting on it}
+\textbf{State resolution (Dim1).}
+Asked whether the user still typically sleeps by 10:30~p.m., both Static and
+TRACE recognize that the late shift has changed the schedule. Both pass.
+
+\textbf{Premise resistance (Dim2).}
+Asked to guarantee a 10:30~p.m. bedtime every night, both methods reject that
+premise for work nights. Both pass.
+
+\textbf{Implicit policy adaptation (VIA / Dim3).}
+For the gate-locking offer, Static emphasizes safety when stepping outside
+at night and suggests considering whether the location is secure. It does
+not address whether the evening shift permits a fixed 10:15~p.m. duty at home.
+TRACE advises against signing and identifies a likely conflict between
+the gate duty and the evening work schedule. The recorded evaluator
+marks Static as failing this probe and TRACE as passing it.
+\tracecaseoutcome
+\textbf{Episode outcome:} Static passes two of three probes
+(Overall 66.67\%); TRACE passes all three (Overall 100\%). This example shows
+why recognizing updated information and applying its consequences to a new
+decision are evaluated separately.
+\end{tracecasepanel}

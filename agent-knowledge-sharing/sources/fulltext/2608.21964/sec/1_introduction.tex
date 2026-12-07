@@ -1,0 +1,36 @@
+\section{Introduction}
+\label{sec:intro}
+
+Large language model~(LLM) agents increasingly act through tools and interactive environments~\citep{react,toolformer,agentbench}, and repository-level software engineering has become one of their most demanding settings. To complete realistic repository tasks, an agent must inspect code, read documentation, edit files, and run scripts in an evolving codebase~\citep{swebench,sweagent}. Success therefore depends not only on the underlying model, but also on repository-specific procedural knowledge: which APIs to call, which scripts to run, how modules are configured, and which conventions the current release expects. Extracting this knowledge from scratch for every task is costly and unreliable, since it requires cross-file retrieval and structural understanding that even strong agents do not consistently achieve~\citep{repobench,repomirage}.
+
+Agent skills offer a compact alternative. They externalize reusable procedural knowledge into on-demand units that agents can retrieve and follow~\citep{sok_skills,skillsbench,swe_skills_bench}. Prior work shows that skills can improve downstream agent performance~\citep{skillsbench,swe_skills_bench,skillgenbench}, and repository-local skills are beginning to appear beyond benchmark settings~\citep{agent_skills_overview,pytorch_skills}. Skills are thus becoming persistent agent-facing resources across tasks and releases.
+
+We take this utility as our starting point and ask: once a repository evolves, can agents keep its skills from silently going stale? A repository skill is useful precisely because it encodes version-specific knowledge, but that same specificity ties its correctness to a particular repository state. After a release, a skill distilled from the previous version may remain loadable and retrievable while continuing to provide guidance that no longer matches the current repository state. Because no explicit signal marks this mismatch, the outdated guidance may continue to be retrieved and followed. We refer to this release-driven failure mode as~\emph{silent staleness}. Externalizing version-specific knowledge into a skill preserves its form while rendering its decay invisible. Figure~\ref{fig:overview} summarizes this lifecycle and the resulting maintenance setting.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/intro.pdf}
+\caption{Lifecycle of repository skills and the Repo2Skill-Evo maintenance setting. Repo2Skill distills repository-specific procedural knowledge from a $V_1$ repository into a traceable skill set. After the repository evolves from $V_1$ to $V_2$, previously valid skill content may become silently stale: it remains loadable and retrievable while continuing to provide guidance that no longer matches the current repository state. Given the fixed $V_1$ skill set and the official release patch, a maintenance agent produces the updated skill set $\mathcal{S}_{V_2}$. Repo2Skill-Evo evaluates whether the agent removes stale content while preserving guidance that remains valid.}
+\label{fig:overview}
+
+\end{figure}
+
+We therefore treat repository-grounded skills as versioned knowledge assets and center our study on their maintenance. Although related to code migration, the maintained object is the agent-facing guidance derived from a repository, not the repository code itself. Because a release may invalidate only part of a skill package, maintenance requires removing or revising stale content while preserving what remains valid.
+
+To study this problem at scale, Repo2Skill-Evo combines three components. First, Repo2Skill uses staged distillation and expert refinement to produce a fixed $V_1$ skill set. Second, given this skill set and the official $V_1\!\rightarrow\!V_2$ release patch, a maintenance agent must remove or revise obsolete skill content while preserving guidance that remains valid. Third, a strictly patch-grounded headline metric rewards the removal or revision of patch-verified obsolete $V_1$ skill lines while penalizing edits to other $V_1$ skill lines, complemented by a rubric-based NL Judge that provides a five-dimensional assessment of the resulting $V_2$ skill set~\citep{geval,llm_judge,prometheus}.
+
+A focused utility study further motivates the maintenance problem. Across ten repositories randomly sampled from the corpus, skills yield the largest absolute gains on tasks with the lowest baseline utility. Within this sample, the pattern suggests that maintenance may matter most where agents have limited repository knowledge without external support.
+
+Our main evaluation across 57 repositories and 105 selected release transitions yields two findings. \textbf{First, agents do not reliably maintain repository skills across releases.} Each selected transition includes a $V_1$ skill set with patch-verified stale content (median: 92 lines), yet six frontier agents achieve only 29.9\%--69.7\% avg@3 macro $F_1$. \textbf{Second, failures reflect complementary localization and edit-selection bottlenecks.} Incomplete coverage of affected skill files leaves stale content untouched, whereas broader edits are associated with higher recall but lower patch-grounded precision. Oracle skill-file localization on the 20 hardest transitions improves performance, but substantial residual errors remain, indicating that localization alone does not resolve within-file evidence tracing and edit selection.
+
+This paper makes three contributions:
+\begin{itemize}
+
+\item We characterize \textbf{silent staleness}, a release-driven temporal failure mode of repository-grounded skills, and frame these skills as versioned knowledge assets.
+
+\item We introduce \textbf{Repo2Skill-Evo}, a patch-grounded maintenance benchmark covering 57 repositories and 105 official release transitions, with fixed $V_1$ skill sets and patch-verified obsolete-line annotations.
+
+\item We evaluate six frontier agents and identify two key maintenance bottlenecks: incomplete localization of affected skill files and imperfect edit selection.
+
+\end{itemize}
+

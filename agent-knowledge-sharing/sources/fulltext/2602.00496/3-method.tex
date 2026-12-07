@@ -1,0 +1,115 @@
+\section{Method Overview}
+
+We designed a three-phase study with both senior and junior software engineers, combining semi-structured interviews, structured elicitation techniques (Delphi Method, ACTA), and task based activities (Cursor debugging task and prompt reviews).
+With these methods, we aimed to answer the following research questions:
+
+\begin{enumerate}
+    \item \textbf{RQ1}: How do junior and senior software engineers allocate agency \footnote{By `agency allocation' we mean who holds decision authority and who is answerable for reasons at each task stage.} between themselves and agentic / generative AI in daily work?
+    \item \textbf{RQ2}: How do junior and senior software engineers perceive professional growth for a junior in the age of AI?
+    \item \textbf{RQ3}: When and why do engineers deem mentorship indispensable in workflows with agentic / generative AI?
+    \item \textbf{RQ4}: How do AI records (e.g., prompt history, provenance) shape code review and mentorship?
+\end{enumerate}
+
+\subsection{Participants}
+
+We recruited \textbf{20} professional software engineers (10 juniors, 10 seniors) across three phases using convenience and snowball sampling (LinkedIn outreach and participant referrals). We defined \emph{seniors} as engineers with $\geq$5 years full-time experience and $\geq$1 year in an advanced role (senior, staff, or lead), and \emph{juniors} as engineers with $\leq$1 year full-time experience. Recruitment targeted a spread of company types (e.g., Big Tech/Cloud, FinTech/Financial Services, Enterprise SaaS, DevTools, HealthTech) to capture variability in AI policies and tooling. Our goal was \emph{qualitative, exploratory insight} across 1-hour long semi-structured and task based interviews into how agency and mentorship shift with agentic AI across experience levels. We therefore prioritized \emph{depth over breadth} in a three-phase design detailed below.
+
+
+\input{tables/phase1_dm}
+
+\input{tables/phase2_dm}
+
+\input{tables/phase3_dm}
+
+\subsection{All Phases}
+
+\subsubsection{Pre-Interview Survey}
+Prior to interviews, all participants completed a survey capturing demographic information,
+years of professional experience, and details regarding the types and usage of AI-assisted tools.
+
+\subsection{Phase 1 (P1)}
+
+We conducted 60-minute interviews with 5 senior software engineers (all male, aged 28–46, based in the US), supplemented by one survey, all administered remotely via Zoom.
+
+\subsubsection{Semi-Structured Interview - 20 minutes}
+We introduced a working definition of tacit knowledge and asked engineers to reflect on how they had acquired tacit expertise, how AI-assisted coding tools and IDEs (e.g., GitHub Copilot, ChatGPT, Cursor) affect their workflows, and their mentorship practices with AI.
+
+\subsubsection{Task-Based Elicitation - 40 minutes}
+To capture concrete examples of tacit expertise, we integrated task-based elicitation into the interviews. Using the ACTA framework (Task diagram, Knowledge Audit, Simulation), participants decomposed domain-relevant scenarios (e.g., debugging or feature development) into steps. For each step, they identified cognitively demanding judgments and reflected on the risks and benefits of delegating these steps to AI, some of which are shown in Appendix~\ref{sec:acta-brainstorm}. This approach surfaced ``hidden'' reasoning strategies often overlooked in interviews alone.
+
+We employed ACTA \cite{militello1998applied} to systematically elicit the implicit (i.e. tacit) knowledge and cognitive strategies that distinguish senior from junior engineers---expertise developed over years that shapes how seniors approach complex problems differently. While traditional structured interviews might capture what engineers do, ACTA's structured task decomposition reveals how they think through problems, identify critical decision points, and recognize patterns that novices often miss. This method was particularly valuable for generating authentic debugging scenarios for Phase 2, as it surfaces the ``hidden'' cognitive demands within routine tasks that seniors navigate intuitively but juniors may struggle with, especially when relying on AI assistance. By having seniors explicitly articulate which aspects of tasks require judgment versus which could be delegated to AI, ACTA helped us identify tasks that would reveal meaningful differences in how juniors and seniors allocate agency (RQ1) and approach problem-solving with AI tools. 
+
+\subsubsection{Consensus-Building (Delphi-Inspired) Post-Interview Survey}
+We then used a Delphi-inspired process to rank the elicited examples. Task descriptions from earlier sessions were anonymized (e.g., company-specific tools and libraries were replaced) and edited into more structured, task-like formats by the full-time industry software engineer on the author team (e.g., by clarifying task components and adding solutions mentioned during the interviews). Task descriptions were also consolidated across sessions when they were very short or similar, including a case where different parts of the single task was drawn from multiple sessions. The tasks were then circulated among participants via a survey for evaluation, where seniors reviewed and rated each task, suggesting edits, comments, or context to improve the task. The final task was chosen according to participant rankings, with four engineers rating it as a 4 and one engineer rating it as a 5 in terms of its importance for demonstrating tacit knowledge.
+
+We complemented ACTA with a Delphi-inspired consensus-building process \cite{hasson2000research, goodman1987delphi} to ensure the final debugging task reflected collective expert judgment rather than researcher assumptions or individual biases. Rather than arbitrarily selecting a task ourselves, we leveraged the distributed expertise of practicing senior engineers to evaluate, refine, and rank the elicited scenarios based on their real-world importance for demonstrating the experience gap between junior and senior engineers. 
+
+\subsection{Phase 2 (P2)}
+We conducted 65-minute interviews with 10 junior engineers (4 female, 6 male, aged 22–24, based in the US), supplemented by one survey, all administered remotely via Zoom.
+
+\subsubsection{Task Setup (5 minutes)}
+Based on the P1 final tacit knowledge task, we developed a React-based administrative application featuring multiple pages, including a User Activity Logs page and an Analytics Dashboard (Figure \ref{fig:admin}). Participants installed Cursor, cloned the task repository, installed dependencies, and launched the application. 
+To simulate scenarios where errors may not be immediately visible to developers, console errors were suppressed and participants used incognito mode for standardization. This setup reflects realistic challenges, such as debugging an infinite loop in a React app that occurs silently in production due to React suppressing errors, as recounted by a participant in P1.
+
+\subsubsection{Main Task (30 minutes)}
+Participants engaged in a realistic maintenance scenario detailed below. They were permitted to use Cursor in either \emph{Agent} mode (autonomously completing coding tasks) or \emph{Ask} mode (scanning the codebase and answering questions) according to their normal workflow. It is important to note that both modes are considered agentic, as they both rely on the agent autonomously searching the codebase and making decisions. No think-aloud protocol was required to ensure a more natural workflow \cite{richardson2017think}; instead, we collected participants' code, prompts, and post-hoc reflections.  
+
+\emph{Task Details:} The task involved debugging a React-based admin panel application that hangs in production without showing errors. The application contained three distinct bugs: (1) incorrect service worker routing for query-parameterized URLs, (2) nested \texttt{useEffect} hooks causing infinite re-renders, and (3) improper use of \texttt{window.href.location} resulting in duplicate loading pages. This three part task was chosen because senior engineers noted that it requires juniors to apply tacit knowledge of React effects and service workers in a realistic debugging scenario. The issue had no console errors, so identifying the problem relies on intuition, trial-and-error, and careful observation of software output---skills that AI cannot easily replicate. The task balances a clear initial step with enough complexity to reveal a junior's problem-solving, understanding of React, and ability to reason through production-like challenges.
+
+\begin{figure}[h]
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/admin_2.png}
+        \caption{User Activity Logs page}
+        \label{fig:admin2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/admin_3.png}
+        \caption{Analytics Dashboard}
+        \label{fig:admin3}
+    \end{subfigure}
+    \caption{\textbf{Debugging task interface showing the React-based admin panel application with multiple bugs across different pages.} The User Activity Logs page (a) displays user authentication and activity tracking with pagination controls. The Analytics Dashboard (b) presents key metrics (users, revenue, sessions, conversion rate), trend analysis, top page performance, and user behavior statistics.}
+    \Description{Two screenshots of the React-based admin panel application. The top screenshot shows the User Activity Logs page with user ID input, load logs button, and activity entries including login, profile view, and update settings actions with timestamps. The bottom screenshot shows the Analytics Dashboard with four metric cards displaying total users (15.3K), revenue (\$89,745.50), sessions (45.7K), and conversion rate (3.47\%), followed by a trend analysis dropdown, top pages list with view counts and percentage changes, and user behavior metrics.}
+    \label{fig:admin}
+\end{figure}
+
+\subsubsection{Documentation (10 minutes)}
+Participants produced a postmortem summarizing the bug, the diagnostic process, and recommended prevention strategies. Participants were verbally instructed not to use AI tools during this phase; this guidance was not part of the written protocol and was introduced after the first interview. During that initial session, the participant used Cursor to generate a draft postmortem, which they subsequently edited and refined. To ensure that later participants reflected on---and fully understood---their written responses, the procedure was adjusted to discourage AI assistance. All subsequent participants followed the guidance and did not use Cursor for the postmortem. The first participant's use of Cursor did not affect the analysis reported in this paper, as we do not focus on postmortem writing.
+
+\subsubsection{Semi-Structured Interviews (20 minutes)}
+Semi-structured interviews explored participants' experiences with the task, their interactions with AI, patterns of overreliance and learning, and the professional, collaborative, and emotional implications of AI usage.
+
+\subsubsection{Post-Task Survey}
+Participants completed the NASA-TLX and SMEQ workload scales \cite{hart1988development, sauro2009comparison}, in addition to retrospective questions evaluating confidence and perceived learning.
+
+\subsection{Phase 3 (P3)}
+
+In the final phase, we conducted 60-minute interviews with 5 senior software engineers (all male, aged 31-55, based in the US or Canada), all administered remotely via Zoom. Each senior was randomly assigned two unique juniors, with no junior reviewed more than once.
+
+\subsubsection{Semi-Structured Interviews (20 minutes)}
+Senior engineers discussed how AI-assisted coding tools (e.g., GitHub Copilot, ChatGPT, Cursor) influence their workflows, as well as their mentorship practices involving AI.
+
+\subsubsection{Codebase Familiarization and Task Introduction (6 minutes)}
+Participants were guided through the three bugs present in the codebase and provided with a brief overview of the task assigned to the junior engineers.
+
+\subsubsection{Evaluation of First Junior's Artifacts (12 minutes)}
+Seniors reviewed the anonymized artifacts of one junior participant, including:  
+\begin{itemize}
+    \item \emph{Code and Postmortem} (pull request and reflective summary).  
+    \item \emph{Prompt History} (prompts, answers, and mode switches).  
+    \item \emph{Interaction Statistics} (task duration, acceptance or rejection of AI suggestions).  
+\end{itemize}
+They assessed code quality, reasoning processes, and identified both accurate and erroneous assumptions via live cognitive walkthroughs. This setup reflects realistic mentorship constraints, in which only artifacts (rather than full process traces) are typically available, and parallels live walkthrough methodologies commonly employed in HCI research \cite{mahatody2010state}.
+
+\subsubsection{Evaluation of Second Junior's Artifacts (12 minutes)}
+The procedure was repeated for a second junior participant's artifacts.
+
+\subsubsection{Reflection (10 minutes)}
+Seniors reflected on the utility of AI audit trails for mentorship and verification, as well as the role of AI tools in supporting their own learning processes.
+
+\subsection{Data Ethics \& Analysis}
+
+All procedures were approved by ETH Z\"urich's Ethics Committee (\texttt{Project 25 ETHICS-191}) and participants were informed of the risks and benefits of the study and signed an informed consent form prior to participating. Participants provided verbal and written consent for audio/video recording and for preserving prompt histories, code artifacts, and survey responses for analysis and subsequent, approved phases (e.g., artifact review). We stored data on encrypted drives, assigned pseudonyms (S1–S10, J1–J10), removed person- and company-identifying details, and deleted raw recordings after transcription and coding. Recruitment used convenience and snowball sampling (LinkedIn outreach, personal network and participant referrals). The team comprised one full-time industry software engineer (co-author) and two HCI researchers, all with computer science backgrounds. The industry author contributed domain realism in task design and interpretation of results. The interviews were analyzed via thematic analysis with grounded-theory–inspired open coding \cite{barke2023grounded}. 
+Two coders (the same two interviewers that conducted all phase interviews together) independently coded all transcripts (including the tasks) from all phases, and their codes and content were then iteratively combined and organized into higher-level themes (the paper subsections) for reporting, with refinement based on discussion rather than numeric reliability. On-task artifacts from P1 and P3 were also analyzed with the codes, and artifacts from P2 (Cursor prompts, code diffs, postmortems) were directly reviewed by senior participants in P3, triangulating themes found from interviews. The Cursor prompts were also categorized as shown in Figure \ref{fig:P2_participants_prompts}, Table \ref{tab:agent_prompts} and Table \ref{tab:ask_prompts}.

@@ -1,0 +1,18 @@
+\section{Introduction}
+\label{sec:intro}
+
+Shared agent memory poses two problems single-agent memory does not. An agent that restates a retrieved belief adds agreement without independent evidence, which can reinforce false beliefs and yield spurious majorities \citep{xu2026mandela,lin2026cama,qi2026govmem}, and the cost of an error grows with the team that later reads it \citep{rahman2026harp,papadopoulos2026mindviruses}. Existing benchmarks rarely hold conflicting or unequally reliable evidence \citep{singh2026nous}, and no fixed corpus can measure the feedback between admission, retrieval and later writes. That takes a running system with logged retrieval and source lineage fixed independently of the policy.
+
+The problem is not hypothetical. Agent frameworks ship shared memory tiers with provenance and access control \citep{rezazadeh2025collaborative,margalit2026governed,sidik2026memtier,ren2026gatemem}, a deployed layer deduplicates on every write \citep{chhikara2025mem0}, admission is defended by consistency checks, rules over correlated traces or declared derivation \citep{wei2025amemguard,qi2026govmem,li2026memtx}, one injected memory steers the agents that read it \citep{chen2024agentpoison,dong2025minja}, and agreement among copying sources carries no evidence \citep{dong2009integrating,dong2010global}. None of these measures what an admitted falsehood does once agents read, restate and write it back.
+
+We introduce the Correlated Promotion Benchmark, CPB. CPB-Static combines verdicts from public annotated sources with an authored multi-agent envelope and scores policies at scale against a fixed gold action. CPB-Live runs a team over a shared store that logs every write and retrieval, with lineage fixed by the scenario, exposure read from the log and adoption graded from consumer answers, so the consequence of admitting a claim is observed rather than assumed \citep{dong2009integrating,qi2026govmem,lin2026cama}.
+
+Across voting, lineage-collapse, confidence, source-type and judge policies on four agent families, three patterns recur. Consumers relying only on shared memory almost always repeat an uncontested false belief. Policies that refuse copies refuse most true claims with them, policies that answer admit most of what share-all admits, the judges that filter halve damage at best, and the one rule between them gates on a source-type field.
+
+Three contributions follow.
+
+\noindent\textbf{An instrument:} CPB, an assembly protocol over public annotated sources with its adapters, gold-action mapping and frozen test split, and CPB-Live, a running team over a store that logs every write and retrieval, so that exposure and adoption are observed after each admission and lineage is fixed by the scenario rather than inferred by the policy.
+
+\noindent\textbf{A diagnosis of admission mechanisms:} on four agent families, reimplemented voting, collapse and judge mechanisms and components from Mem0 and A-MemGuard admit false claims under rewording or authoritative source typing, and only the governance rule, a source-type gate, keeps false adoption low while still answering.
+
+\noindent\textbf{Measurements of the store itself:} how often a consumer adopts a false shared belief, what a competing truth changes, and how rewording and arrival order move admission, whichever mechanism is preferred.

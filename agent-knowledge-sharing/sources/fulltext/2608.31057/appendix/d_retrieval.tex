@@ -1,0 +1,134 @@
+\FloatBarrier
+\section{Retrieval-Based Adaptation and Six-Arm Evaluation}
+\label{app:retrieval}
+\setcounter{table}{0}
+
+\subsection{What was adapted}
+The follow-up adapts the recency/relevance/importance retrieval components of
+Generative Agents \citep{park2023generative}, not its reflection, planning,
+or simulated social environment. Our implemented score is
+\begin{equation}
+S_o^{\mathrm{GA}}=0.5\,\widetilde{0.99^{\,s-\ell_o}}
+ +3.0\,\widetilde{\cos(e_o,e_q)}+2.0\,\widetilde{I_o}.
+\end{equation}
+Each tilde is min--max normalization over the current candidate set; a constant
+component maps to 0.5. The retrieval-owned clock $\ell_o$ is initialized at
+creation and updated for admitted objects, not on automatic prompt inclusion.
+Elapsed agent steps substitute for the source setting's time scale.
+
+Relevance uses local \texttt{BAAI/bge-small-en-v1.5}, revision
+\texttt{5c38ec7c405e}\ldots, on CPU in float32 with normalized embeddings
+and no query prefix. The query combines issue text and latest agent-state
+text, with a nominal 512-token embedding-query allocation split between them
+and unused allocation reassigned. Candidate embeddings use immutable content
+and a content-hash cache. The importance request asks for one integer from
+1 to 10 indicating future relevance to a software-engineering trajectory.
+Its configuration is the recorded agent model alias, temperature omitted,
+four output tokens, and one retry for an invalid rating. Long inputs retain
+256 head and 256 tail Qwen tokens plus a separator; the delivered length is
+logged rather than assumed to be exactly 512. Ratings are cached within a run.
+
+\paragraph{Comparison mechanisms.}
+FIFO, LRU-demand (LRU-D), and GA share a candidate universe and raw/pointer
+packer. It includes old non-instruction objects even if currently pointers,
+so retrieval may restore them. Instructions and newly created objects are
+fixed. The packer starts with candidate pointers, makes a sequential
+non-increasing-cost raw pass, and then offers candidates by priority, skipping
+ones that do not fit. Rendering remains in message-plan order. FIFO prioritizes
+newer creation; LRU-D uses READ/RETRIEVE/UPDATE demand events rather than prompt
+inclusion. These are not the earlier FIFO/LRU implementations.
+
+UC and OA keep the inherited compression mechanisms under a common budget
+adapter: full-plan Qwen accounting and rejection of transitions that do not
+strictly reduce that count. Their candidates exclude currently evicted objects;
+their ladders and restoration opportunities differ from the selectors.
+GA--compression comparisons therefore compare system mechanisms, not only a
+retrieval score. Full context is an uncapped reference, not a sixth capped arm.
+
+\subsection{Completed-block outcomes}
+\begin{table}[!ht]
+\centering\small
+\caption{Repeated tool calls in all eight complete blocks. All task IDs have
+prefix \texttt{sympy\_\_sympy-}; each task--arm combination ran once.
+UC and OA here denote the common-budget-adapter variants.}
+\label{tab:ga_matrix}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Task & Full & FIFO & LRU-D & GA & UC & OA \\
+\midrule
+\inputtablerows{generated/app_ga_matrix}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\caption{All four declared GA--baseline contrasts ($n=8$). Negative favors GA;
+$m$ counts nonzero differences. Exact tests and Holm values match the archived
+analysis; intervals were independently recomputed with the audit bootstrap.}
+\label{tab:ga_contrasts}
+\begin{tabular}{@{}lrrlrr@{}}
+\toprule
+Baseline & $m$ & Mean $\Delta$ & 95\% CI & Exact $p$ & Holm $p$ \\
+\midrule
+\inputtablerows{generated/app_ga_contrasts}
+\bottomrule
+\end{tabular}
+\end{table}
+
+In Table~\ref{tab:ga_matrix}, the largest single repeated-call count is seven
+for LRU-D on task 16281;
+OA's two calls on 11870 are its only nonzero entry.
+Table~\ref{tab:ga_contrasts} reports the four declared GA--baseline contrasts;
+the per-task table exposes
+this concentration rather than interpreting the arm means as a stable ranking.
+Full's zero is an observation, not a consequence of the metric definition.
+Most arms often reach the step ceiling (Appendix~\ref{app:resources}).
+
+\subsection{All attempted task blocks and stopping}
+Table~\ref{tab:block_ledger} summarizes all 24 attempted blocks: eight
+complete, 13 stopped by the greedy
+floor rule, and three stopped after OA's adapted mechanism exhausted its
+allowed transitions. No unresolved-infrastructure block is recorded. In total,
+77 trajectories started, 61 completed, and 16 were interrupted. Only 48 of
+those completed trajectories belong to complete six-arm blocks; the remaining
+completed partial-block trajectories are not extra paired tasks. The protocol
+stops a block after a failure, so later arms in that block can be unrun.
+
+\begin{table}[!ht]
+\centering\small
+\caption{All 24 blocks, including non-completers. Task prefix is
+\texttt{sympy\_\_sympy-}. State C = complete, F = floor rule, O = OA
+exhaustion. $B/P$ uses the frozen reference peak. Excess is the recorded
+greedy-floor count minus cap; a dash means not applicable, not zero.}
+\label{tab:block_ledger}
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+Task & State & $B$ & $100B/P$ & Excess \\
+\midrule
+\inputtablerows{generated/app_block_left}
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+Task & State & $B$ & $100B/P$ & Excess \\
+\midrule
+\inputtablerows{generated/app_block_right}
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{table}
+
+``Floor rule'' refers to a sequential, state-dependent raw/pointer construction.
+It is not a proven global minimum over representation assignments and does
+not establish that the task is intrinsically infeasible. Likewise, OA
+exhaustion concerns that implemented transition mechanism. The floor excess
+ranges from 1 to 78 tokens; only three of the 13 cases are within two tokens.
+The eight-completer analysis is conditional, not an estimate over all 24 tasks.
+An interruption is not relabelled a repair failure, and an unrun arm is not
+assigned a zero outcome.

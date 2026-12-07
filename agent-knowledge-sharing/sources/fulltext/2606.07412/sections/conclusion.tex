@@ -1,0 +1,4 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented \textsc{Socratic-SWE}, a practical closed-loop framework for self-evolving software engineering agents under limited access to high-quality SWE task data. By reusing historical solving traces as training signal and distilling them into an Agent Skill Registry, \textsc{Socratic-SWE} generates targeted repair tasks that address capability gaps and track the model's frontier. Across four benchmarks, it gains +7.80 points on SWE-bench Verified and +4.50 points on Terminal-Bench 2.0 after three iterations, outperforming five self-play baselines under identical compute budgets. Analyses show that skill-guided curricula delay saturation and better exploit finite repository pools, while ablations confirm the roles of the skill registry, trace distillation, and GDPO. Future work may explore dynamic repository augmentation, cross-domain skill transfer, and online skill discovery. 

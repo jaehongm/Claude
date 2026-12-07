@@ -1,0 +1,174 @@
+\section{Experiments}
+\label{sec:experiments}
+
+We evaluate \method{} on SkillsBench~\citep{skillsbench2026} and KernelBench~\citep{kernelbench2025} against baselines with and without skills.
+Beyond the main results, we ablate self-improvement and test generality across harnesses and models. We further locate where \method{} helps and measure how performance scales with the search budget and what optimization costs.
+
+\begin{table*}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lccccccccc}
+    \toprule
+    Method & Overall $\uparrow$ & SWE & Cyber & Science & Finance & Office & Media & Industrial & Math \\
+     & (83) & (14) & (7) & (14) & (9) & (14) & (9) & (11) & (5) \\
+    \midrule
+    No skill                       & 45.5 & 40.0 & 51.4 & 50.0 & 28.9 & 68.6 & 55.6 & 23.6 & 36.0 \\
+    Human-curated                  & 56.4 & 47.1 & \textbf{68.6} & \textbf{67.1} & \textbf{37.8} & 70.0 & 68.9 & 41.8 & 40.0 \\
+    Self-generated                 & 42.9 & 41.4 & 45.7 & 42.9 & 17.8 & 67.1 & 51.1 & 29.1 & 36.0 \\
+    SkillCreator                   & 48.0 & 55.7 & 51.4 & 48.6 & 24.4 & 61.4 & 53.3 & 27.3 & 60.0 \\
+    SkillEvolver                   & 54.5 & 60.0 & 42.9 & 52.9 & 28.9 & \textbf{74.3} & 66.7 & 34.5 & 72.0 \\
+    \midrule
+    \method{} w/o self-improvement & 55.9 & 54.3 & 54.3 & 60.0 & 22.2 & 70.0 & 62.2 & \textbf{52.7} & 68.0 \\
+    \method{}                      & \textbf{60.7} & \textbf{65.7} & 51.4 & 57.1 & 26.7 & 70.0 & \textbf{84.4} & 47.3 & \textbf{92.0} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Main results on SkillsBench.} Test pass rate (avg@5, \%) overall and per domain, with the number of tasks in parentheses. Domains follow the SkillsBench taxonomy: software engineering (SWE), cybersecurity, natural science, finance and economics, office and white-collar work, media and content production, industrial and physical systems, and mathematics and formal reasoning. All methods use the Codex CLI with GPT-6 Luna.}
+  \label{tab:main}
+\end{table*}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Benchmarks}
+SkillsBench quantifies how much skills improve agent performance across diverse agentic tasks by pairing each task with human-curated skills.
+We optimize task skills on the dataset released with SkillEvolver~\citep{skillevolver2026} and test them on its 83 SkillsBench tasks from eight domains.
+KernelBench challenges an agent to replace a PyTorch reference model with a faster implementation that computes the same outputs.
+Following SkillEvolver, we optimize one task skill shared across three level-3 problems whose reference models are a deep narrow MLP, ShuffleNet, and a GRU.
+
+\paragraph{Baselines}
+All baselines use the same harness and backbone model as \method{}.
+\textbf{No skill} and \textbf{Human-curated} evaluate the task agent without a skill and with the human-curated skills of SkillsBench, respectively.
+\textbf{Self-generated} asks the task agent to write its own skills before using them to solve the task~\citep{skillsbench2026}.
+\textbf{SkillCreator} authors a skill with Anthropic's skill-creator~\citep{skillcreator2025}, which CoEvoSkills~\citep{coevoskills2026} adapted to run without human interaction.
+\textbf{SkillEvolver}~\citep{skillevolver2026} uses its released meta-skill to author, deploy, and revise a skill over two rounds.
+
+\paragraph{Configurations}
+The main experiments use the Codex CLI~\citep{codexcli2025} with GPT-6 Luna~\citep{gpt6luna} at high reasoning effort, and Harbor~\citep{harbor2025} executes the trials.
+Seed task skills are instantiated from the template in Appendix~\ref{app:seed}, which identifies the task but carries no task-specific guidance.
+We measure the search budget in candidates and cap it at four per task skill.
+For self-improvement, the meta agent refines the seed meta-skill in Appendix~\ref{app:meta-skill} on skill optimization tasks drawn from different domains, with the budgets given in Appendix~\ref{app:impl}.
+We choose tasks that the seed task skill has not saturated, since a saturated task offers no gain by which a stronger meta-skill could distinguish itself.
+
+\paragraph{Metrics}
+As in SkillEvolver, we evaluate performance on SkillsBench by avg@5, the pass rate over five trials per task.
+The metric counts a trial as passed when its reward is positive. 
+On KernelBench, we report the correctness-weighted speedup, which is the speedup over the PyTorch reference for a correct implementation and zero for an incorrect one.
+All reported results are averaged over 5 independent runs.
+
+\subsection{Main Results}
+\label{sec:results}
+
+\paragraph{SkillsBench}
+Our main comparison asks whether automatically optimized skills can rival those curated by humans.
+\Cref{tab:main} reports pass rates on SkillsBench, overall and per domain.
+\method{} attains the highest overall pass rate, 60.7\%, surpassing both human-curated skills (56.4\%) and SkillEvolver (54.5\%).
+By contrast, SkillCreator (48.0\%) and self-generated skills (42.9\%) remain close to the agent without a skill (45.5\%).
+Across domains, \method{} leads in software engineering, media, and mathematics.
+From a generic seed, \method{} alone among automatic methods builds task-specific procedural knowledge that serves the agent better than human-curated skills.
+
+\begin{figure}[t]
+  \centering
+  \input{figures/fig3_kernel}
+  \caption{\textbf{Results on KernelBench.} Correctness-weighted speedup over the PyTorch reference, averaged over five trials, on three level-3 problems. The dashed line marks the speed of the reference. Runtimes are measured as in KernelBench on an NVIDIA A100 GPU. All methods use the Codex CLI with GPT-6 Luna.}
+  \label{fig:kernel}
+\end{figure}
+
+\paragraph{KernelBench}
+KernelBench probes the same procedure under an unbounded, continuous reward.
+\Cref{fig:kernel} shows the correctness-weighted speedups.
+\method{} reaches a mean speedup of 1.62, compared with 1.18 for SkillEvolver and 1.02 without a skill.
+On the deep narrow MLP and ShuffleNet, \method{} attains 1.87 and 1.97, against 1.12 and 1.39 for SkillEvolver, respectively.
+Beyond whether the agent succeeds, \method{} also improves how well it performs, nearly quadrupling the gain of SkillEvolver over the agent without a skill.
+
+\subsection{Ablation of Self-Improvement}
+\label{sec:ablation}
+
+Self-improvement refines the procedure that subsequently optimizes task skills.
+To quantify its contribution, we replace the refined meta-skill with its seed and report the result as \method{} w/o self-improvement in \Cref{tab:main}.
+Even with the seed meta-skill, \method{} reaches an overall pass rate of 55.9\%, which is higher than those of SkillEvolver and the other automatic baselines.
+The refined meta-skill improves the pass rate further to 60.7\%.
+Self-improvement helps most in mathematics, media, and software engineering, by 24.0, 22.2, and 11.4 points, respectively.
+We attribute these gains to a stricter standard of evidence that self-improvement wrote into the meta-skill.
+The refined meta-skill confirms a fix only when the candidate's rollout shows progress on the targeted failure, not when the revised skill merely mentions it.
+\looseness=-1 The agent-led procedure alone surpasses the automatic baselines, and by refining it, self-improvement places \method{} above human-curated skills.
+
+\subsection{Generality across Harnesses and Models}
+\label{sec:harness}
+
+\begin{figure}[t]
+  \centering
+  \input{figures/fig4_harness}
+  \caption{\textbf{Results with another backbone model or harness.} Test pass rate (avg@5, \%) on SkillsBench. Appendix~\ref{app:harness} gives the per-domain results.}
+  \label{fig:harness}
+\end{figure}
+
+The meta-skill is agnostic to the harness and the backbone model, so \method{} extends to other settings.
+We evaluate it in two further settings that replace either the backbone model with GPT-5.6 Luna~\citep{gpt56luna} or the harness with OpenCode~\citep{opencode2025}.
+\Cref{fig:harness} compares \method{} with human-curated skills under the same harness and model.
+\method{} reaches 66.5\% with GPT-5.6 Luna and 56.9\% with OpenCode, against 61.2\% and 53.3\% for human-curated skills, respectively.
+Built on standard skill packages, \method{} keeps its advantage over human-curated skills across harnesses and backbone models.
+
+\subsection{Where \method{} Helps}
+\label{sec:utility}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{2.4pt}
+  \begin{tabular}{lccccccc}
+    \toprule
+    Method & A & B1 & B2 & B3 & C1 & C2 & D \\
+     & (33) & (8) & (6) & (2) & (13) & (2) & (19) \\
+    \midrule
+    No skill           & \textbf{95.2} & 37.5 & 36.7 & 60.0 & 0.0 & 0.0 & 0.0 \\
+    Human-curated      & 92.1 & 70.0 & 36.7 & 30.0 & \textbf{58.5} & 20.0 & 0.0 \\
+    Self-generated     & 85.5 & 50.0 & 30.0 & 40.0 & 1.5 & 20.0 & 1.1 \\
+    SkillCreator       & 89.1 & 52.5 & \textbf{43.3} & 10.0 & 6.2 & 30.0 & 10.5 \\
+    SkillEvolver       & 91.5 & 65.0 & 33.3 & 20.0 & 15.4 & \textbf{60.0} & 22.1 \\
+    \midrule
+    \method{}          & 90.9 & \textbf{72.5} & 40.0 & \textbf{70.0} & 29.2 & \textbf{60.0} & \textbf{30.5} \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Pass rate by skill-utility category.} Test pass rate (avg@5, \%) on SkillsBench, with the number of tasks in parentheses. Appendix~\ref{app:data} defines the categories.}
+  \label{tab:category}
+\end{table}
+
+An overall pass rate does not show which tasks benefit from \method{}.
+Following SkillEvolver~\citep{skillevolver2026}, we group tasks by skill utility as defined in Appendix~\ref{app:data}.
+Category A holds tasks that the agent solves without a skill.
+B1, B2, and B3 hold partly solved tasks on which human-curated skills improve, preserve, or degrade the pass rate, respectively.
+C1 and C2 hold tasks that only human-curated skills solve, at pass rates of at least 40\% and below 40\%, respectively.
+D holds tasks that neither the agent alone nor human-curated skills solve.
+\Cref{tab:category} reports the pass rate per category.
+The improvements of \method{} concentrate on tasks beyond the agent's reach.
+On tasks that neither the agent nor human-curated skills solve (D), \method{} reaches 30.5\%, against 22.1\% for SkillEvolver.
+On tasks that only human-curated skills solve at a pass rate of at least 40\% (C1), \method{} reaches 29.2\%, against 15.4\% for SkillEvolver.
+\method{} provides the procedural knowledge that the agent lacks, even on tasks that human-curated skills fail to solve.
+
+\subsection{Budget Scaling and Amortized Cost}
+\label{sec:budget}
+
+\begin{figure}[t]
+  \centering
+  \input{figures/fig5_budget}
+  \caption{\textbf{Pass rate under different search budgets.} Test pass rate (avg@5, \%) on a subset of SkillsBench tasks. The solid line shows the optimized task skills, and the dashed line the agent without a skill.}
+  \label{fig:budget}
+\end{figure}
+
+\paragraph{Scaling the Search Budget}
+We ask whether a larger budget yields further gains, given that the meta agent allocates the budget itself.
+We run this analysis on a subset of tasks, where the default budget substantially improves the seed task skill.
+We then optimize their task skills with budgets of one, two, and eight candidates under otherwise identical settings.
+As shown in \Cref{fig:budget}, the pass rate rises with each doubling of the budget, from 47.5\% with one candidate to 82.5\% with eight.
+Even with a single candidate, the optimized task skills far exceed the agent without a skill (12.5\%).
+The meta agent allocates each budget itself, so these gains require no retuning of the procedure.
+\looseness=-1 Agent-led optimization scales with the search budget.
+
+\paragraph{Cost}
+We measure cost by the tokens that all agents consume during optimization, as itemized in Appendix~\ref{app:cost}.
+Optimizing a task skill with the refined meta-skill requires 8.7M input and 66k output tokens on average, close to 8.1M and 76k for SkillEvolver.
+The cost of self-improvement is amortized across all task skills optimized afterwards.
+Self-improvement consumes about as many tokens as eleven task skill optimizations.
+Spread over the 83 task skills, this cost adds less than 15\% to each optimization, a share that shrinks with each further reuse of the meta-skill.
+By reusing its refined meta-skill, \method{} surpasses SkillEvolver at a comparable cost.

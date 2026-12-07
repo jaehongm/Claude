@@ -1,0 +1,192 @@
+
+
+% \begin{figure}[t]
+%   \centering
+%   % Placeholder for architecture diagram
+%   \fbox{\parbox{0.95\textwidth}{\centering\vspace{3cm}\textit{[Architecture diagram placeholder: Memory lifecycle pipeline showing the inference cascade $f_\text{op} \!\to\! f_\text{ext} \!\to\! f_\text{cls} \!\to\! f_\text{dedup}$ for memory write, and the retrieval cascade $\phi_\text{vec} \!\to\! \phi_\text{tag} \!\to\! \phi_\text{rerank}$ for memory read, both governed by the visibility constraint $\mathcal{V}$.]}\vspace{3cm}}}
+%   \caption{Overview of the AIM inference pipeline. \textbf{Left:} the \emph{write path}---an incoming message is processed by a cascade of LLM-based inference modules (operation detection, structured extraction, visibility classification, semantic deduplication) before being persisted in a vector-indexed memory store. \textbf{Right:} the \emph{read path}---a query triggers access-controlled dense retrieval, tag-level re-scoring, and LLM-based reranking with recency fusion. Visibility constraints $\mathcal{V}$ govern information flow in both paths.}
+%   \label{fig:architecture}
+% \end{figure}
+
+AIM decomposes multi-agent memory management into two cascaded inference paths over a shared, evolving memory store (Figure~\ref{fig:diagram}). The \emph{write path} determines whether an incoming message warrants a memory operation, extracts structured facts, classifies their visibility scope, and deduplicates against existing knowledge. The \emph{read path} retrieves relevant memories through visibility-constrained dense search, tag-level rescoring, and LLM-based reranking with recency fusion. A formal visibility predicate $\mathcal{V}$ governs both paths, ensuring private memories are structurally inaccessible to unauthorized users. We first define the problem setting, then detail each inference stage.
+
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[height=0.35\textheight]{AIME_Diagram.png}
+    \caption{End-to-end flow of AIM, beginning with a user input, followed by operation detection, and operation execution.}
+    \label{fig:diagram}
+\end{figure*}
+
+\subsection{Problem Formulation}
+\label{sec:formulation}
+
+Consider a set of users $U$, a set of agents $A$, and a persistent memory store $\mathcal{M} = \{m_1, m_2, \ldots\}$. Each memory $m_i$ is a structured record containing textual content $c_i$, a dense embedding $\mathbf{e}_i \in \mathbb{R}^d$, an owning user $u_i \in U$ and agent $a_i \in A$, memory's visibility scope $v_i \in \{\textsc{public}, \textsc{private}\}$, a set of keyword tags $\boldsymbol{\tau}_i$, a timestamp $t_i$, and auxiliary metadata $\boldsymbol{\mu}_i$ capturing temporal context and domain category.
+\label{eq:memory_tuple}
+
+
+A \textbf{visibility constraint} governs every read and write. We define a predicate $\mathcal{V}(u, m_i)$ that is true iff user $u$ may access memory $m_i$:
+\begin{equation}
+  \mathcal{V}(u, m_i) = \bigl(v_i = \textsc{public}\bigr) \;\lor\; \bigl(v_i = \textsc{private} \;\land\; u_i = u\bigr).
+  \label{eq:visibility}
+\end{equation}
+
+This helps protect private memories so they are visible only to their owner regardless of which agent created them, while public memories are universally accessible. The constraint is enforced at every stage of the pipeline. Writes carry an additional ownership requirement: update and delete operations may be performed only by the creating user (or, absent user context, the creating agent), which prevents one user's agent from overwriting another's memories, even public ones. Together with Eq.~\ref{eq:visibility}, this provides \textbf{multi-tenant isolation} from a single shared index, without a separate memory store per user.
+
+
+At each turn, a user $u$ communicating to an agent $a$ produces a natural-language message $x$. AIM's task is to (i) decide which, if any, memory operations to perform, (ii) execute them subject to~$\mathcal{V}$, and (iii) return relevant memories to augment the agent's response. We decompose this into a sequence of inference steps, formalized in the Memory Lifecycle Algorithm in the Appendix and detailed in \S\ref{sec:operation_detection}--\S\ref{sec:retrieval}. A detailed illustration of these steps can be found in Figure~\ref{fig:diagram}.
+
+
+% \begin{algorithm}[t]
+% \caption{AIM Memory Lifecycle}
+% \label{alg:handle_memory}
+% \begin{algorithmic}[1]
+% \REQUIRE Message $x \in \Sigma^*$, user $u \in \mathcal{U}$, agent $a \in \mathcal{A}$, memory store $\mathcal{M}$
+% \ENSURE Updated store $\mathcal{M}'$, retrieved set $\mathcal{R}$
+% \STATE \textbf{// Intent detection (multi-label classification)}
+% \STATE $\mathcal{O} \leftarrow f_{\text{op}}(x) \subseteq \{\textsc{c}, \textsc{r}, \textsc{u}, \textsc{d}\} \cup \{\varnothing\}$
+% \IF{$\mathcal{O} = \varnothing$}
+%   \RETURN $\mathcal{M}, \emptyset$
+% \ENDIF
+% \STATE \textbf{// Read path: cascaded retrieval (\S\ref{sec:retrieval})}
+% \IF{$\textsc{r} \in \mathcal{O}$ \textbf{or} write context needed}
+%   \STATE $\mathcal{R} \leftarrow \textsc{Retrieve}(x, u, a, \mathcal{M})$ \COMMENT{Eq.~\ref{eq:score_vec}--\ref{eq:score_final}}
+% \ENDIF
+% \STATE \textbf{// Write path: extract $\to$ classify $\to$ deduplicate $\to$ persist}
+% \IF{$\textsc{c} \in \mathcal{O}$ \textbf{or} $\textsc{u} \in \mathcal{O}$}
+%   \STATE $\{(c_j, \kappa_j, w_j, \boldsymbol{\tau}_j, \boldsymbol{\mu}_j)\}_{j=1}^{J} \leftarrow f_{\text{ext}}(x)$ \COMMENT{Structured extraction (\S\ref{sec:extraction})}
+%   \FOR{$j = 1, \ldots, J$}
+%     \STATE $v_j \leftarrow f_{\text{cls}}(c_j, \boldsymbol{\mu}_j)$ \COMMENT{Visibility classification (\S\ref{sec:classification})}
+%     \STATE $\mathcal{M}_v \leftarrow \{m \in \mathcal{M} : \mathcal{V}_{\text{scope}}(v_j, u, m)\}$ \COMMENT{Scope-restricted comparison set}
+%     \STATE $(o_j, \hat{m}_j) \leftarrow f_{\text{dedup}}(c_j, \mathcal{M}_v)$ \COMMENT{Three-way deduplication (\S\ref{sec:deduplication})}
+%     \IF{$o_j = \textsc{create}$}
+%       \STATE $\mathcal{M} \leftarrow \mathcal{M} \cup \{\textsc{Encode}(c_j, u, a, v_j, \boldsymbol{\tau}_j, w_j)\}$
+%     \ELSIF{$o_j = \textsc{update}$ \textbf{and} $\mathcal{V}(u, \hat{m}_j)$}
+%       \STATE Replace $\hat{m}_j$ in $\mathcal{M}$ with updated content $c_j$
+%     \ENDIF
+%   \ENDFOR
+% \ENDIF
+% \IF{$\textsc{d} \in \mathcal{O}$}
+%   \STATE Delete $\arg\!\max_{m \in \mathcal{M}} \text{sim}(x, m)$ subject to $\mathcal{V}(u, m)$
+% \ENDIF
+% \RETURN $\mathcal{M}, \mathcal{R}$
+% \end{algorithmic}
+% \end{algorithm}
+
+\subsection{Multi-Label Intent Detection}
+\label{sec:operation_detection}
+
+The first inference problem is to determine which memory operations a message $x$ implies. We formulate this as a \textbf{multi-label classification} task where $f_{\text{op}}$ maps a message to a subset of $\{\textsc{c},\,\textsc{r},\,\textsc{u},\,\textsc{d}\}$ (create, read, update, delete) or $\textsc{none}$ if no memory operation is required.
+
+A critical design choice is that $f_{\text{op}}$ may return \emph{multiple} labels for a single input. For example, ``I just moved to San Francisco. Can you recommend dinner spots?'' yields $\{\textsc{c}, \textsc{r}\}$: a new personal fact must be stored \emph{and} existing memories should be retrieved. This multi-label formulation distinguishes AIM from prior systems that assume a single operation per turn.
+
+We implement $f_{\text{op}}$ via in-context learning: the LLM receives a prompt containing the operation taxonomy, few-shot exemplars for each label (including multi-label cases), and a privacy guard (queries attempting to elicit another user's private information are mapped to $\varnothing$). Constrained decoding restricts every returned label to the operation set.
+
+\subsection{Structured Memory Extraction}
+\label{sec:extraction}
+
+When a write operation ($\textsc{c}$ or $\textsc{u}$) is detected, AIM extracts structured memory facts from the conversational input. We frame this as a \textbf{structured information extraction} problem. The extractor $f_{\text{ext}}$ maps a message to a variable-length list of memory tuples $\{(c_j,\, \boldsymbol{\tau}_j,\, \boldsymbol{\mu}_j)\}_{j=1}^{J}$, where each element consists of: textual content $c$; a tag set $\boldsymbol{\tau}$ of salient keywords; and optional provenance metadata $\boldsymbol{\mu}$ (temporal context, domain category). The extractor is implemented as a prompted LLM with constrained JSON-mode decoding to enforce the output schema. 
+
+% Two design choices serve as inductive biases that prioritise precision over recall:
+
+% \begin{enumerate}
+%   \item \textbf{Grounding constraint.} The prompt explicitly instructs the model to extract only information that is \emph{directly stated} in the conversation, never inferred. This reduces hallucinated memories at the cost of potentially missing implicit facts, a trade-off we consider appropriate for enterprise settings where memory accuracy is paramount.
+%   \item \textbf{Low-temperature decoding.} Extraction is performed at temperature $T = 0.1$, biasing the model toward high-confidence outputs and reducing variance across runs.
+% \end{enumerate}
+
+
+
+\subsection{Privacy-Aware Visibility Classification}
+\label{sec:classification}
+
+Each extracted memory must be assigned a visibility scope before storage. The visibility classifier $f_{\text{cls}}$ takes the memory content and its metadata, and returns $\textsc{public}$ or $\textsc{private}$.
+
+The classifier determines whether a memory should be accessible to all users (\textsc{public}) or restricted to the owning user (\textsc{private}). This decision has downstream consequences: it determines the deduplication scope (\S\ref{sec:deduplication}), the retrieval filter (\S\ref{sec:retrieval}), and the update/delete permissions.
+
+The classifier is implemented via a prompted LLM with the following inductive biases encoded in the prompt:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Public signals:} collective events (team meetings, deadlines), organizational announcements, shared resources.
+  \item \textbf{Private signals:} personal preferences, individual schedules, direct messages, sensitive data (health, financial).
+\end{itemize}
+
+% A hard constraint overrides the model's output: \emph{any memory referencing a specific individual's preferences, opinions, or feelings is forced to \textsc{private}}, regardless of other context. This constraint acts as a safety guardrail that prevents preference leakage into the shared memory space, analogous to differential privacy mechanisms that enforce worst-case guarantees~\cite{dwork2006dp} irrespective of the data distribution.
+
+\subsection{In-Context Semantic Deduplication}
+\label{sec:deduplication}
+
+Persistent memory systems face a \textbf{memory management} problem: without deduplication, the store accumulates redundant or contradictory facts that degrade retrieval precision. AIM addresses this with an in-context deduplication model that we formulate as a \textbf{three-way classification} conditioned on a dynamic knowledge base.
+
+Given a candidate memory with content $c$ and visibility $v$, the deduplicator first retrieves the \emph{scope-restricted} comparison set $\mathcal{M}_v$: for public memories, this is all public memories in $\mathcal{M}$; for private memories, this is all private memories owned by the same user $u$.
+
+The deduplicator then classifies the candidate into one of three outcomes:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textsc{create}: no memory in $\mathcal{M}_v$ is semantically equivalent;
+  \item \textsc{update}: an existing memory $\hat{m} \in \mathcal{M}_v$ covers the same topic but contains outdated information---$f_{\text{dedup}}$ returns a pointer to $\hat{m}$;
+  \item \textsc{no-op}: an existing memory already captures the content.
+\end{itemize}
+
+This formulation is related to \emph{entailment-based deduplication} in knowledge base construction~\cite{angeli2015kbc}, but operates entirely via in-context learning: the entire comparison set $\mathcal{M}_v$ is serialized and provided to the LLM, which evaluates semantic overlap and temporal supersession in a single forward pass. The scope restriction is a privacy-preserving design choice: a private memory is never compared against another user's private memories, preventing cross-user information leakage through the deduplication signal.
+
+\subsection{Memory Representation and Indexing}
+\label{sec:storage}
+
+Each memory $m_i$ is stored in a vector-indexed store that supports both approximate nearest-neighbour (ANN) retrieval and metadata-predicate filtering. The dense embedding $\mathbf{e}_i \in \mathbb{R}^d$ is generated by an embedding model $\phi$ (we use $d\!=\!3072$). When the tag set $\boldsymbol{\tau}_i$ is non-empty, we compute a \textbf{tag-enriched embedding} by concatenating the content and tags before encoding:
+\begin{equation}
+  \mathbf{e}_i = \phi\!\left(\text{concat}(c_i,\; \tau_{i,1},\; \tau_{i,2},\; \ldots) \right).
+  \label{eq:embedding}
+\end{equation}
+This enrichment acts as a form of \emph{keyword-guided representation learning}: encoding content and salient tags jointly improves retrieval for keyword-focused queries without a separate sparse index.
+
+The vector index uses the HNSW (Hierarchical Navigable Small World) algorithm~\cite{malkov2018hnsw} for efficient ANN search. Metadata fields (user, agent, visibility, tags) are independently indexed for predicate push-down during filtered search.
+
+\subsection{Cascaded Memory Retrieval}
+\label{sec:retrieval}
+
+Retrieval in AIM is a three-stage cascade that progressively refines candidate memories through scoring functions of increasing cost and precision (Figure~\ref{fig:diagram}). This follows the \emph{retrieve-then-rerank} paradigm common in information retrieval~\cite{nogueira2019reranker}, extended here with visibility constraints and temporal fusion.
+
+\paragraph{Stage 1: Visibility-Constrained Dense Retrieval.}
+Given query $q$, user $u$, and agent $a$, we first construct the visibility predicate $\mathcal{V}(u, \cdot)$ from Eq.~\ref{eq:visibility} and push it into the vector index as a server-side filter. The index returns the top-$k$ candidates ranked by cosine similarity:
+\begin{equation}
+  s_{\text{vec}}(q, m_i) = \frac{\phi(q)^\top \mathbf{e}_{m_i}}{\|\phi(q)\| \cdot \|\mathbf{e}_{m_i}\|}, \qquad m_i \in \{m \in \mathcal{M} : \mathcal{V}(u, m)\}.
+  \label{eq:score_vec}
+\end{equation}
+This stage is efficient ($O(\log |\mathcal{M}|)$ via HNSW) and provides the primary recall set, with Eq.~\ref{eq:visibility} enforced at the index level so other users' private memories are \emph{never} candidates.
+
+\paragraph{Stage 2: Tag-Level Semantic Rescoring.}
+For each candidate $m_i$ with non-empty tags $\boldsymbol{\tau}_i$, we compute an auxiliary \textbf{tag similarity} score:
+\begin{equation}
+  s_{\text{tag}}(q, m_i) = \frac{\phi(q)^\top \phi(\boldsymbol{\tau}_i)}{\|\phi(q)\| \cdot \|\phi(\boldsymbol{\tau}_i)\|},
+  \label{eq:score_tag}
+\end{equation}
+where $\phi(\boldsymbol{\tau}_i) = \phi(\tau_{i,1} \| \cdots \| \tau_{i,|\boldsymbol{\tau}_i|})$. Candidates are retained only if they exceed both a content threshold $s_{\text{vec}} \geq \tau_{\text{vec}}$ and a tag threshold $s_{\text{tag}} \geq \tau_{\text{tag}}$. This dual-threshold filter acts as a \emph{precision gate}: a memory must be relevant in both its full semantic representation and its keyword summary to proceed to the expensive reranking stage.
+
+\paragraph{Stage 3: LLM-Based Reranking with Temporal Fusion.}
+The surviving candidates are reranked by a pointwise LLM scorer. For each $m_i$, the reranker computes a relevance estimate:
+\begin{equation}
+  s_{\text{rel}}(q, m_i) = g_\theta\!\left(\textsc{Prompt}(q, c_{m_i})\right) \in [0, 1],
+  \label{eq:score_rel}
+\end{equation}
+where $g_\theta$ denotes the LLM with a calibrated scoring prompt encoding \textbf{conservative scoring guidelines}: scores above 0.7 require direct, specific relevance; uncertain matches default to $\leq 0.4$. This reflects the cost asymmetry where surfacing an irrelevant memory is more harmful than missing a marginal one.
+
+We then fuse the relevance score with a \textbf{normalised recency score}, where $t_{\min}, t_{\max}$ are the temporal bounds of the candidate set:
+\begin{equation}
+  s_{\text{rec}}(m_i) = \begin{cases}
+    \displaystyle\frac{t_i - t_{\min}}{t_{\max} - t_{\min}} & \text{if } t_{\max} \neq t_{\min}, \\[6pt]
+    0.5 & \text{otherwise}.
+  \end{cases}
+  \label{eq:score_rec}
+\end{equation}
+The final ranking score is the arithmetic mean:
+\begin{equation}
+  s_{\text{final}}(q, m_i) = \frac{s_{\text{rel}}(q, m_i) + s_{\text{rec}}(m_i)}{2}.
+  \label{eq:score_final}
+\end{equation}
+This score fusion is a simple instance of \emph{linear rank combination}~\cite{cormack2009reciprocal}; future work may learn the fusion weights from user feedback. Results are sorted by $s_{\text{final}}$ and truncated to $k$.
+
+\paragraph{LLM Call Budget.}
+The retrieval cascade is designed to minimise expensive LLM calls: Stage~1 and Stage~2 use only embedding lookups, and only Stage~3 invokes the LLM, once per surviving candidate. In practice, the dual-threshold filter in Stage~2 aggressively prunes the candidate set, so the reranker typically scores $\ll k$ memories.
+
+\subsection{Modularity and Ablation}
+\label{sec:modularity}
+
+Every inference component ($f_{\text{op}}$, $f_{\text{ext}}$, $f_{\text{cls}}$, $f_{\text{dedup}}$, $\phi$, $g_\theta$) and the vector index is defined by an abstract interface and instantiated through a configuration-driven factory. Each can be independently swapped or disabled without modifying the pipeline logic---e.g., replacing a proprietary LLM with an open-weight model, or HNSW with a different ANN algorithm---enabling ablation studies that isolate the contribution of individual components such as deduplication, visibility classification, or tag-enriched embeddings.

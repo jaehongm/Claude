@@ -1,0 +1,62 @@
+\documentclass{article}
+
+% Keep the official ICLR style files unchanged.
+\usepackage{iclr2027_conference,times}
+
+\input{packages.tex}
+\input{math_commands.tex}
+\input{commands.tex}
+
+\title{\comembench: Benchmarking Collaborative Memory Boundaries across Multi-Agent Workflow Topologies}
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\author{
+\textbf{Sen Zhao\textsuperscript{1}\thanks{Equal contribution.} \quad
+Ruiqi Kong\textsuperscript{1}\footnotemark[1] \quad
+Zuyu Zhang\textsuperscript{1} \quad
+Lifeng Shen\textsuperscript{2}} \\
+\textbf{Xinyu He\textsuperscript{4} \quad
+Ding Zou\textsuperscript{5} \quad
+Xu Zhang\textsuperscript{1}\thanks{Corresponding author: \texttt{zhangx@cqupt.edu.cn}.} \quad
+Qinghua Zhang\textsuperscript{3}} \\[0.35em]
+{\normalfont\small \textsuperscript{1}Academy of Advanced Interdisciplinary Studies,} \\
+{\normalfont\small Chongqing University of Posts and Telecommunications, Chongqing, China} \\
+{\normalfont\small \textsuperscript{2}School of Artificial Intelligence,} \\
+{\normalfont\small Chongqing University of Posts and Telecommunications, Chongqing, China} \\
+{\normalfont\small \textsuperscript{3}School of Computer Science and Technology,} \\
+{\normalfont\small Chongqing University of Posts and Telecommunications, Chongqing, China} \\
+{\normalfont\small \textsuperscript{4}Towngas, China} \\
+{\normalfont\small \textsuperscript{5}Intelligent System Department, Zhongxing Telecom Equipment (ZTE),} \\
+{\normalfont\small Changsha, Hunan, China}
+}
+
+\iclrfinalcopy
+
+\begin{document}
+
+\maketitle
+\renewcommand{\thefootnote}{\arabic{footnote}}
+\setcounter{footnote}{0}
+\lhead{Under review}
+
+\begin{abstract}
+\input{Sections/Abstract}
+\end{abstract}
+
+\input{Sections/Introduction}
+\input{Sections/RelatedWork}
+\input{Sections/BenchmarkDesign}
+\input{Sections/EvaluationProtocol}
+\input{Sections/Experiments}
+%\input{Sections/Limitations}
+\input{Sections/Conclusion}
+
+\input{Sections/Statements}
+
+\bibliography{references,benchmark_references}
+\bibliographystyle{iclr2027_conference}
+
+\appendix
+\input{Sections/Appendix}
+
+\end{document}

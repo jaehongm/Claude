@@ -1,0 +1,8 @@
+\section*{Limitations}
+\label{sec:limitations}
+
+Socratic-SWE is evaluated in a closed-world setting with a fixed pool of seed repositories. As the Agent Skill Registry becomes more complete, later iterations have fewer novel capability gaps to target, which makes task generation increasingly redundant. Our scaling analysis therefore reflects curriculum behavior under a fixed repository distribution rather than fully open-ended improvement with continuously refreshed data.
+
+The method also relies on a held-out validation set to define the generator-gradient alignment reward. While this design improves curriculum quality, it introduces dependence on the choice of trusted validation tasks and may limit robustness if the validation distribution is not representative of the target deployment setting.
+
+In addition, Socratic-SWE assumes executable verification and sandboxed repository interaction. Its gains may therefore not transfer directly to settings without reliable tests, deterministic execution, or clear task-level validation. Finally, our evaluation covers four benchmarks in SWE and terminal-agent settings; broader transfer to other programming languages, repository styles, and software engineering workflows remains to be established.

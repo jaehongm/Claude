@@ -1,0 +1,108 @@
+\pdfoutput=1
+\documentclass[letterpaper,twocolumn,10pt]{article}
+\usepackage{usenix}
+
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xspace}
+\usepackage{listings}
+\usepackage{pifont}
+\usepackage{tcolorbox}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+
+% Let full-width and column floats be placed near their first reference.
+\setcounter{topnumber}{2}
+\setcounter{dbltopnumber}{2}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+% Leave spare space at the foot of a column instead of stretching the gaps between paragraphs.
+\raggedbottom
+
+% Figures keep the physical size they were drawn for (a 5.5in text block).
+\newlength{\figwidth}
+\setlength{\figwidth}{395.8pt}
+
+\newcommand{\circled}[1]{\textcircled{\footnotesize#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\newtcolorbox{findingbox}[1][]{
+  colback=blue!3,
+  colframe=blue!50!black,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+}
+
+\newcommand{\rqbox}[2]{%
+  \par\noindent\textbf{#1:} \textit{#2}\par\smallskip
+}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  language=Python,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  xleftmargin=1.5em,
+  xrightmargin=0em,
+  framexleftmargin=0em,
+  framexrightmargin=0em,
+  morekeywords={self},
+  keywordstyle=\color{blue!80!black}\bfseries,
+  commentstyle=\color{green!50!black}\itshape,
+  stringstyle=\color{red!70!black},
+  showstringspaces=false,
+  captionpos=b,
+}
+
+\newcommand{\sysname}{ClawHub\xspace}
+\newcommand{\toolname}{\textsc{SkillTriage}\xspace}
+\newcommand{\numskills}{48,682\xspace}
+\newcommand{\numauthors}{17,130\xspace}
+\newcommand{\toolleakratepct}{5.16\%\xspace}
+\newcommand{\eg}{\textit{e.g.}\xspace}
+\newcommand{\etal}{\textit{et al.}\xspace}
+\newcommand{\orcidname}[2]{\href{https://orcid.org/#1}{\color{black}#2}}
+
+\hypersetup{
+  pdftitle={Carried-Over and Agent-Native Threats in the Supply Chain of LLM Agent Skills},
+  pdfauthor={Kaixuan Li, Wenbo Guo, Sen Chen, Yang Liu}
+}
+
+\begin{document}
+
+\date{}
+
+\title{\Large \bf Carried-Over and Agent-Native Threats in the\\ Supply Chain of LLM Agent Skills}
+
+\author{
+{\rm \orcidname{0000-0002-3517-353X}{Kaixuan Li}$^{1}$, \orcidname{0000-0001-6655-8179}{Wenbo Guo}$^{1}$, \orcidname{0000-0001-9477-4100}{Sen Chen}$^{2}$, \orcidname{0000-0001-7300-9215}{Yang Liu}$^{1}$}\\
+$^{1}$Nanyang Technological University \qquad $^{2}$Nankai University\\
+{\normalsize\rm\texttt{kaixuan.li@ntu.edu.sg, wenbo002@e.ntu.edu.sg, senchen@nankai.edu.cn, yangliu@ntu.edu.sg}}
+}
+
+\maketitle
+
+\input{sections/abstract}
+
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/studydesign}
+\input{sections/study}
+\input{sections/discussion}
+\input{sections/relatedwork}
+\input{sections/conclusion}
+
+\bibliographystyle{plainurl}
+\bibliography{ref}
+
+\end{document}

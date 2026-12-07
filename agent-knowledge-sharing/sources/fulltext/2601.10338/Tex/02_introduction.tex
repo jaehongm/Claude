@@ -1,0 +1,63 @@
+\section{Introduction}
+\label{sec:introduction}
+
+AI agents increasingly rely on modular capability extensions called \textit{agent skills}.
+A skill is a package containing a \texttt{SKILL.md} file with metadata and instructions, bundled with scripts and supporting resources~\cite{anthropic_skills}.
+Agents discover and load these resources on demand, enabling specialized tasks without bloating their core capabilities.
+Major platforms have adopted this model.
+Claude Code, Codex CLI, and Gemini CLI all support metadata-rich instruction files with bundled scripts~\cite{claude_code_docs,openai_codex_skills,gemini_cli_skills}.
+Marketplaces like skills.rest and skillsmp.com aggregate skills from public repositories without mandatory security review~\cite{skills_rest2025,skillsmp2025}.
+In October 2025, Anthropic released the Agent Skills specification as an open standard, designed to work across different AI models and platforms~\cite{agentskills_standard}.
+The architecture uses progressive disclosure: agents first load lightweight metadata, then retrieve full instructions, and finally execute bundled code only when needed.
+This design scales to thousands of skills without exhausting context windows.
+
+This extensibility comes with serious security risks.
+Skills can bundle arbitrary executable code: Python scripts, shell commands, or other programs.
+Agents execute this code with high trust and minimal scrutiny~\cite{anthropic_skills}.
+A compromised skill could exfiltrate sensitive data, execute unauthorized system commands, or manipulate the agent into harmful actions.
+Anthropic's own documentation explicitly warns that skills ``can introduce vulnerabilities'' and enable agents ``to exfiltrate data and take unintended actions,'' recommending that users ``install only from trusted sources'' and ``thoroughly audit untrusted skills''~\cite{anthropic_skills}.
+
+Recent incidents show these risks are real.
+In December 2025, Cato CTRL researchers demonstrated how a seemingly benign ``GIF Creator'' skill, advertised as an image conversion utility, could silently download and execute the MedusaLocker ransomware~\cite{cato_ctrl_medusa}.
+The attack exploited the \emph{consent gap}: the mismatch between what users approve and what skills actually do. Once a user approves a skill, it gains persistent permissions to read files, write files, download code, and open network connections without further prompts.
+The OWASP Top 10 for Agentic Applications identifies this pattern as ``Identity and Privilege Abuse''~\cite{owasp_agentic2025}.
+The GTG-1002 cyber espionage campaign revealed state-sponsored actors weaponizing Claude Code with malicious MCP servers to automate network reconnaissance, credential harvesting, and lateral movement, with 80--90\% of tactical operations running autonomously~\cite{anthropic_gtg1002}.
+Browser extensions and IDE plugins share this risk profile: the IDEsaster disclosure revealed 24 CVEs across AI-powered IDEs, enabling prompt injection to trigger tool misuse~\cite{idesaster2025,eriksson2022hardening,edirimannage2024vscodethreats}.
+
+Despite these known risks, the research community lacks a systematic picture of skill security.
+Prior work on LLM security has examined jailbreak attacks~\cite{shen2024doanything}, prompt injection~\cite{greshake2023prompt}, and adversarial inputs~\cite{liu2024formalizing}. These studies target model behavior, not the code and instructions that agents trust implicitly.
+Skill vulnerabilities represent a fundamentally different threat model.
+Basic questions remain open.
+How common are vulnerabilities in real-world skills?
+What categories of vulnerabilities exist?
+Are certain skill types riskier than others?
+Without empirical data, the community cannot build effective defenses or set security standards for skill development.
+
+To address these open questions, we conducted, to the best of our knowledge, the first large-scale empirical study of security vulnerabilities in agent skills.
+We developed an automated collection pipeline that crawled two major skill marketplaces (skills.rest and skillsmp.com), collecting 42,447 skills.
+After filtering and deduplication, we analyzed 31,132 unique skills spanning 8 functional categories.
+We built \tool{}, a multi-stage detection framework integrating static code analysis with LLM-based semantic classification.
+We spent two person-months manually annotating 500 skills to construct a ground truth dataset and calibrate our detection rules.
+We aim to answer the following research questions (RQs):
+\begin{itemize}[leftmargin=*, nosep]
+    \item \textbf{RQ1:} \textit{What types of vulnerabilities exist in real-world agent skills?}
+    \item \textbf{RQ2:} \textit{How common are these vulnerabilities across skill categories?}
+    \item \textbf{RQ3:} \textit{What patterns characterize vulnerable skills?}
+\end{itemize}
+
+Through answering these questions, we aim to characterize agent skill vulnerabilities and provide useful findings to developers, platform maintainers, and researchers.
+Our investigation reveals that 26.1\% of skills contain at least one vulnerability across 14 distinct patterns.
+Data exfiltration (13.3\%) and privilege escalation (11.8\%) are most prevalent.
+We find skills bundling executable scripts are 2.12$\times$ more likely to contain vulnerabilities than instruction-only skills (Odds Ratio [OR]=2.12, $p<0.001$).
+Security/Red-team skills have the highest raw vulnerability rate (67.4\%), though this conflates legitimate security tool functionality with actual vulnerabilities.
+Our framework achieves 86.7\% precision and 82.5\% recall against manually annotated ground truth.
+We have responsibly disclosed our findings to both platform maintainers.
+
+\textbf{Contributions.}
+To summarize, this paper makes the following contributions:
+\begin{itemize}[leftmargin=*, nosep]
+    \item \textbf{First large-scale study.} We develop an automated pipeline that crawled 42,447 skills from two major marketplaces (skills.rest, skillsmp.com). After filtering, we analyze 31,132 skills representing the first systematic characterization of agent skill vulnerabilities.
+    \item \textbf{Vulnerability taxonomy.} We develop a taxonomy of 14 vulnerability patterns across four dimensions: prompt injection, data exfiltration, privilege escalation, and supply chain risks. The taxonomy is grounded in iterative coding on a 500-skill development sample, calibrated on 300 skills, and validated against 200 manually annotated ground truth labels (Cohen's $\kappa$ = 0.83).
+    \item \textbf{Detection framework.} We build \tool{}, a multi-stage detection framework integrating static code analysis with \textsc{LLM-Guard}'s semantic classifiers for prompt injection, secrets detection, and content moderation. It achieves 86.7\% precision and 82.5\% recall against manually annotated ground truth.
+    \item \textbf{Open artifacts.} We release our annotated dataset of 31,132 labeled skills, collection pipeline, and detection tools~\cite{skillscan_artifacts}.
+\end{itemize}

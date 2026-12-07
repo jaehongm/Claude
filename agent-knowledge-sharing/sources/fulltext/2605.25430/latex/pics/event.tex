@@ -1,0 +1,63 @@
+\begin{figure*}[t]
+\centering
+\begin{promptbox}{Event-Driven Skill Extraction Prompt}
+
+\promptfield{System Prompt}
+You are an expert at extracting reusable memory from bash-agent trajectories.
+Extract one reusable \texttt{event-driven} skill from a full trajectory of a bash-based agent.
+Use only the provided evidence.
+
+\promptfield{Input}
+The user prompt provides:
+\begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item light task context
+    \item one full trajectory
+    \item optional result summary
+\end{itemize}
+
+\promptfield{Task}
+Choose exactly one action:
+\begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+    \item \texttt{generate}: create one event-driven skill
+    \item \texttt{skip}: create no skill
+\end{itemize}
+
+\promptfield{Rules}
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=1pt]
+    \item An event-driven skill is a local trigger-response pattern. It must focus on one important event inside the trajectory and stay narrower than a whole-task workflow.
+    \item Generate only if the event yields a reusable lesson beyond this exact task. Keep \texttt{when\_to\_apply} transferable and write local actionable \texttt{rules}.
+    \item Ground the trigger and guidance in the trajectory and result. Do not invent an event that is not clearly present. Failure-derived cautions are valid if they are clearly supported.
+    \item If multiple candidate events exist, choose the single most reusable one.
+    \item Skip if there is no strong reusable local event, or if the lesson is too task-specific or workflow-level.
+    \item Do not include repository names, issue descriptions, exact task goals, variable names, function names, class names, module names, exact file paths, or one-off literals.
+\end{enumerate}
+
+
+\promptfield{Output Schema}
+\texttt{generate}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "action": "generate",
+  "skill": {
+    "title": "short reusable skill name",
+    "granularity": "event-driven",
+    "when_to_apply": "high-level local signal or situation where this skill should be used",
+    "rules": ["reusable rule 1", "reusable rule 2"]
+  }
+}
+\end{lstlisting}
+
+
+\texttt{skip}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "action": "skip",
+  "reason": "short reason"
+}
+\end{lstlisting}
+
+
+\end{promptbox}
+\caption{Prompt template for event-driven skill extraction.}
+\label{fig:event-prompt}
+\end{figure*}

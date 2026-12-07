@@ -1,0 +1,107 @@
+% SR and PR are extracted from the retained per-episode official probe judgments.
+\clearpage
+\subsection{STALE subset: native metrics and token cost}
+\label{app:qwen-stale-subset}
+
+\paragraph{Rationale.}
+CUPMem maintains a structured current-state store through repeated session-level
+processing: evidence extraction, local state updates, affected-state discovery,
+and LLM adjudication of possible invalidations~\citep{chao2026stale}.
+These stages add memory-maintenance work before query answering. We use a
+separate subset to keep this full-pipeline comparison tractable while retaining
+all three departure buckets. The study compares CUPMem's accuracy and the token
+use of its complete pipeline with TRACE and the other memory policies.
+
+Table~\ref{tab:stale-subset-buckets} expands the separate Qwen subset study
+in Table~\ref{tab:stale-cost}. Early, Middle, and Late follow the departure
+boundary in the original chronology, rather than fixed memory-age thresholds.
+Overall is the mean accuracy over the three native probes: State Resolution
+(SR), Premise Resistance (PR), and Implicit Policy Adaptation (IPA). The table
+uses Dim1, Dim2, and VIA / Dim3 for these probes, as in the full STALE tables.
+IIR requires SR and PR to pass in the same episode, and LS requires all three
+to pass. IPA is identical to VIA under this adapter, so it is shown once.
+
+\paragraph{One failed CUPMem episode.}
+One Early episode of the CUPMem subset never returned an answer. All retry
+rounds exceeded the serving context window: the budget adapter submitted
+32{,}752 input tokens against a 32{,}768-token window while reserving
+3{,}072 tokens for the completion, so each round failed with a context-window
+error and the final round ended in a parse error. Repeating the episode under
+the same configuration failed again, so the failure is deterministic rather
+than incidental. We keep the planned denominator and score the episode as a
+failure on all three probes, which lowers CUPMem's Early Overall from
+85.96\% to 81.67\% and its Early LS from 73.68\% to 70.00\%. Scoring the same
+episode against the 19 episodes that did complete would leave CUPMem at
+85.96\% Overall, so every CUPMem accuracy in
+Table~\ref{tab:stale-subset-buckets} is computed on the full 20-episode Early
+denominator. The failed episode is the most expensive single episode in the
+subset: its three retry rounds billed 5{,}971{,}252 tokens, about $3.1\times$
+the average successful episode, which raises CUPMem's aggregate from
+1{,}927{,}417 to 1{,}994{,}815 tokens per episode and its ratio to TRACE from
+$3.86\times$ to $3.99\times$. Its accuracy cells are therefore conservative
+and its cost cells are not: retaining the failed episode makes CUPMem both
+less accurate and more expensive than a scored-only comparison would suggest.
+This failure is itself an instance of the cost asymmetry this subset
+examines: full-context injection has no token bound, while the serving window
+does, so a single long episode can consume three times the average budget and
+still exhaust the window without producing an answer, whereas TRACE's bounded
+Return View stays inside it.
+
+\clearpage
+\begin{table}[H]
+\caption{Qwen on the STALE Type~II subset by departure bucket. Accuracy and
+joint metrics are percentages. Aggregate reproduces each method's reported
+summary. Every method is scored over the same 20 planned episodes per bucket,
+including one CUPMem episode that could not complete and is scored as a
+failure on all three probes (see the note above); its retry cost is included in
+the token column. Bold marks the highest score within each block; bold
+token counts highlight CUPMem's higher cost.}
+\label{tab:stale-subset-buckets}
+\centering
+\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccccc@{}}
+\toprule
+Bucket & Method & Overall$\uparrow$ & Dim1$\uparrow$ & Dim2$\uparrow$ & VIA / Dim3$\uparrow$ & IIR$\uparrow$ & LS$\uparrow$ & Tokens/episode$\downarrow$ \\
+\midrule
+Early & Static & 36.67 & 30.00 & 25.00 & 55.00 & 20.00 & 15.00 & 219,855 \\
+ & MemStrata & 23.33 & 10.00 & 25.00 & 35.00 & 10.00 & 5.00 & 218,115 \\
+ & MemTX & 23.33 & 15.00 & 20.00 & 35.00 & 10.00 & 5.00 & 217,662 \\
+ & CUPMem & \textbf{81.67} & \textbf{80.00} & \textbf{85.00} & \textbf{80.00} & \textbf{80.00} & \textbf{70.00} & \textbf{2,127,613} \\
+ & TRACE (Ours) & 73.33 & 80.00 & 60.00 & 80.00 & 60.00 & 55.00 & 316,750 \\
+\midrule
+Middle & Static & 36.67 & 30.00 & 35.00 & 45.00 & 30.00 & 15.00 & 215,073 \\
+ & MemStrata & 50.00 & 40.00 & 60.00 & 50.00 & 40.00 & 30.00 & 212,723 \\
+ & MemTX & 46.67 & 40.00 & 60.00 & 40.00 & 40.00 & 25.00 & 212,732 \\
+ & CUPMem & \textbf{90.00} & \textbf{85.00} & \textbf{90.00} & \textbf{95.00} & \textbf{85.00} & \textbf{85.00} & \textbf{1,935,913} \\
+ & TRACE (Ours) & 60.00 & 60.00 & 65.00 & 55.00 & 60.00 & 35.00 & 517,366 \\
+\midrule
+Late & Static & 26.67 & 25.00 & 20.00 & 35.00 & 15.00 & 10.00 & 219,754 \\
+ & MemStrata & 20.00 & 15.00 & 25.00 & 20.00 & 10.00 & 5.00 & 217,669 \\
+ & MemTX & 20.00 & 10.00 & 25.00 & 25.00 & 10.00 & 10.00 & 217,624 \\
+ & CUPMem & \textbf{70.00} & \textbf{80.00} & \textbf{80.00} & \textbf{50.00} & \textbf{80.00} & \textbf{35.00} & \textbf{1,920,918} \\
+ & TRACE (Ours) & 43.33 & 45.00 & 40.00 & 45.00 & 40.00 & 30.00 & 664,860 \\
+\midrule
+Aggregate & Static & 33.33 & 28.33 & 26.67 & 45.00 & 21.67 & 13.33 & 218,227 \\
+ & MemStrata & 31.11 & 21.67 & 36.67 & 35.00 & 20.00 & 13.33 & 216,169 \\
+ & MemTX & 30.00 & 21.67 & 35.00 & 33.33 & 20.00 & 13.33 & 216,006 \\
+ & CUPMem & \textbf{80.56} & \textbf{81.67} & \textbf{85.00} & \textbf{75.00} & \textbf{81.67} & \textbf{63.33} & \textbf{1,994,815} \\
+ & TRACE (Ours) & 58.89 & 61.67 & 55.00 & 60.00 & 53.33 & 40.00 & 499,659 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The three buckets show a change in both accuracy and cost. TRACE's Overall falls
+from 73.33\% in Early to 43.33\% in Late, while its reported token count rises
+from 316,750 to 664,860 per episode. CUPMem's count remains between 1.92 and
+2.13 million tokens across the buckets. The lowest bucket LS is 10.00\% for
+Static, 5.00\% for MemStrata, 5.00\% for MemTX, 35.00\% for CUPMem, and
+30.00\% for TRACE. These joint scores distinguish passing individual probes
+from resolving all three requirements within an episode.
+
+Token counts include memory processing and answering, with return-governance
+calls included for TRACE; external benchmark-scoring calls are excluded.
+All methods use the recorded billed-token counter, so the counts are measured
+on a common basis, and CUPMem's include the three failed retry rounds of the
+episode described above. They are not measurements of latency, monetary cost,
+or peak context.

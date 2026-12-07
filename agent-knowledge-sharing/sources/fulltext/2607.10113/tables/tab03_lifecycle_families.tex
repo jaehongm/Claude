@@ -1,0 +1,28 @@
+% ------------------------------------------------------------
+% Table 3 : Lifecycle-family taxonomy.
+% ------------------------------------------------------------
+\begin{table}[!t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} p{2.6cm} p{3.2cm} p{2.7cm} p{3.1cm} p{4.4cm} @{}}
+\toprule
+\textbf{Lifecycle family} & \textbf{Dominant lifecycle stages} & \textbf{Operator footprint} & \textbf{Assurance bottleneck} & \textbf{Representative systems and residual failure} \\
+\midrule
+Retrospective lesson induction & evidence $\to$ proposal $\to$ retrieval; task-end updates & $\opADD$, $\opREFINE$, $\opABSTRACT$, $\opDISTILL$ & indirect admission through self-critique or downstream success & \paper{ERL}, \paper{RetroAgent}, \paper{EvolveR}, \paper{MUSE}, \paper{XSkill}, \paper{SAGER}, \paper{EmbodiSkill}; residual lesson drift, visual-context mismatch, and execution-lapse misdiagnosis \\
+Executable PPVH libraries & proposal $\to$ verification $\to$ admission $\to$ execution & $\opADD$, $\opREFINE$, $\opPRUNE$, $\opCOMPOSE$ & verifier coverage outside sampled contracts & \paper{SkillWeaver}, \paper{ASI}, \paper{WebXSkill}, \paper{ContractSkill}, \paper{SkillDroid}, \paper{EvoSkill}, \paper{CoEvoSkills}, \paper{SkillCraft}, \paper{SkillFoundry}, \paper{SkillForge}, \paper{SkillMOO}, \paper{HASP}, \paper{MACRO}; residual verifier narrowness \\
+Skill-aware RL systems & evidence/proposal inside the RL loop; optional slow distillation & $\opADD$, $\opREFINE$, $\opRERANK$, $\opDISTILL$ & verifier hacking and reward--skill mismatch & \paper{SAGE}, \paper{SkillRL}, \paper{AgentEvolver}, \paper{CODE-SHARP}, \paper{SkillMaster}, \paper{SkillFlow-Recursive}, \paper{Tool-R0}, \paper{COS-PLAY}; residual reward-skill mismatch \\
+Graph / hierarchy systems & organization $\to$ maintenance $\to$ retrieval/composition & $\opSPLIT$, $\opMERGE$, $\opCOMPOSE$, $\opRERANK$, $\opPRUNE$ & rollback and structural-validation cost & \paper{PSN}, \paper{CODE-SHARP}, \paper{AgentSkillOS}, \paper{SkillOps}, \paper{SkillX}, \paper{SkillNet}, \paper{Graph of Skills}, \paper{GraSP}, \paper{SkillGraph}; residual structure decay and technical debt \\
+Cross-user and registry-sharing systems & portability $\to$ retrieval $\to$ governance across users or agents & $\opADD$, $\opREFINE$, $\opMERGE$, $\opRERANK$, $\opPRUNE$ & ownership, privacy, retrieval quality, and compatibility checks & \paper{SkillClaw}, \paper{AutoSkill}, \paper{SkillFlow-2025}, \paper{SkillsVote}, \paper{SRA}, \paper{SSL}, \paper{AgentDevel}, \paper{EvoAgent}; residual dominant-user bias, leakage, retrieval drift, and compatibility failure \\
+Skill optimization systems & execution evidence $\to$ textual update $\to$ validation gate & $\opREFINE$, $\opREWRITE$, $\opABSTRACT$ & local validation may miss transfer regressions & \paper{SkillOpt}, \paper{SkillGrad}, \paper{SkillGen}; residual overfitting to validation splits and optimizer-state cost \\
+Two-timescale internalization & fast external store $\to$ slow parametric or shared consolidation & $\opDISTILL$, $\opABSTRACT$, $\opPRUNE$, $\opRERANK$ & quality of the distillation window and probe & \paper{MetaClaw}, \paper{K2-Agent}, \paper{SKILL0}, \paper{SkillsCrafter}, \paper{SELAUR}; residual parametric collapse and poor portability \\
+Lifecycle benchmarks & measurement of proposal, patching, retrieval, use, and repair & measures $\opADD$, $\opREFINE$, $\opPRUNE$, usage, and quality gaps & evaluator realism and global-library validity & \paper{SkillFlow-Bench}, \paper{SWE-Skills-Bench}, \paper{SRA}, \paper{Wild-Skills}, \paper{SkillsBench}, \paper{SkillLearnBench}, \paper{Raw-Experience}, \paper{HarmfulSkillBench}; reveals lifecycle failures but does not solve them \\
+Governance and safety systems & admission/invocation checks plus provenance and release review & $\opPRUNE$, quarantine, audit, rollback & attack coverage and defended-system integration & \paper{ASG-SI}, \paper{ClawSafety}, \paper{AgentSkills-Wild}, \paper{Malicious-Skills-Wild}, \paper{Semantic-Supply}, \paper{User-Comprehension}, \paper{Skill-Inject}, \paper{SkillJect}, \paper{SkillSieve}, \paper{STARS}, \paper{Skilldex}, \paper{MedSkillAudit}, \paper{Malicious-or-Not}; residual sparse integration with live dynamic systems \\
+\bottomrule
+\end{tabular}%
+}
+\caption{\textbf{Primary lifecycle taxonomy of dynamic skill systems.} Rows are families, not rankings. The table compresses each family into its dominant lifecycle stages, typical operator footprint, assurance bottleneck, and residual failure mode. This makes the comparison sharper than a per-paper list: families differ mainly in which parts of $\lib_t \to \lib_{t+1}$ they make cheap, verified, or governable.}
+\label{tab:lifecycle-families}
+\end{table}

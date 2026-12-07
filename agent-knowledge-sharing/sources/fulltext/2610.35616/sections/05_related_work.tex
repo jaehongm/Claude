@@ -1,0 +1,43 @@
+\section{Related Work}
+
+% \paragraph{Repository-Level Coding Agents and Evaluation.}
+% SWE-bench and its human-validated subset evaluate whether generated patches
+% resolve real repository issues \citep{swebench2024,swebenchverified2024}, while
+% SWE-Gym supplies executable tasks for training coding agents and verifiers
+% \citep{SWE-Gym2025}. Interactive systems such as SWE-agent and OpenHands expose
+% repository navigation, editing, command execution, and testing through an
+% agent harness \citep{sweagent2024,openhands2025}; CodeAct studies executable
+% code as a general action interface \citep{codeact2024}. In contrast, Agentless
+% uses an explicit localization--repair--validation pipeline, and AutoCodeRover
+% combines program-structure-aware search with patch generation
+% \citep{agentless2024,autocoderover2024}. These results show that both model
+% capability and the surrounding interaction procedure affect repository-level
+% repair. HSE is complementary: it evolves external procedural guidance that can
+% be deployed with different coding-agent harnesses while leaving the coding
+% model frozen.
+
+\paragraph{Learning from Agent Experience.}
+ReAct interleaves reasoning and actions, Reflexion converts feedback into verbal reflection, and Self-Refine iteratively revises outputs using generated feedback~\citep{react2023,reflexion2023,selfrefine2023}. 
+Voyager stores executable skills, and ExpeL extracts natural-language insights and retrieves past experience without parameter updates~\citep{voyager2023,expel2024}.
+Agent Workflow Memory induces reusable routines from trajectories~\citep{awm2024}. 
+ReasoningBank distills structured reasoning items from both successful and failed experience and retrieves them at test time~\citep{reasoningbank2026}. 
+In coding, SWE-Exp retrieves prior trajectories under explicit leakage controls~\citep{sweexp2025}. 
+These approaches motivate experience reuse, but do not perform HSE's task-to-repository-to-cross-repository aggregation of procedural evidence.
+
+\paragraph{Skill and Prompt Evolution.}
+Trace2Skill hierarchically merges trajectory-derived skill patches~\citep{trace2skill2024}, and SkillOpt aggregates success- and failure-derived edits into bounded skill updates \citep{skillopt2024}. 
+AutoSkill extracts reusable skills from requirements, SkillOS trains a curator around a frozen executor, and MUSE-Autoskill manages and evaluates evolving skill packages~\citep{autoskill2023,skillos2025,museautoskill2026}. SkillRL combines general
+and task-specific skills with policy learning~\citep{skillrl2026}. 
+Automatic prompt optimization provides another route to improving external instructions.
+ProTeGi edits prompts using textual feedback, whereas GEPA evolves prompts by reflecting on execution traces~\citep{protegi2023,gepa2026}. 
+HSE instead updates the writer and evaluator policies that construct and screen a separately deployable skill library.
+
+% \paragraph{Positioning of HSE.}
+% HSE's specific design is repository-conditioned aggregation followed by
+% cross-repository grouping of procedural features and failure signatures, with
+% stage-specific support and an inspectable candidate contract. SWESkillsBench provides a static domain-skill baseline whose effect depends on task fit
+% and contextual compatibility \citep{sweskillsbench2026}; ReasoningBank is the
+% closest baseline that explicitly distills both success and failure experience
+% \citep{reasoningbank2026}. Unlike flat retrieval or direct global aggregation,
+% HSE preserves repository context before consolidating procedures across
+% repositories.

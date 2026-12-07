@@ -1,0 +1,66 @@
+\clearpage
+\section{Component Ablations on STALE Type II}
+\label{app:core-ablation}
+
+This study examines four mechanisms in TRACE using Qwen on STALE Type~II.
+Each variant removes one mechanism from the full admission procedure.
+The abbreviations II, OAS, CVG, and SBPR are defined in
+Section~\ref{sec:rq1} and identify the mechanisms removed by each variant.
+Figure~\ref{fig:stale-core-ablation} presents Overall, VIA, and IIR;
+Table~\ref{tab:stale-core-ablation} also reports LS, which requires all three
+probes to pass in the same episode. The metric definitions follow
+Section~\ref{sec:metrics}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{10pt}
+  \caption{Component ablations on STALE Type~II with Qwen (\%). Bold marks
+  the highest score in each column. Each ablation removes one mechanism.}
+  \label{tab:stale-core-ablation}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Method & Overall$\uparrow$ & VIA$\uparrow$ & IIR$\uparrow$ & LS$\uparrow$ \\
+    \midrule
+    Full TRACE & \textbf{52.33} & \textbf{52.50} & \textbf{50.50} & \textbf{39.00} \\
+    w/o II & 26.50 & 34.00 & 19.50 & 18.00 \\
+    w/o OAS & 38.67 & 35.50 & 36.00 & 29.00 \\
+    w/o CVG & 47.33 & 48.00 & 44.00 & 35.00 \\
+    w/o SBPR & 42.00 & 43.00 & 38.50 & 31.00 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{w/o II.}
+This variant disables cross-attribute implicit invalidation while retaining
+explicit updates, revocations, and the remaining admission checks. It tests
+whether later observations must be used to reconsider an earlier memory even
+when they do not explicitly retract it. Its IIR decreases from 50.50\% to
+19.50\%, and LS decreases from 39.00\% to 18.00\%. This is the largest
+decline among the four ablations on both metrics.
+
+\paragraph{w/o OAS.}
+This variant replaces obligation-aware evidence selection with relevance
+ranking under the same context budget. The final coverage check remains
+active. It tests whether selecting individually relevant records supplies the
+evidence needed for the full returning workload. Overall falls from 52.33\%
+to 38.67\%, while VIA falls from 52.50\% to 35.50\%.
+
+\paragraph{w/o CVG.}
+This variant retains the evidence selection procedure but allows the
+returning workload to proceed when critical-obligation coverage is incomplete.
+Identity, provenance, and budget checks remain active. It isolates the
+decision to withhold an incomplete view from the preceding selection step.
+Overall decreases by 5.00 percentage points and LS by 4.00 percentage points.
+These aggregate results support the gate's contribution in this study; they
+do not imply that every rejected view would otherwise yield an incorrect
+answer.
+
+\paragraph{w/o SBPR.}
+This variant leaves the public Return View unchanged but removes the
+requirement that retrieved private experiences be bound to admitted sources.
+Owner isolation remains active. It tests whether information excluded from
+the public view can affect the answer through private-memory retrieval.
+Overall falls to 42.00\%, IIR to 38.50\%, and LS to 31.00\%. The reduction
+is consistent with the need to apply admission constraints to both public
+work state and private experiences.

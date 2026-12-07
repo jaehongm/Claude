@@ -1,0 +1,49 @@
+\section{Discussion}
+
+\myparagraph{Workload generality.}
+Precomputing what a project should read works when that set stays fairly steady.
+It is a weaker fit when the selection keeps moving,
+for example
+in open-ended search across repositories,
+or with trajectories that change every turn.
+Those cases still need runtime lookup, and \sys{} leaves that path open.
+Its memory tree is readable with ordinary file tools,
+so an agent can browse and search global memory,
+or look up the intent text attached to a Quest,
+without first binding anything into the project.
+The same objects can also carry embeddings or summaries,
+so familiar retrieval methods can integrate with \sys{}.
+
+\myparagraph{Remote stores and shared memory.}
+The prototype we evaluate keeps memory next to the project on one machine,
+but a team often wants one shared Store and many local checkouts.
+\sys{} can use a version control system (e.g., Git~\cite{git-system}) to synchronize the Store across machines.
+Because each file is addressed by content and each view records the hashes of the files it depends on,
+a checkout can fetch only the sources it needs and build the View locally.
+Objects are immutable,
+so content from two machines will never conflict.
+
+
+\myparagraph{Deletion and retention.}
+\sys{} does not reclaim Store objects automatically when no view currently points at them.
+Package stores can do that because an unused closure is safe to drop; agent memory is different.
+A file with no live view today may still be needed in the future,
+for example when a later debug session restores an earlier project binding.
+So the Store keeps history by default, and removal is an explicit user action.
+
+\myparagraph{View selection.}
+Binding a project to a View is itself a choice,
+and the agent can make mistakes.
+For example,
+two Views with similar intents can both look right for a task.
+We argue that this choice is easier to get right than retrieve-at-use.
+First,
+it is made over a small set of intents,
+and the agent can read the Store files behind each candidate View before binding anything.
+Second,
+the binding is explicit and recorded,
+so a wrong choice is visible afterwards,
+and the record turns the mistake into feedback the agent can act on.
+Third,
+correction is cheap.
+Switching the binding moves the whole project to another precomputed view in one step.

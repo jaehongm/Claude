@@ -1,0 +1,252 @@
+\usepackage{soul}
+\usepackage{hyperref}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{fancybox}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{wrapfig}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xspace}
+\usepackage{url}
+\usepackage{caption}
+\usepackage{pgfplots}
+\usepackage{balance}
+\usepackage{subcaption}
+\pgfplotsset{compat=1.16}
+\usepackage{pgf-pie}
+\usetikzlibrary{pgfplots.statistics,calc}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{adjustbox}
+\usepackage{makecell}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usepackage{diagbox}
+\usepackage{colortbl}
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,draw,inner sep=2pt] (char) {#1};}}
+
+\clubpenalty=100000000 %10000
+\widowpenalty=10000000 %10000
+\brokenpenalty=10000000 %10000
+
+\usepackage{tcolorbox}
+\makeatletter
+\newcommand{\mybox}[1]{%
+	\setbox0=\hbox{#1}%
+	\setlength{\@tempdima}{\dimexpr\wd0+13pt}%
+	\begin{tcolorbox}[boxrule=0.5pt, colback=white, arc=4pt,
+		left=6pt,right=6pt,top=6pt,bottom=6pt,boxsep=0pt]
+		#1
+	\end{tcolorbox}
+}
+%
+\newcommand{\tikzcircle}[2][red,fill=red]{\tikz[baseline=-0.5ex]\draw[#1,radius=#2] (0,0) circle ;}%
+
+\definecolor{songcolor}{RGB}{191,191,191}
+\newcommand{\todoc}[2]{{\textcolor{#1}{\textbf{#2}}}}
+% todo commands:
+\newcommand{\todored}[1]{\todoc{red}{\textbf{[[#1]]}}}
+\newcommand{\todogreen}[1]{\todoc{green}{\textbf{[[#1]]}}}
+\newcommand{\todoblue}[1]{\todoc{blue}{\textbf{[[#1]]}}}
+\newcommand{\todogray}[1]{\todoc{Gray}{\textbf{[[#1]]}}}
+\newcommand{\todoorange}[1]{\todoc{orange}{\textbf{[[#1]]}}}
+\newcommand{\todobrown}[1]{\todoc{brown}{\textbf{[[#1]]}}}
+\newcommand{\todopurple}[1]{\todoc{purple}{\textbf{[[#1]]}}}
+\newcommand{\todoamber}[1]{\todoc{teal}{\textbf{[[#1]]}}}
+
+\newcommand{\add}[1]{\todoblue{#1}}
+\newcommand{\todo}[1]{\todogreen{TODO: #1}}
+\newcommand{\song}[1]{\todored{Song: #1}}
+\newcommand{\gias}[1]{\todopurple{Gias: #1}}
+\newcommand{\haoran}[1]{\todoamber{Haoran: #1}}
+\newcommand{\cursor}{\textit{Cursor}}
+
+\newcommand{\review}[1]{{\textit{#1}}~\\}
+\newcommand{\respto}[1]{
+\fcolorbox{black}{black!15}{
+\label{response:#1}
+\bf
+  \scriptsize Review {#1}}~
+}
+\newcommand{\citerespexp}[1]{
+\fcolorbox{black}{black!15}{
+ \bf
+  \scriptsize Review {#1}}~{\bf{on page \pageref{response:#1}}}
+}
+
+\newcommand{\citeresp}[1]{
+\fcolorbox{black}{black!15}{
+ \bf
+  \scriptsize Review {#1}}
+}
+
+
+% --- for revision
+\newcommand{\rev}[1]{\textcolor{purple}{\st{#1}}}
+%\newcommand{\rev}[1]{}
+%\newcommand{\add}[1]{\textcolor{blue}{{#1}}
+
+%% space in some tables.  BUT have it here, such that you can always renew it
+\newcommand{\ts}{$\;$}
+\newcommand{\tS}{$\;$}
+\newcommand{\tts}{\ \ \ \ \ }
+\newcommand{\tss}{\ \ \ $\;$}
+\newcommand{\ttts}{$\;$}
+\newcommand{\decentHLine}{\noalign{\hrule height 1.04pt}}
+
+
+% acmart already configures natbib, hyperref, and the AMS math fonts.
+% Loading the IEEE-era package bundle below redefined \Bbbk and stopped
+% compilation before BibTeX could process ref.bib.
+\usepackage{textcomp}
+\usepackage{csquotes}
+
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+
+% Fixes for adaptations to the IEEE templates:
+\usepackage{booktabs}
+\usepackage{enumitem}
+
+\usepackage{adjustbox}
+\usepackage{multirow}
+
+\newcommand{\tool}{\textit{SKILL-SIF}}
+
+% Card background colors
+\definecolor{CardOrange}{HTML}{FFBA66}
+\definecolor{CardYellow}{HTML}{FFF7E0}
+\definecolor{CardBlue}{HTML}{E7F1FF}
+
+% Diff line colors
+\definecolor{DiffAddBG}{HTML}{E2F3E5}
+\definecolor{DiffAddFG}{HTML}{1E7B34}
+\definecolor{DiffDelBG}{HTML}{FCE2E2}
+\definecolor{DiffDelFG}{HTML}{B3261E}
+
+% super-compact font used inside cards
+\newcommand{\cardfont}{\fontsize{6.2}{7.0}\selectfont}
+\newcommand{\patchfont}{\ttfamily\fontsize{4.2}{5}\selectfont}
+
+% Wrapping diff block (safe in narrow boxes)
+\newcommand{\DiffBlock}[1]{%
+  {\patchfont\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.01}%
+  \begin{tabular}{@{}p{0.985\linewidth}@{}}#1\end{tabular}}%
+}
+
+\newcommand{\DiffMinus}[1]{\rowcolor{DiffDelBG}\textcolor{DiffDelFG}{\strut -~#1}\\[-0.5ex]}
+\newcommand{\DiffPlus}[1]{\rowcolor{DiffAddBG}\textcolor{DiffAddFG}{\strut +~#1}\\[-0.5ex]}
+
+% unified compact card style
+\tcbset{
+  pagentcard/.style={
+    enhanced,
+    boxrule=0.45pt,
+    arc=1.4pt,
+    left=0.4mm,right=0.4mm,top=0.8mm,bottom=0.8mm,
+    coltitle=black,
+    fonttitle=\scriptsize\bfseries,
+    before upper={\cardfont\setlength{\parindent}{0pt}\raggedright},
+  }
+}
+
+\newtcolorbox{observation}[1]{%
+  enhanced,
+  breakable,
+  colback=gray!6,
+  colframe=gray!60!black,
+  boxrule=0.5pt,
+  arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  title={\textbf{Observation:}~#1},
+  fonttitle=\footnotesize\bfseries
+}
+
+% Colors
+\definecolor{sentpos}{RGB}{92,170,97}    % positive
+\definecolor{sentneu}{RGB}{220,220,220}  % neutral
+\definecolor{sentneg}{RGB}{227,90,83}    % negative
+
+\newlength{\SentBarW}\setlength{\SentBarW}{1.5cm}
+\newlength{\SentBarH}\setlength{\SentBarH}{0.2cm}
+\newlength{\SentBarX}\setlength{\SentBarX}{0.7cm}  % bar starts after left number
+\newlength{\SentGap}\setlength{\SentGap}{0.03cm}    % gap before right number
+
+% Fixed picture width (for identical alignment across rows)
+\newlength{\SentPicW}
+\setlength{\SentPicW}{\dimexpr\SentBarX+\SentBarW+1.00cm\relax} % extra room for right label
+
+% #1 pos, #2 neu, #3 neg  (inputs can be raw or already-normalized)
+\newcommand{\sentbar}[3]{%
+\begingroup
+  \pgfmathsetmacro{\PosRaw}{#1}
+  \pgfmathsetmacro{\NeuRaw}{#2}
+  \pgfmathsetmacro{\NegRaw}{#3}
+  \pgfmathsetmacro{\Sum}{\PosRaw+\NeuRaw+\NegRaw}
+  \pgfmathsetmacro{\Pos}{ifthenelse(\Sum>0,\PosRaw/\Sum,0)}
+  \pgfmathsetmacro{\Neu}{ifthenelse(\Sum>0,\NeuRaw/\Sum,0)}
+  \pgfmathsetmacro{\Neg}{ifthenelse(\Sum>0,\NegRaw/\Sum,0)}
+
+  % lengths
+  \pgfmathsetlengthmacro{\wPos}{\Pos*\SentBarW}
+  \pgfmathsetlengthmacro{\wNeu}{\Neu*\SentBarW}
+  \pgfmathsetlengthmacro{\wNeg}{\Neg*\SentBarW}
+  \pgfmathsetlengthmacro{\xNeu}{\Pos*\SentBarW}
+  \pgfmathsetlengthmacro{\xNeg}{(\Pos+\Neu)*\SentBarW}
+
+  % left/right percentages (show pos and neg; neutral has no number)
+  \pgfmathsetmacro{\pPct}{100*\Pos}
+  \pgfmathsetmacro{\dPct}{100*\Neg}
+
+\begin{tikzpicture}[baseline=(base)]
+  \coordinate (base) at (0,0);
+  \coordinate (b) at (\SentBarX,0);
+
+  % Force identical total width for every row
+  \path[use as bounding box] (0,-0.6\SentBarH) rectangle (\SentPicW,0.6\SentBarH);
+
+  % Positive (left)
+  \node[anchor=east,inner sep=0pt,outer sep=0pt,font=\scriptsize,text=sentpos]
+    at ($(b)+(-\SentGap,0)$) {\pgfmathprintnumber[fixed,precision=1]{\pPct}\%};
+
+  % Stacked bar
+  \path[fill=sentpos] ($(b)+(0,-0.3\SentBarH)$) rectangle ++(\wPos,\SentBarH);
+  \path[fill=sentneu] ($(b)+(\xNeu,-0.3\SentBarH)$) rectangle ++(\wNeu,\SentBarH);
+  \path[fill=sentneg] ($(b)+(\xNeg,-0.3\SentBarH)$) rectangle ++(\wNeg,\SentBarH);
+
+  % Outline
+  \draw[black!35,line width=0.2pt] ($(b)+(0,-0.3\SentBarH)$) rectangle ++(\SentBarW,\SentBarH);
+
+  % Negative (right)
+  \node[anchor=west,inner sep=0pt,outer sep=0pt,font=\scriptsize,text=sentneg]
+    at ($(b)+(\SentBarW+\SentGap,0)$) {\pgfmathprintnumber[fixed,precision=1]{\dPct}\%};
+\end{tikzpicture}%
+\endgroup
+}
+
+% Legend (use in a bottom row / note cell)
+\newcommand{\sentlegend}{%
+\raisebox{0.2ex}{\tikz{\fill[sentpos] (0,0) rectangle (0.32,0.18);}}\;Positive\quad
+\raisebox{0.2ex}{\tikz{\fill[sentneu] (0,0) rectangle (0.32,0.18);}}\;Neutral\quad
+\raisebox{0.2ex}{\tikz{\fill[sentneg] (0,0) rectangle (0.32,0.18);}}\;Negative%
+}
+\newcounter{observation}
+\newtcolorbox{observationbox}[1][]{
+  colback=white,
+  colframe=black!60,
+  boxrule=0.6pt,
+  arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries,
+  title={Observation~\stepcounter{observation}\theobservation},
+  #1
+}

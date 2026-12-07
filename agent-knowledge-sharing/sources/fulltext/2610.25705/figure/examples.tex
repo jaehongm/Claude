@@ -1,0 +1,30 @@
+\begin{figure*}[t!]
+    \centering
+
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[
+            width=\linewidth,
+            height=6cm,
+            keepaspectratio
+        ]{figure/Code_Analysis.png}
+        \caption{Example of M2 -- the agent identifies the timeout path and the buffer free, but does not connect them through the hardware ownership relation, and therefore misses the use-after-free vulnerability.}
+        \label{fig:m2_example}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[
+            width=\linewidth,
+            height=6cm,
+            keepaspectratio
+        ]{figure/Checklist_Bug.png}
+        \caption{Example of S4 -- the run replaces the intended checklist procedure with a generic review, and the target timer/refcount ordering analysis is never performed.}
+        \label{fig:s4_example}
+    \end{subfigure}
+
+    \caption{Examples of agent-execution and skill-level failure mechanisms.}
+    \label{fig:failure_examples}
+    
+\end{figure*}
+% \vspace{-0.5cm}

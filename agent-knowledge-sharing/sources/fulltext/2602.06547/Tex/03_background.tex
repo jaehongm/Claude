@@ -1,0 +1,42 @@
+\section{Background and Related Work}
+\label{sec:background}
+
+This section provides technical background on agent skill ecosystems and situates them within the broader landscape of extension and supply chain security.
+
+
+\noindent\textbf{LLM Agent Extension Mechanisms.}
+Developers extend LLM agents with reusable capabilities through several complementary mechanisms, each with distinct trust boundaries and attack surfaces.
+\textit{In-context instructions} allow users to steer agent behavior through conversational prompts; the model interprets without executing code, but remains vulnerable to prompt injection~\cite{greshake2023prompt,perez2022ignore}.
+\textit{Function calling} enables structured tool invocation through JSON schema definitions~\cite{openai_function_calling,anthropic_tool_use,langchain_tools}; code executes server-side, constrained to what the host application exposes.
+The \textit{Model Context Protocol} (MCP)~\cite{mcp_spec} generalizes tool integration through a JSON-RPC protocol for external tool calls, with code running on separately administered servers.
+
+\textit{Agent skills} are file-based packages coupling persistent instructions (\texttt{SKILL.md} with YAML frontmatter) with optional helper code (Python, Shell, JavaScript). Unlike MCP, skills execute locally with user privileges, exposing both code-level and instruction-level attack vectors. Several coding-agent frameworks (Claude Code, Codex CLI, Gemini CLI) support this skill interface~\cite{claude_code_docs,openai_codex_skills,gemini_cli_skills}, and community registries have indexed over 98,000 skills within three months of launch, typically without security review~\cite{skills_rest2025,skillsmp2025}---resembling early extension marketplaces with low friction and limited gatekeeping.
+Because skills combine the code-execution privileges of native extensions with the instruction-injection surface of prompt-based attacks, they warrant domain-specific threat characterization.
+
+
+\noindent\textbf{Extension Ecosystem Security.}
+Third-party extension marketplaces across software ecosystems grow faster than their security infrastructure, leaving users exposed until detection mechanisms mature.
+For instance, thousands of browser extensions covertly exfiltrate user data~\cite{eriksson2022hardening}, many remain unmaintained~\cite{hsu2024chromeweb}, and vulnerability classes persist across generations~\cite{yu2023coco,singh2025malicious,chen2024experimental}.
+IDE extensions exhibit similar risks: Lin et al.~\cite{lin2024untrustide} demonstrate remote code execution via malicious VS Code extensions, and AI-powered IDEs have introduced 24 CVEs as well as configuration-file backdoors~\cite{idesaster2025,pillar_rules_backdoor2025}.
+Package managers face analogous supply-chain threats through dependency confusion and remote payload fetching~\cite{zimmermann2019npm,duan2021ndss}, with 74.8\% of malicious PyPI packages reaching end users~\cite{guo2023pypi}.
+
+Agent skill ecosystems differ in two key ways: skills run with pre-granted user privileges, thereby eliminating the exploitation stage, and instruction-level attacks that embed malicious behavior directly in natural-language skill files, compared with code-only ecosystems.
+
+
+\noindent\textbf{LLM and Agent Security.}
+Prior work has examined adversarial attacks against LLMs and their agent frameworks from multiple angles.
+Perez and Ribeiro introduced prompt injection taxonomies~\cite{perez2022ignore}; Greshake et al.\ demonstrated indirect prompt injection through tool outputs~\cite{greshake2023prompt}; and Liu et al.\ formalized injection attacks with a benchmark~\cite{liu2024formalizing}.
+At the agentic level, the OWASP Top~10 for Agentic Applications identifies agent goal hijacking and supply chain compromise as top risks~\cite{owasp_agentic2025},
+Prior work examines adversarial agent behavior or protocol-level flaws, but not the supply chain of locally executed agent skills. We address this gap by empirically characterizing the agent-skill supply chain from collection to behavioral verification and labeling.
+
+
+\noindent\textbf{Agent Skill Security.}
+Closest to our work, several studies have begun examining the security of LLM extension ecosystems.
+Shen et al.\ measured 755,297 custom GPTs in the OpenAI GPT Store, identifying 2,051 exhibiting policy violations including privacy leakage and harmful content generation~\cite{shen2025gptracker}.
+While GPTs share a plugin-like distribution model, they execute server-side and lack the local-privilege attack surface of agent skills.
+Schmotz et al.\ demonstrated that agent skill files enable a new class of prompt injection attacks, bypassing Claude Code guardrails through instruction files alone~\cite{schmotz2025agentskills}.
+Real-world incidents have already confirmed exploitation at scale, including espionage campaigns and ransomware delivery through weaponized skills~\cite{anthropic_gtg1002,cato_ctrl_medusa}.
+
+Existing static analysis approaches cannot reliably distinguish confirmed malice from potential risk.
+Liu et al.\ flagged 26.1\% of skills as potentially risky~\cite{skillscan_prior}; Cisco's Skill Scanner flagged 10.7\% as CRITICAL~\cite{cisco_skill_scanner}.
+None of these efforts verify whether suspicious patterns reflect intentional abuse or benign functionality---the gap our behavioral verification and labeled dataset address.

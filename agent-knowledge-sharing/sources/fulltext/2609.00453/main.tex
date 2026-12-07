@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+
+% ---- arXiv preprint layout ----
+\usepackage[margin=1.1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{caption}
+
+% The data figures are authored at \textwidth so their type renders at true
+% size, which makes them taller than LaTeX's default top-float allowance. Left
+% at the defaults, the first oversized float defers and every later one queues
+% behind it, pushing all figures to the end of the document.
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.72}
+\setcounter{topnumber}{2}
+\setcounter{totalnumber}{3}
+\usepackage{listings}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  framerule=0.3pt,
+  xleftmargin=1em,
+  columns=fullflexible,
+}
+
+\newcommand{\mimeo}{\textsc{mimeo}}
+
+\title{\mimeo: Compiling Public Expert Corpora into Agent Skills\\and Testing What Transfers}
+
+\author{%
+  Timothy Kassis\\
+  K-Dense, Inc.\\
+  \texttt{timothy.kassis@k-dense.ai}
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+% Graphical abstract. Deliberately not a float and not numbered: it sits above
+% the abstract on page 1, so the figure counter still starts in the body. The
+% vertical spacing is tuned to keep the whole front matter on one page.
+\vspace{-1.5\baselineskip}
+\begin{center}
+  \includegraphics[width=\textwidth]{figures/mimeo-explainer}
+\end{center}
+\vspace{-0.6\baselineskip}
+
+\begin{abstract}
+Giving an agent a file about a named expert can supply hard-to-find material,
+produce a recognizable persona, or change what the agent decides. These are
+different claims. We test each one.
+\mimeo{} is an open-source tool that finds a person's public work, checks each
+extracted quotation against the cached source text, and writes a file an agent
+can load.
+Eight logged builds averaged 38 model calls; the check rejects 13.2\% of
+extracted quotations. We tested four expert files with one coding-agent
+harness. Knowledge access was clearest: \mimeo{} answered all 20 obscure,
+quotation-heavy questions; no closed-book condition answered more than 10.
+Keyword search (BM25) over the same pages answered 15--17, a gap this sample
+cannot resolve. Grounding showed one clear benefit: personas written from model
+memory misstated a documented position on
+1--4 of 20 answers under every grader; the plain agent and \mimeo{} never did.
+Every persona was easy to spot on short open prompts, and adding task material
+lowered identification by 18--23 points. \mimeo{} was no more
+identifiable than a from-memory profile. Judgment transfer remained unresolved
+because both tests hit their ceiling: every condition found 94--97\% of the
+problems planted in engineering tasks and scored 94--100\% on 16 new
+application scenarios. An AI-judged ``sounds like the expert'' score
+changed with the judge: two of four preferred answers based on a model's
+stereotype, while two found no difference on the same text. That is a caution
+against relying on a single AI judge.
+The evidence supports \mimeo{} as a compact, inspectable reference
+on a person, not as a demonstrated transfer of their judgment. Toolkit and
+expert profiles:
+\url{https://github.com/K-Dense-AI/mimeo}
+\end{abstract}
+
+\clearpage
+
+\input{sections/introduction}
+\input{sections/system_summary}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/ethics_summary}
+\input{sections/conclusion}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\appendix
+\input{sections/app_related}
+\input{sections/app_system}
+\input{sections/app_intrinsic}
+\input{sections/app_extrinsic}
+\input{sections/app_regimes}
+\input{sections/app_discussion}
+\input{sections/app_ethics}
+\input{sections/appendix}
+
+\end{document}

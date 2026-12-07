@@ -1,0 +1,28 @@
+\section{Validating \planbench{} instances}
+\label{app:analyzing_agentsmd}
+
+In this section, we validate the quality of \planbench{}.
+Specifically, we verify that developer-provided \agentsmds{} are significantly different from the LLM-generated ones.
+We also manually inspect \planbench{} instances and validate the instance-description generation pipeline from \planbench{} by applying it to \swebench{}.
+
+\input{figures/appendix/context_files/context_file_distrib.tex}
+
+\paragraph{Developer-provided \agentsmds{} differ from LLM-generated ones}
+To compare developer-provided \agentsmds{} with LLM-generated ones, in \cref{fig:context_file_distrib}, we compare both their length distributions and their AI-detection scores.
+For the AI-detection score, we use the open-source Pangram LLM detection model \textsc{EditLens Llama-3.2 3B}~\citep{pangram}.
+If developer-provided \agentsmds{} were fully LLM-generated, they would follow distributions (both in length and AI-detection score) similar to those of the LLM-generated ones. 
+Yet, we find in \cref{fig:context_file_distrib} that developer-provided \agentsmds{} tend to be shorter than LLM-generated ones and, according to the Pangram detector, are significantly less likely to be AI-generated.
+
+\input{other/diff_figure.tex}
+\input{table/swebench_agentbench_pipeline.tex}
+
+\paragraph{\planbench{} instances are better specified than \swebench{}}
+We manually inspect all \planbench{} instances by examining the task descriptions and the corresponding unit tests.
+We find that most instances are well specified, with clear instructions on how to reproduce the issue and a technical description of the issue.
+For 25 of the 138 instances, we manually edit the test cases to remove over-specified tests.
+We provide an example of such a modification in \cref{fig:overspecified_test_modification}.
+In this case, the test still verifies that evaluating or parameterizing a library fails, but it no longer requires a particular error message string.
+
+To confirm our inspection, we further generate a variant of \swebench{} in which we generate problem descriptions using the \planbench{} pipeline (see \cref{sec:method}), which enables us to evaluate the concrete impact of LLM-generated task descriptions compared to human baselines.
+We observe in \cref{tab:swebench_resolution_merged} a consistent trend of about 15\% higher accuracy, preserving all model rankings (with and without context files).
+We thus conclude that the \planbench{} construction results in a slightly easier but fairer evaluation for coding agents compared to other benchmarks such as \swebench{}.

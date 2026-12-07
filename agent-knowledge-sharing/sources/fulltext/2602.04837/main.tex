@@ -1,0 +1,134 @@
+% CVPR 2026 Paper Template; see https://github.com/cvpr-org/author-kit
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage{setspace}
+\usepackage[final]{cvpr}  
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{pifont}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{pifont}
+\usepackage{arydshln}
+\usepackage{float}
+\usepackage{booktabs}  % for \toprule, \midrule, \bottomrule
+\usepackage{colortbl}  % for \rowcolor
+\usepackage{graphicx}   % for \resizebox
+\usepackage{xcolor}  % for color definitions
+\usepackage{arydshln}
+\usepackage{amsfonts}
+\usepackage{bbm}
+\usepackage{lineno}
+\usepackage{pifont}    
+\usepackage{enumitem}   
+\usepackage{tcolorbox} 
+\usepackage{xcolor}
+\definecolor{mygray}{gray}{0.9}  
+\newcommand{\Inp}{X}
+\newcommand{\inp}{x}
+\newcommand{\vQ}{\mathbf{Q}}
+\newcommand{\vK}{\mathbf{K}}
+\newcommand{\vV}{\mathbf{V}}
+\newcommand{\vdQ}{\mathbf{dQ}}
+\newcommand{\vdK}{\mathbf{dK}}
+\newcommand{\vdV}{\mathbf{dV}}
+\newcommand{\vS}{\mathbf{S}}
+\newcommand{\vdS}{\mathbf{dS}}
+\newcommand{\vP}{\mathbf{P}}
+\newcommand{\vdP}{\mathbf{dP}}
+\newcommand{\vU}{\mathbf{U}}
+\newcommand{\vW}{\mathbf{W}}
+\newcommand{\vT}{\mathbf{T}}
+\newcommand{\vX}{\mathbf{X}}
+\newcommand{\vO}{\mathbf{O}}
+\newcommand{\vdO}{\mathbf{dO}}
+\newcommand{\vM}{\mathbf{M}}
+\newcommand{\vZ}{\mathbf{Z}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\norm}[1]{\left\|{#1}\right\|} % A norm with 1 argument
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\softmax}{\mathrm{softmax}}
+\newcommand{\dsoftmax}{\mathrm{dsoftmax}}
+\providecommand{\tr}{\mathop{\rm tr}}
+\newcommand{\ourmodel}{\textsc{FarSight}}
+%\usepackage{xcolor}
+
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{makecell}
+\usepackage{multirow}
+\newcommand{\flashattn}{FlashAttention\xspace}
+\renewcommand{\lstlistingname}{Algorithm}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage[ruled,vlined]{algorithm2e}
+\SetKwInput{KwRequire}{Require}
+\SetKwInput{KwOutput}{Output}
+
+\definecolor{syncol}{RGB}{243,246,249}     
+\definecolor{wildcol}{RGB}{215,240,235}    
+\definecolor{drop1}{RGB}{180,225,220}
+\definecolor{drop2}{RGB}{150,210,200}
+\definecolor{drop3}{RGB}{120,195,185}
+\definecolor{drop4}{RGB}{95,180,170}
+\definecolor{drop5}{RGB}{65,160,150}
+
+% \definecolor{lightblue}{RGB}{228, 240, 255}
+\definecolor{lightblue}{RGB}{210, 230, 250}
+
+
+\newcommand{\up}[1]{\textcolor{green!60!black}{{\small$\uparrow$#1}}}
+\newcommand{\down}[1]{\textcolor{red!70!black}{{\small$\downarrow$#1}}}
+% define functions
+
+
+\input{preamble}
+\newcommand{\std}[1]{\scriptsize$\pm$#1}
+
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+%%%%%%%%% PAPER ID  - PLEASE UPDATE
+\def\paperID{10095} 
+\def\confName{CVPR}
+\def\confYear{2026}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{
+Reasoning Within the Mind: Dynamic Multimodal Interleaving in Latent Space}
+
+\author{
+    Chengzhi Liu$^{1}$\thanks{Equal contribution.} \quad
+    Yuzhe Yang$^{1}$\footnotemark[1] \quad
+    Yue Fan$^{3}$ \quad
+    Qingyu Wei$^{2}$ \quad
+    Sheng Liu$^{2}$\thanks{Equal advising.} \quad
+    Xin Eric Wang$^{1}$\footnotemark[2] \\[6pt]
+    $^1$ UC Santa Barbara \quad
+    $^2$ Stanford University \quad
+    $^3$ UC Santa Cruz \\[6pt]
+    \textbf{Project Page:} \href{https://mllm-dmlr.github.io/}{mllm-dmlr.github.io}
+}
+
+
+
+\begin{document}
+\maketitle
+\input{sec/0_abstract}    
+\input{sec/1_intro}
+% \input{sec/related}
+\input{sec/2_method}
+\input{sec/3_exp}
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{ref}
+}
+
+
+\end{document}

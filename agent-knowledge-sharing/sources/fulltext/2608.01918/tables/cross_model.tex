@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Base model & Harness & Sample & Held-Out & Total \\
+\midrule
+\multirow{2}{*}{GPT-5.4}
+ & $\mathcal{H}_0$              & $54.0\%$ & $51.6\%$ & $51.8\%$ \\
+ & Ours & $\mathbf{66.0\%}$ & $\mathbf{60.4\%}$ & $\mathbf{61.0\%}$ \\
+\midrule
+\multirow{2}{*}{Claude-Sonnet-4.6}
+ & $\mathcal{H}_0$              & $68.0\%$ & $70.2\%$ & $70.0\%$ \\
+ & Ours & $\mathbf{76.0\%}$ & $\mathbf{73.6\%}$ & $\mathbf{73.8\%}$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Cross-model transfer results. Here, \emph{Ours} refers to \textsc{HarnessCompass}. The harness evolved with GPT-5.4 is frozen and evaluated on Claude-Sonnet-4.6 in non-thinking mode without further evolution. Each base model is compared against its bash-only seed harness. All columns report Pass@1: \emph{Sample} on the $50$-task evolution set, \emph{Held-Out} on the $450$ disjoint tasks, and \emph{Total} over all $500$ tasks.}
+
+\label{tab:crossmodel}
+\end{table}

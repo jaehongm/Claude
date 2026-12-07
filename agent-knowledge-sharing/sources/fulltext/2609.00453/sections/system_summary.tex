@@ -1,0 +1,49 @@
+\section{The \mimeo{} System}
+\label{sec:system-summary}
+
+\mimeo{} is a Python command-line tool. The command
+\texttt{mimeo "Richard Feynman"} creates a ready-to-install skill directory in
+eight cached stages. The tool first identifies the person, then searches essays,
+talks, interviews, podcasts, frameworks, books, papers, and archives. It
+fetches whatever text is available, turns each record into labeled ideas and
+quotations, groups recurring ideas across records, and writes
+\texttt{SKILL.md}, \texttt{AGENTS.md}, or both. A final editing loop revises
+the file against a checklist. Every stage is cached, so an interrupted or
+changed run repeats only the work whose inputs changed.
+Appendix~\ref{sec:system} describes the full pipeline.
+
+The output is prose under headed sections, which an agent reads as it would any
+other instruction file. These are the opening lines of the generated file for
+Andrej Karpathy:
+
+\noindent
+\begin{lstlisting}
+# Thinking like Andrej Karpathy
+
+## Core principles
+* Build from Scratch to Understand: To truly grasp complex
+  systems, you must manually implement the core algorithms
+  without relying on automated tools [...]
+
+## Anti-patterns they push against
+* Jumping to Full Autonomy: Trusting an AI to generate massive,
+  unverified outputs (like a 10,000-line code diff) creates a
+  massive verification bottleneck for the human.
+\end{lstlisting}
+
+\noindent
+Appendix~\ref{app:example} gives a longer excerpt with its source references.
+
+The quotation stage checks each quoted passage against the cached text of its
+listed records and drops passages that do not match. A match makes a quotation
+\emph{attested}, not \emph{verified}: it does not prove who spoke, whether the
+claim around the quotation follows, or whether the record belongs to the right
+person~\citep{liu2023verifiability, gao2023alce}. Experiments E1 and E3 test
+these safeguards. The eight logged re-runs average 37.8 LLM calls and 7.1
+minutes, and quotation matching removes 41 of 311 extracted spans (13.2\%).
+With matching disabled, the output contains two invented sentences among 36
+quotations, both attributed to living people. With matching enabled, none of
+34 quotations is invented; one matched quotation is still credited to the
+wrong source. The checks catch real failures, but they do not turn the output
+into a verified account. Appendices~\ref{sec:intrinsic} and
+\ref{sec:extrinsic-ablations} give the full results.

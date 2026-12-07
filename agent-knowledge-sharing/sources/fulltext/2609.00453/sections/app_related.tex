@@ -1,0 +1,225 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Persona and role prompting.}
+Hand-written role-play prompts can elicit useful step-by-step reasoning and
+improve performance without examples~\citep{kong2024roleplay}.
+ExpertPrompting also found that GPT-4 preferred answers produced under
+LLM-written ``distinguished expert'' identities to vanilla
+answers~\citep{xu2023expertprompting}. The wider
+evidence is mixed. In a study of 162 personas and four model families, adding a
+persona line to the system prompt did not reliably improve accuracy. Most
+effects were indistinguishable from noise~\citep{zheng2024helpful}. Details
+about a simulated person's identity also explain little of the variation in
+the human judgments being simulated~\citep{hu2024quantifying}. Studies that
+separate different kinds of help likewise find mixed
+results~\citep{luzdearaujo2024helpful, luzdearaujo2025principled}. Across nine
+models and 27 tasks, expert personas usually help or have no significant
+effect. Yet models respond strongly to irrelevant persona details and do not
+consistently reflect the relevant details in their
+answers~\citep{luzdearaujo2025principled}.
+
+A more recent analysis covers 1{,}140 open-ended questions and 38 expert roles.
+It finds that role prompting reshapes an answer rather than improving it: the
+answer reads as more expert but becomes less clear. The effect depends on the
+setting. Role prompting works best for advisory questions and in fields such as
+medicine and psychology, while plain prompting wins for technology, science,
+finance, and legal questions~\citep{persona2026retrieval}. Software engineering
+is closest to that study's broad technology category, where the baseline
+advantage appears on conceptual and explanatory questions. The comparison is
+therefore suggestive but indirect. Other work finds that expert personas can
+improve judged alignment while reducing accuracy~\citep{prism2026}. In our E5
+data, two judges find a quality penalty for \mimeo{} relative to no skill. The
+other two do not, so we do not count the penalty as replicated.
+
+Most of this work studies short, ungrounded personas consisting of a name and a
+role label. \mimeo{} instead tests a multi-page profile built from attributed
+public records, with quotations checked against the source text. The question
+is whether this profile does anything that a short, ungrounded persona does not.
+Our evaluation covers the advisory setting, where the literature finds that
+persona effects are possible, and includes the one-line persona as an explicit
+baseline.
+
+Another line of work changes a model's character through its internal
+activations instead of through text in its context. Representation
+engineering~\citep{zou2023repe} and contrastive activation
+addition~\citep{rimsky2024caa} push behavior along directions found inside the
+model. Persona vectors extract one such direction from a trait name, then use it
+to monitor and control drift in character~\citep{chen2025personavectors}. We
+study a different intervention, a \emph{file}, to test whether writing down how
+an expert thinks and loading that description as context transfers judgment.
+Our limited results do not address whether changing weights or activations can
+control a persona.
+
+\paragraph{Agent skills and repository context files.}
+Agent Skills are \texttt{SKILL.md} files with YAML front matter, where the agent
+sees a short description first and loads the body only when it decides the skill
+is relevant. Anthropic introduced them in October 2025 and published them as an
+open standard that December; more than forty agent products now support the
+format~\citep{anthropic2025skills}. The complementary \texttt{AGENTS.md} convention
+has no schema and is always loaded. Unlike Agent Skills, it is not one vendor's
+product: it emerged across several coding-agent teams and is now overseen by
+the Agentic AI Foundation~\citep{agentsmd2025}. Research on these files remains
+limited. One study found that over 99\% of the \texttt{SKILL.md} files it
+surveyed had at least one authoring defect described as a ``skill
+smell''~\citep{skillsmells2026}. Some of those defects overlap with the checks
+in \mimeo{}'s critique stage. A controlled evaluation using tasks from
+SWE-bench~\citep{jimenez2024swebench} found that generic repository-level
+context files did not generally improve outcomes. They also raised the cost of
+running the model by over 20\%~\citep{eval2026agentsmd}. We use the same paired
+on/off design for a different kind of file: a profile of how an expert reasons
+rather than a repository overview. We also study judgment tasks rather than
+issue resolution.
+
+Paired on/off evaluations of skills now report conflicting results. The current
+SkillsBench report pairs 87 tasks that have automatic verifiers with curated
+skills.
+It reports a large average gain, from a 33.9\% pass rate to
+50.5\%~\citep{skillsbench2026}. SWE-Skills-Bench uses the same design with 49
+public skills and roughly 565 real software-engineering instances, but finds
+almost no effect. Of the 49 skills, 39 produce no improvement at all. The mean
+gain is $+1.2\%$, while token overhead reaches
+451\%~\citep{sweskillsbench2026}. Another study traces outcomes to individual
+skills across both benchmarks. It attributes 307 failures and cost regressions
+to the loaded skill and finds that the damaging skills are usually topically
+relevant~\citep{skillharm2026}. The benchmark with checkable tasks shows gains;
+the real-software benchmark often does not. These studies differ in more than
+the kind of guidance they provide, so they do not show whether guidance type
+explains the contrast. Our study sits at the judgment-focused end: it examines
+a description of how a person thinks. Its
+paired E2, E5/E5b, and E6 evaluations use advisory tasks, not issue resolution.
+Position papers and early surveys describe skills as a way to provide reusable
+knowledge to agents~\citep{knowledgeactivation2026, skillarch2026,
+skillsurvey2026, skillevalsurvey2026}; \mimeo{} applies that idea to individual
+human experts.
+
+\paragraph{Automatic prompt engineering.}
+APE~\citep{zhou2022ape}, OPRO~\citep{yang2023opro},
+PromptBreeder~\citep{fernando2023promptbreeder}, DSPy~\citep{khattab2023dspy},
+and GEPA~\citep{agrawal2025gepa} tune prompts against a task metric using
+search, evolution, or compilation. \mimeo{} addresses a different problem. It
+distills a body of work into a prompt without using any task metric. The goal is
+faithfulness to the corpus rather than a benchmark score. Its critique loop is
+closer to rubric-scored Self-Refine~\citep{madaan2023selfrefine} than to
+metric-driven search. The approaches could be combined by using a distilled
+skill to seed a metric-driven optimizer.
+
+\paragraph{Skills learned from agent experience.}
+Voyager grows a skill library from exploration in an embodied
+world~\citep{wang2023voyager}. ExpeL distills lessons from the agent's own
+past runs~\citep{zhao2023expel}, and Agent Workflow Memory turns records of
+execution into reusable workflows~\citep{wang2024awm}. Systems released in
+2026, including CODESKILL~\citep{codeskill2026}, evolve skills for coding agents
+from their own experience. SkillGen builds an auditable skill from a base
+agent's successful and failed runs. It validates the skill as an intervention
+by comparing the same instances with and without it, so both repairs and
+regressions count~\citep{skillgen2026}. We adopt that paired design in
+Appendix~\ref{sec:extrinsic}. SkillGen applies it to skills generated from an
+agent's own experience; we apply it to profiles built from another person's
+public record. SkillGenBench makes it possible to benchmark skill-generation
+pipelines themselves~\citep{skillgenbench2026}. The intervention design is the
+same even though the source material differs.
+
+\paragraph{Context as a way to supply knowledge.}
+Other work uses context to supply knowledge rather than steer behavior. LLMs
+learn rare facts less reliably, and their accuracy tracks how often a fact
+appears in pretraining~\citep{kandpal2023longtail, sun2024headtotail}.
+Retrieval-augmented generation bases an answer on records fetched when the
+query arrives~\citep{lewis2020rag}. Supplying knowledge in context can also
+outperform unsupervised fine-tuning: in one comparison, retrieval did so for
+both existing and new information~\citep{ovadia2023finetuning}. Models often,
+but not always, follow evidence in context over what they
+memorized~\citep{xie2024chameleon}. \mimeo{} performs the retrieval and
+compression offline, then installs a static file.
+Appendix~\ref{sec:regimes-knowledge} compares that file with BM25 over the same
+cached records, using only the question. The simple retriever recovers most of
+the direct-recall gain. Our evidence therefore supports access to the corpus
+more strongly than the editing performed on that corpus.
+
+Matching quotations addresses only one part of grounding an answer in sources.
+GopherCite retrieves supporting quotations~\citep{menick2022verified}; RARR
+edits claims after the fact against retrieved evidence~\citep{gao2023rarr}; ALCE
+scores whether citations support their statements and whether every statement
+is supported~\citep{gao2023alce}; and FActScore splits long text into small
+claims so that each one can be checked against a
+source~\citep{min2023factscore}. Our matcher is narrower. It asks whether the
+quoted wording roughly occurs in the cached text. It does not determine whether
+the speaker is right or the surrounding claim follows.
+
+\paragraph{Tacit expertise and knowledge elicitation.}
+Research on expert knowledge begins with the observation that people can know
+more than they can fully state~\citep{polanyi2009tacit}. Cognitive task analysis
+uses structured retrospective interviews and records of specific events to
+draw out the cues and decisions behind proficient
+work~\citep{hoffman1998critical, crandall2006working}. These methods go beyond
+summarizing documents. \mimeo{} does not use them or claim to capture tacit
+knowledge; it compiles a public record. A future system could combine both
+inputs. Recent work on scientific taste follows a different approach. It learns
+a community-level preference for potentially influential research ideas from
+citation signals~\citep{tong2026taste}. An expert skill would instead try to
+represent one person's selection criteria and make them inspectable in context.
+
+\paragraph{LLM judges and persona evaluation.}
+Researchers increasingly use LLM-as-judge as an evaluation
+measure~\citep{zheng2023judging}. These judges are known to be sensitive to
+answer position~\citep{shi2024judging} and to favor their own
+output~\citep{wataoka2024selfpreference, panickssery2024selfpref}. JudgeBench
+also shows that models that express preferences well can fail on comparisons
+with a correct answer~\citep{tan2025judgebench}. PersonaGym uses LLM evaluators
+to score how well a model stays in character~\citep{samuel2024personagym}.
+InCharacter measures how well a persona is followed through psychological
+interviews~\citep{wang2024incharacter}. CoMPosT finds that LLM simulations of
+demographic personas drift toward caricature~\citep{cheng2023compost}.
+
+Our results show that this measure is unstable. Four judge models
+scored identical prompts and answers. Two rank \mimeo{} as \emph{less} like the
+expert than the one-line persona. Their pooled shares fall significantly below
+parity, but no individual comparison survives Holm correction within its
+six-test family. The other two judges find no pooled effect on the same text.
+This pattern is consistent with stereotype-based judgment, but without an
+outside key it does not establish caricature as the cause. On the suite whose
+tasks carry their own materials, judgment-by-judgment agreement across the
+panel is $\alpha{=}0.18$. When judge labels are shuffled within each pair, the
+differences between judges are larger than expected if judge identity did not
+matter. No judge places the \mimeo{} profile significantly \emph{above} the .5
+no-preference mark. This is a failure to replicate, not a reversal.
+Appendix~\ref{app:discussion} reports this instability alongside the measures
+with an outside key. It does not treat any one judge's score of how much an
+answer sounds like the expert as ground truth.
+
+\paragraph{Person-grounded generation and digital twins.}
+Generative Agents established believable simulations of human
+behavior~\citep{park2023generative}. Character-LLM~\citep{shao2023characterllm}
+and RoleLLM~\citep{wang2023rolellm} build role-playing agents from character
+profiles and evaluate whether the dialogue holds up. Surveys now cover
+role-playing language agents~\citep{chen2024rpla}, including whether these
+agents make decisions their persona would make~\citep{xu2024destiny}.
+Digital-twin research simulates the behavior of one specific person or
+character. BehaviorChain, for example, extracts fictional and nonfictional
+characters from fiction and biographical literature because real-world
+behavioral data are scarce~\citep{behaviorchain2025}. Those systems aim to
+produce believable conversation. \mimeo{} instead produces a portable
+description of how an expert reasons. A working agent can use that description
+as a file rather than a custom model.
+
+The closest system is COLLEAGUE.SKILL~\citep{colleagueskill2026}, which distills
+a target person's materials and interaction traces into versioned skill
+packages. The two systems overlap more than they differ. Both emit
+\texttt{SKILL.md} bundles under the Agent Skills standard, are open source, and
+ship a public gallery of generated profiles. They differ first in their input.
+COLLEAGUE.SKILL is built around a colleague the user works with. Its main path
+takes user-supplied material, with collectors for chat, email, and document
+exports. It also includes a public-figure preset that runs a research pass over
+first-person writing and long-form interviews. Public figures are therefore in
+scope for both systems, but \mimeo{} begins with a bare name and performs the
+discovery itself.
+
+The second difference is the quotation stage. \mimeo{} checks clustered
+quotations of at least 20 normalized characters against the cached source text
+and drops those that do not match. COLLEAGUE.SKILL's published description
+reports coverage and grounding-link checks rather than matching each quotation
+against the source. Appendix~\ref{sec:extrinsic-ablations} shows why quotation
+matching matters when a system puts words in a named person's mouth. \mimeo{}
+also emits \texttt{AGENTS.md} alongside \texttt{SKILL.md}, and our study
+evaluates it in one coding-agent harness. These are differences in scope rather
+than in kind.

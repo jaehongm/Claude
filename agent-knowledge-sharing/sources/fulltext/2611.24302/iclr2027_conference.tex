@@ -1,0 +1,887 @@
+
+\documentclass{article} % For LaTeX2e
+\usepackage{iclr2027_conference,times}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+% 消融条件记号（2026-09-22）：\abl{S} → −S，字母=被拆掉的机制（leave-one-out 一次拆一个）。
+% 用 \mathrm 保持正体与正文同字形；不要手写 U+2212（OT1 下编码不稳，走宏最保险）。
+\newcommand{\abl}[1]{\ensuremath{-\mathrm{#1}}}
+% 附录引用：附录节用 \appref，渲染为 "Appendix A.x"；正文 \S\ref 仍可用。
+\newcommand{\appref}[1]{Appendix~\ref{#1}}
+% 系统对照表的勾（amsfonts 已随 math_commands 加载，\checkmark 由 amsfonts/amssymb 提供）。
+\newcommand{\cmark}{\ensuremath{\checkmark}}
+
+% 提示词引用块（对齐 Optimus-1 附录格式）：等宽 + scriptsize + 浅灰底纹，无边框。
+\usepackage{listings}
+\definecolor{promptbg}{gray}{0.95}
+\lstdefinestyle{promptstyle}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{promptbg},
+  xleftmargin=6pt, xrightmargin=6pt,
+  framexleftmargin=4pt, framexrightmargin=4pt,
+  framextopmargin=3pt, framexbottommargin=3pt,
+  columns=fullflexible, keepspaces=true,
+  breaklines=false,
+}
+
+% float 必须排在 hyperref 之前：两者都改 \@caption，float 后加载时“图底→图注”
+% 会多出约 11pt 的空行（实测 24.8pt vs 13.3pt）。位置错了不影响编译，只影响留白。
+% longtable 必须在 hyperref 之前加载（两者都改表格/浮动的钩子，顺序反了会报
+% "Longtable head or foot not at correct position"）。
+\usepackage{longtable}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{float}
+\usepackage{hyperref}
+% arXiv build: PDF metadata. \SYSNAME is only defined after \begin{document},
+% so the title has to be spelled out here.
+\hypersetup{
+  pdftitle={OpenKAGE: Open-Ended Lifelong Learning in the Open World via Knowledge-Sharing Agent-Group Evolution},
+  pdfauthor={Wenhao Yuan, Longhui Yuan, Zexi Jia, Ningzhe Shi, Jingwei Li, Shipeng Cen, Pengcheng Luo, Jie Zhou, Jinchao Zhang},
+  pdfsubject={Open-ended lifelong learning in Minecraft},
+  pdfkeywords={open-ended learning, lifelong learning, LLM agents, knowledge sharing, Minecraft}
+}
+\usepackage{url}
+\usepackage{tikz}
+\usepackage{graphicx}
+\graphicspath{{./}{fig/}}
+% 浮动体间距（2026-09-25）：article 默认 \textfloatsep=20pt，图/表与正文之间拉出近 0.5in
+% 空白（图1 下方实测 37pt）。正文 15 页、8 个浮动体，收紧后每处省约 12pt。全局生效，
+% 图—图、图—文、图注上边距一并收紧；改动后需重跑两遍 pdflatex 让 \ref 稳定。
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{2pt}
+% 图源是 fig/*.svg，tex 引用的是本地预导出的矢量图 fig/*.pdf：
+%   for n in 1 2 3 5 6; do inkscape fig$n.svg --export-type=pdf --export-filename=fig$n.pdf; done
+% 为什么不直接引 svg：Overleaf 项目编译器原先是 xelatex（\epstopdfDeclareGraphicsRule
+% 未定义、且读不了 cairo 的 PDF）；现已把 Overleaf 编译器设为 pdflatex（texlive-full:2026.1），
+% pdftex 读这些 PDF 正常。改 svg 后必须重跑上面那条导出命令再推送。
+\usepackage{booktabs}
+\usepackage{array}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, calc}
+% 中等大小浮动体(50%-85%页高, 如 fig2≈54%)在默认 \floatpagefraction=.5 下会被
+% 开成专属浮动页(整页只放一张图+caption, 剩余空白无正文)。抬高阈值迫使这类
+% 浮动体与正文同页排版; .85 足以容纳 fig2(图+caption≈54%)+半页正文。
+\renewcommand{\floatpagefraction}{.85}
+% 图底到图注的间距：article 默认 \abovecaptionskip=10pt，这里收到 3pt（图的画布
+% 自身底部还有 3~7pt 留白，实际看到的“图→图注”空隙约 8~10pt）。想更松就往上调。
+\setlength{\abovecaptionskip}{3pt}
+
+\title{\SYSNAME: Open-Ended Lifelong Learning in the Open World via Knowledge-Sharing Agent-Group Evolution}
+
+% arXiv preprint: complete author list. arXiv metadata accepts names without
+% affiliations (prep.html, Example 2), so no institution is listed here.
+\author{Wenhao Yuan \And Longhui Yuan \And Zexi Jia \AND
+Ningzhe Shi \And Jingwei Li \And Shipeng Cen \AND
+Pengcheng Luo \And Jie Zhou \And Jinchao Zhang}
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\iclrfinalcopy % arXiv build: disables the review ruler; headers are cleared in the .sty
+\begin{document}
+
+% System name. OpenKAGE = Open Knowledge-sharing Agent-Group Evolution.
+% "Open" 一词三义：开放世界 / 开放式学习 / 知识对全群开放（vs 锁死在单一智能体）。
+% 改名只改这一处，全文 \SYSNAME 自动替换。
+\newcommand{\SYSNAME}{OpenKAGE}
+
+\maketitle
+
+\begin{abstract}
+Building autonomous agents that continually explore open worlds and acquire
+new capabilities through experience is a long-standing aspiration in
+artificial intelligence. Existing research often pursues lifelong learning
+within predefined tasks, curricula, or objectives, with self-improvement
+largely confined to individual agents. We introduce \SYSNAME{}, an
+agent-group evolution framework for open-ended lifelong learning. Within
+this framework, agents autonomously explore open worlds and continually
+acquire new capabilities by accumulating and reusing knowledge from their
+own interactions and the experience of others. \SYSNAME{} builds on two
+key mechanisms: (1)~a two-layer knowledge representation, with a memory
+layer for situated memories and an experience layer for transferable
+experience and skills that retains the applicability conditions needed
+for reuse; and (2)~a knowledge-sharing mechanism that semantically
+consolidates textual experience into a continuously evolving shared
+knowledge graph, while executable skills are shared verbatim. In
+Minecraft, \SYSNAME{} supports open-ended lifelong learning, enabling
+agent groups to sustain exploration and reach advanced technological
+milestones. Furthermore, the accumulated knowledge can be transferred to
+a newly initialized agent group on a different backbone model, improving
+its survival and exploration progress. Code and data are available at
+\url{https://github.com/zhuzhuxia5678/OpenKAGE} and
+\url{https://github.com/zhuzhuxia5678/OpenKAGE_results}.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+We study \emph{open-ended lifelong learning} as a continuing process in
+which agents autonomously generate goals, accumulate knowledge from
+interaction, and reuse that knowledge to acquire new capabilities. Unlike
+learning toward a fixed terminal task, this process is not organized
+around a predefined endpoint. A suggestive image comes from \emph{The Wild
+Robot}: cast ashore on an unfamiliar island with only her built-in
+directives, Roz learns to coexist with the wildlife and, by raising an
+orphaned gosling, comes to belong to the island. Future autonomous agents
+may likewise enter physical or digital worlds carrying only system-level
+directives, and must confront unfamiliar phenomena, discover new things to
+do, and devise new strategies without human intervention.
+
+Toward this vision, substantial progress has been made in enabling agents
+to learn and act in open worlds. Reinforcement and imitation learning
+support long-horizon control \citep{baker2022vpt,hafner2023dreamerv3}, while
+LLM-based agents combine planning, memory, and reflection to tackle
+increasingly complex tasks
+\citep{zhu2023gitm,wang2023jarvis1,shinn2023reflexion}.
+Systems such as Voyager, Optimus-1, and AriGraph further demonstrate how
+reusable skills, structured experience, and knowledge graphs can support
+knowledge accumulation and reuse
+\citep{wang2023voyager,li2024optimus1,anokhin2024arigraph}.
+Despite these advances, much of the research remains organized around
+predefined tasks, curricula, or objectives, with self-improvement largely
+confined to individual agents. Although systems such as Voyager support
+autonomous exploration, an individual agent still learns primarily from
+its own interactions, limiting the range of experience available to guide
+its development. Open-endedness research does generate new challenges rather
+than fixing them, by co-evolving environments with their solvers or by asking
+a foundation model which tasks are interesting
+\citep{wang2019poet,zhang2023omni}, but this concerns what a single learner
+pursues next. Knowledge acquired by one agent does not automatically
+become available to others. This motivates moving beyond individual
+learning toward agent-group evolution, where experience acquired through
+diverse interactions can contribute to a shared, growing body of knowledge.
+
+% ═══ Figure 1: motivation (fig1.svg, generated) ═══
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig1.pdf}
+\caption{Open-ended lifelong learning through shared knowledge in \SYSNAME{}. Agents
+explore separate Minecraft worlds and keep situated memories local; transferable experience,
+with its applicability conditions, is consolidated into a shared knowledge graph, and
+executable skills are shared verbatim. The bottom strip illustrates milestones, not a
+prescribed curriculum.}
+\label{fig:motivation}
+\end{figure}
+
+Learning from others offers a natural route from individual learning to collective improvement.
+CAMEL and MetaGPT enable agents to collaborate through role-based communication and structured workflows
+\citep{li2023camel,hong2023metagpt}, while Generative Agents combines memory, reflection, and social interaction
+to support information diffusion and coordination \citep{park2023generative}.
+More directly, Group-Evolving Agents (GEA) shares evolutionary traces across agents and turns them into
+framework-level improvements through reflection \citep{weng2026gea}.
+Memory systems such as G-Memory and LLMA-Mem keep shared memory across LLM agents
+\citep{zhang2025gmemory,wu2026llmamem}, and selective-sharing methods pass only chosen
+experiences or policy modules between agents \citep{gerstgrasser2023seps,nath2026policy}.
+These approaches demonstrate different ways for agents to benefit from one another, from coordinating
+actions to improving their own implementations or sharing memory and experience, though most are
+evaluated with tasks given in advance.
+For open-ended lifelong learning, we focus on a complementary challenge: how to turn knowledge acquired
+through individual interactions into a shared resource that supports continued exploration and capability
+acquisition across the group.
+This calls for distinguishing memories tied to an agent's particular circumstances from experience that
+can be reused by others, and continually consolidating the latter as agents explore and learn.
+
+To this end, we introduce \SYSNAME{}, an agent-group evolution framework for open-ended lifelong learning
+(Figure~\ref{fig:motivation}).
+\SYSNAME{} enables agents to autonomously explore open worlds and continually acquire capabilities by
+accumulating and reusing knowledge from their own interactions and the experience of others.
+Two mechanisms underpin this process.
+First, a two-layer knowledge representation separates private situated memories from transferable
+experience and skills, retaining the applicability conditions needed for reuse across agents.
+Second, a knowledge-sharing mechanism semantically consolidates textual experience into a continuously
+evolving shared knowledge graph, while executable skills are shared verbatim and remain maintained by
+their authors.
+Situated memories remain private, while transferable knowledge becomes a cumulative resource for the group
+rather than remaining isolated within individual agents.
+To bring this accumulated knowledge into subsequent decisions, intent-aware subgraph retrieval draws
+relevant knowledge from both the agent's local graph and the shared graph to support its ongoing exploration.
+
+We evaluate \SYSNAME{} in Minecraft, where agents must survive, explore, and develop increasingly
+advanced capabilities through sustained interaction with an open world.
+Starting with empty knowledge stores, agents accumulate and share knowledge acquired through
+their own exploration.
+Across four backbone models, \SYSNAME{} supports sustained exploration and progression to advanced
+technological milestones, obtaining obsidian on all four and entering the Nether on three, while
+reducing deaths relative to the planner-only control; on the default backbone it also outperforms
+Voyager and an Echo baseline, neither of which reaches obsidian or the Nether within the
+evaluated horizon.
+Furthermore, knowledge accumulated by one group can be transferred to a newly initialized group using
+a different backbone model, substantially improving its survival and exploration progress.
+Together, these results show that knowledge accumulated through individual interactions supports
+continued learning within a group and capability acquisition by new agents.
+
+\section{\SYSNAME}
+\label{sec:method}
+
+% ═══ Figure 2: system overview (fig2.svg, generated) ═══
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig2.pdf}
+\caption{\SYSNAME{} overview. Each agent's local graph has a private memory layer and a
+shareable experience layer; only experience-layer records leave it. Textual records are
+consolidated into the shared graph every $K$ days, and skills enter it verbatim under their
+authors' names. An intent-aware retriever serves the planner. Schematic; agents receive
+text observations, not images.}
+\label{fig:framework}
+\end{figure}
+
+\definecolor{kgeagentblue}{HTML}{4477AA}
+\definecolor{kgeagentgreen}{HTML}{44AA77}
+\definecolor{kgeagentpurple}{HTML}{8844AA}
+\definecolor{kgeagentolive}{HTML}{777733}
+\definecolor{kgeagentmaroon}{HTML}{AA4455}
+\definecolor{kgefunnel}{HTML}{F5F0DC}
+\definecolor{kgefunneledge}{HTML}{6B6B2F}
+\definecolor{kgeshared}{HTML}{E8F5EE}
+\definecolor{kgesharededge}{HTML}{2E7D54}
+\definecolor{kgeretrieve}{HTML}{992233}
+\definecolor{kgeskill}{HTML}{C77F2E}
+\definecolor{soft}{HTML}{6B6B6B}
+\definecolor{ink}{HTML}{1A1A1A}
+% GraphRAG-style retrieval figure (fig:retrieval) palette
+\definecolor{qedge}{HTML}{4477AA}
+\definecolor{entryred}{HTML}{C94F5A}
+\definecolor{hopgray}{HTML}{9AA3AD}
+\definecolor{takenblue}{HTML}{5B9BD5}
+\definecolor{outgreen}{HTML}{4CAF7D}
+\definecolor{pcblue}{HTML}{2E6DA4}
+\definecolor{amber}{HTML}{E0A458}
+
+\subsection{Overview}
+\label{sec:agents}
+
+\SYSNAME{} enables a group of agents to accumulate and reuse knowledge
+from their individual interactions with an open world
+(Figure~\ref{fig:framework}). Each agent interacts with a separate
+Minecraft world instance, and agents exchange knowledge rather than
+in-world messages or resources. Each agent runs a ReAct loop organized
+into game-day cycles \citep{yao2023react}, using a \emph{planner} to act
+and a \emph{reflector} to separate situated memories from transferable
+experience; an \emph{aggregator} merges experience-layer knowledge
+into the shared graph, semantically consolidating textual experience
+records and adding executable skills verbatim as isolated nodes; an
+intent-aware \emph{retriever} supplies relevant subgraphs to the planner. This
+subsection describes how these pieces operate over time.
+
+\paragraph{Planner.}
+During each game-day cycle, the agent alternates between thinking,
+acting, and observing. Each morning it sets a plan for the day (a goal and
+ordered steps); planning with a goal triggers retrieval from the agent's
+own graph and the shared graph, so the day's work is informed by
+previously accumulated group knowledge. The agent then acts by writing
+short asynchronous JavaScript programs, one program per step, over the
+environment's low-level native Mineflayer API (pathfind-and-move, dig,
+place, craft, equip, \ldots). The API provides no task-level routines for gathering,
+smelting, or shelter construction; packaging them into skills is precisely
+the agents' job. Executed programs return structured observations
+(position, health, inventory, nearby entities and blocks, time,
+advancements). Following \citet{wang2023voyager}, code is the action space:
+programs are temporally extended, compositional, and directly executable.
+
+% ═══ 图3（日循环 fig3.svg）：左 panel 观察/反馈示例 + 右 panel 日循环时序 ═══
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig3.pdf}
+\caption{Operation in game-day cycles. \textbf{Left:} structured observation and
+execution feedback (schematic). \textbf{Right:} within each 24{,}000-tick day the planner
+alternates between thinking, acting, and observing; at dawn the world pauses for
+reflection, and aggregation runs every $K$ days.}
+\label{fig:day_cycle}
+\end{figure}
+
+\paragraph{Reflector.}
+At the end of each game-day cycle (at dawn), the world pauses and the
+agent reflects on the elapsed day in two phases. The first re-reads the
+day's trajectory and writes both layers of its local graph. It extends the
+timeline, updates locations and possessions, and proposes
+decontextualized experience-layer concepts supported by the day's events.
+The second updates its skills based on per-skill success and failure
+counts. The reflector also emits a one-line factual summary of the day's
+progress. Apart from the knowledge stores, this summary and the previous
+day's goal are the only free-form text carried from one day to the next;
+everything else lives in the graphs.
+
+\paragraph{Aggregator.}
+Skills written or revised in a dawn reflection enter the shared graph
+immediately; every $K$ days, after all reflectors finish, the textual
+experience records are consolidated as well, so the agents enter the next
+$K$-day aggregation window with the shared graph already updated. The
+loop of act, reflect, aggregate, and retrieve continues for the whole run:
+competence that any single agent acquires is consolidated where every agent
+can find it, and the group's knowledge compounds. No step of the loop
+involves human feedback, a human-authored curriculum, or parameter
+updates.
+
+\subsection{Two-layer knowledge graphs}
+\label{sec:two-layer}
+
+\SYSNAME{} represents world knowledge as
+directed labeled graphs $G=(V,E)$: nodes $v\in V$ are \emph{concepts},
+each carrying typed \emph{facets} (short textual statements describing one
+aspect of the concept), and edges $E$ assert typed relations $u \xrightarrow{r} v$. Each
+agent $i$ owns a \emph{local graph} $G_i$, maintained by its reflector and
+consisting of a private memory layer and a shareable experience layer; the group maintains one
+\emph{shared graph} $G^{\ast}$ that consolidates the agents' experience
+over the run.
+
+The two layers follow the complementary
+learning systems account of memory \citep{kumaran2016cls}: $V_i = V_i^{\mathrm{mem}} \cup
+V_i^{\mathrm{exp}}$, with each concept carrying its layer
+$\ell \in \{\mathrm{mem}, \mathrm{exp}\}$:
+
+\begin{itemize}
+    \item \textbf{Memory layer.} Situated, first-person records of what
+    happened to \emph{this} agent: a dated, agent-bound episode, illustrated
+    with a concrete concept identifier and its episode text in
+    \appref{sec:app_schema} (Figure~\ref{fig:twolayer}). Nodes are bound
+    to the agent's coordinate frame and timeline, forming a day-chained
+    backbone with locations, possessions, and events attached.
+    \item \textbf{Experience layer.} Transferable knowledge
+    abstracted from the agent's interactions. Records in this layer abstract
+    away agent-specific locations, timestamps, and identities while
+    preserving task-relevant preconditions and applicability conditions.
+    The layer contains two forms of transferable knowledge:
+    \emph{textual experience records}, which state a reusable procedure or
+    failure condition, and \emph{executable skills}, which are parameterized
+    programs produced by the reflector and invoked by the planner. Nodes
+    use agent-independent concept names, so they are useful to any agent
+    facing a similar situation. Concrete record texts, skill names and
+    concept identifiers are given in \appref{sec:app_schema}.
+\end{itemize}
+
+% ═══ 图4（两层私有图，五个真实画面时刻）已移至附录 A.2（fig:twolayer，
+% 紧跟 Layers 段，单栏下用 0.9\textwidth；正文此处仅保留引用）═══
+
+The two forms influence behavior through different channels. Textual
+experience records are retrieved into context and inform planning;
+executable skills are injected into the execution environment and
+implement behavior directly.
+
+The separation is enforced at the level of access: the reflector declares
+the layer of every concept, and the aggregator is given only the
+experience layers as input, $V^{\mathrm{in}} \subseteq \bigcup_{i}
+V_i^{\mathrm{exp}}$, so memory-layer records are not provided to the
+aggregator; the reflector is instructed to omit
+agent-specific coordinates and timestamps from shareable records. The
+two layers have different access channels: the experience layer is
+consulted \emph{by intent} (goal-conditioned retrieval), while the memory
+layer is \emph{injected} each morning as a bounded slice of persistent
+context, with per-category budgets (episodic, spatial, lesson, status;
+\appref{sec:app_schema}) so
+that high-volume daily records cannot displace slowly changing spatial
+records (camps, chests, mines) that may not be retrieved by
+goal-directed queries.
+
+\subsection{Knowledge sharing}
+\label{sec:sharing}
+
+Sharing operates on both forms of knowledge in the experience layer, and
+the two call for different treatment. \emph{Textual experience records}
+reach an agent only through its context, so the group is free to rewrite
+them into whatever consolidated wording serves best: they are semantically
+consolidated into the shared graph every $K$ days. \emph{Executable skills}
+are executed rather than read, so their code must not be rewritten: each
+skill enters the shared graph verbatim as an isolated node, without
+semantic consolidation, in the same dawn reflection in which it is written
+or revised.
+
+\paragraph{Textual-experience consolidation.}
+Every $K$ days, the aggregator reads the agents' experience-layer
+text and updates the shared graph (\appref{sec:app_sharing}). It consolidates
+textual experience records rather than merely appending them: \textbf{merging
+synonyms}, where several agents' wordings of one insight become a single
+concept: a vector-similarity pre-screen nominates candidate duplicates,
+and names already in use are reused, so a concept named once keeps its
+name; \textbf{recording cross-agent corroboration}, where a facet states
+explicitly when experience is confirmed by multiple agents, an
+unconfirmed claim still being admitted to await corroboration;
+\textbf{reconciling contradictions}, where conflicts are first tested for
+differing applicability conditions (one observation holds by day, the
+other fails at night) and corrected in place when one side is simply
+wrong; and \textbf{aligning with prior knowledge}, where new experience
+is folded into existing concepts wherever they match.
+
+Let $V_{i,\mathrm{text}}^{\mathrm{exp}} \subseteq V_i^{\mathrm{exp}}$
+denote the textual nodes in agent $i$'s experience layer. After a
+successful aggregation, these local textual records are
+cleared, $V_{i,\mathrm{text}}^{\mathrm{exp}} \leftarrow \emptyset$, so each
+agent's shareable textual output stays bounded at $K$ days of reflection
+while the shared graph grows across windows.
+
+\paragraph{Skill sharing.}
+Skills bypass semantic consolidation. A skill node in the shared
+graph carries its author's code unchanged, together with its author and
+its cumulative success and failure record; it has no edges, so retrieval
+reaches it by matching the goal against the skill's stated intent (a
+one-line description of when to use it), as in vector
+anchoring, rather than by relational expansion. A skill is
+propagated \emph{verbatim} and selected by its record; the author alone
+revises or retires it, so what circulates in the group is exactly the set
+of skills their authors still stand behind. The skill nodes are implemented
+as a read-only registry over the agents' own skill libraries, so code is
+neither copied nor rewritten in transit
+(\appref{sec:app_skills}). For skills, code delivery and
+context presentation use different channels: the code is injected
+wholesale into the execution environment, while only the signatures of
+the top-$n_{\mathrm{skill}}{=}20$ skills with the strongest execution records
+occupy the context, supplemented by
+signatures retrieved for the current goal.
+
+\subsection{Intent-aware subgraph retrieval}
+\label{sec:retrieval}
+
+The \emph{retriever} is the component bringing the graphs back to
+agents: it is triggered by intent, i.e., the agent's current goal or a
+query it issues, and during the day the agent may query
+or expand at will. Unlike skill-library or RAG memory
+\citep{wang2023voyager,lewis2020rag}, it exploits graph structure for
+intent-aware retrieval, in three stages.
+
+% ═══ Figure 4: intent-aware subgraph retrieval (Sec 2.3) = fig6.svg ═══
+% Generated replacement of the hand-built TikZ version (still in git history;
+% comment block preserved below). Schematic example, not experimental data:
+% LEFT = query box + entry column (hop 0 anchors); RIGHT = hop1 / hop2 node
+% columns. Edge language: blue solid = the sampled two-hop path, gray dashed
+% = the other candidate relations at each frontier. Scoring per hop = joint
+% normalization over the frontier, top-p pruning, renormalization, then
+% independent sampling. Prompt spec: fig/method_figures_prompts.md.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig6.pdf}
+\caption{Intent-aware subgraph retrieval (schematic). The retriever selects
+anchors by relative similarity, then expands along relations scored by
+query-conditioned relevance and retrieval-use strength; blue solid arrows
+trace one sampled path, dashed arrows the other candidates. A structured
+subgraph is returned, not a ranked list.}
+\label{fig:retrieval}
+\end{figure}
+
+\paragraph{Vector anchoring.}
+The query is embedded and matched against concept embeddings; among the
+top-$k_{\mathrm{anc}}$ candidates, an anchor is admitted only if its
+similarity is within a ratio $\rho$ of the best match, i.e., its cosine
+similarity is at least $\rho$ times the best candidate's. The gate is
+relative because absolute cosine similarities are not comparable across
+embedding models and corpora. The number of anchors is set
+by the query's semantics, not by a fixed count or an absolute threshold.
+
+\paragraph{Relational expansion.}
+From the anchors, retrieval walks the graph's edges outward for up to $h$
+hops. For a frontier concept $u$ with an edge of type $r$ to a neighbor
+$v$, the edge score is
+\begin{equation}
+    \mathrm{score}(q, u \xrightarrow{r} v) = z_{q,u,r} + \log s_v,
+    \qquad
+    z_{q,u,r} = \frac{\cos\!\big(e_q,\, e_{u,r}\big) - \mu_u}{\sigma_u},
+    \label{eq:edge-score}
+\end{equation}
+where $e_q$ is the query embedding, $e_{u,r}$ is the embedding of the
+relation's text prefixed with $u$'s name, and $\mu_u, \sigma_u$ are the
+mean and standard deviation of raw cosine similarities across the
+relations at $u$ (when the standard deviation is zero, as at a node with a
+single relation, the query-relevance terms $z_{q,u,r}$ are set to zero).
+The cosine-similarity standardization is performed within each node
+rather than globally. Here $s_v$ is the neighbor's retrieval-use strength, a
+monotone counter of how often retrieval has used $v$; it is initialized
+at $1$ and updated only through retrieval
+(\appref{sec:app_retrieval}).
+
+The unnormalized sampling weight of an edge is thus proportional to
+$\exp(z_{q,u,r}/\tau)\, s_v^{1/\tau}$, combining query relevance with
+retrieval-use strength. The candidate edges of a hop,
+$\mathcal{C}$, are softmax-normalized jointly at temperature $\tau$, so
+that an anchor with many good edges is not outvoted by a one-edge
+anchor, then pruned to a nucleus $\mathcal{N} \subseteq \mathcal{C}$ of
+cumulative mass $p_{\mathrm{nuc}}$ and renormalized; each surviving edge is then taken
+independently with probability
+\begin{equation}
+  \Pr[\text{follow } i] = \min\big(k\,\tilde{p}_i,\ 1\big),
+  \qquad
+  p_i = \frac{\exp(\mathrm{score}_i / \tau)}
+             {\sum_{j \in \mathcal{C}} \exp(\mathrm{score}_j / \tau)},
+  \label{eq:edge-sample}
+\end{equation}
+where $\mathrm{score}_i$ is the score of edge $i$ from \eqref{eq:edge-score},
+$\tilde{p}_i$ is $p_i$ renormalized over the nucleus, and $k$ is the number
+of frontier nodes. This rule bounds the expected number of selected edges
+per hop by the frontier size; it does not enforce equal expansion across
+frontier nodes, and multiple selected edges may lead to the same node.
+Lower-probability edges retained in the nucleus may still be sampled:
+retrieval explores the graph rather than looking it up.
+
+\paragraph{Subgraph recall.}
+The returned representation contains the anchors, the nodes reached by
+expansion, all their facets, the edges internal to this set, and the
+edges leading outward (directions available for further
+expansion, reported as outgoing-relation metadata). The agent receives a
+structured subgraph, potentially containing multiple connected
+components, rather than a flat ranked list.
+
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Setup}
+\label{sec:setup}
+
+\paragraph{Experimental setup.}
+Runs last 30 Minecraft game days on one fixed world seed (seed 7) at hard
+difficulty with inventory retained after death; game time advances only during
+action execution. Each group has $N=3$ agents in separate worlds with distinct
+personas, aggregating every $K=2$ days. DeepSeek-V4.1-Flash (DS-V4.1F) is the
+default backbone, GLM-5.3, hy4-preview and Kimi-K3 are additional backbones,
+and GLM-5.3-Flash is the target of the transfer experiment
+(\S\ref{sec:transfer}); one backbone serves all roles of a run. Every run
+starts from empty knowledge stores, each method--backbone cell has 10
+independent group runs, and reported values are averages over them. Full
+configuration and sources of randomness are in \appref{sec:setup_details}.
+
+\paragraph{Baselines.}
+The planner-only control has the same backbone, personas, action API, world
+seed and horizon but no persistent memory, reflection or skill library
+(\appref{sec:app_baselines}), so it measures the combined effect of the knowledge
+components, not sharing alone. On the default backbone we also re-implement two
+external methods under the same world, interface and horizon: Voyager
+\citep{wang2023voyager} (automatic curriculum, iterative code generation,
+self-verification, skill library) and Echo \citep{li2026echo} (successful tasks
+stored as structured experience, new tasks induced by analogy). Differences from both
+originals are in \appref{sec:app_baselines}.
+
+\subsection{Main results}
+\label{sec:results}
+
+We evaluate \SYSNAME{} on two long-horizon capabilities over 30 game
+days: exploration progress and survival. Every cell contains 10
+independent group runs of three agents on world seed 7.
+Table~\ref{tab:main} compares methods on the default backbone, and
+Table~\ref{tab:backbones} compares \SYSNAME{} with its planner-only control
+across backbones. Metrics are defined in \appref{sec:app_metrics};
+per-run values are in \appref{sec:app_full_results}.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison with baselines on DeepSeek-V4.1-Flash (30 game days, 10
+runs of three agents per method). Deaths, Repeat (deaths repeating an
+earlier one of the same agent) and XP/life are per-agent means. Tool era
+(dmd.\ = diamond), Obsidian and Nether give the mean first-attainment day
+over the agents that reached it, with their count out of 30; --- means none.
+Definitions: \appref{sec:app_metrics}.}
+\label{tab:main}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lccc|ccc}
+\toprule
+ & \multicolumn{3}{c|}{Survival} & \multicolumn{3}{c}{Exploration} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & Deaths\,$\downarrow$ & Repeat\,$\downarrow$ & XP/life\,$\uparrow$ & Tool era & Obsidian & Nether \\
+\midrule
+Voyager & $228.9$ & $203.1$ & $1.0$ & $dmd.\,(3.0\,\mathrm{day},\,1/30)$ & --- & --- \\
+Echo & $73.6$ & $53.1$ & $4.2$ & $dmd.\,(15.8\,\mathrm{day},\,26/30)$ & --- & --- \\
+Planner-only & $27.9$ & $15.1$ & $14.0$ & $dmd.\,(15.2\,\mathrm{day},\,16/30)$ & --- & --- \\
+\SYSNAME{} & $\mathbf{16.2}$ & $\mathbf{7.4}$ & $\mathbf{18.2}$ & $dmd.\,(13.7\,\mathrm{day},\,24/30)$ & $22.8\,\mathrm{day}\,(6/30)$ & $23.8\,\mathrm{day}\,(4/30)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{\SYSNAME{} and its planner-only control across backbones (30
+game days, 10 runs of three agents per cell). All metrics and conventions
+are as in Table~\ref{tab:main}; --- means none attained.}
+\label{tab:backbones}
+\scriptsize
+\setlength{\tabcolsep}{1.2pt}
+\begin{tabular}{llccc|ccc}
+\toprule
+ & & \multicolumn{3}{c|}{Survival} & \multicolumn{3}{c}{Exploration} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Backbone & Method & Deaths\,$\downarrow$ & Repeat\,$\downarrow$ & XP/life\,$\uparrow$ & Tool era & Obsidian & Nether \\
+\midrule
+\raisebox{-4pt}[0pt][0pt]{DS-V4.1F} & Planner-only & $27.9$ & $15.1$ & $14.0$ & $dmd.\,(15.2\,\mathrm{day},\,16/30)$ & --- & --- \\
+ & \SYSNAME{} & $16.2$ & $7.4$ & $18.2$ & $dmd.\,(13.7\,\mathrm{day},\,24/30)$ & $22.8\,\mathrm{day}\,(6/30)$ & $23.8\,\mathrm{day}\,(4/30)$ \\
+\midrule
+\raisebox{-4pt}[0pt][0pt]{GLM-5.3} & Planner-only & $33.4$ & $17.4$ & $8.1$ & $dmd.\,(15.2\,\mathrm{day},\,21/30)$ & --- & --- \\
+ & \SYSNAME{} & $28.6$ & $16.9$ & $24.1$ & $dmd.\,(13.8\,\mathrm{day},\,28/30)$ & $23.9\,\mathrm{day}\,(10/30)$ & $27.0\,\mathrm{day}\,(2/30)$ \\
+\midrule
+\raisebox{-4pt}[0pt][0pt]{hy4-preview} & Planner-only & $47.0$ & $28.8$ & $8.2$ & $dmd.\,(16.3\,\mathrm{day},\,29/30)$ & --- & --- \\
+ & \SYSNAME{} & $15.6$ & $8.3$ & $32.4$ & $dmd.\,(18.8\,\mathrm{day},\,13/30)$ & $28.0\,\mathrm{day}\,(1/30)$ & $29.0\,\mathrm{day}\,(1/30)$ \\
+\midrule
+\raisebox{-4pt}[0pt][0pt]{Kimi-K3} & Planner-only & $64.9$ & $48.7$ & $7.0$ & $dmd.\,(21.7\,\mathrm{day},\,15/30)$ & --- & --- \\
+ & \SYSNAME{} & $42.1$ & $27.0$ & $6.5$ & $dmd.\,(19.1\,\mathrm{day},\,10/30)$ & $22.0\,\mathrm{day}\,(2/30)$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph*{Better exploration: completing the Nether route.}
+We find that the hardest part within 30 days is obtaining obsidian, building a
+portal and entering the Nether, a route through a diamond pickaxe, an iron bucket, a
+lava source doused with water and a frame lit with flint and steel. Only
+\SYSNAME{} completes it (Table~\ref{tab:main}): $6$ of its $30$ agents obtain
+obsidian, on day $22.8$ on average, and $4$ enter the Nether, on day $23.8$,
+whereas no agent of any baseline does either. Diamond-tier tools are
+reached by $24$ \SYSNAME{} agents, against $16$ for the planner-only control,
+$26$ for Echo and $1$ for Voyager. Across backbones
+(Table~\ref{tab:backbones}), \SYSNAME{} obtains obsidian on all four and
+enters the Nether on three, whereas none of the $120$ planner-only agents
+does either. Voyager's authors note that abstract exploration goals are
+``challenging to execute without an appropriate curriculum'' and add a
+dedicated curriculum module \citep{wang2023voyager}; \SYSNAME{} has none, and
+the acting agent sets its own goal each day from its state and accumulated
+knowledge. On three of the four backbones, agents following that route reach
+its end within 30 days with no externally assigned task, whereas Voyager
+does not get past iron tools in $29$ of its $30$ agents.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_death_causes.pdf}
+\caption{Deaths per agent over 30 days by cause (combat: hostile mobs,
+arrows, explosions); bar-end numbers are totals.}
+\label{fig:death_causes}
+\end{figure}
+
+\paragraph*{Better survival: fewer repeated mistakes.}
+Mean deaths per agent fall on every backbone (Table~\ref{tab:backbones}).
+Two readouts locate the reduction. Deaths that repeat an earlier one (same
+cause, within 16 blocks of the agent's previous death) fall from $15.1$ to
+$7.4$ per agent on the default backbone, and also on hy4-preview and
+Kimi-K3, and make up a smaller share of all deaths ($45\%$ under \SYSNAME{}
+against $52\%$ for the planner-only control, $70\%$ for Echo and $88\%$ for
+Voyager, whose isolated agents often fall into the same lethal situation
+dozens of times; mean of per-run shares). Combat deaths from hostile mobs,
+arrows and explosions fall on four backbones
+(Figure~\ref{fig:death_causes}; $22.2$ to $10.5$ per agent on the default
+backbone), while drowning falls clearly only on hy4-preview and rises on
+GLM-5.3, the backbone where the most agents obtain obsidian: obtaining
+obsidian requires working beside water and lava, which is very dangerous. Agents
+learn to handle threats they meet repeatedly, and the remaining deaths shift
+towards the hazards of deeper exploration. This is not bought by exploring
+less: mean XP per life is higher on three of the four backbones
+(markedly on GLM-5.3 and hy4-preview).
+
+\paragraph*{Shared knowledge: growing and reused across agents.}
+On the default backbone the skill library available to each agent grows almost
+linearly to $132.5$ skills by day 30, of which an agent writes about $44$
+itself; on every backbone $62$ to $65\%$ of skill calls invoke a skill written
+by another agent, and $94\%$ of those succeed on the default backbone
+(success means the call returned without error; growth curves, failure rates
+and skill revisions are in \appref{sec:app_full_results}). The knowledge
+components cost more: per game night \SYSNAME{} makes $21\%$ more LLM calls than
+the planner-only control, processes about $4.2$ times as much text, and takes
+about $1.6$ times as much wall-clock time per complete run, the extra time cost
+of reflection and aggregation (\appref{sec:app_cost}).
+
+\subsection{Ablations}
+\label{sec:ablation}
+
+All conditions run on DeepSeek-V4.1-Flash with 10 group runs each; Full and B
+are the \SYSNAME{} and planner-only cells of Table~\ref{tab:main}, and each
+condition is defined in \appref{sec:ablation_conditions}. These comparisons
+provide evidence about component contributions, but do not establish
+interaction-free effects.
+
+\begin{table}[htbp]
+\centering
+\caption{Ablation results (DeepSeek-V4.1-Flash, 30 game days, 10 runs per
+condition; metrics as in Table~\ref{tab:main}). Conditions are named by what
+they remove: \abl{S} sharing, \abl{R} subgraph retrieval, \abl{M} the memory
+layer, \abl{E} the experience layer, B all graphs; Raw keeps every component
+but shares experience records verbatim (\appref{sec:ablation_conditions}).}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{lccc|ccc}
+\toprule
+ & \multicolumn{3}{c|}{Survival} & \multicolumn{3}{c}{Exploration} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Condition & Deaths\,$\downarrow$ & Repeat\,$\downarrow$ & XP/life\,$\uparrow$ & Tool era & Obsidian & Nether \\
+\midrule
+Full & $16.2$ & $7.4$ & $18.2$ & $dmd.\,(13.7\,\mathrm{day},\,24/30)$ & $22.8\,\mathrm{day}\,(6/30)$ & $23.8\,\mathrm{day}\,(4/30)$ \\
+Raw & $17.6$ & $10.8$ & $21.6$ & $dmd.\,(13.0\,\mathrm{day},\,14/30)$ & --- & --- \\
+\abl{S} & $17.4$ & $8.1$ & $16.1$ & $dmd.\,(13.3\,\mathrm{day},\,21/30)$ & $21.5\,\mathrm{day}\,(2/30)$ & $21.0\,\mathrm{day}\,(1/30)$ \\
+\abl{R} & $15.6$ & $7.4$ & $13.3$ & $dmd.\,(13.3\,\mathrm{day},\,12/30)$ & --- & --- \\
+\abl{M} & $11.6$ & $4.1$ & $37.7$ & $dmd.\,(17.9\,\mathrm{day},\,19/30)$ & --- & --- \\
+\abl{E} & $14.5$ & $7.4$ & $21.7$ & $dmd.\,(14.0\,\mathrm{day},\,15/30)$ & --- & --- \\
+B & $27.9$ & $15.1$ & $14.0$ & $dmd.\,(15.2\,\mathrm{day},\,16/30)$ & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Obsidian and the Nether are delicate indicators.} Open-ended
+long-horizon exploration does not let us quantify the contribution of each
+component at fine granularity. Full reaches obsidian with $6$ of $30$ agents (in
+$4$ of $10$ runs) and the Nether with $4$ (in $3$ runs). Removing any one of
+retrieval, the memory layer or the experience layer (\abl{R}, \abl{M},
+\abl{E}) leaves no agent with obsidian or the Nether in 30 days, and
+removing sharing (\abl{S}) cuts the numbers to two agents and one. This suggests
+that sharing promotes the flow of knowledge within the group: agents able to
+reach higher achievements pass on knowledge that lifts others too.
+\item \textbf{Direct sharing without consolidation.} Raw appends records
+verbatim with its skill channel active ($60\%$ of skill calls), yet reaches
+neither deep milestone: $16$ of $30$ agents never get a diamond pickaxe ($6$
+under Full), and of the $14$ that do, $8$ set an obsidian goal (Full: $18/24$)
+but only $2$ obtain an iron bucket (Full: $13/24$) and none obtains obsidian.
+Nor is missing route knowledge the whole story: two Raw agents had the complete
+pouring procedure and matching skills in both their shared records and
+retrieved blocks, followed them for days, and still failed. One possible attribution is
+low effective information: verbatim records keep events one by one, so a
+recurring failure reappears as several similar entries while the actionable
+rule takes up little of the retrieved block, and agents read what happened
+rather than what to do next. The same errors then recur and agents die or run
+out of time before the prerequisites are in place, whereas consolidation
+merges repeated failures into one rule. This fits the gap appearing at the
+earlier stages.
+\end{itemize}
+
+\subsection{Cross-group and cross-backbone knowledge transfer}
+\label{sec:transfer}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_transfer.pdf}
+\caption{Knowledge transfer (transfer solid, non-transfer dashed; three runs
+per group, nine-agent means, bands $\pm 1$ sd across agents). Icons in (c) mark
+the median first-reach night of the iron pickaxe, first armor, first diamond
+and obsidian; their height is arbitrary.}
+\label{fig:transfer}
+\end{figure}
+
+Does the value of the accumulated knowledge stores survive the group, and the
+backbone, that produced them? The \textbf{transfer group} is a fresh
+GLM-5.3-Flash group whose stores are initialized with the shared graph and skill
+libraries that a DeepSeek-V4.1-Flash \SYSNAME{} group accumulated in 30 days;
+the \textbf{non-transfer group} starts from empty stores. Both follow the same
+30-day protocol, three runs each. GLM-5.3-Flash is a weak backbone for this
+world: without transferred knowledge, larger groups do not reach obsidian or
+the Nether within 30 days, and doubling the horizon reaches obsidian only on
+day $54$ (\appref{sec:app_flash}).
+
+The two groups separate (Figure~\ref{fig:transfer}): deaths fall from 25.7 to
+19.7 per agent, final cumulative XP rises from 237.8 to 329.1 ($+38\%$),
+diamonds are reached by seven of nine transfer agents against three of nine,
+and obsidian by one of nine against none. In this configuration, initializing a
+new group with the accumulated stores improves survival and exploration
+over empty-store initialization.
+
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Open-world learning and agent memory.}
+\label{sec:related-openworld}
+Voyager combines an automatic curriculum with a growing executable skill
+library for Minecraft exploration \citep{wang2023voyager}; \SYSNAME{}
+instead places goal generation inside the acting agent's own loop
+(\S\ref{sec:results}); this concerns how goals are produced, not whether
+exploration is autonomous. Open-endedness research likewise generates the
+next challenge outside the learner, by co-evolving environments with their
+solvers \citep{wang2019poet} or by asking a foundation model which learnable
+tasks are interesting \citep{zhang2023omni}; both concern what a single
+learner pursues next, whereas \SYSNAME{} concerns what a group keeps and
+shares. We use ``open-ended'' to mean no predefined endpoint, with progress
+measured by milestones and no novelty criterion. Other agents organize
+long-horizon behavior around injected task knowledge \citep{zhu2023gitm,wang2023jarvis1}, a hybrid
+graph-and-pool memory \citep{li2024optimus1}, an episodic What-Where-When
+memory \citep{park2024mrsteve}, a knowledge-graph world model
+\citep{anokhin2024arigraph} or a causal graph \citep{yu2024adam,tang2024mars}.
+In \SYSNAME{} the stores start empty, and the distinction is the unit of
+accumulation: the memory--experience split becomes a sharing boundary, so
+situated records stay local while transferable knowledge is consolidated.
+
+\paragraph{Multi-agent experience sharing.}
+\label{sec:related-sharing}
+Multi-agent frameworks coordinate through communication and role division
+\citep{li2023camel,hong2023metagpt}; GEA treats the group as an evolutionary
+unit and pools members' trajectories \citep{weng2026gea}. Parameter-level
+sharing includes federated continual learning, which aggregates knowledge
+through parameters and leaves no inspectable record \citep{dong2023fcl}, and
+selective decentralized reuse: agents relay a few high-priority transitions
+\citep{gerstgrasser2023seps} or retrieve and compose policy modules by task
+similarity \citep{nath2026policy}, both with tasks given in advance. Memory
+systems for multi-agent LLMs are closer in form. G-Memory retrieves related
+past task queries with their insights and trajectories, filtered by role
+\citep{zhang2025gmemory}; its hierarchy is keyed by task queries, which an
+open-ended setting does not provide. LLMA-Mem keeps episodic, procedural and
+transactive memory under local, shared or hybrid topologies on assigned tasks
+\citep{wu2026llmamem}; its hybrid topology likewise keeps episodes local and
+shares consolidated procedures, so that design choice is not new to us. DAMCS
+gives each LLM agent a hierarchical knowledge graph and exchanges structured
+messages with chosen partners toward a fixed goal \citep{yang2025damcs},
+without consolidating them into a group store.
+\SYSNAME{} differs in drawing the boundary by kind of knowledge rather than
+priority or partner, in sharing a structured graph whose applicability
+conditions stay with executable skills, in returning subgraphs rather than a
+ranked list, and in running without assigned tasks. A controlled comparison
+with verbatim sharing (\appref{sec:app_raw_sharing}) isolates consolidation
+inside an active sharing channel, and GEA, G-Memory and LLMA-Mem are compared
+with \SYSNAME{} at the level of design (\appref{sec:app_comparison}).
+
+\paragraph{Retrieval-based memory.}
+\label{sec:related-memory}
+Retrieval-augmented generation retrieves external knowledge
+\citep{lewis2020rag}, and GraphRAG and AriGraph use graph
+representations \citep{edge2024graphrag,anokhin2024arigraph}. In agent memory
+the same pattern usually yields a flat ranked list \citep{wang2023voyager}:
+nearest neighbors of the query enter the context ranked by similarity, without
+the dependencies, preconditions and failure modes that bind them to the
+situation. \SYSNAME{} instead returns a subgraph, via vector anchoring and
+query-conditioned relational expansion, over knowledge consolidated across
+agents. \appref{sec:app_comparison} compares systems in detail.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented \SYSNAME{}, a framework that drives lifelong learning and
+collective evolution of agents: it separates private situated memories from
+shareable experience, consolidates textual experience and shares executable
+skills across the group, and returns this knowledge to decisions through
+intent-aware subgraph retrieval. Across
+four backbones and 30-day Minecraft runs, it reached milestones that a
+planner-only control, Voyager and Echo did not, and reduced deaths, mostly
+repeated ones; its shared skills were reused across agents, and transferred
+knowledge helped a new group on another backbone.
+
+\paragraph{Limitations and outlook.}
+Our evidence is limited to Minecraft, one world seed and a 30-day horizon (60
+days only in the scaling runs), so it speaks to open-ended lifelong learning
+only to a limited extent, although to our knowledge it is the longest-running
+study in an open-ended world to date. At 10 runs per condition the ablations do not resolve
+which component they depend on.
+
+\subsection*{AI use statement}
+Generative AI tools were used in three capacities during the preparation of
+this work, each subject to human oversight: (i) to aid and polish the writing
+of the manuscript; (ii) for retrieval and discovery, e.g., locating and
+surveying related work; and (iii) for research ideation and execution,
+including assistance with code development and experiment orchestration. All
+experimental design, data interpretation, and conclusions are the
+responsibility of the authors.
+
+\subsection*{Ethics statement}
+This work is conducted in the Minecraft simulation environment and involves
+no human subjects or real-world intervention. The agents' knowledge-sharing
+mechanism involves no user data.
+
+\subsection*{Reproducibility statement}
+Experimental settings, prompts, interfaces, and metric definitions are
+documented in the main text and appendices; \appref{sec:setup_details}
+tabulates the full run configuration. Model configurations,
+interactions, and daily environment snapshots are logged to support result
+verification. The framework, baselines, prompts, metric and figure scripts
+are available at \url{https://github.com/zhuzhuxia5678/OpenKAGE}, and the
+per-run records at \url{https://github.com/zhuzhuxia5678/OpenKAGE_results}.
+These artifacts support recomputing the reported metrics and regenerating
+the result figures.
+
+\bibliography{iclr2027_conference}
+\bibliographystyle{iclr2027_conference}
+
+% 附录抽到独立文件 appendix.tex（\input 不开新页，\appendix 与 \onecolumn 在其中声明）。
+\input{appendix.tex}
+
+\end{document}

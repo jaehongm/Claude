@@ -1,0 +1,158 @@
+\section{Results}
+\label{sec:results}
+
+Six studies test the three claims separately, with three smaller arms probing
+familiarity, task context, and deployment. E1/E3 examine the artifact itself;
+the rest test behavior. Table~\ref{tab:studies} groups every study under the
+claim it speaks to. Except for E4b's familiarity
+follow-up, the behavioral studies use one agent (\texttt{claude-sonnet-5}) and
+four original experts. The four main
+conditions are \textbf{no skill}, \textbf{one-line persona},
+\textbf{from-memory profile}, and \textbf{\mimeo}. Four models score the
+outcomes. We call them graders where a written key fixes the right answer (E4,
+E6, and, with two of the four, E2 coverage) and judges where the score is their
+own comparison (identification and pairwise quality). We treat a finding as
+established only if every assigned model agrees.
+Figure~\ref{fig:headline} summarizes the main results; the appendices give each
+design, estimate, and protocol in full.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{figures/headline.png}
+  \caption{\textbf{What transfers depends on what is measured.}
+  Gray marks the controls (no skill, one-line persona, from-memory profile);
+  orange marks BM25 retrieval; blue marks \mimeo{}. (a)~Each point is one
+  grader's score on the same 20 questions. (b)~Blind identification of the
+  loaded expert across three task settings: the repeated keyed engineering
+  tasks, the short open prompts, and the same prompts with an evidence packet
+  attached. Lines average the four judges, small dots are single judges, and
+  the dashed line is the 25\% chance rate. (c)~Each point is one
+  condition under one grader. Repeated grades are shown separately, not
+  treated as independent data.}
+  \label{fig:headline}
+\end{figure}
+
+\begin{table}[!ht]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+    \toprule
+    Study & What it asks & Scale & Outcome in one line \\
+    \midrule
+    \multicolumn{4}{@{}l}{\emph{The artifact and its safeguards}} \\
+    E1 & What does the pipeline produce? & 22-expert gallery; 8 logged builds &
+    The quotation check removes 13.2\% of extracted spans; the revision loop
+    raises only its own checklist score. \\
+    E3 & What breaks when pipeline stages are removed? & 3 experts rebuilt &
+    Without matching, invented quotations ship; clustering is invisible to the
+    checklist. \\
+    E2 on-demand & Does the agent open the skill on its own? & 16 runs & It
+    loads the skill in 5 of 16 runs. \\
+    \addlinespace
+    \multicolumn{4}{@{}l}{\emph{Knowledge access}} \\
+    E4 & Can the agent recall obscure documented positions? & 40 questions, 5
+    conditions, 4 graders & \mimeo{} answers all 20 single-record questions;
+    BM25 15--17; closed-book at most 10. \\
+    E4b & Does the recall gap survive less famous experts? & 3 experts, 18
+    questions, 2 graders & The gap holds; the arm is exploratory. \\
+    \addlinespace
+    \multicolumn{4}{@{}l}{\emph{Recognizable persona}} \\
+    E5 & Is the persona recognizable on open prompts? & 6 prompts, 4 judges &
+    Every persona condition is identified well above chance. \\
+    E5b & Does task material weaken the persona? & same prompts, plus
+    6.9--7.1k characters of evidence & Identification drops 18--23 points;
+    every judge records a drop. \\
+    \addlinespace
+    \multicolumn{4}{@{}l}{\emph{Judgment transfer}} \\
+    E2 & Does an installed profile change engineering work? & 8 tasks $\times$
+    4 experts; keyed tasks run three times & Coverage is 94--97\% in every
+    condition, at the ceiling; pairwise quality is unresolved. \\
+    E6 & Do corpus principles change new decisions? & 16 scenarios, 5
+    conditions, 4 graders & 94--100\% in every condition, at the ceiling;
+    transfer unmeasured. \\
+    \bottomrule
+  \end{tabular}
+  \caption{The studies at a glance, grouped by the claim each one speaks to.
+  E1 and E3 examine the artifact and its safeguards; the rest test behavior in
+  one coding-agent harness with four experts. The appendices give each design,
+  estimate, and protocol in full.}
+  \label{tab:studies}
+\end{table}
+
+\subsection{Knowledge access: the corpus helps, but distillation is unresolved}
+
+The artifact includes inspectable source references. E1/E3 show why its
+quotation check matters (Section~\ref{sec:system-summary}). Under \mimeo{}, the
+wording of 35 of 38 E4 quotations appears in the cached corpus. Runtime
+retrieval gives 37 of 43, while the closed-book conditions range from
+28--50\%. A match makes a quotation attested, not verified
+(Section~\ref{sec:system-summary}).
+
+E4 asks 20 widely repeated questions and 20 questions drawn from one record.
+All four graders give \mimeo{} 20/20 on the single-record set, while no
+closed-book condition exceeds 10/20. Each question was written from an item in
+the same corpus the \mimeo{} file was built from, so a ceiling score for
+\mimeo{} follows from the design rather than testing it
+(Appendix~\ref{sec:regimes-knowledge}). What the questions do test is every
+condition that was not built from the key. Corpus access therefore improves
+obscure recall over answering from memory. It does not yet establish a benefit
+from distillation. Given only the question, a plain BM25 search over the same
+cached records answers 15--17. \mimeo{} leads by three to five questions and
+loses none, but exact paired tests do not separate them. The sample is too small
+to tell whether the static profile beats looking up passages when needed.
+
+The closed-book conditions fail differently. On these 20 questions, the agent
+with no skill never attributes a position other than the documented one, under
+all four graders, and neither does \mimeo{}; the one-line persona does so on
+1--3 answers and the from-memory profile on 3--4, under every grader. An
+ungrounded persona file moves the agent from declining to naming the wrong
+position. The graders worked from a positive key, so this count includes an
+answer that offers a different plausible position as well as one that
+contradicts the key (Appendix~\ref{sec:regimes-knowledge}). Zero against three
+of 20 probes is not significant on its own. What supports the claim is that all
+four graders record the same pattern in both persona conditions. This is the one
+measure where grounding the profile in sources clearly beats writing it from the
+model's memory.
+
+\subsection{Recognizable persona: task material weakens every persona}
+
+E5 asks six short advisory questions with no attached material. Every persona
+condition is identifiable above the 25\% chance rate, whether it is a one-line
+prompt, a from-memory profile, or \mimeo{}. Basing the profile on sources adds
+no visible advantage over the from-memory profile.
+
+E5b keeps the requests unchanged and adds 6.9--7.1k characters of task
+evidence. Identification then drops by 20 points for the one-line persona, 18
+for the from-memory profile, and 23 for \mimeo{}, averaged across judges. Every
+judge records a drop for every persona. Flipping the signs of the six task
+differences in every possible way gives an exact $p=.031$, while every point
+estimate remains above chance. The persona survives, but task material competes
+with it.
+
+Identification is weaker on E2's richer engineering tasks. Across three
+generations, judges identify \mimeo{} in 25--31\% of answers. Every interval
+formed by resampling task means includes the 25\% chance rate. The measure is a
+forced choice among the four shuffled names, so a judge cannot decline. The
+result is a weak, unresolved persona signal in answers shaped by the task
+materials.
+
+\subsection{Judgment transfer: both tests hit their ceiling}
+
+In E2, four engineering tasks have fixed lists of planted issues. Across three
+generations and two graders, every condition finds 94--97\% of the list.
+Equivalence tests rule out a ten-point coverage difference between \mimeo{} and
+each baseline on these tasks. Yet coverage under no skill is already at
+95--97\%, so only three to five points remain for improvement. E2 rules out a
+large coverage loss; it cannot show whether the profile changes harder
+decisions.
+
+E6 removes the quotation demand and asks 16 new questions that require applying
+corpus principles. Again, every condition, including no skill and BM25
+retrieval, scores 94--100\% under all four graders. Under no skill, the agent
+already gives the keyed recommendation almost every time. E6 therefore gives no
+evidence either for or against judgment transfer. Pairwise advice quality and
+``sounds like the expert'' judgments also do not resolve the question:
+Appendix~\ref{app:stats} states the statistical procedures, and
+Appendix~\ref{app:discussion} shows that those results depend on which judge is
+asked.

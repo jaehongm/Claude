@@ -1,0 +1,18 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this paper, we present, to the best of our knowledge, the first large-scale security analysis of agent skills.
+Using \tool{}, an automated framework combining static analysis with LLM-based classification, we analyzed 31,132 unique skills from two major marketplaces across 8 functional categories.
+Our findings reveal significant security concerns: 26.1\% of skills contain at least one vulnerability across 14 distinct patterns, with data exfiltration (13.3\%) and privilege escalation (11.8\%) being most prevalent.
+Notably, skills bundling executable scripts are 2.12$\times$ more likely to be vulnerable than instruction-only skills (OR=2.12, $p<0.001$).
+We have responsibly disclosed these findings to platform maintainers.
+These results underscore the urgent need for capability-based permission manifests, mandatory pre-publication security scanning, and runtime sandboxing to secure this emerging ecosystem.
+
+\paragraph{Generative AI Usage}
+In accordance with ACM's policy on authorship, we disclose all uses of generative AI tools in this work.
+\textbf{Research methodology:} Claude 3.5 Sonnet was used as a component of \tool{}'s hybrid classification stage (Section~\ref{subsubsec:llm_classification}) to classify candidate skills flagged by static analysis.
+The model's outputs were validated against manually annotated ground truth (n=200 skills), achieving 86.7\% precision and 82.5\% recall; all LLM classifications were reviewed by human annotators for the validation set.
+\textbf{Writing assistance:} Claude (Anthropic) was used for grammar and style editing of manuscript drafts.
+All substantive content, experimental design, analysis, and interpretations were produced by the human authors.
+The authors manually verified all AI-assisted edits and take full responsibility for the accuracy of the final manuscript.
+

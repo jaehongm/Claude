@@ -1,0 +1,60 @@
+% Per-repository Pass@1 on the full 500-task SWE-bench Verified, for GPT-5.4 and
+% Claude-Sonnet-4.6, each comparing the bash-only seed against its best evolved
+% HarnessCompass harness. Grouped bar chart; requires \usepackage{pgfplots}.
+\definecolor{gptseed}{HTML}{A8C5DA}
+\definecolor{gptours}{HTML}{1F5C8B}
+\definecolor{cldseed}{HTML}{E9C46A}
+\definecolor{cldours}{HTML}{BC6C25}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\textwidth, height=5cm,
+  ybar=0.5pt,
+  bar width=6.5pt,
+  ymin=0, ymax=105,
+  ylabel={Pass@1 (\%)},
+  ylabel style={font=\small, yshift=-8pt},
+  ytick={0,20,40,60,80,100},
+  symbolic x coords={django,sympy,sphinx,mpl,sklearn,astropy,pydata,pytest,pylint,psf,mwaskom,pallets,Total},
+  xtick=data,
+  x tick label style={font=\scriptsize},
+  y tick label style={font=\scriptsize},
+  enlarge x limits=0.05,
+  tick align=inside,
+  ymajorgrids=true,
+  grid style={gray!25},
+  area legend,
+  legend style={
+    at={(0.5,1.03)}, anchor=south,
+    legend columns=4, font=\scriptsize,
+    draw=none, /tikz/every even column/.append style={column sep=8pt},
+  },
+]
+% GPT-5.4 seed
+\addplot[fill=gptseed, draw=gptseed!70!black] coordinates {
+ (django,59.3) (sympy,47.3) (sphinx,35.2) (mpl,38.2) (sklearn,73.4) (astropy,36.4)
+ (pydata,59.1) (pytest,52.6) (pylint,15.0) (psf,12.5) (mwaskom,0.0) (pallets,100)
+ (Total,51.8)};
+% GPT-5.4 ours
+\addplot[fill=gptours, draw=gptours!70!black] coordinates {
+ (django,70.1) (sympy,52.0) (sphinx,58.0) (mpl,44.1) (sklearn,68.8) (astropy,40.9)
+ (pydata,63.6) (pytest,68.4) (pylint,30.0) (psf,12.5) (mwaskom,25.0) (pallets,100)
+ (Total,61.0)};
+% Claude-Sonnet-4.6 seed
+\addplot[fill=cldseed, draw=cldseed!70!black] coordinates {
+ (django,73.2) (sympy,68.0) (sphinx,65.9) (mpl,61.8) (sklearn,93.8) (astropy,45.5)
+ (pydata,81.8) (pytest,84.2) (pylint,30.0) (psf,12.5) (mwaskom,50.0) (pallets,100)
+ (Total,70.0)};
+% Claude-Sonnet-4.6 ours
+\addplot[fill=cldours, draw=cldours!70!black] coordinates {
+ (django,78.8) (sympy,73.3) (sphinx,61.4) (mpl,64.7) (sklearn,93.8) (astropy,63.6)
+ (pydata,86.4) (pytest,73.7) (pylint,30.0) (psf,12.5) (mwaskom,50.0) (pallets,100)
+ (Total,73.8)};
+\legend{GPT-5.4 $\mathcal{H}_0$, GPT-5.4 Ours, Claude-Sonnet-4.6 $\mathcal{H}_0$, Claude-Sonnet-4.6 Ours}
+\end{axis}
+\end{tikzpicture}
+\caption{Per-repository Pass@1 on the full $500$-task SWE-Bench Verified benchmark for GPT-5.4 and Claude-Sonnet-4.6. Each model compares the bash-only seed against its best evolved \textsc{HarnessCompass} harness. Repositories are ordered by task count, from django ($231$) to pallets ($1$); the rightmost group shows the task-level average Pass@1 across all $500$ tasks.} 
+\label{tab:perrepo}
+\end{figure*}

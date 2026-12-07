@@ -1,0 +1,80 @@
+\begin{table*}[t]
+\centering
+\caption{Design implications derived from the empirical observations.}
+\label{tab:skill-design-implications}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.7}
+
+\begin{tabularx}{\textwidth}{@{}X p{2.5cm}@{}}
+\toprule
+\textbf{Security-Skill Design Takeaway} &
+\textbf{Observations} \\
+\midrule
+
+\textbf{Provide broad and structured investigation coverage.}
+Require analysis of related callers, callbacks, initialization, error,
+cleanup, and teardown paths rather than relying on a narrow initial search.
+& O3, O4, O5 \\
+
+\textbf{Require explicit security-relation reasoning and verification.}
+Make ownership, lifetime, bounds, synchronization, initialization, temporal,
+and error-state relations explicit and verify them before concluding.
+& O1, O3, O4, O5, O7 \\
+
+\textbf{Define candidate-resolution and reporting rules.}
+Keep unresolved candidates active until decisive evidence is checked, and
+preserve the mechanism, class, location, and supporting evidence in the final finding.
+& O1, O6 \\
+
+\textbf{Use explicit, model-robust procedures.}
+Specify analysis steps, decision conditions, evidence requirements, and
+stopping rules to reduce reliance on model-specific implicit reasoning.
+& O2, O5, O6, O8 \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+\vspace{-0.1cm}
+
+
+% \begin{table*}[t]
+% \centering
+% \caption{Design implications derived from the empirical observations.}
+% \label{tab:skill-design-implications}
+% \small
+% \setlength{\tabcolsep}{3pt}
+% \renewcommand{\arraystretch}{0.8}
+
+% \begin{tabularx}{\textwidth}{@{}X p{3.2cm}@{}}
+% \toprule
+% \textbf{Key Takeaway for Security-Skill Design} &
+% \textbf{Mapped Observations} \\
+% \midrule
+
+% \textbf{Ensure broad and structured investigation coverage.}
+% Specify which related paths and contexts should be examined, including callers,
+% callbacks, initialization, error handling, cleanup, and teardown, so that the analysis is not constrained by a narrow initial search.
+% & O2.1, O2.2, O3.1 \\
+
+% \textbf{Require explicit security-relation reasoning and verification.}
+% Guide the agent to connect relevant operations through ownership, lifetime,
+% bounds, synchronization, initialization, temporal, or error-state relations,
+% and verify this evidence before deciding whether a vulnerability exists.
+% & O1.1, O2.1, O2.2, O3.1, O4.1 \\
+
+% \textbf{Define clear candidate-resolution and reporting rules.}
+% Keep unresolved candidates active until the decisive condition is examined,
+% and require the final finding to preserve the vulnerability mechanism, class, responsible function and statement, and supporting evidence.
+% & O1.1, O3.2 \\
+
+% \textbf{Write skills as explicit, model-robust procedures.}
+% State investigation steps, decision conditions, evidence requirements, and
+% stopping rules explicitly so that the intended workflow depends less on
+% model-specific implicit reasoning.
+% & O1.2, O3.1, O3.2, O4.2 \\
+
+% \bottomrule
+% \end{tabularx}
+% \end{table*}
+% \vspace{-0.1cm}

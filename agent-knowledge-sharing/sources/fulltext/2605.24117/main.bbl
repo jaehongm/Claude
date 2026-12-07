@@ -1,0 +1,194 @@
+\begin{thebibliography}{37}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Yao et~al.(2023)Yao, Zhao, Yu, Du, Shafran, Narasimhan, and Cao]{yao2023react}
+Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik~R Narasimhan, and Yuan Cao.
+\newblock React: Synergizing reasoning and acting in language models.
+\newblock In \emph{The Eleventh International Conference on Learning Representations}, 2023.
+
+\bibitem[Schick et~al.(2023)Schick, Dwivedi-Yu, Dess{\`\i}, Raileanu, Lomeli, Hambro, Zettlemoyer, Cancedda, and Scialom]{schick2023toolformer}
+Timo Schick, Jane Dwivedi-Yu, Roberto Dess{\`\i}, Roberta Raileanu, Maria Lomeli, Eric Hambro, Luke Zettlemoyer, Nicola Cancedda, and Thomas Scialom.
+\newblock Toolformer: Language models can teach themselves to use tools.
+\newblock \emph{Advances in neural information processing systems}, 36:\penalty0 68539--68551, 2023.
+
+\bibitem[Zhou et~al.(2024)Zhou, Xu, Zhu, Zhou, Lo, Sridhar, Cheng, Ou, Bisk, Fried, Alon, and Neubig]{zhou2024webarena}
+Shuyan Zhou, Frank~F. Xu, Hao Zhu, Xuhui Zhou, Robert Lo, Abishek Sridhar, Xianyi Cheng, Tianyue Ou, Yonatan Bisk, Daniel Fried, Uri Alon, and Graham Neubig.
+\newblock Webarena: A realistic web environment for building autonomous agents.
+\newblock In \emph{The Twelfth International Conference on Learning Representations}, 2024.
+
+\bibitem[Jimenez et~al.(2024)Jimenez, Yang, Wettig, Yao, Pei, Press, and Narasimhan]{jimenez2024swebench}
+Carlos~E Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, and Karthik~R Narasimhan.
+\newblock {SWE}-bench: Can language models resolve real-world github issues?
+\newblock In \emph{The Twelfth International Conference on Learning Representations}, 2024.
+
+\bibitem[Shinn et~al.(2023)Shinn, Cassano, Gopinath, Narasimhan, and Yao]{shinn2023reflexion}
+Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, and Shunyu Yao.
+\newblock Reflexion: Language agents with verbal reinforcement learning.
+\newblock \emph{Advances in neural information processing systems}, 36:\penalty0 8634--8652, 2023.
+
+\bibitem[Zhao et~al.(2024)Zhao, Huang, Xu, Lin, Liu, and Huang]{zhao2024expel}
+Andrew Zhao, Daniel Huang, Quentin Xu, Matthieu Lin, Yong-Jin Liu, and Gao Huang.
+\newblock Expel: Llm agents are experiential learners.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial Intelligence}, volume~38, pages 19632--19642, 2024.
+
+\bibitem[Zheng et~al.(2024)Zheng, Wang, Wang, and An]{zheng2024synapse}
+Longtao Zheng, Rundong Wang, Xinrun Wang, and Bo~An.
+\newblock Synapse: Trajectory-as-exemplar prompting with memory for computer control.
+\newblock In \emph{The Twelfth International Conference on Learning Representations}, 2024.
+
+\bibitem[Wang et~al.(2025)Wang, Mao, Fried, and Neubig]{wang2025agent}
+Zora~Zhiruo Wang, Jiayuan Mao, Daniel Fried, and Graham Neubig.
+\newblock Agent workflow memory.
+\newblock In \emph{Forty-second International Conference on Machine Learning}, 2025.
+
+\bibitem[{Agent Skills}()]{agentskills_spec}
+{Agent Skills}.
+\newblock Agent skills specification.
+\newblock \url{https://agentskills.io/specification}.
+
+\bibitem[{Anthropic}(2025{\natexlab{a}})]{anthropic2025agentskills}
+{Anthropic}.
+\newblock Equipping agents for the real world with agent skills.
+\newblock \url{https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills}, October 2025{\natexlab{a}}.
+
+\bibitem[Li et~al.(2026)Li, Chen, Liu, Zheng, Chen, He, Li, You, Shen, Sun, et~al.]{li2026skillsbench}
+Xiangyi Li, Wenbo Chen, Yimin Liu, Shenghan Zheng, Xiaokun Chen, Yifeng He, Yubo Li, Bingran You, Haotian Shen, Jiankai Sun, et~al.
+\newblock Skillsbench: Benchmarking how well agent skills work across diverse tasks.
+\newblock \emph{arXiv preprint arXiv:2602.12670}, 2026.
+
+\bibitem[Trivedi et~al.(2024)Trivedi, Khot, Hartmann, Manku, Dong, Li, Gupta, Sabharwal, and Balasubramanian]{trivedi2024appworld}
+Harsh Trivedi, Tushar Khot, Mareike Hartmann, Ruskin Manku, Vinty Dong, Edward Li, Shashank Gupta, Ashish Sabharwal, and Niranjan Balasubramanian.
+\newblock Appworld: A controllable world of apps and people for benchmarking interactive coding agents.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)}, pages 16022--16076, 2024.
+
+\bibitem[Merrill et~al.(2026)Merrill, Shaw, Carlini, Li, Raj, Bercovich, Shi, Shin, Walshe, Buchanan, et~al.]{merrill2026terminal}
+Mike~A Merrill, Alexander~G Shaw, Nicholas Carlini, Boxuan Li, Harsh Raj, Ivan Bercovich, Lin Shi, Jeong~Yeon Shin, Thomas Walshe, E~Kelly Buchanan, et~al.
+\newblock Terminal-bench: Benchmarking agents on hard, realistic tasks in command line interfaces.
+\newblock \emph{arXiv preprint arXiv:2601.11868}, 2026.
+
+\bibitem[Deng et~al.(2023)Deng, Gu, Zheng, Chen, Stevens, Wang, Sun, and Su]{deng2023mind2web}
+Xiang Deng, Yu~Gu, Boyuan Zheng, Shijie Chen, Sam Stevens, Boshi Wang, Huan Sun, and Yu~Su.
+\newblock Mind2web: Towards a generalist agent for the web.
+\newblock \emph{Advances in Neural Information Processing Systems}, 36:\penalty0 28091--28114, 2023.
+
+\bibitem[Gou et~al.(2026)Gou, Huang, Ning, Gu, Lin, Qi, Kopanev, Yu, Gutierrez, Shu, Song, Wu, Chen, Moussa, ZHANG, Xie, Li, Xue, Liao, Zhang, Zheng, Cai, Rozgic, Ziyadi, Sun, and Su]{gou2026mindweb}
+Boyu Gou, Zanming Huang, Yuting Ning, Yu~Gu, Michael Lin, Weijian Qi, Andrei Kopanev, Botao Yu, Bernal~Jimenez Gutierrez, Yiheng Shu, Chan~Hee Song, Jiaman Wu, Shijie Chen, Hanane~Nour Moussa, TIANSHU ZHANG, Jian Xie, Yifei Li, Tianci Xue, Zeyi Liao, Kai Zhang, Boyuan Zheng, Zhaowei Cai, Viktor Rozgic, Morteza Ziyadi, Huan Sun, and Yu~Su.
+\newblock Mind2web 2: Evaluating agentic search with agent-as-a-judge.
+\newblock In \emph{The Thirty-ninth Annual Conference on Neural Information Processing Systems Datasets and Benchmarks Track}, 2026.
+
+\bibitem[Xie et~al.(2024)Xie, Zhang, Chen, Li, Zhao, Cao, Hua, Cheng, Shin, Lei, Liu, Xu, Zhou, Savarese, Xiong, Zhong, and Yu]{xie2024osworld}
+Tianbao Xie, Danyang Zhang, Jixuan Chen, Xiaochuan Li, Siheng Zhao, Ruisheng Cao, Toh~Jing Hua, Zhoujun Cheng, Dongchan Shin, Fangyu Lei, Yitao Liu, Yiheng Xu, Shuyan Zhou, Silvio Savarese, Caiming Xiong, Victor Zhong, and Tao Yu.
+\newblock {OSW}orld: Benchmarking multimodal agents for open-ended tasks in real computer environments.
+\newblock In \emph{The Thirty-eight Conference on Neural Information Processing Systems Datasets and Benchmarks Track}, 2024.
+
+\bibitem[Yao et~al.(2025)Yao, Shinn, Razavi, and Narasimhan]{yao2025taubench}
+Shunyu Yao, Noah Shinn, Pedram Razavi, and Karthik~R Narasimhan.
+\newblock \{\${\textbackslash}tau\$\}-bench: A benchmark for {\textbackslash}underline\{T\}ool-{\textbackslash}underline\{A\}gent-{\textbackslash}underline\{U\}ser interaction in real-world domains.
+\newblock In \emph{The Thirteenth International Conference on Learning Representations}, 2025.
+
+\bibitem[Xu et~al.(2026)Xu, Song, Li, Tang, Jain, Bao, Wang, Zhou, Guo, Cao, Yang, Lu, Martin, Su, Maben, Mehta, Chi, Jang, Xie, Zhou, and Neubig]{xu2026theagentcompany}
+Frank~F. Xu, Yufan Song, Boxuan Li, Yuxuan Tang, Kritanjali Jain, Mengxue Bao, Zora~Zhiruo Wang, Xuhui Zhou, Zhitong Guo, Murong Cao, Mingyang Yang, Hao~Yang Lu, Amaad Martin, Zhe Su, Leander~Melroy Maben, Raj Mehta, Wayne Chi, Lawrence~Keunho Jang, Yiqing Xie, Shuyan Zhou, and Graham Neubig.
+\newblock Theagentcompany: Benchmarking {LLM} agents on consequential real world tasks.
+\newblock In \emph{The Thirty-ninth Annual Conference on Neural Information Processing Systems Datasets and Benchmarks Track}, 2026.
+
+\bibitem[Qian et~al.(2023)Qian, Han, Fung, Qin, Liu, and Ji]{qian2023creator}
+Cheng Qian, Chi Han, Yi~Fung, Yujia Qin, Zhiyuan Liu, and Heng Ji.
+\newblock Creator: Tool creation for disentangling abstract and concrete reasoning of large language models.
+\newblock In \emph{Findings of the Association for Computational Linguistics: EMNLP 2023}, pages 6922--6939, 2023.
+
+\bibitem[Cai et~al.(2024)Cai, Wang, Ma, Chen, and Zhou]{cai2024large}
+Tianle Cai, Xuezhi Wang, Tengyu Ma, Xinyun Chen, and Denny Zhou.
+\newblock Large language models as tool makers.
+\newblock In \emph{The Twelfth International Conference on Learning Representations}, 2024.
+
+\bibitem[Wang et~al.(2024)Wang, Xie, Jiang, Mandlekar, Xiao, Zhu, Fan, and Anandkumar]{wang2024voyager}
+Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu, Linxi Fan, and Anima Anandkumar.
+\newblock Voyager: An open-ended embodied agent with large language models.
+\newblock \emph{Transactions on Machine Learning Research}, 2024.
+\newblock ISSN 2835-8856.
+
+\bibitem[Xia et~al.(2026)Xia, Chen, Wang, Liu, Zeng, Wang, Han, Zhou, Zhao, Chen, et~al.]{xia2026skillrl}
+Peng Xia, Jianwen Chen, Hanyang Wang, Jiaqi Liu, Kaide Zeng, Yu~Wang, Siwei Han, Yiyang Zhou, Xujiang Zhao, Haifeng Chen, et~al.
+\newblock Skillrl: Evolving agents via recursive skill-augmented reinforcement learning.
+\newblock \emph{arXiv preprint arXiv:2602.08234}, 2026.
+
+\bibitem[Yang et~al.(2026)Yang, Li, Pan, Zhan, Cai, Du, Zhou, Chen, Chen, Li, et~al.]{yang2026autoskill}
+Yutao Yang, Junsong Li, Qianjun Pan, Bihao Zhan, Yuxuan Cai, Lin Du, Jie Zhou, Kai Chen, Qin Chen, Xin Li, et~al.
+\newblock Autoskill: Experience-driven lifelong learning via skill self-evolution.
+\newblock \emph{arXiv preprint arXiv:2603.01145}, 2026.
+
+\bibitem[Zhang et~al.(2026{\natexlab{a}})Zhang, Long, Bao, Feng, Zhang, Yue, and Wang]{zhang2026memskill}
+Haozhen Zhang, Quanyu Long, Jianzhu Bao, Tao Feng, Weizhi Zhang, Haodong Yue, and Wenya Wang.
+\newblock Memskill: Learning and evolving memory skills for self-evolving agents.
+\newblock \emph{arXiv preprint arXiv:2602.02474}, 2026{\natexlab{a}}.
+
+\bibitem[Zhou et~al.(2026)Zhou, Guo, Liu, Yu, Gong, Zhao, Chen, Zhang, Chen, Li, et~al.]{zhou2026memento}
+Huichi Zhou, Siyuan Guo, Anjie Liu, Zhongwei Yu, Ziqin Gong, Bowen Zhao, Zhixun Chen, Menglong Zhang, Yihang Chen, Jinsong Li, et~al.
+\newblock Memento-skills: Let agents design agents.
+\newblock \emph{arXiv preprint arXiv:2603.18743}, 2026.
+
+\bibitem[Zhang et~al.(2026{\natexlab{b}})Zhang, Fan, Zou, Chen, Wang, Zhou, Li, Huang, Yao, Zheng, et~al.]{zhang2026evoskills}
+Hanrong Zhang, Shicheng Fan, Henry~Peng Zou, Yankai Chen, Zhenting Wang, Jiayu Zhou, Chengze Li, Wei-Chieh Huang, Yifei Yao, Kening Zheng, et~al.
+\newblock Evoskills: Self-evolving agent skills via co-evolutionary verification.
+\newblock \emph{arXiv preprint arXiv:2604.01687}, 2026{\natexlab{b}}.
+
+\bibitem[Ma et~al.(2026)Ma, Yang, Ji, Wang, Wang, Hu, Huang, and Chu]{ma2026skillclaw}
+Ziyu Ma, Shidong Yang, Yuxiang Ji, Xucong Wang, Yong Wang, Yiming Hu, Tongwen Huang, and Xiangxiang Chu.
+\newblock Skillclaw: Let skills evolve collectively with agentic evolver.
+\newblock \emph{arXiv preprint arXiv:2604.08377}, 2026.
+
+\bibitem[Chen et~al.(2026)Chen, Gai, Zhou, Zhang, Zhu, Li, Wang, Wang, Chen, Kaleb, et~al.]{chen2026skillcraft}
+Shiqi Chen, Jingze Gai, Ruochen Zhou, Jinghan Zhang, Tongyao Zhu, Junlong Li, Kangrui Wang, Zihan Wang, Zhengyu Chen, Klara Kaleb, et~al.
+\newblock Skillcraft: Can llm agents learn to use tools skillfully?
+\newblock \emph{arXiv preprint arXiv:2603.00718}, 2026.
+
+\bibitem[Alzubi et~al.(2026)Alzubi, Provenzano, Bingham, Chen, and Vu]{alzubi2026evoskill}
+Salaheddin Alzubi, Noah Provenzano, Jaydon Bingham, Weiyuan Chen, and Tu~Vu.
+\newblock Evoskill: Automated skill discovery for multi-agent systems.
+\newblock \emph{arXiv preprint arXiv:2603.02766}, 2026.
+
+\bibitem[Wang et~al.(2026)Wang, Yu, Xie, Yao, Fang, Qiao, Cao, Zheng, Qi, Zhang, et~al.]{wang2026skillx}
+Chenxi Wang, Zhuoyun Yu, Xin Xie, Wuguannan Yao, Runnan Fang, Shuofei Qiao, Kexin Cao, Guozhou Zheng, Xiang Qi, Peng Zhang, et~al.
+\newblock Skillx: Automatically constructing skill knowledge bases for agents.
+\newblock \emph{arXiv preprint arXiv:2604.04804}, 2026.
+
+\bibitem[Han et~al.(2026)Han, Zhang, Song, Fang, Chen, Sun, and Hu]{han2026swe}
+Tingxu Han, Yi~Zhang, Wei Song, Chunrong Fang, Zhenyu Chen, Youcheng Sun, and Lijie Hu.
+\newblock Swe-skills-bench: Do agent skills actually help in real-world software engineering?
+\newblock \emph{arXiv preprint arXiv:2603.15401}, 2026.
+
+\bibitem[{Kilo AI}(2026)]{kiloai2026pinchbench}
+{Kilo AI}.
+\newblock Pinchbench: Real-world benchmarks for ai coding agents.
+\newblock \url{https://github.com/pinchbench/skill}, 2026.
+
+\bibitem[{Anthropic}(2025{\natexlab{b}})]{anthropic2025skillsrepo}
+{Anthropic}.
+\newblock Skills: Public repository for agent skills.
+\newblock \url{https://github.com/anthropics/skills}, 2025{\natexlab{b}}.
+
+\bibitem[{Anthropic}(2026{\natexlab{a}})]{anthropic2026skillcreator}
+{Anthropic}.
+\newblock Skill creator.
+\newblock \url{https://claude.com/plugins/skill-creator}, 2026{\natexlab{a}}.
+
+\bibitem[{Anthropic}(2026{\natexlab{b}})]{anthropic2026claudecode}
+{Anthropic}.
+\newblock Claude code overview.
+\newblock \url{https://code.claude.com/docs/en/overview}, 2026{\natexlab{b}}.
+
+\bibitem[{OpenAI}(2026)]{openai2026codexcli}
+{OpenAI}.
+\newblock Codex cli.
+\newblock \url{https://developers.openai.com/codex/cli}, 2026.
+
+\bibitem[{Google Cloud}(2026)]{google2026geminicli}
+{Google Cloud}.
+\newblock Gemini cli.
+\newblock \url{https://docs.cloud.google.com/gemini/docs/codeassist/gemini-cli}, 2026.
+
+\end{thebibliography}

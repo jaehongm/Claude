@@ -1,0 +1,1780 @@
+% Use this file for citations not found in the ACL Anthology (contained in "anthology.bib").
+
+@misc{luo2025largelanguagemodelagent,
+      title={Large Language Model Agent: A Survey on Methodology, Applications and Challenges}, 
+      author={Junyu Luo and Weizhi Zhang and Ye Yuan and Yusheng Zhao and Junwei Yang and Yiyang Gu and Bohan Wu and Binqi Chen and Ziyue Qiao and Qingqing Long and Rongcheng Tu and Xiao Luo and Wei Ju and Zhiping Xiao and Yifan Wang and Meng Xiao and Chenwu Liu and Jingyang Yuan and Shichang Zhang and Yiqiao Jin and Fan Zhang and Xian Wu and Hanqing Zhao and Dacheng Tao and Philip S. Yu and Ming Zhang},
+      year={2025},
+      eprint={2503.21460},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2503.21460}, 
+}
+
+@misc{malmqvist2024sycophancylargelanguagemodels,
+      title={Sycophancy in Large Language Models: Causes and Mitigations}, 
+      author={Lars Malmqvist},
+      year={2024},
+      eprint={2411.15287},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2411.15287}, 
+}
+
+@inproceedings{yao2022react,
+  title={ReAct: Synergizing Reasoning and Acting in Language Models},
+  author={Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2023}
+}
+
+@inproceedings{wei2022chain,
+  title={Chain-of-Thought Prompting Elicits Reasoning in Large Language Models},
+  author={Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and Bosma, Maarten and Xia, Fei and Chi, Ed and Le, Quoc V and Zhou, Denny},
+  booktitle={Advances in Neural Information Processing Systems (NeurIPS)},
+  year={2022}
+}
+
+
+@article{packer2023memgpt,
+  publtype={informal},
+  author={Charles Packer and Vivian Fang and Shishir G. Patil and Kevin Lin and Sarah Wooders and Joseph E. Gonzalez},
+  title={MemGPT: Towards LLMs as Operating Systems},
+  year={2023},
+  cdate={1672531200000},
+  journal={CoRR},
+  volume={abs/2310.08560},
+  url={https://doi.org/10.48550/arXiv.2310.08560}
+}
+
+@inproceedings{park2023generativeagents,
+  title={Generative Agents: Interactive Simulacra of Human Behavior},
+  author={Park, Joon Sung and O'Brien, Joseph C and Cai, Carrie J and Morris, Meredith Ringel and Liang, Percy and Bernstein, Michael S},
+  booktitle={Proceedings of the 36th Annual ACM Symposium on User Interface Software and Technology (UIST)},
+  pages={1--22},
+  year={2023}
+}
+
+@inproceedings{
+hong2023metagpt,
+title={Meta{GPT}: Meta Programming for A Multi-Agent Collaborative Framework},
+author={Sirui Hong and Mingchen Zhuge and Jonathan Chen and Xiawu Zheng and Yuheng Cheng and Jinlin Wang and Ceyao Zhang and Zili Wang and Steven Ka Shing Yau and Zijuan Lin and Liyang Zhou and Chenyu Ran and Lingfeng Xiao and Chenglin Wu and J{\"u}rgen Schmidhuber},
+booktitle={The Twelfth International Conference on Learning Representations},
+year={2024},
+url={https://openreview.net/forum?id=VtmBAGCN7o}
+}
+
+@inproceedings{
+wu2023autogen,
+title={AutoGen: Enabling Next-Gen {LLM} Applications via Multi-Agent Conversations},
+author={Qingyun Wu and Gagan Bansal and Jieyu Zhang and Yiran Wu and Beibin Li and Erkang Zhu and Li Jiang and Xiaoyun Zhang and Shaokun Zhang and Jiale Liu and Ahmed Hassan Awadallah and Ryen W White and Doug Burger and Chi Wang},
+booktitle={First Conference on Language Modeling},
+year={2024},
+url={https://openreview.net/forum?id=BAakY1hNKS}
+}
+
+@inproceedings{
+schick2023toolformer,
+title={Toolformer: Language Models Can Teach Themselves to Use Tools},
+author={Timo Schick and Jane Dwivedi-Yu and Roberto Dessi and Roberta Raileanu and Maria Lomeli and Eric Hambro and Luke Zettlemoyer and Nicola Cancedda and Thomas Scialom},
+booktitle={Thirty-seventh Conference on Neural Information Processing Systems},
+year={2023},
+url={https://openreview.net/forum?id=Yacmpz84TH}
+}
+
+@article{agentless2024,
+author = {Xia, Chunqiu Steven and Deng, Yinlin and Dunn, Soren and Zhang, Lingming},
+title = {Demystifying LLM-Based Software Engineering Agents},
+year = {2025},
+issue_date = {July 2025},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {2},
+number = {FSE},
+url = {https://doi.org/10.1145/3715754},
+doi = {10.1145/3715754},
+abstract = {Recent advancements in large language models (LLMs) have significantly advanced the automation of software development tasks, including code synthesis, program repair, and test generation. More recently, researchers and industry practitioners have developed various autonomous LLM agents to perform end-to-end software development tasks. These agents are equipped with the ability to use tools, run commands, observe feedback from the environment, and plan for future actions. However, the complexity of these agent-based approaches, together with the limited abilities of current LLMs, raises the following question: Do we really have to employ complex autonomous software agents? To attempt to answer this question, we build Agentless – an agentless approach to automatically resolve software development issues. Compared to the verbose and complex setup of agent-based approaches, Agentless employs a simplistic three-phase process of localization, repair, and patch validation, without letting the LLM decide future actions or operate with complex tools. Our results on the popular SWE-bench Lite benchmark show that surprisingly the simplistic Agentless is able to achieve both the highest performance (32.00\%, 96 correct fixes) and low cost ($0.70) compared with all existing open-source software agents at the time of paper submission! Agentless also achieves more than 50\% solve rate when using Claude 3.5 Sonnet on the new SWE-bench Verified benchmark. In fact, Agentless has already been adopted by OpenAI as the go-to approach to showcase the real-world coding performance of both GPT-4o and the new o1 models; more recently, Agentless has also been used by DeepSeek to evaluate their newest DeepSeek V3 and R1 models. Furthermore, we manually classified the problems in SWE-bench Lite and found problems with exact ground truth patches or insufficient/misleading issue descriptions. As such, we construct SWE-bench Lite-�� by excluding such problematic issues to perform more rigorous evaluation and comparison. Our work highlights the currently overlooked potential of a simplistic, cost-effective technique in autonomous software development. We hope Agentless will help reset the baseline, starting point, and horizon for autonomous software agents, and inspire future work along this crucial direction. We have open-sourced Agentless at: https://github.com/OpenAutoCoder/Agentless},
+journal = {Proc. ACM Softw. Eng.},
+month = jun,
+articleno = {FSE037},
+numpages = {24},
+keywords = {AI Software Engineer, Automated Program Repair, Autonomous Programming, Large Language Model}
+}
+
+
+@inproceedings{
+agentverse2023,
+title={AgentVerse: Facilitating Multi-Agent Collaboration and Exploring Emergent Behaviors},
+author={Weize Chen and Yusheng Su and Jingwei Zuo and Cheng Yang and Chenfei Yuan and Chi-Min Chan and Heyang Yu and Yaxi Lu and Yi-Hsin Hung and Chen Qian and Yujia Qin and Xin Cong and Ruobing Xie and Zhiyuan Liu and Maosong Sun and Jie Zhou},
+booktitle={The Twelfth International Conference on Learning Representations},
+year={2024},
+url={https://openreview.net/forum?id=EHg5GDnyq1}
+}
+
+@inproceedings{
+androidwild2023,
+title={AndroidInTheWild: A Large-Scale Dataset For Android Device Control},
+author={Christopher Rawles and Alice Li and Daniel Rodriguez and Oriana Riva and Timothy P Lillicrap},
+booktitle={Thirty-seventh Conference on Neural Information Processing Systems Datasets and Benchmarks Track},
+year={2023},
+url={https://openreview.net/forum?id=j4b3l5kOil}
+}
+
+@inproceedings{anytool2024,
+author = {Du, Yu and Wei, Fangyun and Zhang, Hongyang},
+title = {AnyTool: self-reflective, hierarchical agents for large-scale API calls},
+year = {2024},
+publisher = {JMLR.org},
+abstract = {We introduce AnyTool, a large language model agent designed to revolutionize the utilization of a vast array of tools in addressing user queries. We utilize over 16,000 APIs from Rapid API, operating under the assumption that a subset of these APIs could potentially resolve the queries. AnyTool primarily incorporates three elements: an API retriever with a hierarchical structure, a solver aimed at resolving user queries using a selected set of API candidates, and a self-reflection mechanism, which re-activates AnyTool if the initial solution proves impracticable. AnyTool is powered by the function calling feature of GPT-4, eliminating the need for training external modules. We also revisit the evaluation protocol introduced by previous works and identify a limitation in this protocol that leads to an artificially high pass rate. By revising the evaluation protocol to better reflect practical application scenarios, we introduce an additional benchmark, termed AnyToolBench. Experiments across various datasets demonstrate the superiority of our AnyTool over strong baselines such as ToolLLM and a GPT-4 variant tailored for tool utilization. For instance, AnyTool outperforms ToolLLM by +35.4\% in terms of average pass rate on ToolBench. Code is available at https://github.com/dyabel/AnyTool.},
+booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+articleno = {470},
+numpages = {18},
+location = {Vienna, Austria},
+series = {ICML'24}
+}
+
+@inproceedings{apibank2023,
+  title={Api-bank: A comprehensive benchmark for tool-augmented llms},
+  author={Li, Minghao and Zhao, Yingxiu and Yu, Bowen and Song, Feifan and Li, Hangyu and Yu, Haiyang and Li, Zhoujun and Huang, Fei and Li, Yongbin},
+  booktitle={Proceedings of the 2023 conference on empirical methods in natural language processing},
+  pages={3102--3116},
+  year={2023}
+}
+
+@misc{qiu2026autorefinetrajectoriesreusableexpertise,
+      title={AutoRefine: From Trajectories to Reusable Expertise for Continual LLM Agent Refinement}, 
+      author={Libin Qiu and Zhirong Gao and Junfu Chen and Yuhang Ye and Weizhi Huang and Xiaobo Xue and Wenkai Qiu and Shuo Tang},
+      year={2026},
+      eprint={2601.22758},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2601.22758}, 
+}
+
+
+@misc{autogui2023,
+      title={AutoGUI-v2: A Comprehensive Multi-Modal GUI Functionality Understanding Benchmark}, 
+      author={Hongxin Li and Xiping Wang and Jingran Su and Zheng Ju and Yuntao Chen and Qing Li and Zhaoxiang Zhang},
+      year={2026},
+      eprint={2604.24441},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2604.24441}, 
+}
+
+
+@misc{bird2023,
+      title={Understanding the Effects of Noise in Text-to-SQL: An Examination of the BIRD-Bench Benchmark}, 
+      author={Niklas Wretblad and Fredrik Gordh Riseby and Rahul Biswas and Amin Ahmadi and Oskar Holmström},
+      year={2024},
+      eprint={2402.12243},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2402.12243}, 
+}
+
+
+@misc{coevoskills2026,
+      title={CoEvoSkills: Self-Evolving Agent Skills via Co-Evolutionary Verification}, 
+      author={Hanrong Zhang and Shicheng Fan and Henry Peng Zou and Yankai Chen and Zhenting Wang and Jiayu Zhou and Chengze Li and Wei-Chieh Huang and Yifei Yao and Kening Zheng and Xue Liu and Xiaoxiao Li and Philip S. Yu},
+      year={2026},
+      eprint={2604.01687},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2604.01687}, 
+}
+
+
+@misc{continuallearningmemory2026,
+      title={When Continual Learning Moves to Memory: A Study of Experience Reuse in LLM Agents}, 
+      author={Qisheng Hu and Quanyu Long and Wenya Wang},
+      year={2026},
+      eprint={2604.27003},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2604.27003}, 
+}
+
+@inproceedings{
+critic2023,
+title={{CRITIC}: Large Language Models Can Self-Correct with Tool-Interactive Critiquing},
+author={Zhibin Gou and Zhihong Shao and Yeyun Gong and yelong shen and Yujiu Yang and Nan Duan and Weizhu Chen},
+booktitle={The Twelfth International Conference on Learning Representations},
+year={2024},
+url={https://openreview.net/forum?id=Sx038qxjek}
+}
+
+@inproceedings{
+deng2023mind2web,
+title={Mind2Web: Towards a Generalist Agent for the Web},
+author={Xiang Deng and Yu Gu and Boyuan Zheng and Shijie Chen and Samuel Stevens and Boshi Wang and Huan Sun and Yu Su},
+booktitle={Thirty-seventh Conference on Neural Information Processing Systems Datasets and Benchmarks Track},
+year={2023},
+url={https://openreview.net/forum?id=kiYqbO3wqw}
+}
+
+
+@article{ecosystemscale2026,
+  title = {Organizing, Orchestrating, and Benchmarking Agent Skills at Ecosystem Scale},
+  author = {Li, Hao and others},
+  journal = {arXiv preprint arXiv:2603.02176},
+  year = {2026},
+  url = {https://arxiv.org/abs/2603.02176}
+}
+
+
+@misc{fali2026graphskill,
+      title={GraphSkill: Documentation-Guided Hierarchical Retrieval-Augmented Coding for Complex Graph Reasoning}, 
+      author={Fali Wang and Chenglin Weng and Xianren Zhang and Siyuan Hong and Hui Liu and Suhang Wang},
+      year={2026},
+      eprint={2603.06620},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2603.06620}, 
+}
+
+@article{grasp2026,
+  title = {GraSP: Graph-Structured Skill Compositions for LLM Agents},
+  author = {Xia, Tianle and Hu, Lingxiang and Sun, Yiding and Xu, Ming and Xu, Lan and Wang, Siying and Xu, Wei and Jiang, Jie},
+  journal = {arXiv preprint arXiv:2604.17870},
+  year = {2026},
+  url = {https://arxiv.org/abs/2604.17870}
+}
+
+
+@misc{karpas2022mrkl,
+      title={MRKL Systems: A modular, neuro-symbolic architecture that combines large language models, external knowledge sources and discrete reasoning}, 
+      author={Ehud Karpas and Omri Abend and Yonatan Belinkov and Barak Lenz and Opher Lieber and Nir Ratner and Yoav Shoham and Hofit Bata and Yoav Levine and Kevin Leyton-Brown and Dor Muhlgay and Noam Rozen and Erez Schwartz and Gal Shachaf and Shai Shalev-Shwartz and Amnon Shashua and Moshe Tenenholtz},
+      year={2022},
+      eprint={2205.00445},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2205.00445}, 
+}
+
+@misc{lamda2022,
+      title={LaMDA: Language Models for Dialog Applications}, 
+      author={Romal Thoppilan and Daniel De Freitas and Jamie Hall and Noam Shazeer and Apoorv Kulshreshtha and Heng-Tze Cheng and Alicia Jin and Taylor Bos and Leslie Baker and Yu Du and YaGuang Li and Hongrae Lee and Huaixiu Steven Zheng and Amin Ghafouri and Marcelo Menegali and Yanping Huang and Maxim Krikun and Dmitry Lepikhin and James Qin and Dehao Chen and Yuanzhong Xu and Zhifeng Chen and Adam Roberts and Maarten Bosma and Vincent Zhao and Yanqi Zhou and Chung-Ching Chang and Igor Krivokon and Will Rusch and Marc Pickett and Pranesh Srinivasan and Laichee Man and Kathleen Meier-Hellstern and Meredith Ringel Morris and Tulsee Doshi and Renelito Delos Santos and Toju Duke and Johnny Soraker and Ben Zevenbergen and Vinodkumar Prabhakaran and Mark Diaz and Ben Hutchinson and Kristen Olson and Alejandra Molina and Erin Hoffman-John and Josh Lee and Lora Aroyo and Ravi Rajakumar and Alena Butryna and Matthew Lamm and Viktoriya Kuzmina and Joe Fenton and Aaron Cohen and Rachel Bernstein and Ray Kurzweil and Blaise Aguera-Arcas and Claire Cui and Marian Croak and Ed Chi and Quoc Le},
+      year={2022},
+      eprint={2201.08239},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2201.08239}, 
+}
+
+
+@inproceedings{li2023chatdev,
+  title={Chatdev: Communicative agents for software development},
+  author={Qian, Chen and Liu, Wei and Liu, Hongzhang and Chen, Nuo and Dang, Yufan and Li, Jiahao and Yang, Cheng and Chen, Weize and Su, Yusheng and Cong, Xin and others},
+  booktitle={Proceedings of the 62nd annual meeting of the association for computational linguistics (volume 1: Long papers)},
+  pages={15174--15186},
+  year={2024}
+}
+
+
+@misc{li2025agentskillos,
+      title={Organizing, Orchestrating, and Benchmarking Agent Skills at Ecosystem Scale}, 
+      author={Hao Li and Chunjiang Mu and Jianhao Chen and Siyue Ren and Zhiyao Cui and Yiqun Zhang and Lei Bai and Shuyue Hu},
+      year={2026},
+      eprint={2603.02176},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2603.02176}, 
+}
+
+@article{ling2026agent,
+  title={Agent skills: A data-driven analysis of claude skills for extending large language model functionality},
+  author={Ling, George and Zhong, Shanshan and Huang, Richard},
+  journal={arXiv preprint arXiv:2602.08004},
+  year={2026}
+}
+
+@misc{liu2026malicious,
+      title={Malicious Agent Skills in the Wild: A Large-Scale Security Empirical Study}, 
+      author={Yi Liu and Zhihao Chen and Yanjun Zhang and Gelei Deng and Yuekang Li and Jianting Ning and Ying Zhang and Leo Yu Zhang},
+      year={2026},
+      eprint={2602.06547},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2602.06547}, 
+}
+
+
+@inproceedings{llmcompiler2023,
+author = {Kim, Sehoon and Moon, Suhong and Tabrizi, Ryan and Lee, Nicholas and Mahoney, Michael W. and Keutzer, Kurt and Gholami, Amir},
+title = {An LLM compiler for parallel function calling},
+year = {2024},
+publisher = {JMLR.org},
+abstract = {The reasoning capabilities of the recent LLMs enable them to execute external function calls to overcome their inherent limitations, such as knowledge cutoffs, poor arithmetic skills, or lack of access to private data. This development has allowed LLMs to select and coordinate multiple functions based on the context to tackle more complex problems. However, current methods for function calling often require sequential reasoning and acting for each function which can result in high latency, cost, and sometimes inaccurate behavior. To address this, we introduce LLMCompiler, which executes functions in parallel to efficiently orchestrate multiple function calls. Drawing inspiration from the principles of classical compilers, LLMCompiler enables parallel function calling with three components: (i) a Function Calling Planner, formulating execution plans for function calling; (ii) a Task Fetching Unit, dispatching function calling tasks; and (iii) an Executor, executing these tasks in parallel. LLMCompiler automatically generates an optimized orchestration for the function calls and can be used with both open-source and closed-source models. We have benchmarked LLMCompiler on a range of tasks with different patterns of function calling. We observe consistent latency speedup of up to 3.7\texttimes{}, cost savings of up to 6.7\texttimes{}, and accuracy improvement of up to ∼9\% compared to ReAct. Our code is available at https://github.com/SqueezeAILab/LLMCompiler.},
+booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+articleno = {977},
+numpages = {22},
+location = {Vienna, Austria},
+series = {ICML'24}
+}
+
+
+@misc{longhorizonmirage2026,
+      title={The Long-Horizon Task Mirage? Diagnosing Where and Why Agentic Systems Break}, 
+      author={Xinyu Jessica Wang and Haoyue Bai and Yiyou Sun and Haorui Wang and Shuibai Zhang and Wenjie Hu and Mya Schroder and Bilge Mutlu and Dawn Song and Robert D Nowak},
+      year={2026},
+      eprint={2604.11978},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2604.11978}, 
+}
+
+
+@misc{madaan2023selfrefine,
+      title={Self-Refine: Iterative Refinement with Self-Feedback}, 
+      author={Aman Madaan and Niket Tandon and Prakhar Gupta and Skyler Hallinan and Luyu Gao and Sarah Wiegreffe and Uri Alon and Nouha Dziri and Shrimai Prabhumoye and Yiming Yang and Shashank Gupta and Bodhisattwa Prasad Majumder and Katherine Hermann and Sean Welleck and Amir Yazdanbakhsh and Peter Clark},
+      year={2023},
+      eprint={2303.17651},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2303.17651}, 
+}
+
+@misc{maltool2026,
+      title={MalTool: Malicious Tool Attacks on LLM Agents}, 
+      author={Yuepeng Hu and Yuqi Jia and Mengyuan Li and Dawn Song and Neil Gong},
+      year={2026},
+      eprint={2602.12194},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2602.12194}, 
+}
+
+@misc{memp2025,
+      title={Memp: Exploring Agent Procedural Memory}, 
+      author={Runnan Fang and Yuan Liang and Xiaobin Wang and Jialong Wu and Shuofei Qiao and Pengjun Xie and Fei Huang and Huajun Chen and Ningyu Zhang},
+      year={2026},
+      eprint={2508.06433},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2508.06433}, 
+}
+
+@misc{mialon2023augmentedlanguagemodelssurvey,
+      title={Augmented Language Models: a Survey}, 
+      author={Grégoire Mialon and Roberto Dessì and Maria Lomeli and Christoforos Nalmpantis and Ram Pasunuru and Roberta Raileanu and Baptiste Rozière and Timo Schick and Jane Dwivedi-Yu and Asli Celikyilmaz and Edouard Grave and Yann LeCun and Thomas Scialom},
+      year={2023},
+      eprint={2302.07842},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2302.07842}, 
+}
+
+
+@inproceedings{
+mindseye2022,
+title={Mind's Eye: Grounded Language Model Reasoning through Simulation},
+author={Ruibo Liu and Jason Wei and Shixiang Shane Gu and Te-Yen Wu and Soroush Vosoughi and Claire Cui and Denny Zhou and Andrew M. Dai},
+booktitle={The Eleventh International Conference on Learning Representations },
+year={2023},
+url={https://openreview.net/forum?id=4rXMRuoJlai}
+}
+
+
+@misc{negativeresult2026,
+      title={When Skills Don't Help: A Negative Result on Procedural Knowledge for Tool-Grounded Agents in Offensive Cybersecurity}, 
+      author={Samuel Jacob Chacko and James Hugglestone and Chashi Mahiul Islam and Xiuwen Liu},
+      year={2026},
+      eprint={2605.20023},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2605.20023}, 
+}
+
+@misc{norecoverybottleneck2026,
+      title={LEAD: Breaking the No-Recovery Bottleneck in Long-Horizon Reasoning}, 
+      author={Denys Pushkin and Emmanuel Abbe},
+      year={2026},
+      eprint={2603.06870},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2603.06870}, 
+}
+
+
+@misc{osworld2024,
+      title={OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments}, 
+      author={Tianbao Xie and Danyang Zhang and Jixuan Chen and Xiaochuan Li and Siheng Zhao and Ruisheng Cao and Toh Jing Hua and Zhoujun Cheng and Dongchan Shin and Fangyu Lei and Yitao Liu and Yiheng Xu and Shuyan Zhou and Silvio Savarese and Caiming Xiong and Victor Zhong and Tao Yu},
+      year={2024},
+      eprint={2404.07972},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2404.07972}, 
+}
+
+@inproceedings{
+patil2023gorilla,
+title={Gorilla: Large Language Model Connected with Massive {API}s},
+author={Shishir G Patil and Tianjun Zhang and Xin Wang and Joseph E. Gonzalez},
+booktitle={The Thirty-eighth Annual Conference on Neural Information Processing Systems},
+year={2024},
+url={https://openreview.net/forum?id=tBRNC6YemY}
+}
+
+
+
+@misc{procedural2024,
+      title={Automating Skill Acquisition through Large-Scale Mining of Open-Source Agentic Repositories: A Framework for Multi-Agent Procedural Knowledge Extraction}, 
+      author={Shuzhen Bi and Mengsong Wu and Hao Hao and Keqian Li and Wentao Liu and Siyu Song and Hongbo Zhao and Aimin Zhou},
+      year={2026},
+      eprint={2603.11808},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2603.11808}, 
+}
+
+
+@article{promptflow2024,
+  title = {Prompt Flow: Build high-quality LLM apps from prototyping to production},
+  author = {Microsoft},
+  year = {2024}
+}
+
+@misc{promptinject2025skills,
+author = {Schmotz, David and Abdelnabi, Sahar and Andriushchenko, Maksym},
+title = {Agent Skills Enable a New Class of Realistic and Trivially Simple Prompt Injections},
+date = {2025-10-30},
+year = {2025},
+url = {https://arxiv.org/abs/2510.26328}
+}
+
+@misc{psn2025programming,
+      title={Evolving Programmatic Skill Networks}, 
+      author={Haochen Shi and Xingdi Yuan and Bang Liu},
+      year={2026},
+      eprint={2601.03509},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2601.03509}, 
+}
+
+@inproceedings{reme2025,
+    title = "Remember Me, Refine Me: A Dynamic Procedural Memory Framework for Experience-Driven Agent Evolution",
+    author = "Cao, Zouying  and
+      Deng, Jiaji  and
+      Yu, Li  and
+      Zhou, Weikang  and
+      Liu, Zhaoyang  and
+      Ding, Bolin  and
+      Zhao, Hai",
+    editor = "Liakata, Maria  and
+      Moreira, Viviane P.  and
+      Zhang, Jiajun  and
+      Jurgens, David",
+    booktitle = "Findings of the {A}ssociation for {C}omputational {L}inguistics: {ACL} 2026",
+    month = jul,
+    year = "2026",
+    address = "San Diego, California, United States",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2026.findings-acl.829/",
+    doi = "10.18653/v1/2026.findings-acl.829",
+    pages = "16803--16822",
+    ISBN = "979-8-89176-395-1",
+    abstract = "Procedural memory enables large language model (LLM) agents to internalize ``how-to'' knowledge and thus reduce redundant trial-and-error. However, existing frameworks predominantly suffer from a ``passive accumulation'' paradigm, treating memory as a static append-only archive. To bridge the gap between static storage and dynamic reasoning, we propose ReMe (Remember Me, Refine Me), a comprehensive framework for experience-driven agent evolution. ReMe manages the memory lifecycle via three mechanisms: 1) multi-faceted distillation, which extracts fine-grained experiences by recognizing success patterns, analyzing failure triggers and generating comparative insights; 2) context-adaptive reuse, which tailors historical insights to new contexts through scenario-aware indexing; and 3) utility-based refinement, which automatically adds validated memories and prunes outdated ones to maintain a compact, high-quality experience pool. Experiments on BFCL-V3 and AppWorld demonstrate that ReMe establishes a new state-of-the-art in agent memory system. Crucially, we observe a significant memory-scaling effect: Qwen3-8B equipped with ReMe outperforms larger, memoryless Qwen3-14B, indicating that self-evolving memory provides a computation-efficient path for lifelong learning."
+}
+
+
+@misc{sandboxescape2026,
+      title={Quantifying Frontier LLM Capabilities for Container Sandbox Escape}, 
+      author={Rahul Marchand and Art O Cathain and Jerome Wynne and Philippos Maximos Giavridis and Sam Deverett and John Wilkinson and Jason Gwartz and Harry Coppock},
+      year={2026},
+      eprint={2603.02277},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2603.02277}, 
+}
+
+@inproceedings{scienceworld2021,
+    title = "{S}cience{W}orld: Is your Agent Smarter than a 5th Grader?",
+    author = "Wang, Ruoyao  and
+      Jansen, Peter  and
+      C{\^o}t{\'e}, Marc-Alexandre  and
+      Ammanabrolu, Prithviraj",
+    editor = "Goldberg, Yoav  and
+      Kozareva, Zornitsa  and
+      Zhang, Yue",
+    booktitle = "Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing",
+    month = dec,
+    year = "2022",
+    address = "Abu Dhabi, United Arab Emirates",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2022.emnlp-main.775/",
+    doi = "10.18653/v1/2022.emnlp-main.775",
+    pages = "11279--11298",
+}
+
+@misc{secureskills2026,
+      title={Towards Secure Agent Skills: Architecture, Threat Taxonomy, and Security Analysis}, 
+      author={Zhiyuan Li and Jingzheng Wu and Xiang Ling and Xing Cui and Tianyue Luo},
+      year={2026},
+      eprint={2604.02837},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2604.02837}, 
+}
+
+@inproceedings{skillforge2026,
+   title={SkillForge: Forging Domain-Specific, Self-Evolving Agent Skills in Cloud Technical Support},
+   url={http://dx.doi.org/10.1145/3805712.3808466},
+   DOI={10.1145/3805712.3808466},
+   booktitle={Proceedings of the 49th International ACM SIGIR Conference on Research and Development in Information Retrieval},
+   publisher={ACM},
+   author={Liu, Xingyan and Luo, Xiyue and Li, Linyu and Huang, Ganghong and Liu, Jianfeng and Qiao, Honglin},
+   year={2026},
+   month=July, pages={4763–4768} }
+
+
+@misc{skillgen2026,
+      title={SkillGen: Verified Inference-Time Agent Skill Synthesis}, 
+      author={Yuchen Ma and Yue Huang and Han Bao and Haomin Zhuang and Swadheen Shukla and Michel Galley and Xiangliang Zhang and Stefan Feuerriegel},
+      year={2026},
+      eprint={2605.10999},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2605.10999}, 
+}
+
+@misc{skillops2026,
+      title={SkillOps: Managing LLM Agent Skill Libraries as Self-Maintaining Software Ecosystems}, 
+      author={Hongji Pu and Xinyuan Song and Liang Zhao},
+      year={2026},
+      eprint={2605.13716},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2605.13716}, 
+}
+
+@misc{skillorchestra2025,
+      title={SkillOrchestra: Learning to Route Agents via Skill Transfer}, 
+      author={Jiayu Wang and Yifei Ming and Zixuan Ke and Shafiq Joty and Aws Albarghouthi and Frederic Sala},
+      year={2026},
+      eprint={2602.19672},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2602.19672}, 
+}
+
+@misc{skillr12026,
+      title={Skill-R1: Agent Skill Evolution via Reinforcement Learning}, 
+      author={Yash Vishe and Rohan Surana and Xunyi Jiang and Zihan Huang and Xintong Li and Nikki Lijing Kuang and Tong Yu and Ryan A. Rossi and Jingbo Shang and Julian McAuley and Junda Wu},
+      year={2026},
+      eprint={2605.09359},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2605.09359}, 
+}
+
+
+@misc{skillreducer2026,
+      title={SkillReducer: Optimizing LLM Agent Skills for Token Efficiency}, 
+      author={Yudong Gao and Zongjie Li and Yuanyuanyuan and Zimo Ji and Pingchuan Ma and Shuai Wang},
+      year={2026},
+      eprint={2603.29919},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2603.29919}, 
+}
+
+@misc{skillret2026,
+      title={SkillRet: A Large-Scale Benchmark for Skill Retrieval in LLM Agents}, 
+      author={Hongcheol Cho and Ryangkyung Kang and Youngeun Kim},
+      year={2026},
+      eprint={2605.05726},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2605.05726}, 
+}
+
+@article{skillrl2026,
+  title={SkillRL: Evolving Agents via Recursive Skill-Augmented Reinforcement Learning},
+  author={Xia, Peng and Chen, Jianwen and Wang, Hanyang and Liu, Jiaqi and Zeng, Kaide and Wang, Yu and Han, Siwei and Zhou, Yiyang and Zhao, Xujiang and Chen, Haifeng and others},
+  journal={arXiv preprint arXiv:2602.08234},
+  year={2026}
+}
+
+
+@misc{skillrt2026,
+      title={SkVM: Revisiting Language VM for Skills across Heterogenous LLMs and Harnesses}, 
+      author={Le Chen and Erhu Feng and Yubin Xia and Haibo Chen},
+      year={2026},
+      eprint={2604.03088},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2604.03088}, 
+}
+
+@misc{skillsbench2026,
+      title={SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks}, 
+      author={Xiangyi Li and Wenbo Chen and Yimin Liu and Shenghan Zheng and Xiaokun Chen and Yifeng He and Yubo Li and Bingran You and Haotian Shen and Jiankai Sun and Shuyi Wang and Binxu Li and Qunhong Zeng and Di Wang and Xuandong Zhao and Yuanli Wang and Roey Ben Chaim and Zonglin Di and Yipeng Gao and Junwei He and Yizhuo He and Liqiang Jing and Luyang Kong and Xin Lan and Jiachen Li and Songlin Li and Yijiang Li and Yueqian Lin and Xinyi Liu and Xuanqing Liu and Haoran Lyu and Ze Ma and Bowei Wang and Runhui Wang and Tianyu Wang and Wengao Ye and Yue Zhang and Hanwen Xing and Yiqi Xue and Steven Dillmann and Han-chung Lee},
+      year={2026},
+      eprint={2602.12670},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2602.12670}, 
+}
+
+
+@misc{song2024easytool,
+      title={EASYTOOL: Enhancing LLM-based Agents with Concise Tool Instruction}, 
+      author={Siyu Yuan and Kaitao Song and Jiangjie Chen and Xu Tan and Yongliang Shen and Ren Kan and Dongsheng Li and Deqing Yang},
+      year={2024},
+      eprint={2401.06201},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2401.06201}, 
+}
+
+
+@inproceedings{spider2018,
+    title = "{S}pider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-{SQL} Task",
+    author = "Yu, Tao  and
+      Zhang, Rui  and
+      Yang, Kai  and
+      Yasunaga, Michihiro  and
+      Wang, Dongxu  and
+      Li, Zifan  and
+      Ma, James  and
+      Li, Irene  and
+      Yao, Qingning  and
+      Roman, Shanelle  and
+      Zhang, Zilin  and
+      Radev, Dragomir",
+    editor = "Riloff, Ellen  and
+      Chiang, David  and
+      Hockenmaier, Julia  and
+      Tsujii, Jun{'}ichi",
+    booktitle = "Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing",
+    month = oct # "-" # nov,
+    year = "2018",
+    address = "Brussels, Belgium",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/D18-1425/",
+    doi = "10.18653/v1/D18-1425",
+    pages = "3911--3921",
+    abstract = "We present \textit{Spider}, a large-scale complex and cross-domain semantic parsing and text-to-SQL dataset annotated by 11 college students. It consists of 10,181 questions and 5,693 unique complex SQL queries on 200 databases with multiple tables covering 138 different domains. We define a new complex and cross-domain semantic parsing and text-to-SQL task so that different complicated SQL queries and databases appear in train and test sets. In this way, the task requires the model to generalize well to both new SQL queries and new database schemas. Therefore, Spider is distinct from most of the previous semantic parsing tasks because they all use a single database and have the exact same program in the train set and the test set. We experiment with various state-of-the-art models and the best model achieves only 9.7{\%} exact matching accuracy on a database split setting. This shows that Spider presents a strong challenge for future research. Our dataset and task with the most recent updates are publicly available at \url{https://yale-lily.github.io/seq2sql/spider}."
+}
+
+
+@article{
+sumers2023cognitive,
+title={Cognitive Architectures for Language Agents},
+author={Theodore Sumers and Shunyu Yao and Karthik R Narasimhan and Thomas L. Griffiths},
+journal={Transactions on Machine Learning Research},
+issn={2835-8856},
+year={2024},
+url={https://openreview.net/forum?id=1i6ZCvflQJ},
+note={Survey Certification, Featured Certification}
+}
+
+@inproceedings{suris2023vipergpt,
+  title = {ViperGPT: Visual Grounding via Python Execution},
+  author = {Suris, Didac and Gupta, Ruoshi and Vondrick, Carl},
+  booktitle = {IEEE International Conference on Computer Vision (ICCV)},
+  year = {2023}
+}
+
+@misc{sweagent2024,
+      title={SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering}, 
+      author={John Yang and Carlos E. Jimenez and Alexander Wettig and Kilian Lieret and Shunyu Yao and Karthik Narasimhan and Ofir Press},
+      year={2024},
+      eprint={2405.15793},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2405.15793}, 
+}
+
+@article{trace2skill2026,
+  title={Trace2skill: Distill trajectory-local lessons into transferable agent skills},
+  author={Ni, Jingwei and Liu, Yihao and Liu, Xinpeng and Sun, Yutao and Zhou, Mengyu and Cheng, Pengyu and Wang, Dexin and Zhao, Erchao and Jiang, Xiaoxi and Jiang, Guanjun},
+  journal={arXiv preprint arXiv:2603.25158},
+  year={2026}
+}
+
+@misc{trace2skilleda2026,
+      title={Trace2Skill: Verifier-Guided Skill Evolution for Long-Context EDA Agents}, 
+      author={Zijian Du and Nathaniel Pinckney},
+      year={2026},
+      eprint={2605.21810},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2605.21810}, 
+}
+
+
+@inproceedings{
+usercomprehension2026,
+title={Toward User Comprehension Supports for {LLM} Agent Skill Specifications},
+author={Zikai Alex Wen},
+booktitle={First Workshop on Agent Skills},
+year={2026},
+url={https://openreview.net/forum?id=RYDIwFbaBd}
+}
+
+@inproceedings{visprog2023,
+  title = {Visual Programming: Compositional visual reasoning without training},
+  author = {Gupta, Tanmay and Kembhavi, Aniruddha},
+  booktitle = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year = {2023}
+}
+
+@article{
+wang2023voyager,
+title={Voyager: An Open-Ended Embodied Agent with Large Language Models},
+author={Guanzhi Wang and Yuqi Xie and Yunfan Jiang and Ajay Mandlekar and Chaowei Xiao and Yuke Zhu and Linxi Fan and Anima Anandkumar},
+journal={Transactions on Machine Learning Research},
+issn={2835-8856},
+year={2024},
+url={https://openreview.net/forum?id=ehfRiF0R3a},
+note={}
+}
+
+  @misc{skillnet2026,
+      title={SkillNet: Create, Evaluate, and Connect AI Skills}, 
+      author={Yuan Liang and Ruobin Zhong and Haoming Xu and Chen Jiang and Yi Zhong and Runnan Fang and Jia-Chen Gu and Shumin Deng and Yunzhi Yao and Mengru Wang and Shuofei Qiao and Xin Xu and Tongtong Wu and Kun Wang and Yang Liu and Zhen Bi and Jungang Lou and Yuchen Eleanor Jiang and Hangcheng Zhu and Gang Yu and Haiwen Hong and Longtao Huang and Hui Xue and Chenxi Wang and Yijun Wang and Zifei Shan and Xi Chen and Zhaopeng Tu and Feiyu Xiong and Xin Xie and Peng Zhang and Zhengke Gui and Lei Liang and Jun Zhou and Chiyu Wu and Jin Shang and Yu Gong and Junyu Lin and Changliang Xu and Hongjie Deng and Wen Zhang and Keyan Ding and Qiang Zhang and Fei Huang and Ningyu Zhang and Jeff Z. Pan and Guilin Qi and Haofen Wang and Huajun Chen},
+      year={2026},
+      eprint={2603.04448},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2603.04448}, 
+}
+
+
+@misc{wen2026semia,
+      title={Semia: Auditing Agent Skills via Constraint-Guided Representation Synthesis}, 
+      author={Hongbo Wen and Ying Li and Hanzhi Liu and Chaofan Shou and Yanju Chen and Yuan Tian and Yu Feng},
+      year={2026},
+      eprint={2605.00314},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2605.00314}, 
+}
+
+
+
+@misc{yang2026autoskill,
+      title={AutoSkill: Experience-Driven Lifelong Learning via Skill Self-Evolution}, 
+      author={Yutao Yang and Junsong Li and Qianjun Pan and Bihao Zhan and Yuxuan Cai and Lin Du and Jie Zhou and Kai Chen and Qin Chen and Xin Li and Bo Zhang and Liang He},
+      year={2026},
+      eprint={2603.01145},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2603.01145}, 
+}
+
+@misc{zheng2026skillrouter,
+      title={SkillRouter: Skill Routing for LLM Agents at Scale}, 
+      author={YanZhao Zheng and ZhenTao Zhang and Chao Ma and YuanQiang Yu and JiHuai Zhu and Yong Wu and Tianze Xu and Baohua Dong and Hangcheng Zhu and Ruohui Huang and Gang Yu},
+      year={2026},
+      eprint={2603.22455},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2603.22455}, 
+}
+
+@misc{zhou2023webarena,
+      title={WebArena: A Realistic Web Environment for Building Autonomous Agents}, 
+      author={Shuyan Zhou and Frank F. Xu and Hao Zhu and Xuhui Zhou and Robert Lo and Abishek Sridhar and Xianyi Cheng and Tianyue Ou and Yonatan Bisk and Daniel Fried and Uri Alon and Graham Neubig},
+      year={2024},
+      eprint={2307.13854},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2307.13854}, 
+}
+
+% Use this file for citations not found in the ACL Anthology (contained in "anthology.bib").
+%% newly added
+
+
+@INPROCEEDINGS{11127927,
+  author={Wu, Haolin and Liu, Yuecheng and Dong, Junyi and Zhang, Heng and Mao, Sitong and Wang, Hesheng and Wu, Weigang and Zhou, Shunbo},
+  booktitle={2025 IEEE International Conference on Robotics and Automation (ICRA)}, 
+  title={ASCENT: Autonomous Skill Learning Toward Complex Embodied Tasks With Foundation Models}, 
+  year={2025},
+  volume={},
+  number={},
+  pages={16752-16758},
+  keywords={Training;Visualization;Foundation models;Service robots;Transfer learning;Manuals;Libraries;Trajectory;Robots;Optimization},
+  doi={10.1109/ICRA55743.2025.11127927}}
+
+@misc{liu2025odysseyempoweringminecraftagents,
+      title={Odyssey: Empowering Minecraft Agents with Open-World Skills}, 
+      author={Shunyu Liu and Yaoru Li and Kongcheng Zhang and Zhenyu Cui and Wenkai Fang and Yuxuan Zheng and Tongya Zheng and Mingli Song},
+      year={2025},
+      eprint={2407.15325},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2407.15325}, 
+}
+
+@misc{zabounidis2026scalarlearningcomposingskills,
+      title={SCALAR: Learning and Composing Skills through LLM Guided Symbolic Planning and Deep RL Grounding}, 
+      author={Renos Zabounidis and Yue Wu and Simon Stepputtis and Woojun Kim and Yuanzhi Li and Tom Mitchell and Katia Sycara},
+      year={2026},
+      eprint={2603.09036},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2603.09036}, 
+}  
+@misc{liu2026selfvlaskillenhancedagentic,
+      title={SELF-VLA: A Skill Enhanced Agentic Vision-Language-Action Framework for Contact-Rich Disassembly}, 
+      author={Chang Liu and Sibo Tian and Xiao Liang and Minghui Zheng},
+      year={2026},
+      eprint={2603.11080},
+      archivePrefix={arXiv},
+      primaryClass={cs.RO},
+      url={https://arxiv.org/abs/2603.11080}, 
+}
+@misc{xie2026uniskillbuildingselfevolvingskill,
+      title={Uni-Skill: Building Self-Evolving Skill Repository for Generalizable Robotic Manipulation}, 
+      author={Senwei Xie and Yuntian Zhang and Ruiping Wang and Xilin Chen},
+      year={2026},
+      eprint={2603.02623},
+      archivePrefix={arXiv},
+      primaryClass={cs.RO},
+      url={https://arxiv.org/abs/2603.02623}, 
+}
+
+@misc{xu2023xskillcrossembodimentskill,
+      title={XSkill: Cross Embodiment Skill Discovery}, 
+      author={Mengda Xu and Zhenjia Xu and Cheng Chi and Manuela Veloso and Shuran Song},
+      year={2023},
+      eprint={2307.09955},
+      archivePrefix={arXiv},
+      primaryClass={cs.RO},
+      url={https://arxiv.org/abs/2307.09955}, 
+}
+@misc{zhuang2026agentclickskillbasedhumanintheloopreview,
+      title={AgentClick: A Skill-Based Human-in-the-Loop Review Layer for Terminal AI Agents}, 
+      author={Haomin Zhuang and Hanwen Xing and Xiangliang Zhang},
+      year={2026},
+      eprint={2604.16520},
+      archivePrefix={arXiv},
+      primaryClass={cs.HC},
+      url={https://arxiv.org/abs/2604.16520}, 
+}
+
+
+@misc{jiao2026agenticproposingenhancinglarge,
+      title={Agentic Proposing: Enhancing Large Language Model Reasoning via Compositional Skill Synthesis}, 
+      author={Zhengbo Jiao and Shaobo Wang and Zifan Zhang and Xuan Ren and Wei Wang and Bing Zhao and Hu Wei and Linfeng Zhang},
+      year={2026},
+      eprint={2602.03279},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2602.03279}, 
+}
+
+@misc{xu2026agentskillframeworkperspectives,
+      title={Agent Skill Framework: Perspectives on the Potential of Small Language Models in Industrial Environments}, 
+      author={Yangjie Xu and Lujun Li and Lama Sleem and Niccolo Gentile and Yewei Song and Yiqun Wang and Siming Ji and Wenbo Wu and Radu State},
+      year={2026},
+      eprint={2602.16653},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2602.16653}, 
+}
+
+@misc{liu2026agentskillswildempirical,
+      title={Agent Skills in the Wild: An Empirical Study of Security Vulnerabilities at Scale}, 
+      author={Yi Liu and Weizhe Wang and Ruitao Feng and Yao Zhang and Guangquan Xu and Gelei Deng and Yuekang Li and Leo Zhang},
+      year={2026},
+      eprint={2601.10338},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2601.10338}, 
+}
+
+@misc{li2026ariseagentreasoningintrinsic,
+      title={ARISE: Agent Reasoning with Intrinsic Skill Evolution in Hierarchical Reinforcement Learning}, 
+      author={Yu Li and Rui Miao and Zhengling Qi and Tian Lan},
+      year={2026},
+      eprint={2603.16060},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2603.16060}, 
+}
+
+
+
+@misc{tie2026badskillbackdoorattacksagent,
+      title={BadSkill: Backdoor Attacks on Agent Skills via Model-in-Skill Poisoning}, 
+      author={Guiyao Tie and Jiawen Shi and Pan Zhou and Lichao Sun},
+      year={2026},
+      eprint={2604.09378},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2604.09378}, 
+}
+
+@misc{huang2026cascadecumulativeagenticskill,
+      title={CASCADE: Cumulative Agentic Skill Creation through Autonomous Development and Evolution}, 
+      author={Xu Huang and Junwu Chen and Yuxing Fei and Zhuohan Li and Philippe Schwaller and Gerbrand Ceder},
+      year={2026},
+      eprint={2512.23880},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2512.23880}, 
+}
+@misc{chen2026cuaskilldevelopskillscomputer,
+      title={CUA-Skill: Develop Skills for Computer Using Agent}, 
+      author={Tianyi Chen and Yinheng Li and Michael Solodko and Sen Wang and Nan Jiang and Tingyuan Cui and Junheng Hao and Jongwoo Ko and Sara Abdali and Leon Xu and Suzhen Zheng and Hao Fan and Pashmina Cameron and Justin Wagle and Kazuhito Koishida},
+      year={2026},
+      eprint={2601.21123},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2601.21123}, 
+}
+
+@misc{wu2026coevolvingllmdecisionskill,
+      title={Co-Evolving LLM Decision and Skill Bank Agents for Long-Horizon Tasks}, 
+      author={Xiyang Wu and Zongxia Li and Guangyao Shi and Alexander Duffy and Tyler Marques and Matthew Lyle Olson and Tianyi Zhou and Dinesh Manocha},
+      year={2026},
+      eprint={2604.20987},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2604.20987}, 
+}
+
+@misc{lu2026contractskillrepairablecontractbasedskills,
+      title={ContractSkill: Repairable Contract-Based Skills for Multimodal Web Agents}, 
+      author={Zijian Lu and Yiping Zuo and Yupeng Nie and Xin He and Weibei Fan and Lianyong Qi and Shi Jin},
+      year={2026},
+      eprint={2603.20340},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2603.20340}, 
+}
+
+@misc{chen2026credentialleakagellmagent,
+      title={Credential Leakage in LLM Agent Skills: A Large-Scale Empirical Study}, 
+      author={Zhihao Chen and Ying Zhang and Yi Liu and Gelei Deng and Yuekang Li and Yanjun Zhang and Jianting Ning and Leo Yu Zhang and Lei Ma and Zhiqiang Li},
+      year={2026},
+      eprint={2604.03070},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2604.03070}, 
+}
+
+
+@misc{sun2026dontretrievenavigatedistilling,
+      title={Don't Retrieve, Navigate: Distilling Enterprise Knowledge into Navigable Agent Skills for QA and RAG}, 
+      author={Yiqun Sun and Pengfei Wei and Lawrence B. Hsieh},
+      year={2026},
+      eprint={2604.14572},
+      archivePrefix={arXiv},
+      primaryClass={cs.IR},
+      url={https://arxiv.org/abs/2604.14572}, 
+}
+
+@misc{tu2026dynamicdualgranularityskillbank,
+      title={Dynamic Dual-Granularity Skill Bank for Agentic RL}, 
+      author={Songjun Tu and Chengdong Xu and Qichao Zhang and Yaocheng Zhang and Xiangyuan Lan and Linjing Li and Dong Li and Dongbin Zhao},
+      year={2026},
+      eprint={2603.28716},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2603.28716}, 
+}
+
+
+@misc{wang2026effiskillagentskillbased,
+      title={EffiSkill: Agent Skill Based Automated Code Efficiency Optimization}, 
+      author={Zimu Wang and Yuling Shi and Mengfan Li and Zijun Liu and Jie M. Zhang and Chengcheng Wan and Xiaodong Gu},
+      year={2026},
+      eprint={2603.27850},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2603.27850}, 
+}
+
+
+@misc{alzubi2026evoskillautomatedskilldiscovery,
+      title={EvoSkill: Automated Skill Discovery for Multi-Agent Systems}, 
+      author={Salaheddin Alzubi and Noah Provenzano and Jaydon Bingham and Weiyuan Chen and Tu Vu},
+      year={2026},
+      eprint={2603.02766},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2603.02766}, 
+}
+
+@misc{yang2025automatedskilldiscoverylanguage,
+      title={Automated Skill Discovery for Language Agents through Exploration and Iterative Feedback}, 
+      author={Yongjin Yang and Sinjae Kang and Juyong Lee and Dongjun Lee and Se-Young Yun and Kimin Lee},
+      year={2025},
+      eprint={2506.04287},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2506.04287}, 
+}
+
+@misc{zhang2026experiencecompressionspectrumunifying,
+      title={Experience Compression Spectrum: Unifying Memory, Skills, and Rules in LLM Agents}, 
+      author={Xing Zhang and Guanghui Wang and Yanwei Cui and Wei Qiu and Ziyuan Li and Bing Zhu and Peiyang He},
+      year={2026},
+      eprint={2604.15877},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2604.15877}, 
+}
+@misc{zhou2026externalizationllmagentsunified,
+      title={Externalization in LLM Agents: A Unified Review of Memory, Skills, Protocols and Harness Engineering}, 
+      author={Chenyu Zhou and Huacan Chai and Wenteng Chen and Zihan Guo and Rong Shan and Yuanyi Song and Tianyi Xu and Yingxuan Yang and Aofan Yu and Weiming Zhang and Congming Zheng and Jiachen Zhu and Zeyu Zheng and Zhuosheng Zhang and Xingyu Lou and Changwang Zhang and Zhihui Fu and Jun Wang and Weiwen Liu and Jianghao Lin and Weinan Zhang},
+      year={2026},
+      eprint={2604.08224},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2604.08224}, 
+}
+
+@misc{wang2026graphskilldocumentationguidedhierarchicalretrievalaugmented,
+      title={GraphSkill: Documentation-Guided Hierarchical Retrieval-Augmented Coding for Complex Graph Reasoning}, 
+      author={Fali Wang and Chenglin Weng and Xianren Zhang and Siyuan Hong and Hui Liu and Suhang Wang},
+      year={2026},
+      eprint={2603.06620},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2603.06620}, 
+}
+
+@misc{liu2026graphskillsdependencyawarestructural,
+      title={Graph of Skills: Dependency-Aware Structural Retrieval for Massive Agent Skills}, 
+      author={Dawei Liu and Zongxia Li and Hongyang Du and Xiyang Wu and Shihang Gui and Yongbei Kuang and Lichao Sun},
+      year={2026},
+      eprint={2604.05333},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2604.05333}, 
+}
+
+
+@misc{xia2026graspgraphstructuredskillcompositions,
+      title={GraSP: Graph-Structured Skill Compositions for LLM Agents}, 
+      author={Tianle Xia and Lingxiang Hu and Yiding Sun and Ming Xu and Lan Xu and Siying Wang and Wei Xu and Jie Jiang},
+      year={2026},
+      eprint={2604.17870},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2604.17870}, 
+}
+@misc{jiang2026harmfulskillbenchharmfulskillsweaponize,
+      title={HarmfulSkillBench: How Do Harmful Skills Weaponize Your Agents?}, 
+      author={Yukun Jiang and Yage Zhang and Michael Backes and Xinyue Shen and Yang Zhang},
+      year={2026},
+      eprint={2604.15415},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2604.15415}, 
+}
+@misc{shu2017hierarchicalinterpretableskillacquisition,
+      title={Hierarchical and Interpretable Skill Acquisition in Multi-task Reinforcement Learning}, 
+      author={Tianmin Shu and Caiming Xiong and Richard Socher},
+      year={2017},
+      eprint={1712.07294},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/1712.07294}, 
+}
+
+@misc{liu2026agenticskillsworkwild,
+      title={How Well Do Agentic Skills Work in the Wild: Benchmarking LLM Skill Usage in Realistic Settings}, 
+      author={Yujian Liu and Jiabao Ji and Li An and Tommi Jaakkola and Yang Zhang and Shiyu Chang},
+      year={2026},
+      eprint={2604.04323},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2604.04323}, 
+}
+
+@article{wang2025inducing,
+  title={Inducing programmatic skills for agentic tasks},
+  author={Wang, Zora Zhiruo and Gandhi, Apurva and Neubig, Graham and Fried, Daniel},
+  journal={arXiv preprint arXiv:2504.06821},
+  year={2025}
+}
+
+@article{yang2025kimi,
+  title={Kimi-dev: Agentless training as skill prior for swe-agents},
+  author={Yang, Zonghan and Wang, Shengjie and Fu, Kelin and He, Wenyang and Xiong, Weimin and Liu, Yibo and Miao, Yibo and Gao, Bofei and Wang, Yejie and Ma, Yingwei and others},
+  journal={arXiv preprint arXiv:2509.23045},
+  year={2025}
+}
+
+
+@inproceedings{tziafas2024lifelong,
+  title={Lifelong robot library learning: Bootstrapping composable and generalizable skills for embodied control with language models},
+  author={Tziafas, Georgios and Kasaei, Hamidreza},
+  booktitle={2024 IEEE International Conference on Robotics and Automation (ICRA)},
+  pages={515--522},
+  year={2024},
+  organization={IEEE}
+}
+
+@article{holzbauer2026malicious,
+  title={Malicious or not: Adding repository context to agent skill classification},
+  author={Holzbauer, Florian and Schmidt, David and Gegenhuber, Gabriel and Schrittwieser, Sebastian and Ullrich, Johanna},
+  journal={arXiv preprint arXiv:2603.16572},
+  year={2026}
+}
+
+@article{zhou2026memento,
+  title={Memento-skills: Let agents design agents},
+  author={Zhou, Huichi and Guo, Siyuan and Liu, Anjie and Yu, Zhongwei and Gong, Ziqin and Zhao, Bowen and Chen, Zhixun and Zhang, Menglong and Chen, Yihang and Li, Jinsong and others},
+  journal={arXiv preprint arXiv:2603.18743},
+  year={2026}
+}
+
+@article{zhang2026memskill,
+  title={MemSkill: Learning and Evolving Memory Skills for Self-Evolving Agents},
+  author={Zhang, Haozhen and Long, Quanyu and Bao, Jianzhu and Feng, Tao and Zhang, Weizhi and Yue, Haodong and Wang, Wenya},
+  journal={arXiv preprint arXiv:2602.02474},
+  year={2026}
+}
+
+@article{ye2026meta,
+  title={Meta Context Engineering via Agentic Skill Evolution},
+  author={Ye, Haoran and He, Xuning and Arak, Vincent and Dong, Haonan and Song, Guojie},
+  journal={arXiv preprint arXiv:2601.21557},
+  year={2026}
+}
+
+
+@article{xie2025mirage,
+  title={Mirage-1: Augmenting and updating gui agent with hierarchical multimodal skills},
+  author={Xie, Yuquan and Li, Zaijing and Shao, Rui and Chen, Gongwei and Zhou, Kaiwen and Li, Yinchuan and Jiang, Dongmei and Nie, Liqiang},
+  journal={arXiv preprint arXiv:2506.10387},
+  year={2025}
+}
+
+
+@article{liu2026osexpert,
+  title={Osexpert: Computer-use agents learning professional skills via exploration},
+  author={Liu, Jiateng and Wang, Zhenhailong and Wang, Rushi and Li, Bingxuan and Kim, Jeonghwan and Tiwari, Aditi and Yu, Pengfei and Zhang, Denghui and Ji, Heng},
+  journal={arXiv preprint arXiv:2603.07978},
+  year={2026}
+}
+
+@article{yu2025polyskill,
+  title={Polyskill: Learning generalizable skills through polymorphic abstraction},
+  author={Yu, Simon and Li, Gang and Shi, Weiyan and Qi, Peng},
+  journal={arXiv preprint arXiv:2510.15863},
+  year={2025}
+}
+
+
+@article{schmotz2025agent,
+  title={Agent Skills Enable a New Class of Realistic and Trivially Simple Prompt Injections},
+  author={Schmotz, David and Abdelnabi, Sahar and Andriushchenko, Maksym},
+  journal={arXiv preprint arXiv:2510.26328},
+  year={2025}
+}
+
+@article{maloyan2026prompt,
+  title={Prompt Injection Attacks on Agentic Coding Assistants: A Systematic Analysis of Vulnerabilities in Skills, Tools, and Protocol Ecosystems},
+  author={Maloyan, Narek and Namiot, Dmitry},
+  journal={International Journal of Open Information Technologies},
+  volume={14},
+  number={2},
+  pages={1--10},
+  year={2026},
+  publisher={Лаборатория Открытых Информационных Технологий факультета ВМК МГУ им. МВ~…}
+}
+
+@article{xing2026recipes,
+  title={Recipes for agents: Understanding skills and their open questions},
+  author={Xing, Hanwen and Zhuang, Haomin and Zhao, Xuandong and Huang, Yue and Tang, Zhenheng and Zhang, Xiangliang},
+  journal={Preprint, ResearchGate. doi},
+  volume={10},
+  year={2026}
+}
+
+@article{hu2026red,
+  title={Red Skills or Blue Skills? A Dive Into Skills Published on ClawHub},
+  author={Hu, Haichuan and Shang, Ye and Zhang, Quanjun},
+  journal={arXiv preprint arXiv:2604.13064},
+  year={2026}
+}
+
+@article{du2025rethinking,
+  title={Rethinking agent design: From top-down workflows to bottom-up skill evolution},
+  author={Du, Jiawei and Wu, Jinlong and Chen, Yuzheng and Hu, Yucheng and Li, Bing and Zhou, Joey Tianyi},
+  journal={arXiv preprint arXiv:2505.17673},
+  year={2025}
+}
+
+
+@article{xiao2026routeguard,
+  title={RouteGuard: Internal-Signal Detection of Skill Poisoning in LLM Agents},
+  author={Xiao, Wenjie and Tang, Xuehai and Zhou, Biyu and Hu, Songlin and Han, Jizhong},
+  journal={arXiv preprint arXiv:2604.22888},
+  year={2026}
+}
+
+@article{wang2025reinforcement,
+  title={Reinforcement learning for self-improving agent with skill library},
+  author={Wang, Jiongxiao and Yan, Qiaojing and Wang, Yawei and Tian, Yijun and Mishra, Soumya Smruti and Xu, Zhichao and Gandhi, Megha and Xu, Panpan and Cheong, Lin Lee},
+  journal={arXiv preprint arXiv:2512.17102},
+  year={2025}
+}
+
+
+
+
+@article{ma2026scaling,
+  title={Scaling coding agents via atomic skills},
+  author={Ma, Yingwei and Liu, Yue and Yang, Xinlong and Li, Yanhao and Fu, Kelin and Miao, Yibo and Xie, Yuchong and Wang, Zhexu and Cheung, Shing-Chi},
+  journal={arXiv preprint arXiv:2604.05013},
+  year={2026}
+}
+
+
+@article{lu2026skill0,
+  title={Skill0: In-context agentic reinforcement learning for skill internalization},
+  author={Lu, Zhengxi and Yao, Zhiyuan and Wu, Jinyang and Han, Chengcheng and Gu, Qi and Cai, Xunliang and Lu, Weiming and Xiao, Jun and Zhuang, Yueting and Shen, Yongliang},
+  journal={arXiv preprint arXiv:2604.02268},
+  year={2026}
+}
+
+@inproceedings{liu2024skillact,
+  title={Skillact: Using skill abstractions improves llm agents},
+  author={Liu, Anthony Zhe and Choi, Jongwook and Sohn, Sungryull and Fu, Yao and Kim, Jaekyeom and Kim, Dong-Ki and Wang, Xinhe and Yoo, Jaewon and Lee, Honglak},
+  booktitle={ICML 2024 Workshop on LLMs and Cognition},
+  year={2024}
+}
+
+@article{duan2026skillattack,
+  title={Skillattack: Automated red teaming of agent skills through attack path refinement},
+  author={Duan, Zenghao and Tian, Yuxin and Yin, Zhiyi and Pang, Liang and Deng, Jingcheng and Wei, Zihao and Xu, Shicheng and Ge, Yuyao and Cheng, Xueqi},
+  journal={arXiv preprint arXiv:2604.04989},
+  year={2026}
+}
+@article{ma2026skillclaw,
+  title={Skillclaw: Let skills evolve collectively with agentic evolver},
+  author={Ma, Ziyu and Yang, Shidong and Ji, Yuxiang and Wang, Xucong and Wang, Yong and Hu, Yiming and Huang, Tongwen and Chu, Xiangxiang},
+  journal={arXiv preprint arXiv:2604.08377},
+  year={2026}
+}
+
+@article{zhu2026skillclone,
+  title={SkillClone: Multi-Modal Clone Detection and Clone Propagation Analysis in the Agent Skill Ecosystem},
+  author={Zhu, Jiaying and Zhang, Lyuye and Guo, Wenbo and Liu, Yang},
+  journal={arXiv preprint arXiv:2603.22447},
+  year={2026}
+}
+
+@article{chen2026skillcraft,
+  title={Skillcraft: Can LLM agents learn to use tools skillfully?},
+  author={Chen, Shiqi and Gai, Jingze and Zhou, Ruochen and Zhang, Jinghan and Zhu, Tongyao and Li, Junlong and Wang, Kangrui and Wang, Zihan and Chen, Zhengyu and Kaleb, Klara and others},
+  journal={arXiv preprint arXiv:2603.00718},
+  year={2026}
+}
+
+@article{saha2026skilldex,
+  title={Skilldex: A Package Manager and Registry for Agent Skill Packages with Hierarchical Scope-Based Distribution},
+  author={Saha, Sampriti and Hemanth, Pranav},
+  journal={arXiv preprint arXiv:2604.16911},
+  year={2026}
+}
+
+@article{wang2026skill,
+  title={Skill-Conditioned Self-Distillation for Multi-turn LLM Agents},
+  author={Wang, Hao and Wang, Guozhi and Xiao, Han and Zhou, Yufeng and Pan, Yue and Wang, Jichao and Xu, Ke and Wen, Yafei and Ruan, Xiaohu and Chen, Xiaoxin},
+  journal={arXiv preprint arXiv:2604.10674},
+  year={2026}
+}
+
+@article{chen2026skilldroid,
+  title={SkillDroid: Compile Once, Reuse Forever},
+  author={Chen, Qijia and Bellucci, Andrea and Sun, Zhida and Jacucci, Giulio},
+  journal={arXiv preprint arXiv:2604.14872},
+  year={2026}
+}
+
+@article{xu2026skillevo,
+  title={SkillEvo: An Experience Learning Framework with Reinforcement Learning for Skill Evolution},
+  author={Xu, Zishan and Guo, Yifu and Lu, Yuquan and Yang, Fengyu and Yao, Zhiyuan and Lin, Jiaye and Gong, Ruyi and Cai, Lihua},
+  year={2026}
+}
+@article{zhang2026skillflow,
+  title={SkillFlow: Benchmarking Lifelong Skill Discovery and Evolution for Autonomous Agents},
+  author={Zhang, Ziao and Shi, Kou and Huang, Shiting and Nie, Avery and Zeng, Yu and Zhao, Yiming and Fang, Zhen and Su, Qishen and Qiu, Haibo and Yang, Wei and others},
+  journal={arXiv preprint arXiv:2604.17308},
+  year={2026}
+}
+
+@article{liu2026skillforge,
+  title={Skillforge: Forging domain-specific, self-evolving agent skills in cloud technical support},
+  author={Liu, Xingyan and Luo, Xiyue and Li, Linyu and Huang, Ganghong and Liu, Jianfeng and Qiao, Honglin},
+  journal={arXiv preprint arXiv:2604.08618},
+  year={2026}
+}
+
+
+@misc{skillfortify2026,
+  title={SkillFortify: Formal Analysis and Supply Chain Security for Agentic AI Skills, 2026},
+  author={Bhardwaj, Varun Pratap}
+}
+
+@article{skillfoundry2026,
+  title={Skillfoundry: Building self-evolving agent skill libraries from heterogeneous scientific resources},
+  author={Shen, Shuaike and Cheng, Wenduo and Ma, Mingqian and Turcan, Alistair and Zhang, Martin Jinye and Ma, Jian},
+  journal={arXiv preprint arXiv:2604.03964},
+  year={2026}
+}
+
+
+@article{skillgraph2026,
+  title={SkillGraph: Self-Evolving Multi-Agent Collaboration with Multimodal Graph Topology},
+  author={Nie, Zheng and Shen, Ruolin and Yu, Xinlei and Yin, Bo and Zhang, Jiangning and Hu, Xiaobin},
+  journal={arXiv preprint arXiv:2604.17503},
+  year={2026}
+}
+
+
+
+@article{skillinject2026,
+  title={Skill-inject: Measuring agent vulnerability to skill file attacks},
+  author={Schmotz, David and Beurer-Kellner, Luca and Abdelnabi, Sahar and Andriushchenko, Maksym},
+  journal={arXiv preprint arXiv:2602.20156},
+  year={2026}
+}
+
+
+@inproceedings{skillject2026,
+  title={Skillject: Automating stealthy skill-based prompt injection for coding agents with trace-driven closed-loop refinement},
+  author={Jia, Xiaojun and Liao, Jie and Qin, Simeng and Gu, Jindong and Ren, Wenqi and Cao, Xiaochun and Liu, Yang and Torr, Philip},
+  booktitle={The 6th Workshop of Adversarial Machine Learning on Computer Vision: Safety of Vision-Language Agents},
+  year={2026}
+}
+
+
+@article{skilllearnbench2026,
+  title={SkillLearnBench: Benchmarking Continual Learning Methods for Agent Skill Generation on Real-World Tasks},
+  author={Zhong, Shanshan and Lu, Yi and Ning, Jingjie and Wan, Yibing and Feng, Lihan and Ao, Yuyi and Ribeiro, Leonardo FR and Dreyer, Markus and Ammirati, Sean and Xiong, Chenyan},
+  journal={arXiv preprint arXiv:2604.20087},
+  year={2026}
+}
+
+
+@misc{skillmoo2026,
+      title={SkillMOO: Multi-Objective Optimization of Agent Skills for Software Engineering}, 
+      author={Jingzhi Gong and Ruizhen Gu and Zhiwei Fei and Yazhuo Cao and Lukas Twist and Alina Geiger and Shuo Han and Dominik Sobania and Federica Sarro and Jie M. Zhang},
+      year={2026},
+      eprint={2604.09297},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2604.09297}, 
+}
+
+
+@article{skillorchestra2026,
+  title={Skillorchestra: Learning to route agents via skill transfer},
+  author={Wang, Jiayu and Ming, Yifei and Ke, Zixuan and Joty, Shafiq and Albarghouthi, Aws and Sala, Frederic},
+  journal={arXiv preprint arXiv:2602.19672},
+  year={2026}
+}
+
+
+
+@article{skillos2026,
+  title={SkillOS: Learning Skill Curation for Self-Evolving Agents},
+  author={Ouyang, Siru and Yan, Jun and Chen, Yanfei and Han, Rujun and Wang, Zifeng and Mishra, Bhavana Dalvi and Meng, Rui and Li, Chun-Liang and Jiao, Yizhu and Zha, Kaiwen and others},
+  journal={arXiv preprint arXiv:2605.06614},
+  year={2026}
+}
+
+
+@article{skillpro2026,
+  title={Skill-Pro: Learning Reusable Skills from Experience via Non-Parametric PPO for LLM Agents},
+  author={Mi, Qirui and Ma, Zhijian and Yang, Mengyue and Li, Haoxuan and Wang, Yisen and Zhang, Haifeng and Wang, Jun},
+  journal={arXiv preprint arXiv:2602.01869},
+  year={2026}
+}
+
+
+  @article{skillprobe2026,
+  title={Skillprobe: Security auditing for emerging agent skill marketplaces via multi-agent collaboration},
+  author={Guo, Zihan and Chen, Zhiyu and Nie, Xiaohang and Lin, Jianghao and Zhou, Yuanjian and Zhang, Weinan},
+  journal={arXiv preprint arXiv:2603.21019},
+  year={2026}
+}
+
+
+@article{skillreinforcementlearningandplanningforopenworldlonghorizontasks2026,
+  title={Skill reinforcement learning and planning for open-world long-horizon tasks},
+  author={Yuan, Haoqi and Zhang, Chi and Wang, Hongcheng and Xie, Feiyang and Cai, Penglin and Dong, Hao and Lu, Zongqing},
+  journal={arXiv preprint arXiv:2303.16563},
+  year={2023}
+}
+
+
+@article{skillretrievalaugmentationforagenticai2026,
+  title={Skill Retrieval Augmentation for Agentic AI},
+  author={Su, Weihang and Long, Jianming and Ai, Qingyao and Tang, Yichen and Wang, Changyue and Tu, Yiteng and Liu, Yiqun},
+  journal={arXiv preprint arXiv:2604.24594},
+  year={2026}
+}
+
+@article{skillsieve2026,
+  title={Skillsieve: A hierarchical triage framework for detecting malicious ai agent skills},
+  author={Hou, Yinghan and Yang, Zongyou},
+  journal={arXiv preprint arXiv:2604.06550},
+  year={2026}
+}
+
+@inproceedings{liskilltracer,
+  title={SkillTracer: Structural Failure Attribution and Refinement of Agentic Skills in Long-Horizon Web Tasks},
+  author={Li, Yuyang and Dou, Yiran and Shao, Jie-Jing and Lyu, Yueming and Tsang, Ivor and Yin, Haiyan},
+  booktitle={Workshop on Multi-Agent Learning and Its Opportunities in the Era of Generative AI}
+}
+
+@article{feng2026skilltrojan,
+  title={Skilltrojan: Backdoor attacks on skill-based agent systems},
+  author={Feng, Yunhao and Ding, Yifan and Tan, Yingshui and Zheng, Boren and Guo, Yanming and Li, Xiaolong and Zhai, Kun and Li, Yishan and Huang, Wenke},
+  journal={arXiv preprint arXiv:2604.06811},
+  year={2026}
+}
+
+@article{zheng2025skillweaver,
+  title={Skillweaver: Web agents can self-improve by discovering and honing skills},
+  author={Zheng, Boyuan and Fatemi, Michael Y and Jin, Xiaolong and Wang, Zora Zhiruo and Gandhi, Apurva and Song, Yueqi and Gu, Yu and Srinivasa, Jayanth and Liu, Gaowen and Neubig, Graham and others},
+  journal={arXiv preprint arXiv:2504.07079},
+  year={2025}
+}
+
+
+@article{skillx2026auto,
+  title={SkillX: Automatically constructing skill knowledge bases for agents},
+  author={Wang, Chenxi and Yu, Zhuoyun and Xie, Xin and Yao, Wuguannan and Fang, Runnan and Qiao, Shuofei and Cao, Kexin and Zheng, Guozhou and Qi, Xiang and Zhang, Peng and others},
+  journal={arXiv preprint arXiv:2604.04804},
+  year={2026}
+}
+
+
+@article{zhang2026stars,
+  title={STARS: Skill-Triggered Audit for Request-Conditioned Invocation Safety in Agent Systems},
+  author={Zhang, Guijia and Yang, Shu and Gong, Xilin and Wang, Di},
+  journal={arXiv preprint arXiv:2604.10286},
+  year={2026}
+}
+
+
+@article{structuredsecurityauditingandrobustnessenhancementforuntrustedagentskills2026,
+  title={Structured security auditing and robustness enhancement for untrusted agent skills},
+  author={Lv, Lijia and Tang, Xuehai and Wen, Jie and Han, Jizhong and Hu, Songlin},
+  journal={arXiv preprint arXiv:2604.25109},
+  year={2026}
+}
+
+
+@article{supplychainpoisoningattacksagainstllmcodingagentskillecosystems2026,
+  title={Supply-Chain Poisoning Attacks Against LLM Coding Agent Skill Ecosystems},
+  author={Qu, Yubin and Liu, Yi and Geng, Tongcheng and Deng, Gelei and Li, Yuekang and Zhang, Leo Yu and Zhang, Ying and Ma, Lei},
+  journal={arXiv preprint arXiv:2604.03081},
+  year={2026}
+}
+
+@inproceedings{
+swebench2024,
+title={{SWE}-bench: Can Language Models Resolve Real-world Github Issues?},
+author={Carlos E Jimenez and John Yang and Alexander Wettig and Shunyu Yao and Kexin Pei and Ofir Press and Karthik R Narasimhan},
+booktitle={The Twelfth International Conference on Learning Representations},
+year={2024},
+url={https://openreview.net/forum?id=VTF8yNQM66}
+}
+
+
+@article{sweskillsbench2026,
+  title={SWE-Skills-Bench: Do Agent Skills Actually Help in Real-World Software Engineering?},
+  author={Han, Tingxu and Zhang, Yi and Song, Wei and Fang, Chunrong and Chen, Zhenyu and Sun, Youcheng and Hu, Lijie},
+  journal={arXiv preprint arXiv:2603.15401},
+  year={2026}
+}
+
+
+
+
+@article{taskbench2024,
+  title={Taskbench: Benchmarking large language models for task automation},
+  author={Shen, Yongliang and Song, Kaitao and Tan, Xu and Zhang, Wenqi and Ren, Kan and Yuan, Siyu and Lu, Weiming and Li, Dongsheng and Zhuang, Yueting},
+  journal={Advances in Neural Information Processing Systems},
+  volume={37},
+  pages={4540--4574},
+  year={2024}
+}
+
+
+@article{fan2026toward,
+  title={Toward Scalable Terminal Task Synthesis via Skill Graphs},
+  author={Fan, Zhiyuan and Yu, Tinghao and Cai, Yuanjun and Guan, Jiangtao and Yang, Yun and Hu, Dingxin and Zhou, Jiang and Wu, Xing and Han, Zhuo and Zhang, Feng and others},
+  journal={arXiv preprint arXiv:2604.25727},
+  year={2026}
+}
+
+@article{li2026towards,
+  title={Towards secure agent skills: Architecture, threat taxonomy, and security analysis},
+  author={Li, Zhiyuan and Wu, Jingzheng and Ling, Xiang and Cui, Xing and Luo, Tianyue},
+  journal={arXiv preprint arXiv:2604.02837},
+  year={2026}
+}
+
+
+@inproceedings{webvoyager2024,
+  title={Webvoyager: Building an end-to-end web agent with large multimodal models},
+  author={He, Hongliang and Yao, Wenlin and Ma, Kaixin and Yu, Wenhao and Dai, Yong and Zhang, Hongming and Lan, Zhenzhong and Yu, Dong},
+  booktitle={Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages={6864--6890},
+  year={2024}
+}
+
+@article{wang2026webxskill,
+  title={Webxskill: Skill learning for autonomous web agents},
+  author={Wang, Zhaoyang and Wu, Qianhui and Zhang, Xuchao and Zhang, Chaoyun and Yao, Wenlin and Faisal, Fazle Elahi and Peng, Baolin and Qin, Si and Nath, Suman and Lin, Qingwei and others},
+  journal={arXiv preprint arXiv:2604.13318},
+  year={2026}
+}
+
+@article{li2026single,
+  title={When single-agent with skills replace multi-agent systems and when they fail},
+  author={Li, Xiaoxiao},
+  journal={arXiv preprint arXiv:2601.04748},
+  year={2026}
+}
+
+@article{wang2026skills,
+  title={When skills lie: Hidden-comment injection in llm agents},
+  author={Wang, Qianli and Ma, Boyang and Xu, Minghui and Zhang, Yue},
+  journal={arXiv preprint arXiv:2602.10498},
+  year={2026}
+}
+
+@article{jiang2026xskill,
+  title={Xskill: Continual learning from experience and skills in multimodal agents},
+  author={Jiang, Guanyu and Su, Zhaochen and Qu, Xiaoye and Fung, Yi R},
+  journal={arXiv preprint arXiv:2603.12056},
+  year={2026}
+}
+
+
+% newly added
+
+@misc{skillinject2026measuring,
+      title={Skill-Inject: Measuring Agent Vulnerability to Skill File Attacks}, 
+      author={David Schmotz and Luca Beurer-Kellner and Sahar Abdelnabi and Maksym Andriushchenko},
+      year={2026},
+      eprint={2602.20156},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2602.20156}, 
+}
+
+@misc{behavioral2026integrity,
+      title={Behavioral Integrity Verification for AI Agent Skills}, 
+      author={Yuhao Wu and Tung-Ling Li and Hongliang Liu},
+      year={2026},
+      eprint={2605.11770},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2605.11770}, 
+}
+
+@misc{proteus2026selfevolving,
+      title={Proteus: A Self-Evolving Red Team for Agent Skill Ecosystems}, 
+      author={Zhaojiacheng Zhou},
+      year={2026},
+      eprint={2605.11891},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2605.11891}, 
+}
+
+
+@misc{skillsafetybench2026,
+      title={SkillSafetyBench: Evaluating Agent Safety under Skill-Facing Attack Surfaces}, 
+      author={Chang Jin and An Wang and Zeming Wei and Kai Wang and Biaojie Zeng and Qiaosheng Zhang and Chao Yang and Jingjing Qu and Xia Hu and Xingcheng Xu},
+      year={2026},
+      eprint={2605.12015},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2605.12015}, 
+}
+
+@misc{skillopt2026,
+      title={SkillOpt: Executive Strategy for Self-Evolving Agent Skills}, 
+      author={Yifan Yang and Ziyang Gong and Weiquan Huang and Qihao Yang and Ziwei Zhou and Zisu Huang and Yan Li and Xuemei Gao and Qi Dai and Bei Liu and Kai Qiu and Yuqing Yang and Dongdong Chen and Xue Yang and Chong Luo},
+      year={2026},
+      eprint={2605.23904},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2605.23904}, 
+}
+
+
+@misc{skillgrad2026,
+      title={SkillGrad: Optimizing Agent Skills Like Gradient Descent}, 
+      author={Hanyu Wang and Yifan Lan and Bochuan Cao and Lu Lin and Jinghui Chen},
+      year={2026},
+      eprint={2605.27760},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2605.27760}, 
+}
+
+@misc{harmlessyetharmful2026,
+      title={Harmless Yet Harmful: Neutral Prompting Attacks for Stealthy Hallucination Steering in Agent Skills}, 
+      author={Chia-Yi Hsu and Chia-Mu Yu and Chun-Ying Huang and Jun Sakuma},
+      year={2026},
+      eprint={2605.29354},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2605.29354}, 
+}
+
+@misc{benigncomposition2026,
+      title={Benign in Isolation, Harmful in Composition: Security Risks in Agent Skill Ecosystems}, 
+      author={Yi Xie and Jiawei Du and Yu Cheng and Jiuan Zhou and Zhaoxia Yin},
+      year={2026},
+      eprint={2606.15242},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2606.15242}, 
+}
+
+@misc{skillvetbench2026,
+      title={SkillVetBench: LLM-as-Judge for Multi-Dimensional Security Risk Evaluation in Open-Source LLM Agent Skills}, 
+      author={Ismail Hossain and Sai Puppala and Md Jahangir Alam and Tanzim Ahad and Sajedul Talukder},
+      year={2026},
+      eprint={2606.15899},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2606.15899}, 
+}
+
+@misc{dynamicmalicious2026,
+      title={Dynamic Malicious Skills in Agentic AI}, 
+      author={Tianhao Chen and Zhengyuan Jiang and Yuepeng Hu and Yebei Gou and Neil Zhenqiang Gong},
+      year={2026},
+      eprint={2606.16287},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2606.16287}, 
+}
+
+
+@misc{seeingisnot2026,
+      title={Seeing Is Not Screening: Multimodal Hidden Instruction Attacks on Agent Skill Scanners}, 
+      author={Xiaojun Jia and Jie Liao and Simeng Qin and Ke Ma and Wenbo Guo and Yebo Feng and Aishan Liu and Yang Liu},
+      year={2026},
+      eprint={2606.18198},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2606.18198}, 
+}
+
+
+@misc{phantomskill2026,
+      title={PhantomSkill: Malicious Code Injection in Agent Skill Ecosystems}, 
+      author={Yu-Ting Lin and Chia-Mu Yu},
+      year={2026},
+      eprint={2606.19191},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2606.19191}, 
+}
+
+
+@misc{detectingmalicious2026,
+      title={Detecting Malicious Agent Skills in the Wild using Attention}, 
+      author={Bacem Etteib and Daniele Lunghi and Tégawendé F. Bissyandé},
+      year={2026},
+      eprint={2606.23416},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2606.23416}, 
+}
+
+
+@misc{skillsarenot2026,
+      title={Skills Are Not Islands: Measuring Dependency and Risk in Agent Skill Supply Chains}, 
+      author={Changguo Jia and Tianqi Zhao and Runzhi He and Minghui Zhou},
+      year={2026},
+      eprint={2607.01136},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2607.01136}, 
+}
+
+
+@misc{cloakdetonate2026,
+      title={Cloak and Detonate: Scanner Evasion and Dynamic Detection of Agent Skill Malware}, 
+      author={Zimo Ji and Congying Xu and Zongjie Li and Yudong Gao and Xin Wei and Shuai Wang and Shing-Chi Cheung},
+      year={2026},
+      eprint={2607.02357},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2607.02357}, 
+}
+
+
+@misc{openskillrisk2026,
+      title={OpenSkillRisk: Benchmarking Agent Safety When Using Real-World Risky Third-Party Skills}, 
+      author={Qiyuan Liu and Tingfeng Hui and Kun Zhan and Kaike Zhang and Ning Miao},
+      year={2026},
+      eprint={2607.20121},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2607.20121}, 
+}
+
+
+@misc{wang2026skillxautomaticallyconstructingskill,
+      title={SkillX: Automatically Constructing Skill Knowledge Bases for Agents}, 
+      author={Chenxi Wang and Zhuoyun Yu and Xin Xie and Wuguannan Yao and Runnan Fang and Shuofei Qiao and Kexin Cao and Guozhou Zheng and Xiang Qi and Peng Zhang and Shumin Deng},
+      year={2026},
+      eprint={2604.04804},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2604.04804}, 
+}
+
+@misc{badhe2025agent,
+      title={Agent Skill Security: Threat Models, Attacks, Defenses, and Evaluation}, 
+      author={Sanket Badhe and Priyanka Tiwari},
+      year={2026},
+      eprint={2607.13987},
+      archivePrefix={arXiv},
+      primaryClass={cs.CR},
+      url={https://arxiv.org/abs/2607.13987}, 
+}
+
+@misc{badhe2026skillstate,
+      title={SKILL.state: Scalable Long-Horizon Agent Skills}, 
+      author={Sanket Badhe and Priyanka Tiwari and Jonghyun Chung},
+      year={2026},
+      eprint={2608.26263},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2608.26263}, 
+}
+
+@misc{yao2023tree,
+      title={Tree of Thoughts: Deliberate Problem Solving with Large Language Models}, 
+      author={Shunyu Yao and Dian Yu and Jeffrey Zhao and Izhak Shafran and Thomas L. Griffiths and Yuan Cao and Karthik Narasimhan},
+      year={2023},
+      eprint={2305.10601},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2305.10601}, 
+}
+
+
+
+
+
+
+
+

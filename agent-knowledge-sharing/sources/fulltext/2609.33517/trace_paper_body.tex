@@ -1,0 +1,414 @@
+\section{Temporal Memory Admission}
+\label{sec:problem}
+
+\subsection{Lifecycle boundary}
+
+Let agent $a$ depart from team $\mathcal{A}$ at time $t_d$ and return at
+$t_r > t_d$, preserving its principal and role but starting a fresh workload
+instance. Over the absence interval the shared work state evolves from $C_{t_d}$
+to $C_{t_r}$ according to a recorded delta $\Delta_{(t_d,t_r]}$, while $a$ retains
+a pre-departure bank $M_a^-$ of shared work-state records and private episodic
+experience. A return mechanism must expose enough of $M_a^-$ to preserve useful
+continuity without making superseded or unauthorized premises executable again.
+
+A work-state item $m$ carries content, a source receipt, an epoch and validity
+interval, principal and role scope, task purpose, dependency links, and
+supersession status, where an epoch indexes one recorded revision of the shared
+state. Relevance to a fresh query $q$ is not sufficient for admissibility: there
+exist $m$ and $q$ such that
+\begin{equation}
+\mathrm{Rel}(m,q) = 1
+\quad\text{and}\quad
+\mathrm{Adm}\!\left(m \mid a,\, C_{t_r},\, \Delta_{(t_d,t_r]},\, O_{t_r}\right) = 0,
+\end{equation}
+where $O_{t_r}$ denotes the obligations of the returning role. This second
+predicate, which turns on authority and state dependence rather than on similarity
+or recency, is the decision studied in this paper.
+
+\subsection{Two temporal failure modes}
+
+A valid item loses eligibility in two ways. Explicit, linkable invalidation
+supplies a machine-readable relation: a revocation, a replacement edge, a closed
+validity interval, or a same-identity update. A conventional store resolves it
+whenever the relation is preserved \citep{rasmussen2025zep, yadav2026memstrata}.
+Implicit invalidation (II) instead changes a premise the item depends on without
+declaring the item false, as when a changed destination invalidates a train
+recommendation that no later event mentions. Resolving II requires reasoning over
+the item's current use together with the absence-period delta, the regime that
+STALE Type~II isolates \citep{chao2026stale}.
+
+Source quality and cross-agent propagation cut across this distinction rather than
+extending it. A stale item may carry an authentic receipt and a current item an
+unverified one, and repeated transmission can make wrong state appear well
+supported \citep{xu2026manbench} without creating a new temporal failure mode. We
+therefore treat provenance, state dependence, and temporal validity as separate
+gates.
+
+\subsection{Desired contract}
+
+A correct return mechanism should preserve the valid information the fresh workload
+needs, reject items that no longer support current action, and fail closed when the
+available evidence cannot cover critical obligations. The first two requirements
+define Valid Information Availability and Invalid Information Rejection
+(Section~\ref{sec:metrics}); the third is enforced by the coverage gate
+(Section~\ref{sec:cover}). Together they exclude both unconditional restoration and
+unconditional reset, and they motivate a bounded, inspectable artifact at the
+lifecycle boundary in place of unrestricted access to $M_a^-$, following the
+fail-safe-default principle of access-control design \citep{saltzer1975protection}.
+
+\section{TRACE}
+\label{sec:method}
+Figure~\ref{fig:trace-overview} summarizes the four stages of the layer. TRACE establishes one
+  immutable state boundary per return cycle and governs which records become visible to
+  the fresh workload. Appendix~\ref{app:method-details} gives formal definitions and complete
+return examples (Appendices~\ref{app:return-case} and~\ref{app:benchmark-case}).
+
+
+\begin{figure}[t]
+  \centering
+  \setlength{\parskip}{0pt}
+  \setlength{\abovecaptionskip}{-6pt}
+  \includegraphics[width=\linewidth,trim=0 24 0 24,clip]{figures/trace_overview.pdf}
+  \caption{TRACE at an authenticated return boundary. The system captures one
+  immutable departure-and-delta view, validates candidate items, selects a
+  budgeted set that covers current obligations, and signs a Return View. Private
+  experience is readmitted only when its bound source state survives.}
+  \label{fig:trace-overview}
+\end{figure}
+
+\subsection{Capture a return-cycle checkpoint}
+
+At departure, TRACE records a checkpoint $D_a$: the portion of $C_{t_d}$ visible to $a$
+under its principal, role, and task scope, together with the source receipts and state
+epoch that make it auditable. The private episodic bank is quarantined rather than copied
+forward. At return, TRACE binds $D_a$ to the relevant absence delta and materializes the
+post-absence checkpoint $C = D_a \oplus \Delta$, a single state against which all
+subsequent decisions are made.
+
+The candidate pool $\mathcal{P}$ drawn from $C$ contains verified facts, progress
+frontiers, open obligations, and role and interface constraints. Private experiences stay
+in the agent's own bank, each bound to the work-state item that sourced it. Candidate
+construction is deliberately broader than final admission: omitting a useful record is
+irreversible at this stage, whereas the later gates can still reject a false positive.
+
+\subsection{Resolve explicit and implicit invalidation}
+
+TRACE first applies direct lifecycle evidence, removing an item whose source epoch
+precedes an incompatible target epoch, whose validity interval does not cover $t_r$, or
+which a recorded supersession or revocation link targets. Updates that carry no such link
+require the two-stage test that distinguishes II. A high-recall scan proposes
+absence-period events that may change a premise of the candidate's current use. A grounded
+verifier then receives each source-bound pair and decides whether the later event
+invalidates that use in the returning task, deciding on checkpoint evidence alone rather
+than on benchmark annotations. Separating proposal from verification confines the
+expensive pairwise judgment to plausible dependencies and keeps topical similarity from
+being read as contradiction.
+
+\subsection{Validate eligible items}
+
+Every surviving candidate passes four item-level gates:
+\begin{equation}
+E = \{\, m \in \mathcal{P} : A(m) \wedge T(m) \wedge U(m) \wedge P(m) \,\},
+\label{eq:eligible}
+\end{equation}
+where $A$ checks authorization for the principal, role, and scope; $T$ checks epoch,
+validity, and supersession; $U$ checks applicability to the task, purpose, and item kind;
+and $P$ requires bound receipts for referenced source state. Authorization and
+applicability follow an attribute-based policy view \citep{hu2014abac}, while $P$ records
+source derivation \citep{moreau2013prov} without certifying that the source statement is
+true. Each item must also fit an individual size budget. Keeping the predicates separate
+yields a reason-coded audit trail and prevents a recent but unauthorized record from
+passing as fresh.
+
+\subsection{Cover obligations under a context budget}
+\label{sec:cover}
+
+Admission is a set decision as well as an item decision. Let the graph $G_O$ link current
+obligations and progress frontiers to the eligible records supporting them. TRACE first
+admits the mandatory open obligations and frontiers, then greedily adds low-cost records
+that cover uncovered required and critical dependencies, approximating
+\begin{equation}
+\min_{S \subseteq E} \sum_{m \in S} c(m)
+\quad \text{s.t.} \quad
+\mathrm{Cov}(S) \ge \gamma, \;\;
+\mathrm{Crit}(S) \ge \rho, \;\;
+|S| \le B_n, \;\;
+\sum_{m \in S} \ell(m) \le B_c,
+\end{equation}
+where $c(m)$ is disclosure cost, $\ell(m)$ is text length, and $B_n$ and $B_c$ bound item
+count and characters. When no selection meets the required coverage, the return is reset
+or blocked rather than issued with an obligation silently omitted. The objective is
+related to weighted set cover \citep{chvatal1979greedy}; the hard budgets and mandatory
+items make our selector a constrained heuristic for which we claim no classical
+approximation guarantee. The explicit context budget also reflects the uneven use of evidence across long
+contexts~\citep{liu2024lostmiddle}.
+
+\subsection{Sign and readmit a bounded Return View}
+
+The selected set is serialized as a Return View carrying its return-cycle identifier,
+principal, role, task, epoch, expiry, item digests, and a coverage report. Before
+exposure, TRACE recomputes the digest and rechecks the event, identity, epoch, expiry,
+and item predicates. The view supplies bounded state, not tools or an action plan. A
+private experience is reinstated only if the work-state item it was bound to remains in
+the signed view. This realizes functional forgetting: rejected state may persist in an
+audit store, yet it cannot serve as a premise for the returning workload.
+
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Research questions and settings}
+
+We ask when return-time admission improves validity and at what token cost (RQ1),
+whether it preserves valid state while rejecting propagated errors (RQ2), and whether it
+remains stable across team sizes and memory backends (RQ3). The settings are Memora for
+longitudinal retention and forgetting~\citep{uddin2026memora}, STALE Type~II for implicit
+contextual invalidation~\citep{chao2026stale}, and ManBench-Return for propagated conflict
+and state admission~\citep{xu2026manbench}.
+\input{trace_main_results.tex}
+
+\subsection{Unified protocol and comparison methods}
+
+Each episode has one returning agent and four active agents. All methods receive the same
+post-absence checkpoint and workload in separate memory contexts, while failure manifests
+preserve the eligible-episode denominator. The common harness compares \textsc{Static},
+\textsc{Restore}, \textsc{Reset}, \textsc{MemStrata}, \textsc{MemTX}, and TRACE;
+\textsc{MemStrata} and \textsc{MemTX} are mechanism-faithful reimplementations
+\citep{yadav2026memstrata,li2026memtx}, and \textsc{CUPMem} is limited to the STALE
+subset~\citep{chao2026stale}. Appendix~\ref{app:contract} gives settings and eligibility rules.
+ManBench-Return balances Old-Valid and Old-Stale conditions after the active agents update the shared state.
+Actors receive no gold labels, answer keys, relevant-session annotations, or judge rubrics during generation.
+
+\subsection{Metrics}
+\label{sec:metrics}
+
+Overall is benchmark-specific accuracy. VIA and IIR measure valid-state availability
+and invalid-state rejection, with WSAR as the complement of IIR. On STALE, VIA is IPA
+accuracy, IIR jointly requires SR and PR, and LS requires all three probes in one episode
+\citep{chao2026stale}; Memora uses native FAMA for retention and forgetting. Formal
+definitions and aggregation weights appear in Appendices~\ref{app:metrics} and~\ref{app:memora-settings}.
+Memora and ManBench use equal-weight condition averages, while Qwen STALE pools 64/64/72 episodes and Gemini/DeepSeek average strata equally.
+
+\subsection{RQ1: memory validity and token cost under evolving context}
+\label{sec:rq1}
+
+\input{trace_stale_cost_table.tex}
+
+Table~\ref{tab:main-results} reports actor-wise aggregates; condition-level grids and
+aggregation details appear in Appendices~\ref{app:qwen}--\ref{app:deepseek}.
+
+\paragraph{Memora: explicit replacement.}
+TRACE does not consistently lead Memora. Averaged over the three departure
+conditions, its FAMA is 40.14\%, 42.80\%, and 42.58\% with Qwen, Gemini,
+and DeepSeek, respectively; \textsc{MemTX} obtains 42.14\%, 44.12\%, and 44.72\%.
+At the 50\% departure point with Gemini, TRACE reaches the highest FAMA among the six methods
+(43.51\%), but this advantage does not hold across all departure points.
+The detailed grids in Appendices~\ref{app:qwen-memora},
+\ref{app:gemini-memora}, and~\ref{app:deepseek-memora} therefore support a
+limited conclusion: the return-time layer does not provide a uniform gain when explicit replacement
+information is already available to the memory system.
+
+\paragraph{STALE: implicit invalidation and token cost.}
+
+In the six-method comparison, TRACE reaches 39.00\% LS with Qwen, 84.20\%
+with Gemini, and 42.94\% with DeepSeek. The strongest comparison method for
+each actor obtains 18.00\%, 59.26\%, and 11.63\%, respectively.
+Since LS requires all three probes to pass in the same episode, these scores
+measure joint state resolution and application. Available bucket results appear in
+Appendices~\ref{app:qwen-stale}, \ref{app:gemini-stale}, and~\ref{app:deepseek-stale}.
+
+We add a separate Qwen subset study to examine the accuracy--token trade-off
+between return-time admission and \textsc{CUPMem}'s write-time state
+consolidation~\citep{chao2026stale}, including the memory-maintenance cost
+before answering. Table~\ref{tab:stale-cost} reports Overall alongside PR and
+IPA. TRACE reaches 58.89\% Overall, 55.00\% PR, and 60.00\% IPA, exceeding
+\textsc{Static}, \textsc{MemStrata}, and \textsc{MemTX} on all three reported scores. \textsc{CUPMem} obtains
+higher scores, including 80.56\% Overall. Appendix~\ref{app:qwen-stale-subset}
+also reports SR, the first component of Overall.
+
+The right panel of Table~\ref{tab:stale-cost} relates LS to reported token use.
+TRACE's 499,659 tokens
+per episode are about 2.3 times the 216,006--218,227 used by the cheaper
+methods; \textsc{CUPMem}'s 1,994,815 are 3.99 times TRACE's. These summaries place
+TRACE between those methods and \textsc{CUPMem} in both accuracy and token use.
+Appendix~\ref{app:qwen-stale-subset} gives the study rationale, bucket results,
+and accounting details. Token counts do not measure wall-clock latency.
+
+\input{trace_ablation_main.tex}
+
+\subsection{RQ2: state admission on ManBench-Return}
+
+\textbf{ManBench-Return} exposes a gap between answer correctness and state admission.
+\textsc{Reset} achieves 96.38\% Overall with Qwen and 96.39\% with DeepSeek, yet its VIA
+is zero. TRACE attains lower Overall, 94.32\% with Qwen and 92.63\% with DeepSeek, while
+preserving valid state: VIA and IIR are 95.96\% and 98.78\% with Qwen and 92.58\% and
+98.44\% with DeepSeek, at WSAR of 1.22\% and 1.56\%. With Gemini, TRACE reaches 98.32\%
+Overall against \textsc{Restore}'s 98.40\%, with 98.34\% VIA and 99.47\% IIR.
+\textsc{Restore} attains only 50.00\% VIA and IIR in this aggregate, which illustrates
+why answer correctness and state admission must be assessed separately.
+
+The condition-level results show why. In Old-Valid, \textsc{Restore} reaches 100\% VIA
+and IIR; in Old-Stale it reinstates invalid state and reaches 100\% WSAR.
+\textsc{Static}, \textsc{MemStrata}, and \textsc{MemTX} show the reverse pattern, so
+their 50\% aggregate VIA and IIR conceal opposite failures across conditions.
+TRACE reaches 95.75\% VIA and 97.57\% IIR in Old-Valid and 96.17\% VIA and 100\% IIR in
+Old-Stale; both preservation and rejection are needed to assess memory
+admission (Figure~\ref{fig:manbench-admission-plane}).
+
+While WSAR diagnoses context admission, ManBench's Reality Shift Rate (RSR) measures how
+often an initially correct answer becomes incorrect after interaction
+\citep{xu2026manbench}. In our return setting RSR applies to Old-Valid, where the task is
+unchanged: Qwen's RSR is 29.94\% for \textsc{Static}, 6.63\% for TRACE, and 3.70\% for
+\textsc{Restore}. A low WSAR therefore does not guarantee a correct final answer.
+Appendix~\ref{app:manbench-settings} defines this adaptation; detailed condition grids for each actor appear in Appendices~\ref{app:qwen-manbench}, \ref{app:gemini-manbench}, and~\ref{app:deepseek-manbench}.
+
+\input{trace_manbench_plane_figure.tex}
+
+\subsection{RQ3: stability across team scale and memory backends}
+
+\input{trace_scaling_ablation_panel.tex}
+\paragraph{Agent-scale diagnostic.} Varying the number of active agents over 4, 8,
+16, and 32 while keeping one returning agent, TRACE's Overall, VIA, and IIR vary by
+0.36, 0.30, and 0.22 percentage points (Table~\ref{tab:agent-scale}). The diagnostic supports
+stability over this range (Appendix~\ref{app:agent-scale-study}); it does not establish increasing gains with team size.
+
+\paragraph{Backend portability.} We attach TRACE to ScopedMem, Mem0, Memobase, and
+A-MEM through a common memory-admission interface. Each backend supports a paired
+\textsc{Static}/TRACE comparison on Memora at 50\% departure; we use Memora here because
+portability concerns the integration boundary rather than the gain.
+Figure~\ref{fig:backend-portability} reports IIR and FAMA for each paired
+comparison.
+IIR increases in all four pairs, by $+0.39$ to $+6.42$ points, while
+VIA decreases by $0.05$ to $3.03$ points; FAMA changes range from $-1.35$ to
+$+0.48$ percentage points. These results support interface portability with
+mixed effects on answer quality.
+Appendix~\ref{app:backend-study} describes the integration boundary, paired protocol,
+and complete results in Table~\ref{tab:backend-portability}.
+
+\section{Related Work}
+\label{sec:related}
+
+Our work connects three research directions: LLM-based multi-agent systems, persistent agent
+memory, and temporal validity under changing context.
+\paragraph{LLM-based multi-agent systems.}
+Multi-agent systems coordinate through conversation, tool use, and shared
+information~\citep{wu2024autogen,park2023generative}. ManBench shows how social
+influence can reinforce incorrect beliefs~\citep{xu2026manbench}, while
+AgentPoison and MAPLE-Guard study attacks on stored or propagated
+memory~\citep{chen2024agentpoison,xiong2026mapleguard}. TRACE instead asks whether
+previously valid state remains admissible when an agent returns to an evolved
+workspace.
+
+\paragraph{Persistent agent memory.}
+External retrieval, memory tiers, and linked notes make historical information
+available beyond the current context~\citep{lewis2020rag,packer2023memgpt,
+xu2025amem,maharana2024locomo,wu2025longmemeval}. Memory construction and
+retention use consolidation, admission, and query-conditioned
+reinstatement~\citep{chhikara2025mem0,fang2026lightmem,zhang2026amac,yang2026ramem}.
+TRACE studies the subsequent decision of whether an existing record may enter
+a returning agent's context under the current task and state.
+
+\paragraph{Temporal validity of memory.}
+MemoryBank models forgetting through elapsed time and
+importance~\citep{zhong2024memorybank}; Zep, \textsc{MemStrata}, and \textsc{MemTX} represent evolving
+facts through temporal validity, commit checks, or dependent
+repair~\citep{rasmussen2025zep,yadav2026memstrata,li2026memtx}. Memora and STALE
+evaluate obsolete-memory reuse and implicit
+invalidation~\citep{uddin2026memora,chao2026stale}. TRACE adds the return boundary,
+combining invalidation with authorization, provenance, applicability, and
+obligation coverage.
+
+\section{Limitations and Future Work}
+
+\paragraph{Limitations.} TRACE assumes an authenticated return, a preserved departure checkpoint, and source
+receipts. Implicit invalidation depends on candidate coverage and verifier calibration:
+missed dependencies admit stale state, over-broad checks discard useful context
+(Appendix~\ref{app:counterexamples}). Performance degrades as absences lengthen: across the
+STALE subset's Early and Late buckets, Overall falls from 73.33\% to 43.33\% while
+tokens per episode rise from 316,750 to 664,860. ManBench-Return is derived, the agent-scale
+study diagnostic, and the backend study tests portability rather than quality. The
+token analysis reports run totals only, supporting no claim about latency, retry cost,
+or peak context.
+
+\paragraph{Future work.} We will test whether these effects persist across additional backends,
+larger teams, longer return intervals, and open-ended tasks. We will study verifier calibration
+under uncertainty or adversarial conditions while measuring
+latency, retries, peak context, and token cost. Matched-budget verifier controls and
+held-out return tasks will separate admission gains from extra verification information.
+\emph{Proactive invalidation}---preemptively marking state stale after detected context shifts;
+\emph{partial state recovery}---restoring invalidated components when dependencies are resolved; and
+\emph{multi-agent memory reconciliation}---resolving conflicting absence-period updates through consensus.
+
+
+\section{Conclusion}
+
+Persistent storage preserves information, but it does not establish that stored state
+remains safe after context changes. TRACE treats re-entry as a bounded admission event:
+it reconciles the departure checkpoint with the current workspace, validates state,
+covers obligations, and gates access to private memory. It shows no consistent
+advantage under explicit updates, where direct contradictions make invalidation easy,
+but improves the preservation--rejection balance over \textsc{Restore} and
+\textsc{Reset} on STALE Type~II and ManBench-Return. These results support viewing
+re-entry as a governance boundary with evidence, obligation coverage, and fail-closed
+checks rather than an unconditional reload. Future work can test proactive invalidation,
+partial recovery, and larger heterogeneous teams.
+
+\subsection*{AI use statement}
+
+Generative AI tools were used to assist with language editing, LaTeX drafting,
+figure preparation, and implementation-oriented code inspection. The authors
+checked the resulting text against the cited literature, verified numerical
+claims against retained experiment artifacts, compiled and visually inspected
+the manuscript, and remain responsible for all claims, code, and artifacts.
+
+\subsection*{Ethics statement}
+
+This work studies safeguards for persistent-memory agents and does not involve
+human-subject experimentation. Return-time memory admission may reduce harmful
+reuse of revoked or outdated information, but it can also suppress useful
+context when provenance or dependency checks are incomplete. Deployments should
+therefore expose rejection reasons, retain appropriate audit logs, protect
+private memories, and provide a recovery path for authorized users rather than
+treating automated admission decisions as infallible.
+
+\subsection*{Reproducibility statement}
+
+Section~\ref{sec:method} specifies the admission contract and its decision
+stages; Section~\ref{sec:experiments} defines benchmark bindings, comparison
+methods, and metrics. Appendix~\ref{app:contract} details the execution settings,
+benchmark-specific return protocols, and aggregation rules; the remaining
+appendices report detailed scores and evidence boundaries. The accompanying artifact preserves per-arm result
+roots, frozen checkpoints, failure manifests, configuration receipts, and
+reason-coded Return Views needed to audit the reported aggregates. An anonymous,
+read-only mirror containing the implementation, frozen configurations, benchmark
+inputs, and reproduction instructions is available at
+\url{https://anonymous.4open.science/r/trace-review/}; Appendix~\ref{app:artifact}
+summarizes its contents and entry points.
+
+\bibliography{iclr2027_conference}
+\bibliographystyle{iclr2027_conference}
+
+\clearpage
+\appendix
+
+\section{Reproducibility Artifact}
+\label{app:artifact}
+
+The anonymous, read-only artifact is available at
+\url{https://anonymous.4open.science/r/trace-review/}. It contains the
+TRACE implementation, frozen configurations, maintained benchmark inputs, vendored
+notices, and reproduction instructions. API credentials, raw provider logs, and
+author repository history are excluded; the artifact starts from the offline
+regression command in \texttt{REPRODUCIBILITY.md} and the maintained entry points
+listed in \texttt{scripts/experiments/README.md}.
+
+\input{trace_related_work_appendix.tex}
+
+\input{trace_method_details.tex}
+
+\input{trace_experimental_settings.tex}
+
+\input{trace_detailed_results.tex}
+
+\input{trace_ablation_details.tex}
+
+\input{trace_scale_backend_studies.tex}

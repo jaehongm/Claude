@@ -1,0 +1,55 @@
+\section{Background}
+\label{sec:Back}
+
+% \subsection{Skill Definition}
+% \label{sec:skill_def}
+
+% A \textbf{Skill} is an artifact that satisfies four criteria:     \textbf{(1) Procedural content}: Contains how-to guidance (procedures, workflows, standard operating procedures (SOPs)), not factual retrieval. \textbf{(2) Task-class applicability}: Applies to a class of problems, not a single instance. \textbf{(3) Structured components}: Includes a \texttt{SKILL.md} file plus optional resources (scripts, templates, examples). \textbf{(4) Portability}: Skills are soley based on file systems, so it's easy to edit, version, share, and be used across different skills-compatible agent harnesses. 
+
+% A \textbf{Skill} is a portable procedural knowledge package that augments an agent at inference time. 
+% \paragraph{Skill Definition}In this paper, we define a \textbf{Skill} as an artifact satisfying four criteria:
+% \textbf{(1) Procedural content}: it contains how-to guidance, including procedures, workflows, and standard operating procedures (SOPs), rather than merely factual information.
+% \textbf{(2) Task-class applicability}: it applies to a class of recurring problems, rather than a single task instance.
+% \textbf{(3) Structured components}: it includes a \texttt{SKILL.md} file and may optionally include auxiliary resources such as scripts, templates, and examples.
+% \textbf{(4) Portability}: it is represented as a file-system-based artifact, making it easy to edit, version, share, and reuse across Skill-compatible agents.
+
+\paragraph{Skill Definition}
+In this paper, we define a \textbf{Skill} as a reusable, file-system-based procedural package for a class of agent tasks. 
+Each Skill contains a required \texttt{SKILL.md} file with natural-language instructions and may optionally include auxiliary resources such as scripts, templates, reference files, or worked examples.
+
+
+\paragraph{Skill Augmentation}
+We use \textbf{Skill augmentation} to refer to the inference-time mechanism by which an agent harness makes relevant Skills available to an agent for solving a task. 
+Compared with other runtime augmentation paradigms, Skill augmentation is \emph{modular and reusable}, provides \emph{procedural guidance} rather than factual context alone, can include \emph{executable resources}, and is \emph{cross-model portable} because Skills are represented as files rather than model parameters (\autoref{tab:comparison}).
+
+
+\begin{table}[!t]
+\centering
+\small
+\caption{Comparison of runtime augmentation paradigms. Skills combine modular packaging, procedural guidance, executable resources, and portability.}
+\label{tab:comparison}
+\vspace{0.45em}
+\begin{tabular}{lcccc}
+\toprule
+& \textbf{Prompts} & \textbf{RAG} & \textbf{Tools} & \textbf{Skills} \\
+\midrule
+Modular/reusable & \texttimes & \checkmark & \checkmark & \checkmark \\
+Procedural guidance & Limited & \texttimes & \texttimes & \checkmark \\
+Executable resources & \texttimes & \texttimes & \checkmark & \checkmark \\
+Cross-model portable & \checkmark & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\paragraph{Agent Harness}
+An \textbf{agent harness} is the execution layer that wraps an LLM and connects it to its environment~\citep{harness-engineering-codex,leehanchung2026the-training-grounds}. 
+It exposes tools, manages files and workspace state, executes scripts, returns observations, and, in Skill-augmented agents, discovers and loads relevant Skills during inference. 
+
+Thus, a Skill is neither model weights nor an executable tool by itself; it becomes actionable through a compatible harness that injects its instructions and exposes its resources.
+
+
+% \paragraph{Agent Harness}An \textbf{agent harness} is the execution layer that wraps a LLM and turns its outputs into actions. 
+% It exposes tools, manages the workspace and file system, executes scripts, returns observations, and, in Skill-based agents, discovers and loads relevant Skills during inference. 
+% This distinction separates Skills from both model parameters and executable tools: a Skill is a portable procedural artifact, while the harness operationalizes it by injecting its instructions into context and making its associated resources available to the agent.

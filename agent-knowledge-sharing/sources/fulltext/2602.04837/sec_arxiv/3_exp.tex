@@ -1,0 +1,49 @@
+\section{Experiments}
+
+\subsection{Benchmarks}
+
+Following the evaluation protocol established by the state-of-the-art open-ended self-evolving system, Darwin Gödel Machine (DGM)~\citep{zhang2025darwin}, we evaluate GEA on two structurally distinct benchmarks to assess its coding capabilities in both repository-level software engineering and multi-language code synthesis settings. To mitigate the substantial cost of evaluating every evolved agent on the full benchmarks, we adopt a staged evaluation strategy where agents must pass smaller subsets before advancing.
+
+\paragraph{SWE-bench.}
+We evaluate on \textbf{SWE-bench Verified}~\citep{swe-bench-verified}, a curated, human-validated subset of SWE-bench in which every task is confirmed to be solvable. We employ a three-stage evaluation process. First, agents undergo a sanity check on a small set of 10 tasks to discard those with framework-level failures  (i.e., cannot compile or solve 0 out of 10 tasks). Agents that demonstrate basic coding functionality are then evaluated on the 50-task \textit{Verified-Mini} set~\citep{swebench-verified-mini}, which is designed to preserve a similar difficulty and pass-rate distribution as the full benchmark with fewer samples. Finally, the top-2 performing agents from this stage are evaluated on the full SWE-bench Verified dataset.
+
+\paragraph{Polyglot.}
+Polyglot~\citep{aider-github,aider-polyglot} assesses algorithmic code generation across diverse languages (C++, Rust, Java, etc.) and serves as an out-of-domain generalization test, since it is rarely used for training or fine-tuning coding models~\citep{zhang2025darwin}. We report pass@1 performance. Unlike SWE-bench Verified~\citep{swe-bench-verified}, group-level evolution is conducted exclusively on a 10-task small set. Agents achieving a success rate above 40\% are subsequently evaluated on a separate, unseen 50-task medium set, ensuring that the larger set remains a strict out-of-distribution test for generalization.
+
+
+\subsection{Experimental Settings}
+\label{sec:experimental_settings}
+
+For both SWE-bench Verified and Polyglot, we set the group size to $K=2$
+and use $M=4$ nearest neighbors in the KNN-based parent group selection.
+At each iteration, a parent group of size 2 produces an offspring group of the same size.
+
+For SWE-bench Verified, we run group-evolution for 30 iterations.
+Due to computational budget constraints, during the first 20 iterations,
+the evolving and acting modules are powered by Claude Haiku~4.5~\citep{anthropic-claude-haiku-4-5},
+while the final 10 iterations use Claude Sonnet~4.5~\citep{anthropic-claude-sonnet-4-5}.
+The reflection module is consistently powered by GPT-o1 across all iterations~\citep{jaech2024openai}. For Polyglot, we run group-evolution for 20 iterations.
+The first 10 iterations use Claude Haiku 4.5~\citep{anthropic-claude-haiku-4-5} for evolving and acting module, and the remaining 10 iterations use Claude Sonnet 4.5~\citep{anthropic-claude-sonnet-4-5}.
+The reflection module is again consistently powered by GPT-o1~\citep{jaech2024openai}.
+
+\subsection{Baselines}
+\label{sec:baselines_settings}
+
+We use state-of-the-art open-ended self-evolving agents as our primary baseline for comprehensive comparison, to systematically examine how experience sharing affects diversity utilization and performance improvement during open-ended evolution, as well as robustness to framework-level perturbations. Additionally, we compare the final performance of GEA, which uses a meta-learning approach without any human intervention, against state-of-the-art human-designed coding agents.
+
+
+\paragraph{Open-Ended Self-Evolving Baseline.}
+We compare against the current state-of-the-art open-ended self-evolving framework, implemented following DGM~\citep{zhang2025darwin}. Unlike GEA, this baseline enforces a strict tree-structured evolution, where only a single agent $a_i$ is selected as the parent and independently evolves into one child agent at each iteration. Evolutionary experience is not shared across different evolutionary branches. Specifically, the reflection module of agent $a_i$ receives only its own evolutionary traces, including:
+\begin{enumerate}[label=(\roman*), leftmargin=*, align=left]
+    \item code modification patches applied to the agent's framework;
+    \item a predicted task patch for a randomly sampled unsolved task;
+    \item the corresponding execution log, including tool invocation history and workflow; and
+    \item the evaluation outcome, exposing failure modes and improvement directions.
+\end{enumerate}
+This design prevents experience reuse across evolutionary branches, resulting in a strictly individual-centric evolutionary process.
+
+
+For SWE-bench Verified~\citep{swe-bench-verified}, we run this baseline for 60 iterations in total: the evolution and coding modules are powered by Claude Haiku~4.5~\citep{anthropic-claude-haiku-4-5} for the first 40 iterations and Claude Sonnet~4.5~\citep{anthropic-claude-sonnet-4-5} for the final 20 iterations. For Polyglot, we run the baseline for 40 iterations: Claude Haiku~4.5~\citep{anthropic-claude-haiku-4-5} for the first 20 iterations and Claude Sonnet~4.5~\citep{anthropic-claude-sonnet-4-5} for the remaining 20. In all baseline experiments, the reflection module is consistently powered by GPT-o1~\citep{jaech2024openai}. To ensure fair comparison, we intentionally run the baseline for twice as many iterations as GEA so that the total number of evolved agents is comparable across methods, ensuring all comparisons are conducted under matched model schedules.
+
+\paragraph{Human-Designed Frameworks.}
+We additionally compare against state-of-the-art human-designed frameworks on both benchmarks. The top-performing, open-scaffold, checked entry on SWE-bench Verified is OpenHands + GPT-5~\citep{wangopenhands,singh2025openai}, achieving 71.8\%, where ``checked'' indicates that the SWE-bench team successfully reproduced the reported patch generations~\citep{jimenez2024swe,zhang2025darwin}.  For Polyglot, which was originally used to evaluate Aider~\citep{aider-polyglot,aider-github} by its developers, we compare against Aider, a widely adopted coding agent under continuous development and testing by human developers. The state-of-the-art performance is Aider + GPT-5 (high)~\citep{aider-polyglot,singh2025openai}, achieving a 52.0\% pass@1 success rate.

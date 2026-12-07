@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+
+
+
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Method & Sample & Turns & Held-Out & Total \\
+\midrule
+$\mathcal{H}_0$ (seed) & $54.0\%$ & $0$ & $51.6\%$ & $51.8\%$ \\
+AHE & $63.0\%$ & $20$ & $54.7\%$ & $55.5\%$ \\
+\textsc{HarnessCompass} & $\mathbf{66.0\%}$ & $\mathbf{5}$ & $\mathbf{60.4\%}$ & $\mathbf{61.0\%}$ \\
+\bottomrule
+\end{tabular}%
+}
+
+
+\caption{Main results on SWE-Bench Verified with GPT-5.4 (non-thinking mode). All columns are Pass@1: \emph{Sample} on the $50$-task evolution set, \emph{Held-Out} on the $450$ disjoint tasks never seen during evolution, and \emph{Total} the task-weighted score over all $500$ tasks. \emph{Turns} is the number of evolution iterations to reach the reported harness. Best in bold.}
+\label{tab:main}
+\end{table}

@@ -1,0 +1,37 @@
+\section{A Lifecycle Taxonomy of Dynamic Skill Systems}
+\label{sec:taxonomy}
+
+The taxonomy asks which lifecycle configuration a system instantiates. We use two levels: lifecycle families for the conceptual map, and seven coding fields in the master coding sheet (Table~\ref{tab:master}, Appendix~\ref{app:coding}) for auditability.
+
+\input{figures/corpus_timeline_simple}
+
+\subsection{Primary Families}
+\label{sec:taxonomy:families}
+
+Table~\ref{tab:lifecycle-families} separates systems that are often conflated. Retrospective lesson systems and PPVH systems both update after a task, but only PPVH has execution-grounded admission. Skill-aware RL and two-timescale systems both use reward, but only the latter separates fast external edits from slow parametric internalization. Cross-user transfer and registry-scale infrastructure both handle many skills, but one concerns distributed authorship and the other routing/storage. Benchmarks such as \paper{SkillFlow-Bench} and \paper{Wild-Skills} are included because they expose lifecycle behavior method papers often hide.
+
+\input{tables/tab03_lifecycle_families}
+
+\subsection{Seven Coding Fields and Three Couplings}
+\label{sec:taxonomy:axes}
+
+We code each representative system along seven fields: \emph{artifact type} (code, NL lesson, SKILL.md package, memory trace, graph/workflow, or weight delta), \emph{update locus}, \emph{evolution trigger}, \emph{operator repertoire}, \emph{learning signal}, \emph{storage topology}, and \emph{model portability}. These are not claimed to be orthogonal basis dimensions. They are audit fields whose couplings are often the point.
+
+Three couplings matter most. \emph{Artifact--verifier coupling}: executable code supports tests and rollouts, while NL lessons and capability labels rely on weaker downstream or judge-based checks. \emph{Storage--maintenance coupling}: flat stores make $\opADD$ cheap but make $\opMERGE$ and $\opPRUNE$ costly; graphs and hierarchies expose structure but require more careful rollback. \emph{Trigger--signal coupling}: task-end retrospection naturally supplies critique, RL loops supply reward, user edits supply ownership constraints, and deployment registries supply aggregate utility. This dependence is why Table~\ref{tab:lifecycle-families} is the conceptual taxonomy and Table~\ref{tab:master} is the coding sheet. Figure~\ref{fig:lifecycle-coverage} gives the corresponding visual summary: families differ less in whether they ``use skills'' than in which lifecycle stages they actually cover.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/lifecycle-coverage-heatmap.png}
+\caption{\textbf{Lifecycle coverage across dynamic-skill system families.} Cell intensity summarizes how centrally each family implements or evaluates a lifecycle stage in the coding sheet. The figure is a synthesis device rather than a ranking: executable libraries concentrate around proposal, verification, admission, storage, and retrieval; graph systems concentrate around storage, retrieval, and maintenance; two-timescale systems concentrate around distillation; benchmarks expose evidence and verification protocols; registries emphasize storage and retrieval; and safety/governance systems concentrate on admission, verification, and provenance.}
+\label{fig:lifecycle-coverage}
+\end{figure}
+
+\subsection{Master Coding Table}
+\label{sec:taxonomy:master}
+
+Table~\ref{tab:master} in Appendix~\ref{app:coding} instantiates the seven coding fields for representative systems. The ``headline'' column is factual rather than evaluative so that the table remains a map, not a comment collection. We place the full coding sheet in the appendix because it is an audit artifact; the main text uses Table~\ref{tab:lifecycle-families} and Figure~\ref{fig:lifecycle-coverage} for synthesis.
+
+\subsection{What the Taxonomy Reveals}
+\label{sec:taxonomy:reveals}
+
+Three diagonals matter most. Artifact and storage co-vary; trigger and signal co-vary; and lifecycle maturity is visible from the operator set. The newest infrastructure and safety papers add a fourth diagonal: once skills are packaged for registries, scanners, package managers, and repository-context checks become part of the same taxonomy as routing and maintenance. These diagonals motivate the mechanism synthesis of \S\ref{sec:mechanisms}: operator vocabulary, verification architecture, and fast--slow adaptation. They should be read as coded patterns in a heterogeneous corpus, not as causal conclusions.

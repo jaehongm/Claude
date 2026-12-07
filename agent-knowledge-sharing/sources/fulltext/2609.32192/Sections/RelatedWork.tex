@@ -1,0 +1,17 @@
+\section{Related Work}
+\label{sec:related_work}
+
+\subsection{Agent Memory and Information Boundaries}
+
+{\color{black}Memory evaluation has expanded from fixed-corpus evidence use~\citep{bai2023longbench,hsieh2024ruler,petroni2021kilt,thakur2021beir} to persistent and interactive settings. MemoryBank, LoCoMo, LongMemEval, RealTalk, and StoryBench evaluate long-term or multi-session recall and reasoning~\citep{zhong2023memorybank,maharana2024locomo,wu2025longmemeval,lee2025realtalk,wan2025storybench}, while MemoryAgentBench adds incremental ingestion, test-time learning, and selective forgetting~\citep{hu2026memoryagentbench}. These benchmarks move beyond static reading but primarily study memory accumulated and used by one focal agent, rather than its selective availability among agents executing interdependent tasks.\par}
+
+\clearpage
+\input{tables/benchmark_comparison}
+
+{\color{black}GroupMemBench evaluates speaker-grounded memory~\citep{yang2026groupmembench}, GateMem evaluates utility, access control, and active forgetting in a shared pool~\citep{ren2026gatemem}, and PAC-Bench studies private memories under two-agent privacy constraints~\citep{park2026pacbench}. They show that disclosure matters beyond recall, but scope memory mainly through speakers, identities, roles, or access policies. \comembench instead asks which artifact a consumer requires at its current task state and which plausible artifact must remain outside its context, making sharing and isolation a boundary conditioned by task dependencies, verification, and version.\par}
+
+\subsection{Multi-Agent and Workflow Benchmarks}
+
+{\color{black}AgentBench, MindAgent, and LLM-Coordination evaluate interactive or controlled collaboration~\citep{liu2024agentbench,gong2023mindagent,agashe2025llmcoordination}, and MultiAgentBench varies star, chain, tree, and graph \emph{interaction protocols}~\citep{zhu2025multiagentbench}. TaskBench and MASBench instead vary task dependencies, including chains, DAGs, depth, aggregation, and parallelism~\citep{shen2024taskbench,ke2026masorchestra}. These works establish the importance of organization and workflow structure, but neither interaction topology nor end-to-end success reveals whether memory was selectively exposed according to task dependencies.\par}
+
+{\color{black}$\tau$-bench and AppWorld provide stateful executable outcomes~\citep{yao2025taubench,trivedi2024appworld}; Toolathlon and Toolathlon-GYM provide long-horizon application workflows and reproducible environments~\citep{li2025toolathlon,toolathlongym2026}; and PeopleJoin and SILO-BENCH study distributed information~\citep{jhamtani2025peoplejoin,zhang2026silobench}. These benchmarks ground outcomes or collaboration, but lack controlled tests of required sharing and isolation. \comembench extracts topology-diverse workflows from source task graphs, validates them natively, and tests typed, versioned handoffs with matched clean--polluted runs, separating completion, progress, sharing, and isolation.\par}

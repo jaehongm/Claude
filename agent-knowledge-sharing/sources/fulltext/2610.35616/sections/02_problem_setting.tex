@@ -1,0 +1,38 @@
+\section{Problem Formulation}
+\label{sec:information-flow}
+
+An issue-resolution task consists of an issue description, a repository snapshot, and an execution environment. 
+A coding model interacts with the repository through an agent harness and produces a trajectory $\tau_i$ of tool calls and observations. 
+HSE evolves reusable skills and the rules that construct them without updating the coding model.
+
+During training, for each task $i$, an evidence extractor $\phi$ retains trace-visible execution signals associated with inspected code, edits, tests, and recovery actions, while $\psi$ summarizes the observed task outcome:
+\[
+  z_i=(e_i,y_i), \qquad e_i=\phi(\tau_i), \qquad
+  y_i=\psi(\tau_i).
+\]
+These task records form L1 evidence. Let $\rho(i)$ denote the repository of
+task $i$. HSE first groups records by repository,
+\[
+  \mathcal{E}_r=\{z_i:\rho(i)=r\},
+\]
+and applies a writer $\pi_w$ and evaluator $\pi_e$ with external rule sets
+$\theta_w$ and $\theta_e$:
+\[
+  q_r=\pi_w(\mathcal{E}_r;\theta_w), \qquad
+  a_r=\pi_e(q_r,\mathcal{E}_r;\theta_e).
+\]
+Here $q_r$ is a repository-conditioned candidate and
+$a_r\in\{\text{accept},\text{revise},\text{reject}\}$ is its assessment.
+This same-repository stage is L2.
+
+L3 expands the support boundary across repositories. 
+Accepted repository evidence is grouped by recurring procedural features to propose success skills, while repository failure evidence is grouped by recurring failure signatures to propose recovery skills. 
+The writer converts each cross-repository group into a transferable candidate, and the evaluator checks its support, scope, and safety before promotion. 
+
+The evolving state is
+\[
+  H_t=(K_t,\theta_w^t,\theta_e^t),
+\]
+where $K_t$ denotes the library of accepted procedural and recovery skills, while $\theta_w^t$ and $\theta_e^t$ govern candidate construction and assessment.
+During training, a proposed state is evaluated on held-out validation tasks before it is accepted for the next iteration. 
+The resulting transfer state has two consumers: the coding agent receives $K_t$, whereas the external writer $\pi_w$ and evaluator $\pi_e$ retain $\theta_w^t$ and $\theta_e^t$ to update their policies, respectively.

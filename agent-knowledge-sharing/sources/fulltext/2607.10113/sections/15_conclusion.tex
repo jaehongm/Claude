@@ -1,0 +1,25 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+When agents store reusable procedural knowledge outside the model, the skill library becomes part of the learning system. It has state, update rules, selection pressure, memory compression, maintenance costs, and safety constraints. Four survey takeaways are now well supported; one scaling boundary remains open.
+
+The first takeaway is \emph{the lifecycle view}. Dynamic skill systems are lifecycle-managed, verified, evolving artifact stores. The decomposition in \S\ref{sec:lifecycle} makes \paper{SkillWeaver}, \paper{PSN}, \paper{SkillRouter}, \paper{MetaClaw}, \paper{SkillFoundry}, \paper{Skilldex}, \paper{ClawSafety}, \paper{SkillFlow-Bench}, \paper{SkillOpt}, and \paper{SkillsVote} comparable without pretending that they solve the same problem.
+
+The second takeaway is \emph{the time index}. Viewing libraries as dynamic objects $\lib_t$ makes maintenance-off ablations, library-size drops, verifier-quality sensitivity, usage-vs-utility gaps, and two-timescale decoupling expressible. The skill-record schema $\langle \applic, \policy, \term, \iface, \edit, \verif, \lineage \rangle$ provides the structural language for those analyses.
+
+The third takeaway is \emph{write-time discipline}. Admission, verifier quality under RL, maintenance, and write-time abstraction all concern what enters the library, under what gate, and with what abstraction. The newest skill-optimization papers make the point explicit: the editable skill artifact is the trainable external state, and validation decides which textual updates survive. The evidence aligns with a broader lifelong-learning principle: what a system keeps can matter more than what it sees.
+
+The fourth takeaway is \emph{mechanism pluralism}. The operator vocabulary describes multiple coherent specializations: retrospective induction, execution-verified skill writing, skill-aware RL, cross-user aggregation, graph/hierarchy management, and two-timescale internalization. These are not separate taxonomies; they are different ways of coupling edit repertoire, admission, storage, and update clocks.
+
+The open boundary is scaling. Moderate-library-size retrieval degradation is recurrent; hierarchy, DAG, ontology, routing, and orchestration push it rightward but have not shown general removal. \paper{SkillFlow-Bench} improves evaluation by tracking discovery, patching, repair, skill count, and usage, but its family-local protocol does not answer global heterogeneous-library scaling. Retrieval scaling, cross-library portability, provenance, and benchmark honesty remain open.
+
+\paragraph{Reporting checklist.}
+For future work to become comparable, papers should report five quantities:
+\begin{enumerate}[leftmargin=*, itemsep=1pt, topsep=2pt]
+    \item which lifecycle stages are implemented and which are only assumed;
+    \item operator velocities and library trajectories over time, not only final task success;
+    \item repair-, maintenance-, or admission-off ablations when those stages are part of the method;
+    \item skill usage separately from skill utility;
+    \item the operators that an infrastructure or safety substrate makes cheap, expensive, blocked, or auditable.
+\end{enumerate}
+Safety papers should additionally evaluate admission, composition, and provenance surfaces rather than treating skills as ordinary prompt files. If these quantities become standard, the next survey can make quantitative cross-method comparisons that this one deliberately avoids.

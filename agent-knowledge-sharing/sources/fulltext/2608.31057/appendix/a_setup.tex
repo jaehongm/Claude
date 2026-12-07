@@ -1,0 +1,73 @@
+\section{Experimental Setup and State Interface}
+\label{app:setup}
+\setcounter{table}{0}
+
+All expanded results use saved records, not new agent runs. Independent
+recalculations, new descriptive summaries, and confidence intervals are
+post-hoc audit analyses, not additional confirmatory experiments. Historical
+protocol declarations and later amendments are distinguished below.
+
+\subsection{Populations and evaluation units}
+\begin{table}[!ht]
+\centering\small
+\caption{Study populations are not interchangeable. A task, a trajectory, an
+object, and a task--policy cell are different units.}
+\label{tab:populations}
+\begin{tabularx}{\linewidth}{@{}l r Y@{}}
+\toprule
+Study & Tasks & Population and use \\
+\midrule
+SWE characterization & 55 & One archived full-context trajectory per task;
+eight repositories; object accounting. \\
+Terminal-Bench probe & 18 & Separate archived task trajectories; descriptive
+composition comparison only, not a policy replication. \\
+Policy calibration & 15 & SymPy; six tasks in the tight-budget sweep plus
+nine further calibration tasks; nominal budgets at most 15\%. \\
+Policy held-out & 8 & Five repositories; a separate 15\%-labelled sweep;
+conditional policy comparison. \\
+Retrieval follow-up & 24 & SymPy development set; eight task blocks completed
+all six arms once, yielding 48 cells for paired comparisons. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Within the populations of Table~\ref{tab:populations}, the 55-trajectory SWE
+corpus contains SymPy (31), pytest (8), seaborn (4),
+pylint (4), Sphinx (4), Django (2), Flask (1), and requests (1).
+The collection summaries cover 24 calibration and 30 later tasks; the extra
+trace \texttt{sympy\_\_sympy-11400} has no corresponding summary verdict.
+It contributes to cost accounting, not to a claimed success rate. The eight
+held-out policy tasks come from seaborn (2), pylint (2), pytest (2), requests
+(1), and Sphinx (1). The retrieval follow-up uses development tasks and is
+not a second held-out evaluation.
+
+The earlier policy population was selected using successful full-context runs
+under a local, Docker-free evaluator. Its base validation checks
+\texttt{FAIL\_TO\_PASS} and only the first 20 \texttt{PASS\_TO\_PASS} tests.
+These local verdicts are not presented as official SWE-bench scores
+\citep{jimenez2024swebench}. Runs at different budgets are aggregated within
+task before paired inference. The follow-up's eight-task estimand is additionally
+conditional on all six arms completing under the stopping protocol.
+
+\subsection{Object and agent interfaces}
+The ordered message plan refers to object IDs with type/subtype, creation step,
+size, representation, and optional path/version/dependencies. Instructions
+hold protected system/task text; artifacts include code views; tool outputs
+hold execution feedback; agent state holds model-generated text, not
+validated reasoning. Disk-only source versions are excluded from context
+cost. A pointer retains an ID that \texttt{recall\_object} can restore;
+eviction is not permanent deletion.
+
+Policy trajectories use a 25-step ceiling and the recorded model alias
+\texttt{claude-opus-4.8}; its gateway prefix is withheld for double-blind review.
+The agent receives issue text, repository state,
+and read/edit/search/list/test/command/recall tools, not a supplied gold patch.
+The alias does not pin the served revision. Auxiliary requests omit
+temperature, which is not deterministic decoding. Outside human supervision
+is not fully reconstructable; no wholly unattended workflow is claimed.
+
+\paragraph{Primary process endpoint.}
+Each tool invocation matching a previous tool name and sorted-key JSON
+argument serialization contributes one repeated call. Changed arguments form
+a new signature; a useful retest after an edit can still count as repeated.
+Neither this endpoint nor a finish signal establishes repair success.

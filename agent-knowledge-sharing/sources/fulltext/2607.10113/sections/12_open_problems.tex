@@ -1,0 +1,48 @@
+\section{Open Problems}
+\label{sec:open}
+
+The seven evidence-graded patterns constrain the next research agenda: new methods should exploit them or explain why their setting violates them. This section states eight open problems, organized around admission, maintenance, retrieval/composition, and deployment. We label each problem's evidence basis as \emph{measured} when it follows from direct benchmark or deployment evidence, \emph{extrapolated} when it extends measured behavior beyond the tested regime, and \emph{speculative} when the literature has not yet run the necessary horizon or scale. Table~\ref{tab:open} gives a concrete first experiment for each.
+
+\input{tables/tab11_open_problems}
+
+\subsection{Compositional verifiers for code skills}
+\label{sec:o1}
+
+\emph{Evidence basis: extrapolated from measured verifier ablations.} Verifier design is decisive in skill-aware RL, and \paper{PSN}'s rollback-gated behavioral validation and \paper{CODE-SHARP}'s learned judges expose a useful tradeoff: probe-set behavioral coverage versus broader but less grounded judge coverage. No surveyed method composes them.
+
+\subsection{Admission under non-stationary task distributions}
+\label{sec:o2}
+
+\emph{Evidence basis: extrapolated from deployment and focus/maintenance evidence.} Admission and focus interact badly under non-stationary deployment: yesterday's verifier can become a poor predictor of today's utility, and yesterday's focused library can become harmful. Existing systems (\paper{SkillClaw}, \paper{AutoSkill}, \paper{MetaClaw}) use eviction but do not adapt the verifier itself. The open problem is a verifier whose threshold and scoring function update from downstream utility.
+
+\subsection{Principled maintenance schedules}
+\label{sec:o3}
+
+\emph{Evidence basis: measured need, extrapolated scheduling model.} Maintenance becomes important once libraries grow, but published schedules are engineering defaults. \paper{AutoRefine} runs per-episode maintenance, \paper{MetaClaw}/\paper{SKILL0}/\paper{K2-Agent} trigger distillation periodically or by prevalence, and \paper{AgentSkillOS} audits on a human-scale cadence. The open problem is to derive when to invoke $\opPRUNE$, $\opMERGE$, or $\opDISTILL$ from monitored quantities such as admission rate, drift rate, retrieval entropy, and maintenance cost. Online learning with restarts is one possible analogue.
+
+\subsection{Preventing parametric-collapse under repeated distillation}
+\label{sec:o4}
+
+\emph{Evidence basis: speculative.} Two-timescale systems may risk a degenerative echo: each distillation window compresses skills into the model, and the model then proposes skills resembling what it just absorbed. No surveyed method (\paper{MetaClaw}, \paper{SKILL0}, \paper{K2-Agent}) runs long enough to test this directly. The missing evidence is long-horizon behavior under repeated distillation, especially proposal diversity and dependence between new proposals and recently distilled skills.
+
+\subsection{Retrieval beyond moderate library sizes}
+\label{sec:o5}
+
+\emph{Evidence basis: measured at moderate scale, extrapolated to marketplace scale.} Hierarchy, DAG, and ontology storage push the 64--128-skill flat-retrieval drop rightward but do not prove general removal. The open problem is scaling composition to the 10,000--1,000,000-skill regime suggested by \paper{SkillRouter}'s 80K pool, \paper{SRA}'s 26K-skill corpus, \paper{AgentSkillOS}'s 200K-scale evaluation, \paper{SkillNet}, and \paper{Skilldex}. \paper{Graph of Skills}~\citep{graphofskills_2026} improves dependency-aware retrieval up to 2,000 skills, but marketplace-scale evidence is missing. Three directions are ready for comparison: learned routing over skill IDs (\paper{SkillRouter}), skill compilation via $\opMERGE$/$\opDISTILL$ (\paper{Single-Agent-Skills}), and hybrid parametric--retrieval systems that retrieve only when routing confidence is low.
+
+\subsection{Cross-library skill portability and naming}
+\label{sec:o6}
+
+\emph{Evidence basis: measured transfer cases, extrapolated compatibility model.} Skills increasingly move across agents and users (\paper{SkillClaw}, \paper{AgentSkillOS}, \paper{AutoSkill}), but the literature treats portability as deployment rather than learning. The open problem is \emph{capability compatibility}: when is a skill authored on agent $A$ safe and useful on agent $B$? Tool API, tokenizer, context window, and harness assumptions can all break transfer. \paper{CoEvoSkills} reports broad cross-model transfer, while \paper{XSkill} reports mixed multimodal transfer; a useful compatibility model should predict such outcomes before evaluation.
+
+\subsection{Governance, provenance, and attribution}
+\label{sec:o7}
+
+\emph{Evidence basis: measured attacks and partial defenses, extrapolated integration.} \S\ref{sec:safety} shows fast growth in attack and measurement work but few integrated defended systems. The open problem is making ASG-SI-style audited graphs, evidence bundles, and verifier-gated promotion~\citep{asgsi_2025} compatible with $10^{2}$--$10^{3}$ fast-loop edits per day and marketplace-grade triage. \paper{AgentSkills-Wild}, \paper{Malicious-Skills-Wild}, \paper{Skill-Inject}, \paper{SkillJect}, \paper{SkillSieve}, \paper{STARS}, \paper{Credential Leakage}, and \paper{Malicious-or-Not}~\citep{agentskillswild_2026,maliciousagentskillswild_2026,skillinject_2026,skillject_2026,skillsieve_2026,stars_2026,credentialleakage_2026,maliciousornot_2026} supply pieces of the admission and invocation scanner; missing are operator-level provenance and costed deployment architectures. Candidate mechanisms include logical undo over operator logs and cryptographic provenance linking each skill to the trajectory that justified admission.
+
+\subsection{Benchmarks that are honest about dynamics}
+\label{sec:o8}
+
+\emph{Evidence basis: measured benchmark gaps.} \paper{SkillFlow-Bench} is the clearest temporal benchmark for discovery, patching, reuse, and repair; \paper{Wild-Skills} is the clearest benchmark for realistic retrieval and curation utility; \paper{SWE-Skills-Bench} is the clearest paired evidence that many public skills add no marginal utility in software engineering; \paper{Raw-Experience} separates extraction from consumption; \paper{SkillsVote} adds skill-linked credit assignment; and \paper{SRA} is the clearest decomposition of retrieval, incorporation, and downstream use. The open problem is to combine temporal patching with retrieval realism while reporting global library trajectory, operator velocity, and usage-vs-utility.
+
+Together, the first four problems improve algorithms inside existing mechanism families, while the last four require community infrastructure for portability, governance, and trajectory-aware benchmarks. Method papers and infrastructure papers should therefore be judged together: dynamic skills will not mature if algorithms improve inside isolated libraries while portability, provenance, and benchmark realism lag behind.

@@ -1,0 +1,172 @@
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\documentclass[11pt,letterpaper]{style}
+
+
+\usepackage[numbers]{natbib}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{cleveref}
+\usepackage{subcaption}
+\usepackage{wrapfig}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{listings}
+\usepackage{xparse}
+\usepackage{fontawesome5}
+\usepackage{bxcoloremoji}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{threeparttable}
+\newlength{\commonheight}
+\graphicspath{{./}{fig/}{figures/}{plot/}{pdf/}{table/}}
+\usepackage{amsthm}
+\usepackage{tcolorbox}
+\usepackage{svg}
+\tcbuselibrary{skins,breakable}
+\tcbuselibrary{listingsutf8}
+\usepackage{titletoc}
+
+\usepackage{setspace}
+\usepackage{pifont}
+\usepackage{mathtools}
+\usepackage{enumitem}
+\usepackage{arydshln}
+\usepackage{bbm}
+\usepackage{lineno}
+\usepackage{makecell}
+\usepackage{adjustbox}
+% \usepackage[ruled,vlined]{algorithm2e}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{caption} % 为了 \captionof{figure}{...}
+\usepackage{wrapfig}
+
+
+
+% \SetKwInput{KwRequire}{Require}
+% \SetKwInput{KwOutput}{Output}
+
+
+\definecolor{mygray}{gray}{0.9}
+\definecolor{syncol}{RGB}{243,246,249}
+\definecolor{wildcol}{RGB}{215,240,235}
+\definecolor{drop1}{RGB}{180,225,220}
+\definecolor{drop2}{RGB}{150,210,200}
+\definecolor{drop3}{RGB}{120,195,185}
+\definecolor{drop4}{RGB}{95,180,170}
+\definecolor{drop5}{RGB}{65,160,150}
+\definecolor{lightblue}{RGB}{26,82,249}
+
+
+\newcommand{\Inp}{X}
+\newcommand{\inp}{x}
+\newcommand{\vQ}{\mathbf{Q}}
+\newcommand{\vK}{\mathbf{K}}
+\newcommand{\vV}{\mathbf{V}}
+\newcommand{\vdQ}{\mathbf{dQ}}
+\newcommand{\vdK}{\mathbf{dK}}
+\newcommand{\vdV}{\mathbf{dV}}
+\newcommand{\vS}{\mathbf{S}}
+\newcommand{\vdS}{\mathbf{dS}}
+\newcommand{\vP}{\mathbf{P}}
+\newcommand{\vdP}{\mathbf{dP}}
+\newcommand{\vU}{\mathbf{U}}
+\newcommand{\vW}{\mathbf{W}}
+\newcommand{\vT}{\mathbf{T}}
+\newcommand{\vX}{\mathbf{X}}
+\newcommand{\vO}{\mathbf{O}}
+\newcommand{\vdO}{\mathbf{dO}}
+\newcommand{\vM}{\mathbf{M}}
+\newcommand{\vZ}{\mathbf{Z}}
+\newcommand{\abs}[1]{\left\lvert#1\right\rvert}
+\newcommand{\norm}[1]{\left\|{#1}\right\|}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\softmax}{\mathrm{softmax}}
+\newcommand{\dsoftmax}{\mathrm{dsoftmax}}
+\providecommand{\tr}{\mathop{\rm tr}}
+\newcommand{\ourmodel}{\textsc{FarSight}}  
+\newcommand{\flashattn}{FlashAttention\xspace}
+\newcommand{\std}[1]{\scriptsize$\pm$#1}
+\newcommand{\up}[1]{\textcolor{green!60!black}{{\small$\uparrow$#1}}}
+\newcommand{\down}[1]{\textcolor{red!70!black}{{\small$\downarrow$#1}}}
+
+
+\definecolor{myblue1}{HTML}{0171DC}
+\definecolor{myblue2}{HTML}{013978} 
+
+
+\NewDocumentEnvironment{minted}{O{} m +b}{%
+}{}
+\NewDocumentCommand{\mintinline}{m m}{%
+  \lstinline[language=#1]{#2}%
+}
+
+\newcommand{\afficon}[1]{\textsuperscript{\fontsize{9pt}{9pt}\selectfont #1}}
+\newcommand{\equal}{\textsuperscript{*}}     % Equal contribution
+\newcommand{\advisor}{\textsuperscript{\dag}}% Equal advising
+
+
+
+\renewcommand\Authfont{\centering\normalfont\bfseries\fontsize{11}{15}\selectfont}
+\renewcommand\Affilfont{\centering\normalfont\fontsize{10}{15}\selectfont}
+
+\newcommand{\afflogo}[2]{%
+  \raisebox{#2}{\includegraphics[height=1.5em]{#1}}%
+}
+
+
+\title{Group-Evolving Agents: Open-Ended Self-Improvement via Experience Sharing}
+\runningtitle{Group-Evolving Agents: Open-Ended Self-Improvement via Experience Sharing}
+
+\author{%
+    {\Authfont
+    \textbf{Zhaotian Weng}\textsuperscript{1} \quad
+    \textbf{Antonis Antoniades}\textsuperscript{1} \\ 
+    \textbf{Deepak Nathani}\textsuperscript{1} \quad
+    \textbf{Zhen Zhang}\textsuperscript{1} \quad
+    \textbf{Xiao Pu} \textsuperscript{1} \quad
+    \textbf{Xin Eric Wang}\advisor\textsuperscript{1}
+    }\\
+    {\Affilfont
+    \textsuperscript{1}  University of California, Santa Barbara \quad \\
+     \texttt{\{zhaotian,ericxwang\}@ucsb.edu}
+   
+    }
+}
+
+\begin{document}
+\input{sec_arxiv/0_abstract}
+\newcommand{\TitleLinks}{%
+\centering
+    \vspace{8pt}
+    % {\noindent\absfont\fontsize{11}{13}\selectfont
+    % \faGithub\ Project Page: \url{}\par}%
+}
+\maketitle
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.9\textwidth]{graph/pipeline_overall.pdf}
+    \caption{\textbf{Overview of Group-Evolving Agents (GEA) vs.\ tree-structured self-evolution for open-endedness.}
+    GEA treats a \emph{group of agents}, rather than an individual agent, as the fundamental unit of evolution. At each iteration, a parent group jointly gives rise to an offspring group through explicit intra-group Experience sharing and reuse.}
+    \label{fig:pipeline-overall}
+\end{figure}
+
+\input{sec_arxiv/1_intro}
+\input{sec_arxiv/related}
+\input{sec_arxiv/2_method}
+\input{sec_arxiv/3_exp}
+\input{sec_arxiv/results}
+\input{sec_arxiv/conclusion}
+\input{sec_arxiv/Impact}
+
+
+\bibliographystyle{unsrtnat}  
+\bibliography{ref}
+
+\appendix
+\input{sec_arxiv/appendix}
+
+\end{document}

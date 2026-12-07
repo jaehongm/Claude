@@ -1,0 +1,15 @@
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{Figures/protocol.pdf}
+    \vspace{-10pt}
+    \caption{
+    \textbf{\textsc{SkillEvolBench} evaluation protocol.}
+    Each environment forms a self-contained lifelong episode.
+    Agents learn from canonical, enriched, and variant tasks, using trajectories and verifier feedback to update an environment-specific skill library.
+    The library is then frozen before context-shift, adversarial, and composition evaluation, so deployment success depends on prior skill formation rather than test-time repair.
+    Replay measures whether the final frozen library also improves the original learning tasks, separating local recovery from transfer to harder roles.
+    After replay, the library is reset before the next environment to prevent cross-environment leakage.
+    }
+    \label{fig:protocol}
+    \vspace{-10pt}
+\end{figure*}

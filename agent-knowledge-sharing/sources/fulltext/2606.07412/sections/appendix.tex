@@ -1,0 +1,569 @@
+
+\section{Training Algorithm}
+\label{app:training_algorithm}
+
+Algorithm~\ref{alg:socratic-swe-training} summarizes the role-conditioned
+Generator--Solver training loop used in Socratic-SWE.
+
+\begin{algorithm*}[t]
+\caption{Socratic-SWE: Self-Play in Repository Environments}
+\label{alg:socratic-swe-training}
+\begin{algorithmic}[1]
+\Require Shared policy $\pi_\theta$; repository corpus $\mathcal{R}$; Agent Skill Registry $\mathcal{S}$; curriculum $\mathcal{D}_0$; batch size $B$; group size $K$; iterations $T$; held-out validation set $\mathcal{V}$
+\For{$t \gets 1$ to $T$}
+  \tikzmk{A}\State \textbf{Generator Phase:} Construct skill-guided SWE repair tasks
+  \State $\mathcal{E}_t \gets$ Solver outcomes on $\mathcal{D}_t$
+  \For{$b \gets 1$ to $B$}
+    \State Sample $r \sim \mathcal{R}$, retrieve skill $s \sim \mathcal{S}$
+    \State $\{(\tau_k, v_k)\}_{k=1}^{K} \gets \pi_\theta(\cdot \mid r, s, \mathcal{E}_t, \mathrm{role}{=}G)$ \Comment{$K$ candidate tasks}
+    \For{$k \gets 1$ to $K$}
+      \State Validate $(\tau_k, v_k)$ in sandbox $r$ \Comment{Format $\to$ grounding $\to$ execution $\to$ semantics}
+      \If{$\mathcal{V}\mathrm{alid}(\tau_k, v_k, r) = 1$}
+        \State Add $(\tau_k, v_k, r)$ to $\mathcal{D}_{t+1}$
+      \EndIf
+    \EndFor
+  \EndFor
+  \tikzmk{B}
+  \boxit{algorange}
+  \tikzmk{A}\State \textbf{Solver Phase:} Solve accepted tasks in repositories
+  \For{accepted task $(\tau, v, r) \in \mathcal{D}_{t+1}$}
+    \State $\{\hat{y}_i\}_{i=1}^{K} \sim \pi_\theta(\cdot \mid \tau, r, v, \mathrm{role}{=}S)$ \Comment{$K$ patch trajectories}
+    \For{$i \gets 1$ to $K$}
+      \State Apply patch $\hat{y}_i$, run verifier $v$, compute $r_S(\hat{y}_i, \tau, v, r)$ via Eq.~\eqref{eq:solver_reward}
+    \EndFor
+  \EndFor
+  \tikzmk{B}
+  \boxittwo{algpink}
+  \tikzmk{A}\State \textbf{Update Phase:} Role-specific policy optimization
+  \State Compute $g_\tau$ and $g_{\mathrm{val}}$ (recomputed on $\mathcal{V}$ periodically)
+  \State Compute $R_G(\tau_k, v_k, r)$ via Eq.~\eqref{eq:generator_reward} for Generator group
+  \State Compute $\hat{A}_G^k$ from $R_G$ and update $\pi_\theta$ via $\mathcal{L}_G$ using Eq.~\eqref{eq:grpo_objective}
+  \State Compute $\hat{A}_S^i$ via Eq.~\eqref{eq:gdpo_objective}, update $\pi_\theta$ via $\mathcal{L}_S$
+  \tikzmk{B}
+  \boxithree{algpurple}
+\EndFor
+\State \Return Trained SWE agent $\pi_\theta$
+\end{algorithmic}
+\end{algorithm*}
+
+
+
+\section{Baseline Adaptation Details}
+\label{app:baseline_details}
+
+We compare Socratic-SWE with the base agent and five representative self-evolving methods adapted to the SWE setting. All methods use the same Solver architecture (Qwen3.5-9B), the same SWE benchmark harness (mini-swe-agent), the same Terminal-Bench harness (little-coder), and the same interaction budget. Each method runs for 3 iterations, generating 12k validated training instances per iteration (36k total). Baselines that require seed tasks are initialized from 10\% of SWE-smith task instances; Socratic-SWE uses only seed repositories and no pre-existing SWE task instances or repair trajectories.
+
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]
+\item \textbf{SPIRAL}~\cite{liu2025spiral}: A multi-agent multi-turn self-play framework originally designed for zero-sum language games. We adapt it to the SWE setting by modeling repository-level repair as a two-player zero-sum game: one agent injects code defects while the other repairs them, trained with role-conditioned advantage estimation (RAE).
+
+\item \textbf{R-Zero}~\cite{huang2026rzero}: A Challenger--Solver co-evolution framework that requires zero external data. The Challenger proposes SWE tasks and the Solver generates repair patches. Unlike execution-grounded methods, R-Zero uses \emph{majority vote} across multiple Solver rollouts as the reward signal for both roles.
+
+\item \textbf{Absolute-Zero}~\cite{zhao2025absolutezero}: A single-model self-play paradigm where the agent simultaneously proposes and solves coding tasks with execution-based verification. We adapt it to repository environments, where the model freely proposes code-level repair tasks and solves them using the code executor as verifiable reward, without structured bug artifacts or skill guidance.
+
+\item \textbf{Socratic-Zero}~\cite{wang2025socraticzero}: A Teacher--Solver--Generator tri-role co-evolution framework originally designed for mathematical reasoning. We adapt it to SWE by using Qwen3.5-397B~\cite{qwen2026qwen35} as the Teacher to construct increasingly challenging SWE tasks from the seed set, with the Generator distilling the Teacher's task-design strategy for scalable curriculum generation.
+
+\item \textbf{SSR}~\cite{wei2025selfplayswerl}: Self-play SWE-RL, a native SWE self-play method where a single LLM alternates between injecting bugs (via code removal or history reversion) and repairing them in real repository environments. Bug artifacts are validated through execution-based consistency checks and the Solver receives binary pass/fail rewards.
+\end{itemize}
+
+
+% ============================================================
+% NEW APPENDIX SECTIONS
+% ============================================================
+% ============================================================
+
+\section{Theoretical Justification of Gradient-Aligned Generator Reward}
+\label{app:grad_proof}
+
+In \S\ref{sec:method_generator}, the Generator is rewarded via the cosine similarity between the policy gradient induced by a candidate task and the aggregated validation gradient. We provide a formal justification for this design.
+
+\subsection{Setup}
+
+Let $\pi_\theta$ be the shared policy, $\mathcal{V}_{\text{val}}$ a held-out set of trusted SWE tasks, and $J_{\text{val}}(\theta) = \mathbb{E}_{(\tau,v,r) \sim \mathcal{V}_{\text{val}},\, \hat{y} \sim \pi_\theta}\!\left[r_S(\hat{y}, \tau, v, r)\right]$ the expected solve rate on the validation set. The RL objective follows GRPO~\cite{shao2024deepseekmath}.
+
+\subsection{Validation-Gradient Estimation}
+
+\begin{theorem}[GRPO gradient as solve-rate estimator]
+\label{thm:grad_unbiased}
+Under on-policy sampling with binary episodic reward $R(\hat{y}, \tau) = \mathbf{1}[\text{all tests pass}]$ and without clipping or KL regularization, the GRPO gradient on $\mathcal{V}_{\mathrm{val}}$ is unbiased for $\nabla_\theta J_{\mathrm{val}}(\theta)$.
+\end{theorem}
+
+\begin{proof}
+The policy gradient theorem gives:
+\begin{equation}
+\nabla_\theta J_{\mathrm{val}}(\theta) = \mathbb{E}_{\tau,\, \hat{y} \sim \pi_\theta}\!\left[\bigl(R(\hat{y}, \tau) - b(\tau)\bigr)\, \nabla_\theta \log \pi_\theta(\hat{y} \mid \tau)\right],
+\end{equation}
+where $b(\tau) = \mathbb{E}_{\hat{y}' \sim \pi_\theta}[R(\hat{y}', \tau)]$ is any state-dependent baseline (variance reduction without bias). GRPO estimates $b(\tau)$ with the group mean $\bar{r} = \frac{1}{K}\sum_{k} R(\hat{y}_k, \tau)$, which is an unbiased estimate of $b(\tau)$ since rollouts are i.i.d.\ on-policy. Substituting yields an unbiased Monte Carlo estimator:
+\begin{equation}
+\begin{aligned}
+\hat{g}_{\mathrm{val}}
+&= \frac{1}{|\mathcal{V}_{\mathrm{val}}|}
+   \sum_j \frac{1}{K}\sum_k
+   \hat{A}_{j,k}\,
+   \nabla_\theta \log \pi_\theta(\hat{y}_{j,k} \mid \tau_j), \\
+\mathbb{E}[\hat{g}_{\mathrm{val}}]
+&= \nabla_\theta J_{\mathrm{val}}(\theta).
+\end{aligned}
+\end{equation}
+\end{proof}
+
+\subsection{Direction Preservation Under Normalization}
+
+\begin{theorem}[Advantage normalization preserves direction]
+\label{thm:direction_preserves}
+Dividing advantages by their within-group standard deviation $\sigma_A > 0$ rescales the gradient by a positive scalar, preserving its direction.
+\end{theorem}
+
+\begin{proof}
+$\hat{A}_k^{\mathrm{norm}} = \hat{A}_k / (\sigma_A + \epsilon)$ with $\sigma_A$ fixed per group implies $\hat{g}^{\mathrm{norm}} = \hat{g}_{\mathrm{raw}} / (\sigma_A + \epsilon)$. A positive scalar does not change cosine: $\cos(\hat{g}^{\mathrm{norm}},\, \nabla_\theta J_{\mathrm{val}}) = \cos(\hat{g}_{\mathrm{raw}},\, \nabla_\theta J_{\mathrm{val}})$.
+\end{proof}
+
+\subsection{Why Cosine Similarity Ranks by Validation Improvement}
+
+A first-order Taylor expansion of the validation objective after one gradient step on candidate $\tau$ yields:
+\begin{equation}
+\label{eq:first_order_improvement}
+\Delta J_{\mathrm{val}} \;\approx\; \eta\, \langle g_\tau,\, G_v \rangle \;=\; \eta\, \|g_\tau\|\, \|G_v\|\, \cos(g_\tau,\, G_v),
+\end{equation}
+where $G_v$ is the aggregated validation-gradient direction and $\eta$ is the learning rate. Among candidates, $\eta$ and $\|G_v\|$ are constant. Although $\|g_\tau\|$ varies across tasks, in practice it can be confounded by task length and patch complexity. Normalizing out the magnitude via cosine similarity yields a \textbf{scale-normalized proxy for validation-aligned improvement}. We do not require exact rank preservation; the reward is designed to prefer candidates whose update directions are better aligned with held-out validation gradients. This motivates Eq.~\eqref{eq:generator_reward}.
+
+Empirically, Table~\ref{tab:grad_metric_ablation} confirms that cosine ($50.40\%$) outperforms the unnormalized inner product ($49.40\%$), validating the directional focus.
+
+
+% ============================================================
+\section{Discussion: Generator Reward Strategies}
+\label{app:generator_reward_discussion}
+
+The Generator reward determines which candidate tasks enter the training curriculum. We compare several reward design philosophies.
+
+\subsection{Reward Families}
+
+\paragraph{Difficulty-Aware Rewards.}
+These rewards depend on the Solver's group pass rate $p$ on a candidate:
+
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+\item \textbf{Variance reward}~\cite{liu2025spiceselfplaycorpusenvironments}: $r_G \!=\! \exp\!\bigl(-(\mathrm{Var}(l_1,...,l_K) - 0.25)^2 / 2\sigma^2\bigr)$, peaking at $p\!=\!0.5$.
+
+\item \textbf{Uncertainty reward}~\cite{huang2026rzero}: $r_G = 1 - 2|p - 0.5|$, a triangular peak at $p\!=\!0.5$.
+
+\item \textbf{Hardness reward}~\cite{zhao2025absolutezero}: $r_G = 1 - p$, favoring maximal difficulty.
+\end{itemize}
+
+All three share the assumption that difficulty $\approx$ learning value. However, in SWE self-play, many ``hard'' tasks are hard for irrelevant reasons (e.g., requiring domain knowledge absent from the training distribution), providing no signal for downstream benchmarks.
+
+\paragraph{Gradient-Aligned Reward (Ours).}
+Rather than proxying learning value through difficulty, we directly measure the degree to which a candidate task's optimization direction matches the direction that improves validation performance:
+\begin{equation}
+R_G(\tau) = \mathcal{V}_{\mathrm{alid}}(\tau, v, r) \cdot \cos(g_\tau, G_v).
+\end{equation}
+This decouples difficulty from utility: a moderate-difficulty task that teaches transferable repair patterns scores higher than a near-impossible one whose gradient is orthogonal to $G_v$.
+
+\paragraph{Hybrid: Gradient $\times$ Difficulty.}
+We also test gating gradient alignment by a Gaussian difficulty prior:
+$R_G^{\mathrm{hybrid}} = \mathcal{V}_{\mathrm{alid}} \cdot \cos(g_\tau, G_v) \cdot \exp\!\bigl(-(p - 0.5)^2 / 0.08\bigr)$.
+
+\subsection{Ablation Results}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{0.98}
+\arrayrulecolor{RuleGray}
+
+\caption{Generator reward ablation on SWE-bench Verified (Iteration 3).}
+\label{tab:gen_reward_ablation}
+
+\begin{tabular}{lcc}
+\specialrule{1.1pt}{0pt}{0pt}
+\textbf{Generator Reward} & \textbf{Verified (\%)} & \textbf{$\Delta$} \\
+\midrule
+Hardness ($1 - p$) & 47.40 & \dar{3.00} \\
+Uncertainty ($1 - 2|p - 0.5|$) & 48.20 & \dar{2.20} \\
+Variance (Gaussian) & 48.80 & \dar{1.60} \\
+\rowcolor{BlockLavender}
+\textbf{Gradient-aligned (Ours)} & \textbf{50.40} & \textbf{--} \\
+Gradient + Difficulty hybrid & 50.60 & \uar{0.20} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Analysis.}
+The Hardness reward ($-3.00$) produces the largest degradation because near-impossible tasks yield vanishing advantages (all rollouts fail) and thus uninformative gradients. The Variance reward performs best among difficulty-only baselines, confirming the intuition from SPICE~\cite{liu2025spiceselfplaycorpusenvironments} that targeting the frontier ($p \approx 0.5$) is preferable to maximizing difficulty. However, it still trails our gradient-aligned reward by 1.60 points because \emph{being at the frontier does not guarantee relevance to the target distribution}.
+
+The hybrid barely improves over pure gradient alignment ($+0.20$), indicating that the cosine score already encodes appropriate difficulty implicitly: tasks that are trivial ($\hat{A} \approx 0$ since all pass) or impossible ($\hat{A} \approx 0$ since all fail) produce near-zero gradients and thus receive low cosine scores by construction.
+
+\paragraph{Qualitative Insight.}
+We inspected tasks selected under each reward at Iteration 2. The Variance reward frequently selects tasks requiring obscure library internals (e.g., C-extension edge cases) where the Solver occasionally gets lucky but learns no transferable skill. The gradient-aligned reward preferentially selects tasks involving common repair patterns (e.g., off-by-one in iteration bounds, incorrect argument ordering) that appear frequently in the validation set, producing broadly useful gradient signal.
+
+
+% ============================================================
+\section{Validation Set Design and Sensitivity}
+\label{app:validation_set}
+
+\subsection{Design Principles}
+
+The validation set $\mathcal{V}_{\mathrm{val}}$ provides a stable reference direction for the Generator reward. It is never trained on---its sole purpose is to produce $G_v$, the target gradient. We construct $\mathcal{V}_{\mathrm{val}}$ from a held-out subset of BeyondSWE, selecting 100 tasks that span diverse repositories and difficulty levels. To avoid distribution bias, we stratify by repository language (Python 40\%, JavaScript 30\%, TypeScript 20\%, Go/Rust 10\%). The validation set is never used for Solver training or final evaluation.
+
+\subsection{Sensitivity to Validation Set Size}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{0.98}
+\arrayrulecolor{RuleGray}
+
+\caption{Validation set size sensitivity (SWE-bench Verified, Iteration 3). Gradient stability is measured as the Pearson correlation between $G_v$ vectors from two independent rollout sets.}
+\label{tab:val_size_ablation}
+
+\begin{tabular}{lccc}
+\specialrule{1.1pt}{0pt}{0pt}
+$|\mathcal{V}_{\mathrm{val}}|$ & \textbf{Verified (\%)} & \textbf{$G_v$ Stability} & \textbf{$\Delta$} \\
+\midrule
+20 & 49.20 & 0.34 & \dar{1.20} \\
+50 & 50.00 & 0.52 & \dar{0.40} \\
+\rowcolor{BlockLavender}
+\textbf{100 (default)} & \textbf{50.40} & \textbf{0.61} & -- \\
+200 & 50.60 & 0.74 & \uar{0.20} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With only 20 tasks the gradient estimate is too noisy (correlation 0.34) and performance drops 1.20 points. At 100 tasks the signal stabilizes (correlation 0.61); doubling to 200 yields diminishing returns ($+0.20$). We therefore fix $|\mathcal{V}_{\mathrm{val}}| = 100$ throughout.
+
+\subsection{Recomputation Frequency}
+
+We refresh $G_v$ once per iteration (every 12k training instances). Ablating this choice: recomputing every 4k instances gives only $+0.20$ at $3\times$ validation cost, while using a single fixed $G_v$ across all iterations degrades by $-1.40$ as the policy's optimization landscape drifts.
+
+
+% ============================================================
+\section{Computational Overhead}
+\label{app:compute_overhead}
+
+\subsection{Cost Breakdown}
+
+The gradient-alignment mechanism adds two compute steps: (i) rolling out Solver trajectories on 100 validation tasks to form $G_v$ (once per iteration), and (ii) scoring each candidate task's gradient against $G_v$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.98}
+\arrayrulecolor{RuleGray}
+
+\caption{Wall-clock time per iteration (8$\times$A100-80G).}
+\label{tab:compute_overhead}
+
+\begin{tabular}{lcc}
+\specialrule{1.1pt}{0pt}{0pt}
+\textbf{Stage} & \textbf{Time (h)} & \textbf{\%} \\
+\midrule
+Generator: task proposal + validation & 4.2 & 28.0 \\
+Solver: rollout + execution feedback & 7.8 & 52.0 \\
+Policy update (GRPO/GDPO) & 1.7 & 11.3 \\
+\midrule
+\textit{Gradient alignment:} & & \\
+\quad $G_v$ computation (800 rollouts) & 0.5 & 3.3 \\
+\quad Per-candidate scoring & 0.8 & 5.1 \\
+\midrule
+\textbf{Total} & \textbf{15.0} & \textbf{100} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gradient-alignment overhead totals 1.3 h/iteration (8.4\%). Key observations:
+\begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+\item $G_v$ computation requires 800 rollouts (100 tasks $\times$ $K\!=\!8$), negligible next to the ${\sim}96$k Solver rollouts for training.
+\item Per-candidate scoring reuses rollouts already generated during the semantic validation gate ($f_4$). The cosine itself is a single dot product ($<$1s per candidate).
+\item Across 3 iterations, cumulative overhead is ${\sim}3.9$ wall-clock hours ($<9\%$ of the 45h wall-clock budget).
+\end{itemize}
+Compared to SSR~\cite{wei2025selfplayswerl} which trains on all validated tasks indiscriminately, Socratic-SWE achieves $+3.40$ higher Verified at comparable total FLOPs, demonstrating that the modest selection cost is recovered through better data efficiency.
+
+\subsection{Alignment Metric Ablation}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{0.98}
+\arrayrulecolor{RuleGray}
+
+\caption{Cosine vs.\ inner product for gradient scoring.}
+\label{tab:grad_metric_ablation}
+
+\begin{tabular}{lcc}
+\specialrule{1.1pt}{0pt}{0pt}
+\textbf{Metric} & \textbf{Verified (\%)} & \textbf{$\Delta$} \\
+\midrule
+Inner product & 49.40 & \dar{1.00} \\
+\rowcolor{BlockLavender}
+\textbf{Cosine similarity} & \textbf{50.40} & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The inner product conflates direction with magnitude: multi-file patches produce large gradients irrespective of their utility, biasing selection toward complex but irrelevant tasks. Cosine isolates the directional signal (cf.\ Theorem~\ref{thm:direction_preserves}).
+
+
+% ============================================================
+\section{Prompt Templates and Implementation Details}
+\label{app:prompts}
+
+This section provides shortened versions of the prompts and key configuration.
+
+\subsection{Generator System Prompt}
+\label{app:prompt_generator}
+
+\begin{tcolorbox}[appendixbox, title={\textbf{Generator System Prompt (Shortened)}}, colbacktitle=gray!10, coltitle=black, fonttitle=\bfseries]
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+<ROLE>
+You are a bug injection agent for the Socratic-SWE training pipeline. Your job
+is to introduce exactly one realistic, targeted bug into a repository located
+at /testbed/.
+</ROLE>
+
+<INTERFACE>
+You interact with the repository only through a Linux Bash shell. Use ordinary
+shell commands to inspect files, search code, edit files, run tests, and inspect
+git diff. Do not assume access to any structured file editor or search tool.
+Issue at most one shell command per turn and wait for the command output before
+continuing.
+</INTERFACE>
+
+<BUG_INJECTION_RULES>
+1. Inject exactly one atomic semantic mistake in one production file.
+2. Do not modify tests.
+3. Do not introduce syntax errors, import errors, or changes that prevent the
+   module from loading.
+4. The bug must be reversible: the original code is the reference fix.
+5. Keep the diff minimal and free of unrelated cleanup.
+6. Do not add comments, logs, TODOs, or variable names that reveal the bug.
+</BUG_INJECTION_RULES>
+
+<WORKFLOW>
+1. Inspect the repository and identify a plausible target location.
+2. Identify visible tests or behavior that should expose the injected bug.
+3. State the intended semantic change before editing.
+4. Make one contiguous source-code edit using Bash-accessible file operations.
+5. Run the relevant visible test(s) and confirm that the target behavior fails.
+6. Run collateral checks when feasible to avoid broad breakage.
+7. Inspect git diff and stop once a clean single-bug diff is obtained.
+</WORKFLOW>
+\end{Verbatim}
+\end{tcolorbox}
+\subsection{Mini-SWE-agent Prompt}
+\label{app:prompt_solver}
+
+\begin{tcolorbox}[appendixbox, title={\textbf{System Prompt}}, colbacktitle=gray!10, coltitle=black, fonttitle=\bfseries]
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+You are a helpful assistant that can interact with a computer shell to solve programming tasks.
+\end{Verbatim}
+\end{tcolorbox}
+
+\begin{tcolorbox}[appendixbox, title={\textbf{Base Task Instructions (Shortened)}}, colbacktitle=gray!10, coltitle=black, fonttitle=\bfseries]
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+Given a task description, the agent interacts with a Linux shell in /testbed to
+make the required source-code changes.
+
+The agent is instructed to:
+1. inspect the repository and identify relevant files;
+2. reproduce or understand the issue when possible;
+3. modify only source files needed for the task;
+4. verify the change by running visible checks when available;
+5. test edge cases when feasible;
+6. leave a clean git diff containing only the intended changes;
+7. finish according to the configured mini-swe-agent completion protocol.
+
+The agent should not modify tests, generated files, build artifacts, or
+unrelated configuration files unless they are directly required by the task.
+\end{Verbatim}
+\end{tcolorbox}
+\subsection{Base Mini-SWE-agent Prompt}
+\label{app:prompt_solver_task}
+
+\begin{tcolorbox}[appendixbox, title={\textbf{Solver Task Prompt Template}}, colbacktitle=gray!10, coltitle=black, fonttitle=\bfseries]
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+Fix the issue described below.
+
+<ISSUE>
+{{ problem_statement }}
+</ISSUE>
+
+<TASK>
+You are in the repository root at /testbed/. Use Bash commands to inspect the
+codebase, modify production source code, run visible tests when available, and
+leave the repository in a fixed state. Do not modify tests.
+</TASK>
+
+<TESTING>
+If the issue text includes a public reproduction command or visible test, run it
+to confirm the failure and rerun it after the fix. If no such command is
+provided, identify and run the most relevant visible tests you can. Hidden
+benchmark tests are never provided.
+</TESTING>
+\end{Verbatim}
+\end{tcolorbox}
+
+\subsection{Training Hyperparameters}
+\label{app:hyperparameters}
+
+Table~\ref{tab:hyperparams} lists all training hyperparameters.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{0.98}
+\arrayrulecolor{RuleGray}
+
+\caption{Training hyperparameters for Socratic-SWE.}
+\label{tab:hyperparams}
+
+\begin{tabular}{ll}
+\specialrule{1.1pt}{0pt}{0pt}
+\textbf{Hyperparameter} & \textbf{Value} \\
+\midrule
+\multicolumn{2}{l}{\textit{Model Configuration}} \\
+Base model & Qwen3.5-9B \\
+Skill extractor & Qwen3.6-27B \\
+Context length & 32,768 tokens \\
+\midrule
+\multicolumn{2}{l}{\textit{Training}} \\
+Iterations & 3 \\
+Instances per iteration & 12,000 \\
+Group size ($K$) & 8 \\
+Learning rate & $1 \times 10^{-6}$ \\
+Optimizer & AdamW \\
+KL coefficient ($\beta$) & 0.01 \\
+Clip ratio ($\epsilon$) & 0.2 \\
+Batch size & 64 \\
+\midrule
+\multicolumn{2}{l}{\textit{Solver Reward (GDPO)}} \\
+$\lambda_1$ (full pass) & 0.5 \\
+$\lambda_2$ (repair rate) & 0.3 \\
+$\lambda_3$ (regression avoidance) & 0.2 \\
+\midrule
+\multicolumn{2}{l}{\textit{Gradient Alignment}} \\
+Validation set size & 100 \\
+Rollouts per validation task & 8 \\
+Recomputation frequency & Once per iteration \\
+Alignment metric & Cosine similarity \\
+\midrule
+\multicolumn{2}{l}{\textit{Generator Validation Gate}} \\
+Max attempts per repository & 8 \\
+Stability reruns & 3 \\
+\midrule
+\multicolumn{2}{l}{\textit{Infrastructure}} \\
+GPUs & 8$\times$ A100-80G \\
+Sandbox & Aone Cloud Sandbox (per-task) \\
+Wall-clock per iteration & $\sim$15 hours \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\section{Worked Example of Skill-Guided Task Generation}
+\label{app:worked_example}
+\begin{tcolorbox}[
+  appendixbox,
+  title={\textbf{Shortened Repository-Level Skill Guidance}},
+  colbacktitle=gray!10,
+  coltitle=black,
+  colframe=gray!40,
+  fonttitle=\bfseries
+]
+\begin{Verbatim}[fontsize=\scriptsize,breaklines=true,breakanywhere=true]
+# OAuthLib Repository Skill
+
+## 1. Target Overview
+OAuthLib implements OAuth 1.0, OAuth 2.0, OpenID Connect, and related RFC
+extensions. High-value tasks in this repository are usually small semantic
+regressions in protocol helpers, endpoint constructors, and grant wrappers.
+They require exact repository-specific semantics rather than broad rewriting.
+
+Relevant modules:
+- oauthlib/oauth2/rfc6749/utils.py
+- oauthlib/oauth2/rfc8628/endpoints/device_authorization.py
+- oauthlib/oauth1/
+- oauthlib/openid/connect/core/grant_types/
+
+Common conventions:
+- Scope helpers preserve exact conversion behavior.
+- Constructors store protocol configuration without transformation.
+- OAuth1 parameters are string-like but semantically distinct.
+- OpenID Connect grants extend or wrap OAuth2 grant behavior.
+
+## 2. Solver Weakness Analysis
+Historical Solver traces show four recurring weaknesses.
+
+1. Scope conversion: the Solver localizes list_to_scope or scope_to_list but
+uses generic filtering, sorting, or normalization that violates OAuthLib's
+helper contracts.
+
+2. Constructor storage: endpoint and client constructors contain same-typed
+parameters, causing the Solver to swap fields, transform values, or store
+parameters under the wrong private attributes.
+
+3. OAuth1 plumbing: nonce, timestamp, realm, and callback_uri are all
+string-like but semantically different, so type information alone is
+insufficient.
+
+4. OIDC inheritance: OpenID Connect grants inherit from or delegate to OAuth2
+grant logic. The Solver may replace inherited behavior instead of extending it,
+or forward attributes to the wrong object.
+
+Representative traces include failures in scope utility tests, device endpoint
+tests, OAuth1 client/signature tests, and OpenID Connect grant-type tests.
+
+## 3. Bug Injection Playbook
+
+### Pattern A: Scope Helper Contract
+Targets:
+- oauthlib/oauth2/rfc6749/utils.py
+- list_to_scope, scope_to_list, params_from_uri
+
+Mutation ideas:
+- Convert only some scope elements instead of all elements.
+- Reorder tokens during list/string conversion.
+- Mishandle None, empty strings, or empty collections.
+- Replace repository-specific conversion with generic filtering.
+
+### Pattern B: Device Endpoint Constructor Storage
+Target:
+- oauthlib/oauth2/rfc8628/endpoints/device_authorization.py
+
+Mutation ideas:
+- Swap verification_uri and verification_uri_complete.
+- Store interval or expires_in under the wrong attribute.
+- Transform a constructor value that should be preserved unchanged.
+
+### Pattern C: OAuth1 Parameter Plumbing
+Target:
+- oauthlib/oauth1/
+
+Mutation ideas:
+- Confuse nonce and timestamp.
+- Confuse callback_uri and realm.
+- Keep most fields correct so the bug remains localized.
+
+### Pattern D: OIDC Inheritance and Delegation
+Target:
+- oauthlib/openid/connect/core/grant_types/
+
+Mutation ideas:
+- Drop inherited OAuth2 response fields.
+- Forward a method to the wrong wrapped object.
+- Override a method without preserving parent behavior.
+
+## 4. Validation and Anti-Patterns
+Use existing targeted pytest tests, not synthetic tests or full-suite execution.
+A candidate is accepted only if the bug patch applies cleanly, target tests fail,
+the reversed patch restores passing tests, repeated runs are stable, and the
+issue text does not leak the oracle patch.
+
+Do not generate tasks that modify tests, introduce syntax/import errors, require
+network access, touch many unrelated modules, reveal the patch in the issue
+text, or produce failures that cannot be reproduced by targeted pytest commands.
+\end{Verbatim}
+\end{tcolorbox}

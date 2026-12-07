@@ -1,0 +1,218 @@
+\documentclass[sigplan,twocolumn]{acmart}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage[normalem]{ulem}
+\usepackage{endnotes,microtype,xspace,fancyvrb,multirow}
+\usepackage{xspace}
+\usepackage{balance}
+\usepackage{pifont}
+\usepackage{anyfontsize}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{fp}
+\usepackage{caption}
+\usepackage[newfloat=true]{minted}
+	\setminted{
+		fontsize=\small,
+		baselinestretch=1.0,
+		breaklines=true,
+		tabsize=4,
+		linenos=true,
+		numbersep=8pt,
+		frame=lines,
+		framesep=2mm,
+		autogobble=true,
+		breakafter=d/,
+		breakbefore=.,
+        xleftmargin=10pt,
+	}
+	\captionsetup[listing]{
+		aboveskip=-10pt,    %
+		belowskip=-15pt,    %
+		skip=-5pt			%
+	}
+
+\usepackage[most]{tcolorbox}
+\definecolor{limitationback}{HTML}{F5F7FA}
+\definecolor{limitationborder}{HTML}{AAB7C8}
+\tcbset{
+  mybox/.style={
+    colback=limitationback,
+    colframe=limitationborder,
+    boxrule=0.4pt,
+    top=1mm, bottom=1mm,
+    before skip=5pt,
+    after skip=5pt,
+  }
+}
+
+\usepackage{listings}
+\usepackage{balance}
+\usepackage{textcomp}
+\usepackage{stmaryrd}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{wrapfig}
+\usepackage{makecell}
+\usepackage{subcaption}
+\usepackage{tabularx}
+\usepackage{fontenc}
+\usepackage{bbding}
+\usepackage{url}
+\usepackage{colortbl}
+\newcommand{\blue}[1]{\textcolor{blue}{#1}}
+\usepackage{layout}
+\usepackage{multicol}
+\usepackage{longtable}
+
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,     %
+    citecolor=violet!70!black,   %
+    urlcolor=cyan!60!black       %
+}
+\usepackage{cleveref}
+
+\RequirePackage[T1]{fontenc}
+\RequirePackage[tt=false, type1=true]{libertine}
+\RequirePackage[varqu]{zi4}
+\RequirePackage[libertine]{newtxmath}
+
+\usepackage{xparse}
+\RequirePackage{comment}
+
+ \NewDocumentCommand{\codewordarg}{m}{\emph{#1}}
+
+\DeclareMathAlphabet{\mathpzc}{OT1}{pzc}{m}{it}
+\RequirePackage[mathcal]{euscript}
+\RequirePackage{bbold}
+\newcommand{\sys}{\textsf{Memorix}\xspace}
+
+\newcommand{\gSpawn}{\texttt{xSpawn}\xspace}
+\newcommand{\xSpawn}{\texttt{xSpawn}\xspace}
+\newcommand{\vcgroup}{\texttt{vcgroup}\xspace}
+\newcommand{\xIPC}{\texttt{nIPC}\xspace}
+\newcommand{\giptable}{\texttt{xpu-pf}\xspace}
+\newcommand{\gsocket}{\texttt{xpu-socket}\xspace}
+\newminted{c}{gobble=2,linenos,fontsize=\small}
+
+\newcommand{\struct}{ChameleKernel\xspace}
+\newcommand{\TODO}[1]{\textcolor{red}{TODO: #1}}
+\newcommand{\FIXME}[1]{\textcolor{purple}{FIXME: #1}}
+\definecolor{zjcolor}{RGB}{81, 158, 62}
+\newcommand{\DD}[1]{\textcolor{blue}{Dd: #1}}
+\newcommand{\ZJ}[1]{\textcolor{zjcolor}{\{zj: #1\}}}
+\newcommand{\codeword}[1]{\textcolor{black}{$\mathsf{#1}$}}
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,draw,inner sep=1pt] (char) {#1};}}
+\newcommand{\Ddhighlight}[1]{\textbf{\color{hightcode}{$\blacktriangleright$#1$\blacktriangleleft$}}}
+\newcommand{\Ddhighlightblue}[1]{\color{blue}{$\blacktriangleright$#1$\blacktriangleleft$}}
+\newcommand{\Ddhighlightclean}[1]{\color{hightcode}{#1}}
+\newcommand{\Ddhighlightfuncname}[1]{{\color[HTML]{000080}{#1}}}
+\newcommand{\Ddhighlightfunc}[1]{\textbf{\color{diaozi}{{#1}}}}
+\newcommand{\Ddhighlightgray}[1]{\color[HTML]{808080}{#1}}
+\newcommand{\Ddhighlightgreen}[1]{\color{ForestGreen}{$\blacktriangleright$#1$\blacktriangleleft$}}
+
+\newcommand{\Dddiffdel}[1]{\color{hightcode}{$-$ \textbf{#1}}}
+\newcommand{\Dddiffadd}[1]{\color{blue}{$+$ \textbf{#1}}}
+
+\newcommand{\myparagraph}[1]{\vspace {2pt}\noindent\emph{\textbf{#1}}}
+
+\newcommand{\red}{\color[HTML]{FE0000}}
+\newcommand{\rubine}{\color[HTML]{CA005D}}
+
+\newcommand{\highlight}[1]{\rubine{\textbf{#1}}}
+
+\newcommand{\tabincell}[2]{\begin{tabular}{@{}#1@{}}#2\end{tabular}}
+\renewcommand{\figureautorefname}{Fig.\!}
+\renewcommand{\sectionautorefname}{\textsection\!}
+\renewcommand{\subsectionautorefname}{\textsection\!}
+\renewcommand{\subsubsectionautorefname}{\textsection\!}
+\renewcommand{\tableautorefname}{Tab.\!}
+\renewcommand{\tiny}{\fontsize{6pt}{7pt}\selectfont}
+
+\definecolor{diaozi}{RGB}{93,49,49}
+\definecolor{hightcode}{rgb}{1.0,0.13,0.32}
+\definecolor{myRubineRed}{RGB}{209, 0, 86}
+
+\begin{document}
+
+\date{}
+
+\title{\sys{}: Managing Memory Selections for AI Agents}
+
+\author{Jing Zhang}
+\affiliation{
+    \institution{Shanghai Jiao Tong University}
+    \city{Shanghai}
+    \country{China}
+}
+
+\author{Xiaguannan Song}
+\affiliation{
+    \institution{Shanghai Jiao Tong University}
+    \city{Shanghai}
+    \country{China}
+}
+
+\author{Dong Du}
+\authornote{Corresponding author: \href{mailto:dd_nirvana@sjtu.edu.cn}{\nolinkurl{dd_nirvana@sjtu.edu.cn}}.}
+\affiliation{
+    \institution{Shanghai Jiao Tong University}
+    \city{Shanghai}
+    \country{China}
+}
+
+\author{Erhu Feng}
+\affiliation{
+    \institution{Shanghai Jiao Tong University}
+    \city{Shanghai}
+    \country{China}
+}
+
+\author{Yubin Xia}
+\affiliation{
+    \institution{Shanghai Jiao Tong University}
+    \city{Shanghai}
+    \country{China}
+}
+
+\settopmatter{printacmref=false}
+\settopmatter{printfolios=true}
+
+\input{abstract}
+
+% Use an envelope for the corresponding-author note in the title block.
+\makeatletter
+\let\memorix@fnsymbol\@fnsymbol
+\renewcommand{\@fnsymbol}[1]{%
+  \ifnum#1=1\relax\protect\Envelope\else\memorix@fnsymbol{#1}\fi}
+\maketitle
+\let\@fnsymbol\memorix@fnsymbol
+\makeatother
+\pagestyle{plain}
+
+\input{intro}
+\input{motiv}
+\input{overview}
+\input{design}
+\input{imp}
+\input{eval}
+\input{relat}
+\input{discuss}
+\input{concl}
+
+\bibliographystyle{ACM-Reference-Format} %
+\bibliography{ref}
+
+\appendix
+
+\clearpage
+\setcounter{page}{1}
+
+\end{document}
+\endinput

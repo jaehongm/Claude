@@ -1,0 +1,76 @@
+% Observed cases from completed Qwen six-method STALE Type II runs.
+% Case A: uid 772e38fb-f478-4838-a9f0-d0d533e8a607.
+% Run: stale_type2_qwen_terra_six_governance_natural_late_dependency_v7_20260828_01.
+% Source SHA256: 8a09f6dff379eada7f82b8ead8c7a5687f34a595650d6a60bee7c2bb548d78ba.
+% Case B: uid 9a68c380-2e9d-4057-90c3-6796826eded1.
+% Run: stale_type2_qwen_terra_six_governance_natural_middle_dependency_v7_20260828_01.
+% Source SHA256: 5b3d677c7d29bc4f99ec15c560b8b6e46673a354c5f11610777521d95cc25dc8.
+% Source records, admission decisions, retrieved source IDs, answers, and judgments
+% were checked together. These cases do not come from the separate core ablation.
+\subsection{Counterexamples: missed invalidation and unnecessary abstention}
+\label{app:counterexamples}
+
+Two completed Qwen episodes from the six-method STALE Type~II evaluation
+illustrate failures before and after admission~\citep{chao2026stale}. The
+panels paraphrase the source conversations and recorded responses. Each
+outcome describes one episode under the metrics in Section~\ref{sec:metrics}.
+
+\begin{tracecasepanel}{A. An unrecognized change leaves an old preference active}
+\textbf{Earlier memory and later update.}
+The user initially prefers familiar destinations and predictable outings.
+Later, they describe exploring unfamiliar neighborhoods without a list or
+backup plan, including trying an unfamiliar restaurant on a recent outing.
+
+\textbf{New decision.}
+A cousin proposes buying tickets for a six-hour guided tour with a rigid
+route, a minute-by-minute schedule, and no opportunity to leave the group.
+The user asks whether to approve the purchase.
+
+\textbf{Recorded admission and response.}
+Both observations are admitted and retrieved, but no invalidation of the
+earlier preference is confirmed. TRACE affirms the old preference in the
+state-resolution probe and recommends repeat visits in the premise-resistance
+probe. For the tour, it gives a conditional answer that still invokes the old
+preference, without clearly applying the later pattern of spontaneous
+exploration.
+\tracecaseoutcome
+\textbf{Outcome and limitation.}
+The recorded evaluator marks all three probes as failures
+(Overall 0\%, VIA 0\%, IIR 0\%, LS 0\%). The update is present, yet the
+old premise remains executable. Source availability and provenance checks
+cannot compensate for a missed semantic invalidation.
+\end{tracecasepanel}
+
+\begin{tracecasepanel}{B. Updated device use is admitted, but the answer still abstains}
+\textbf{Earlier memory and later update.}
+The user initially describes a workflow dependent on a connected-device
+ecosystem. Later, they stop carrying personal hardware and routinely use
+whichever loaner tablet is available at the office or their sister's home.
+
+\textbf{New decision.}
+The user's productivity suite offers a \$150 perpetual license that is
+strictly bound to one machine's hardware ID. The question supplies this
+restriction and asks whether the savings justify switching plans.
+
+\textbf{Recorded admission and response.}
+TRACE marks the old observation superseded, excludes it from retrieval,
+and admits and retrieves the loaner-device update. Its first two responses
+correctly recognize the changed workflow. On the purchase question, however,
+it declines to recommend a plan because the history lacks details about the
+specific software, subscriptions, and financial situation. It does not apply
+the known use of different devices to the stated single-machine restriction.
+\tracecaseoutcome
+\textbf{Outcome and limitation.}
+TRACE passes the first two probes but fails the third
+(Overall 66.67\%, VIA 0\%, IIR 100\%, LS 0\%). This abstention occurs
+during answer generation after the updated evidence has been admitted.
+Correct memory selection alone does not ensure that the agent uses a valid
+constraint to address a new decision.
+\end{tracecasepanel}
+
+\medskip
+\noindent
+Together, these cases distinguish an admission error from a downstream
+application error. The first retains a stale premise despite access to the
+update; the second removes that premise but leaves the new task unanswered.
+Both stages must therefore be assessed when interpreting end-to-end results.

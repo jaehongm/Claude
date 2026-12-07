@@ -1,0 +1,61 @@
+\pdfoutput=1
+\documentclass{article}
+\usepackage[final,dblblindworkshop]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,microtype,array,tabularx,longtable,placeins}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{natbib}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+% Tighten float spacing to fit the six-page body; no content removed.
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{
+  pdfauthor={Le Chen, Zishen Wan, Baixi Sun, Xiaolong Ma, Chih-Hsuan Yang, Feng Yan, Sheng Di, Franck Cappello, Rajeev Thakur},
+  pdftitle={Measure Before You Manage: Evaluating Agent Working Memory in Coding Agents},
+  pdfkeywords={Coding agents, Agent working memory, Context management, Empirical evaluation, Resource accounting}
+}
+\makeatletter
+\newcommand{\inputtablerows}[1]{\@@input #1.tex }
+\makeatother
+
+\workshoptitle{AgenticOS: Co-designing Systems and ML Foundations of an OS Layer for Agentic AI}
+\title{Measure Before You Manage:\\
+Evaluating Agent Working Memory in Coding Agents}
+\author{%
+  Le Chen$^{1}$ \quad Zishen Wan$^{2}$ \quad Baixi Sun$^{1}$ \quad
+  Xiaolong Ma$^{1}$ \quad Chih-Hsuan Yang$^{1}$ \\
+  \bf Feng Yan$^{3}$ \quad Sheng Di$^{1}$ \quad Franck Cappello$^{1}$ \quad
+  Rajeev Thakur$^{1}$ \\[4pt]
+  \normalfont
+  $^{1}$Argonne National Laboratory \quad
+  $^{2}$Columbia University \quad
+  $^{3}$University of Houston \\
+}
+
+% Active regular paper. Historical section files are not included.
+% References, the A--F appendix, and the NeurIPS checklist follow the main text.
+\begin{document}
+\maketitle
+\input{sections_regular/body}
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references_regular}
+\clearpage
+\appendix
+\numberwithin{equation}{section}
+\renewcommand{\thetable}{\Alph{section}.\arabic{table}}
+\renewcommand{\theHtable}{\Alph{section}.\arabic{table}}
+\input{appendix/a_setup}
+\input{appendix/b_characterization}
+\input{appendix/c_calibration}
+\input{appendix/d_retrieval}
+\input{appendix/e_resources}
+\input{appendix/f_validity}
+\clearpage
+\input{checklist}
+\end{document}

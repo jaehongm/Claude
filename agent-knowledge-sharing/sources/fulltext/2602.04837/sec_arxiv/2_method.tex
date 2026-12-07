@@ -1,0 +1,186 @@
+\section{Method}
+We propose \textbf{G}roup-\textbf{E}volving \textbf{A}gents,  a framework for open-ended evolution that treats a \emph{group of agents} as the fundamental unit of evolution. GEA maintains an archive that stores all discovered agents throughout the evolutionary process. As shown in Figure~\ref{fig:pipeline-overall}, at each iteration, GEA proceeds in two core stages:
+
+\textbf{(1) Parent Group Selection} (\S\ref{sec:parent-selection}): GEA first selects $K$ parent agents from the archive using a Performance--Novelty selection strategy~\citep{mouret2015illuminating,pugh2016quality,chatzilygeroudis2021quality} that balances immediate task-solving competence with long-term evolutionary diversity and potential.
+
+\textbf{(2) Open-ended Group Evolution} (\S\ref{sec:group-evolution}): The selected agents form a parent group that jointly produces an offspring group of the same size through explicit experience sharing and reuse across parent agents.
+
+We detail the method below.
+
+\begin{algorithm}[htbp]
+\caption{Parent Group Selection with KNN Novelty}
+\label{alg:parent-group-selection}
+\begin{algorithmic}[1]
+
+\STATE \textbf{Input:} Archive of agents $\mathcal{A}$; agent-representation vectors $\{z_i \in \{0,1\}^D\}_{i\in\mathcal{A}}$;
+performance scores $\{\alpha_i\}_{i\in\mathcal{A}}$;
+parent group size $K$;
+KNN size $M$.
+\STATE \textbf{Output:} Parent agent group $\mathcal{G}$ with $|\mathcal{G}| = K$.
+
+\vspace{0.5em}
+
+\STATE \textbf{/* Compute novelty for each agent */}
+\FOR{$i \in \mathcal{A}$}
+    \STATE Initialize empty list $\mathcal{D}_i$
+    \FOR{$j \in \mathcal{A},\ j \neq i$}
+        \STATE $d_{ij} \leftarrow 1 - \dfrac{z_i^\top z_j}{\|z_i\|_2\,\|z_j\|_2 + \varepsilon}$
+        \STATE Append $d_{ij}$ to $\mathcal{D}_i$
+    \ENDFOR
+    \STATE Let $\mathcal{N}_M(i)$ be the indices of the $M$ smallest values in $\mathcal{D}_i$
+    \STATE $\text{nov}(i) \leftarrow \dfrac{1}{M} \sum_{j \in \mathcal{N}_M(i)} d_{ij}$
+\ENDFOR
+
+\vspace{0.5em}
+
+\STATE \textbf{/* Rank agents by Performance--Novelty score */}
+\FOR{$i \in \mathcal{A}$}
+    \STATE $\text{score}(i) \leftarrow \alpha_i \cdot \sqrt{\text{nov}(i)}$
+\ENDFOR
+
+\STATE $\mathcal{G} \leftarrow$ the top-$K$ agents in $\mathcal{A}$ ranked by $\text{score}(\cdot)$
+\STATE \textbf{return} $\mathcal{G}$
+
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Parent Group Selection}
+\label{sec:parent-selection}
+Inspired by~\citet{mouret2015illuminating,pugh2016quality,chatzilygeroudis2021quality}, parent group selection in GEA balances two key principles: \emph{performance} and \emph{novelty}. 
+We prioritize agents with strong task performance, as performance reflects an agent's immediate competence and its likelihood of producing effective offspring, since evolution in GEA proceeds through iterative modifications of the agent's implementation, which itself constitutes a form of solving coding problems. At the same time, we also encourage exploration beyond currently well-optimized regions of the search space, as agents that exhibit novel evolutionary directions may contribute to long-term cumulative progress even when their current performance is not optimal.
+
+
+We represent each agent $i$ using a task-success vector $z_i \in \{0,1\}^D$, where each dimension indicates whether the agent successfully solves a corresponding probe task. Similar binary task–response representations of this form have been widely used to characterize an agent’s coding capabilities and to better understand how these capabilities are distributed across various tasks~\cite{polo2024tinybenchmarks,rodriguez2021evaluation}. Using this representation, we measure the dissimilarity between two agents via cosine distance:
+\begin{equation}
+d(i,j) = 1 - \frac{z_i^\top z_j}{\lVert z_i \rVert_2 \, \lVert z_j \rVert_2+ \varepsilon}.
+\end{equation}
+
+We define the novelty of agent $i$ as the average cosine distance to its $M$ most similar neighbors:
+\begin{equation}
+\mathrm{nov}(i) = \frac{1}{M} \sum_{j \in \mathcal{N}_M(i)} d(i,j),
+\end{equation}
+where $\mathcal{N}_M(i)$ denotes the set of $M$ agents with the smallest cosine distance to agent $i$.
+
+To construct the parent group, we rank agents according to a combined score
+\begin{equation}
+\mathrm{score}(i) = \alpha_i \cdot \sqrt{\mathrm{nov}(i)},
+\end{equation}
+where $\alpha_i$ denotes the performance of agent $i$ on downstream coding tasks, and $\sqrt{\mathrm{nov}(i)}$ moderates the influence of novelty.
+Finally, we select the top-$K$ agents according to this score to form the parent group. Performance serves as the primary selection criterion, while novelty is incorporated as a mild bias without dominating performance, enabling a balanced trade-off between exploitation and exploration. The full procedure is summarized in Algorithm~\ref{alg:parent-group-selection}.
+
+
+% \noindent
+% \begin{minipage}[t]{0.48\textwidth}
+% % 左边继续写你的文字（或者把这一段文字放到这里）
+% Given a selected parent group $\mathcal{G}=\{a_1,\dots,a_K\}$, ...
+% \end{minipage}
+% \hfill
+% \begin{minipage}[t]{0.48\textwidth}
+% \centering
+% \includegraphics[width=\linewidth]{graph/pipeline2.pdf}
+% \captionof{figure}{\textbf{Detailed illustration of group-level evolution in GEA.} Aggregated evolutionary traces from the parent group are shared across all agents to generate evolution directives and framework-level patches.}
+% \label{fig:pipeline-detailed}
+% \end{minipage}
+
+
+\begin{algorithm}[htbp]
+\caption{Open-Ended Group-Evolving}
+\label{alg:group-evolution}
+\begin{algorithmic}[1]
+
+\STATE \textbf{Input:} Parent group $\mathcal{G}=\{a_1,\dots,a_K\}$; archive $\mathcal{A}$; coding benchmark $\mathcal{T}$
+\STATE \textbf{Output:} Offspring group $\mathcal{G}'$ with $|\mathcal{G}'|=K$; updated archive $\mathcal{A}$
+
+\vspace{0.5em}
+\STATE Initialize offspring group $\mathcal{G}' \leftarrow \emptyset$
+
+\vspace{0.5em}
+\FOR{$a_i \in \mathcal{G}$}
+    \STATE \textbf{/* Collect evolutionary traces */}
+    \STATE $\mathcal{P}_i^{\mathrm{Applied}} \leftarrow$ \textsc{GetAppliedPatches}$(a_i)$
+    \STATE $t_i^{\mathrm{fail}} \leftarrow$ \textsc{SampleUnsolvedTask}$(a_i)$
+    \STATE $\mathcal{P}_i^{\mathrm{pred}} \leftarrow$ \textsc{GetPredictedTaskPatch}$(a_i, t_i^{\mathrm{fail}})$
+    \STATE $\mathcal{L}_i \leftarrow$ \textsc{GetExecutionLogs}$(a_i, t_i^{\mathrm{fail}})$
+    \STATE $\mathcal{O}_i \leftarrow$ \textsc{GetOutcomeLog}$(a_i, t_i^{\mathrm{fail}})$
+    \STATE $T_i \leftarrow \{\mathcal{P}_i^{\mathrm{Applied}}, \mathcal{P}_i^{\mathrm{pred}}, \mathcal{L}_i, \mathcal{O}_i\}$
+\ENDFOR
+
+\vspace{0.5em}
+\STATE \textbf{/* Aggregate and share group-level experience */}
+\STATE $S \leftarrow \bigcup_{a_j \in \mathcal{G}} T_j$
+
+\vspace{0.5em}
+\FOR{$a_i \in \mathcal{G}$}
+    \STATE \textbf{/* Reflection: analyze shared experience */}
+    \STATE $\Delta_i \leftarrow$ \textsc{Reflect}$(a_i;\, S)$
+    \hfill // evolution directives
+
+    \vspace{0.25em}
+    \STATE \textbf{/* Evolution: generate framework-level patches */}
+    \STATE $\pi_i' \leftarrow$ \textsc{Evolve}$(a_i;\, \Delta_i)$
+
+    \vspace{0.25em}
+    \STATE \textbf{/* Acting: evaluate updated agent */}
+    \STATE $a_i' \leftarrow$ \textsc{ApplyPatch}$(a_i, \pi_i')$
+    \STATE \textsc{ActAndEvaluate}$(a_i';\, \mathcal{T})$
+
+    \vspace{0.25em}
+    \STATE $\mathcal{G}' \leftarrow \mathcal{G}' \cup \{a_i'\}$
+
+    \STATE \textbf{/* Archive update */}
+    \IF{\textsc{Compiles}$(a_i')$ \AND \textsc{BasicCodingFunc}$(a_i')$}
+        \STATE $\mathcal{A} \leftarrow \mathcal{A} \cup \{a_i'\}$
+    \ENDIF
+\ENDFOR
+
+\vspace{0.5em}
+\STATE \textbf{return} $\mathcal{G}', \mathcal{A}$
+
+\end{algorithmic}
+\end{algorithm}
+
+
+\subsection{Open-Ended Group Evolution}
+\label{sec:group-evolution}
+
+Unlike conventional approaches where parent agents evolve independently without information and experience exchange, GEA explicitly enables experience sharing and reuse among agents during evolution. This group-level experience sharing allows agents to integrate complementary evolutionary directions explored by different agents while maintaining open-ended exploration. Diversity generated during exploration is thus transformed from transient variations into long-term useful experience, effectively contributing to sustained evolutionary progress.
+
+% \begin{wrapfigure}{r}{0.48\linewidth}
+%   \vspace{-6pt} % 可微调
+%   \centering
+%   \includegraphics[width=\linewidth]{graph/pipeline2.pdf}
+%   \vspace{-8pt}
+%   \captionof{figure}{\textbf{Detailed illustration of group-level evolution in GEA.} Aggregated evolutionary traces from the parent group are shared across all agents to generate evolution directives and framework-level patches.}
+%   \vspace{-10pt}
+% \end{wrapfigure}
+
+Given a selected parent group $\mathcal{G} = \{a_1, a_2, \ldots, a_K\}$, GEA generates a new group $\mathcal{G}'$ of the same size, where each agent evolves by leveraging both its own evolutionary history and experience aggregated from other members of the parent group, as demonstrated in Figure~\ref{fig:pipeline-detailed}.
+
+
+
+For each agent $a_i \in \mathcal{G}$, we collect a set of evolutionary traces consisting of:
+\begin{enumerate}
+    \item the code modification patches applied to the agent's framework;
+    \item a predicted task patch generated by $a_i$ for a randomly sampled unsolved task during evaluation;
+    \item the corresponding task execution logs, including the complete tool invocation history and execution workflow;
+    \item the evaluation outcome of the same task, which exposes failure modes and potential directions for framework-level improvement.
+\end{enumerate}
+
+\begin{wrapfigure}{14}{0.48\linewidth}
+  \vspace{-6pt} % 可微调
+  \centering
+  \includegraphics[width=\linewidth]{graph/pipeline2.pdf}
+  \vspace{-8pt}
+  \captionof{figure}{\textbf{Detailed illustration of group-level evolution in GEA.} Aggregated evolutionary traces from the parent group are shared across all agents to generate evolution directives and framework-level patches.}
+  \label{fig:pipeline-detailed}
+  \vspace{-10pt}
+\end{wrapfigure}
+
+
+The aggregated traces from all agents in the parent group are provided as shared input to every agent. Each agent evolves from this shared pool of group-level experience while diverging through complementary adaptations to its own codebase, enabling the group to explore diverse evolutionary directions while leveraging experiences from one another.
+
+
+
+For each agent $a_i$, the shared group-level experience is fed into its reflection module, which analyzes these traces and produces evolution directives targeting the agent's workflow, tool usage, or prompting strategies. These directives are then passed to the evolution module to generate framework-level patches. Finally, the updated agent is evaluated on downstream programming tasks via the action module. Agents that compile successfully and exhibit basic coding functionality are retained and added to the archive for future evolution.
+
+Applying this process to each agent in the parent group yields an offspring group of size $K$. This group-level evolution iterates in an open-ended manner, as summarized in Algorithm~\ref{alg:group-evolution}.

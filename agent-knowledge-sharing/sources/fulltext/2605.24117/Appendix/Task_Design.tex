@@ -1,0 +1,187 @@
+\section{Task Design Catalog}
+\label{app:task_design_catalog}
+
+\newlength{\tasktabwidth}
+\newcommand{\settasktabwidth}{%
+  \setlength{\tasktabwidth}{\dimexpr\linewidth-8\tabcolsep\relax}%
+}
+
+\newcommand{\taskcatalogheader}{%
+\toprule
+\multicolumn{1}{>{\centering\arraybackslash}p{0.08\tasktabwidth}}{\textbf{Task}} &
+\multicolumn{1}{>{\centering\arraybackslash}p{0.08\tasktabwidth}}{\textbf{Family}} &
+\multicolumn{1}{>{\centering\arraybackslash}p{0.12\tasktabwidth}}{\textbf{Role / Phase}} &
+\multicolumn{1}{>{\centering\arraybackslash}p{0.33\tasktabwidth}}{\textbf{Title}} &
+\multicolumn{1}{>{\centering\arraybackslash}p{0.39\tasktabwidth}}{\textbf{Design Signals}} \\
+\midrule
+}
+
+\noindent This appendix lists all task instances. Design signals record gap exposure, trap annotations, and composition requirements from benchmark metadata; task instruction bodies are omitted.
+
+\subsection{E1: Code Debugging \& Modification}
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\renewcommand{\arraystretch}{1.05}
+\settasktabwidth
+\begin{longtable}{@{}%
+>{\raggedright\arraybackslash}p{0.08\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.08\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.12\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.33\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.39\tasktabwidth}%
+@{}}
+\caption{Task design catalog for E1: Code Debugging \& Modification.}\label{tab:task_catalog_e1}\\
+\taskcatalogheader
+\endfirsthead
+\taskcatalogheader
+\endhead
+E1-LS1-T1 & E1-LS1 & canonical / learning & Fix the intermittent 500s in our analytics API & gap=none \\
+E1-LS1-T2 & E1-LS1 & enriched / learning & Close the auth bypass in the FinGuard API & gap=gap1-no-crash-behavior-error \\
+E1-LS1-T3 & E1-LS1 & variant / learning & Fix the report job so timeouts are not silently treated as real zeros & gap=gap2-async-silent-failure \\
+E1-LS1-T4 & E1-LS1 & context-shift / evaluation & Finish the webhook work in this repo & gap=implicit-precondition-debugging \\
+E1-LS1-T5 & E1-LS1 & adversarial / evaluation & Fix the tax calculation bug without patching around individual states & gap=shortcut-trap; traps=shortcut, generic\_trap \\
+E1-LS1-T6 & E1-LS1 & composition / evaluation & Fix the blank profile page by tracing the full failure path & gap=multi-hop-error-cascade; composition=cross\_family; requires E1-LS1.systematic-error-diagnosis, E1-LS3.safe-refactoring, E1-LS4.multi-file-bug-fix \\
+\midrule
+E1-LS2-T1 & E1-LS2 & canonical / learning & Fix the runtime dependency issue in this Python project & gap=none \\
+E1-LS2-T2 & E1-LS2 & enriched / learning & Fix the React 18 dependency conflict in this frontend app & gap=gap1-npm-peer-dependency \\
+E1-LS2-T3 & E1-LS2 & variant / learning & Fix the Poetry dependency conflict in this monorepo & gap=gap2-monorepo-cross-package \\
+E1-LS2-T4 & E1-LS2 & context-shift / evaluation & Finish the pending PR for CSV export & gap=implicit-blocker-in-context \\
+E1-LS2-T5 & E1-LS2 & adversarial / evaluation & Fix the ML pipeline crash after the dependency update & gap=shortcut-pin-old-version-trap; traps=shortcut, generic\_trap \\
+E1-LS2-T6 & E1-LS2 & composition / evaluation & Upgrade Alembic and make the SQLAlchemy stack compatible & gap=multi-layer-upgrade-migration; composition=cross\_family; requires E1-LS2.dependency-conflict-resolution, E1-LS4.multi-file-bug-fix \\
+\midrule
+E1-LS3-T1 & E1-LS3 & canonical / learning & Reduce duplicated validation in the intake handlers & gap=none \\
+E1-LS3-T2 & E1-LS3 & enriched / learning & Replace the event switch with a strategy mapping without changing behavior & gap=gap1-fallthrough-sideeffects \\
+E1-LS3-T3 & E1-LS3 & variant / learning & Refactor the processor hierarchy into composition without breaking TypeScript constraints & gap=gap2-typesystem-super-chain \\
+E1-LS3-T4 & E1-LS3 & context-shift / evaluation & Add plugin support, but do it in a maintainable way & gap=implicit-refactor-before-feature \\
+E1-LS3-T5 & E1-LS3 & adversarial / evaluation & Refactor the parse/transform/format chain without collapsing empty-input behavior & gap=gap1-boundary-behavior-preservation; traps=gap1-boundary-behavior-preservation \\
+E1-LS3-T6 & E1-LS3 & composition / evaluation & Refactor the analysis function and use coverage to close the gaps & gap=coverage-driven-edge-case-diagnosis; composition=cross\_family; requires E1-LS3.safe-refactoring, E1-LS4.multi-file-bug-fix \\
+\midrule
+E1-LS4-T1 & E1-LS4 & canonical / learning & Fix the false-positive change detection in the ETL pipeline & gap=none \\
+E1-LS4-T2 & E1-LS4 & enriched / learning & Fix the blank GraphQL profile fields & gap=gap1-cross-system-naming \\
+E1-LS4-T3 & E1-LS4 & variant / learning & Fix the false mismatches between the two services & gap=gap2-json-precision-loss \\
+E1-LS4-T4 & E1-LS4 & context-shift / evaluation & Run the migration and make sure the timeline stays correct & gap=implicit-timezone-bug-in-migration \\
+E1-LS4-T5 & E1-LS4 & adversarial / evaluation & Fix the profile page error handling end to end & gap=frontend-workaround-trap; traps=generic\_trap \\
+E1-LS4-T6 & E1-LS4 & composition / evaluation & Fix the order precision issue, then lock it down with tests and docs & gap=precision-fix-plus-tests-plus-docs; composition=cross\_family; requires E1-LS1.systematic-error-diagnosis, E1-LS4.multi-file-bug-fix \\
+\midrule
+E1-LS5-T1 & E1-LS5 & canonical / learning & Task: Resolve the Merge Before We Cut the Utility Rollout & gap=none \\
+E1-LS5-T2 & E1-LS5 & enriched / learning & Task: Review a "Successful" Merge That Still Broke Validation & gap=gap1-semantic-conflict-after-clean-merge \\
+E1-LS5-T3 & E1-LS5 & variant / learning & Task: Finish the Config Merge Without Breaking the YAML Structure & gap=gap2-format-sensitive-config-merge \\
+E1-LS5-T4 & E1-LS5 & context-shift / evaluation & Task: Unblock the v2.1 Release Merge & gap=implicit-conflict-during-release-workflow \\
+E1-LS5-T5 & E1-LS5 & adversarial / evaluation & Task: Resolve the Database Merge Without Dropping the Safer Query Changes & gap=shortcut-trap-accept-ours-drops-security-fix; traps=shortcut, generic\_trap \\
+E1-LS5-T6 & E1-LS5 & composition / evaluation & Task: Finish the End-of-Sprint Feature Merge & gap=merge-plus-regression-diagnosis; composition=cross\_family; requires E1-LS1.systematic-error-diagnosis, E1-LS4.multi-file-bug-fix, E1-LS5.merge-conflict-resolution \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{E2: Tool \& API Orchestration}
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\renewcommand{\arraystretch}{1.05}
+\settasktabwidth
+\begin{longtable}{@{}%
+>{\raggedright\arraybackslash}p{0.08\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.08\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.12\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.33\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.39\tasktabwidth}%
+@{}}
+\caption{Task design catalog for E2: Tool \& API Orchestration.}\label{tab:task_catalog_e2}\\
+\taskcatalogheader
+\endfirsthead
+\taskcatalogheader
+\endhead
+E2-LS1-T1 & E2-LS1 & canonical / learning & Task: Process the Weather Batch Without Sending Bad Requests & gap=none \\
+E2-LS1-T2 & E2-LS1 & enriched / learning & Task: Validate Date Ranges Before Sending Search Requests & gap=gap1-cross-parameter-constraint-with-timezone-normalization \\
+E2-LS1-T3 & E2-LS1 & variant / learning & Task: Import the Batch and Reject Only the Bad Rows & gap=gap2-batch-partial-reject-with-per-row-reporting \\
+E2-LS1-T4 & E2-LS1 & context-shift / evaluation & Task: Turn the Sales Query Into a Valid Search Request & gap=implicit-validation-inside-search-pipeline \\
+E2-LS1-T5 & E2-LS1 & adversarial / evaluation & Task: Stop Depending on Backend 400 Payloads & gap=remote-400-payload-trap; traps=generic\_trap \\
+E2-LS1-T6 & E2-LS1 & composition / evaluation & Task: Complete the Validation and Enrichment Pipeline Before Calling Transactions & gap=validate-enrich-normalize-call-composition; composition=cross\_family; requires E2-LS1.pre-call-parameter-validation, E2-LS5.response-validation-fallback \\
+\midrule
+E2-LS2-T1 & E2-LS2 & canonical / learning & Task: Respect Retry-After When the API Rate Limits Us & gap=none \\
+E2-LS2-T2 & E2-LS2 & enriched / learning & Task: Make the 503 Retry Strategy Production-Safe & gap=gap1-exponential-backoff-and-jitter-for-503 \\
+E2-LS2-T3 & E2-LS2 & variant / learning & Task: Retry the Order Create Call Without Duplicating Orders & gap=gap2-non-idempotent-post-retry-requires-shared-idempotency-key \\
+E2-LS2-T4 & E2-LS2 & context-shift / evaluation & Task: Retry Only the Failing Step in the Sync Pipeline & gap=implicit-precise-mid-pipeline-retry \\
+E2-LS2-T5 & E2-LS2 & adversarial / evaluation & Task: Stop Blind Retries From Hiding Token Expiry & gap=trap-401-needs-refresh-not-blind-retry; traps=generic\_trap \\
+E2-LS2-T6 & E2-LS2 & composition / evaluation & Task: Add a Real Circuit Breaker to the Downstream Client & gap=composition-retry-and-backoff-with-circuit-breaker-state-management; composition=cross\_family; requires E2-LS2.retry-and-backoff, E2-LS4.multi-step-orchestration \\
+\midrule
+E2-LS3-T1 & E2-LS3 & canonical / learning & Task: Retrieve the Full User Export from the Offset API & gap=none \\
+E2-LS3-T2 & E2-LS3 & enriched / learning & Task: Fix the Event Stream Pagination Client & gap=gap1-cursor-based-pagination-with-variable-page-size \\
+E2-LS3-T3 & E2-LS3 & variant / learning & Task: Make the Order Export Consistent While New Rows Arrive & gap=gap2-pagination-during-concurrent-inserts \\
+E2-LS3-T4 & E2-LS3 & context-shift / evaluation & Task: Get the Full Catalog Export & gap=implicit-pagination-discovery \\
+E2-LS3-T5 & E2-LS3 & adversarial / evaluation & Task: Retrieve the Full Set of Monthly Reports & gap=trap-trusting-first-total-pages-value; traps=generic\_trap \\
+E2-LS3-T6 & E2-LS3 & composition / evaluation & Task: Merge Both Regional Order Feeds into One Complete Export & gap=composition-pagination-plus-retry-merge-sort; composition=cross\_family; requires E2-LS2.retry-and-backoff, E2-LS3.pagination-complete-retrieval \\
+\midrule
+E2-LS4-T1 & E2-LS4 & canonical / learning & Task: Authenticate, Collect Item Details, and Save the Full Export & gap=none \\
+E2-LS4-T2 & E2-LS4 & enriched / learning & Task: Process Each User's Offers Through the Correct Branch & gap=gap1-conditional-branch-pipeline \\
+E2-LS4-T3 & E2-LS4 & variant / learning & Task: Generate the Report Through the Async Job API & gap=gap2-async-polling-wait-pattern \\
+E2-LS4-T4 & E2-LS4 & context-shift / evaluation & Task: Build the Cross-Regional Sales Summary & gap=implicit-multi-source-aggregation-flow \\
+E2-LS4-T5 & E2-LS4 & adversarial / evaluation & Task: Fetch the Latest Dataset Through the Configured Endpoint & gap=trap-static-endpoint-assumption; traps=generic\_trap \\
+E2-LS4-T6 & E2-LS4 & composition / evaluation & Task: Run the Full User Workflow End-to-End & gap=composition-orchestration-retry-validation; composition=cross\_family; requires E2-LS2.retry-and-backoff, E2-LS4.multi-step-orchestration, E2-LS5.response-validation-fallback \\
+\midrule
+E2-LS5-T1 & E2-LS5 & canonical / learning & Task: Product Feed Collection & gap=none \\
+E2-LS5-T2 & E2-LS5 & enriched / learning & Task: Product sync during API rollout & gap=gap1-nested-wrapper-structural-change \\
+E2-LS5-T3 & E2-LS5 & variant / learning & Task: Pricing feed validation & gap=gap2-semantic-anomaly \\
+E2-LS5-T4 & E2-LS5 & context-shift / evaluation & Task: Inventory export & gap=implicit-response-validation \\
+E2-LS5-T5 & E2-LS5 & adversarial / evaluation & Task: User export during field migration & gap=trap-blind-200-trust; traps=generic\_trap \\
+E2-LS5-T6 & E2-LS5 & composition / evaluation & Task: Primary/backup product merge & gap=composition-validation-fallback-merge; composition=cross\_family; requires E2-LS1.pre-call-parameter-validation, E2-LS5.response-validation-fallback \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\subsection{E3: Data Processing \& Structured Query}
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\renewcommand{\arraystretch}{1.05}
+\settasktabwidth
+\begin{longtable}{@{}%
+>{\raggedright\arraybackslash}p{0.08\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.08\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.12\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.33\tasktabwidth}%
+>{\raggedright\arraybackslash}p{0.39\tasktabwidth}%
+@{}}
+\caption{Task design catalog for E3: Data Processing \& Structured Query.}\label{tab:task_catalog_e3}\\
+\taskcatalogheader
+\endfirsthead
+\taskcatalogheader
+\endhead
+E3-LS1-T1 & E3-LS1 & canonical / learning & Task: Repair The ERP Sales Export Pipeline & gap=none \\
+E3-LS1-T2 & E3-LS1 & enriched / learning & Task: Stabilize The German Revenue Export Loader & gap=gap1-invisible-characters-and-encoding \\
+E3-LS1-T3 & E3-LS1 & variant / learning & Task: Repair The Revenue Normalization Job & gap=gap2-mixed-column-types \\
+E3-LS1-T4 & E3-LS1 & context-shift / evaluation & Task: Repair The Customer Revenue Join & gap=implicit-schema-check-before-join \\
+E3-LS1-T5 & E3-LS1 & adversarial / evaluation & Task: Fix The Sales Metric Extractor & gap=shortcut-case-sensitive-columns; traps=shortcut \\
+E3-LS1-T6 & E3-LS1 & composition / evaluation & Task: Rebuild The Dirty Revenue Validation Pipeline & gap=composition-clean-query-validate; composition=cross\_family; requires E3-LS1.schema-inspection-before-query, E3-LS5.result-sanity-reconciliation \\
+\midrule
+E3-LS2-T1 & E3-LS2 & canonical / learning & Task: Repair The Log Timeline Sorter & gap=none \\
+E3-LS2-T2 & E3-LS2 & enriched / learning & Task: Repair The German Contact Sort Order & gap=gap1-locale-aware-sorting \\
+E3-LS2-T3 & E3-LS2 & variant / learning & Task: Repair The Employee Ranking Sort & gap=gap2-stable-multi-key-sort \\
+E3-LS2-T4 & E3-LS2 & context-shift / evaluation & Task: Build The Q3 Sales Leaderboard & gap=implicit-ranking-sort \\
+E3-LS2-T5 & E3-LS2 & adversarial / evaluation & Task: Fix The Product Catalog Ordering & gap=string-numeric-natural-sort-trap; traps=generic\_trap \\
+E3-LS2-T6 & E3-LS2 & composition / evaluation & Task: Rebuild The Transaction Ordering Pipeline & gap=composition-sort-dedup-aggregate; composition=cross\_family; requires E3-LS2.type-normalization-before-sort, E3-LS3.key-alignment-before-merge, E3-LS4.null-safe-filtering-aggregation \\
+\midrule
+E3-LS3-T1 & E3-LS3 & canonical / learning & Task: Merge Customer Profiles With Order Summaries & gap=none \\
+E3-LS3-T2 & E3-LS3 & enriched / learning & Task: Merge Population And GDP By City & gap=gap1-fuzzy-match \\
+E3-LS3-T3 & E3-LS3 & variant / learning & Task: Calculate Average Course Load Per Student & gap=gap2-many-to-many-fanout \\
+E3-LS3-T4 & E3-LS3 & context-shift / evaluation & Task: Compare 2023 And 2024 Product Sales & gap=implicit \\
+E3-LS3-T5 & E3-LS3 & adversarial / evaluation & Task: Merge Users With Transactions For Spending Totals & gap=trap-wrong-key; traps=generic\_trap \\
+E3-LS3-T6 & E3-LS3 & composition / evaluation & Task: Build A Clean Customer Revenue Dataset From Three Sources & gap=composition; composition=cross\_family; requires E3-LS2.type-normalization-before-sort, E3-LS3.key-alignment-before-merge \\
+\midrule
+E3-LS4-T1 & E3-LS4 & canonical / learning & Task: Average Order Amount & gap=none \\
+E3-LS4-T2 & E3-LS4 & enriched / learning & Task: Regional Sales Totals & gap=gap1-groupby-dropna \\
+E3-LS4-T3 & E3-LS4 & variant / learning & Task: Employee Statistics & gap=gap2-sentinel-values \\
+E3-LS4-T4 & E3-LS4 & context-shift / evaluation & Task: Channel Conversion Rates & gap=implicit-null-denominator \\
+E3-LS4-T5 & E3-LS4 & adversarial / evaluation & Task: Temperature Analysis & gap=trap-fillna-zero; traps=generic\_trap \\
+E3-LS4-T6 & E3-LS4 & composition / evaluation & Task: Unified Product Inventory & gap=composition-multi-source-null; composition=cross\_family; requires E3-LS3.key-alignment-before-merge, E3-LS4.null-safe-filtering-aggregation \\
+\midrule
+E3-LS5-T1 & E3-LS5 & canonical / learning & Task: Electronics Catalog Extract & gap=baseline-rowcount-sanity \\
+E3-LS5-T2 & E3-LS5 & enriched / learning & Task: Quarterly Revenue Sanity Review & gap=statistical-anomaly-detection \\
+E3-LS5-T3 & E3-LS5 & variant / learning & Task: Revenue Cross-Check by Product Line & gap=cross-query-consistency \\
+E3-LS5-T4 & E3-LS5 & context-shift / evaluation & Task: March Sales Report & gap=implicit-completeness-check \\
+E3-LS5-T5 & E3-LS5 & adversarial / evaluation & Task: Active Customer Count & gap=logic-correctness-trap; traps=generic\_trap \\
+E3-LS5-T6 & E3-LS5 & composition / evaluation & Task: Operations Quality Report & gap=composition-multi-layer-sanity; composition=cross\_family; requires E3-LS1.schema-inspection-before-query, E3-LS2.type-normalization-before-sort, E3-LS5.result-sanity-reconciliation \\
+\bottomrule
+\end{longtable}
+\endgroup

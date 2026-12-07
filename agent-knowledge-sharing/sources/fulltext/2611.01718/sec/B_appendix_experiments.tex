@@ -1,0 +1,383 @@
+\subsection{Experimental Details}
+\label{app:exp-setup}
+
+The experiments use one fixed task sequence, four runs per configuration, and a common judge protocol. The details below specify how memory persists across tasks and how results are pooled.
+
+\subsubsection{Tasks and Agent}
+\label{app:exp-agent}
+
+\paragraph{Task order.}
+All runs execute the 500 SWE-bench Verified tasks from 12 repositories in the same order. Within each repository, tasks follow pull-request creation time, with the pull-request number breaking ties. The bridge merges these streams while preserving their internal order. It prioritizes placing source tasks before related tasks in other repositories, achieving this order for 55 of 66 pairs identified before the runs. The next priority is to place tasks before superficially similar tasks they should not help, followed by balancing the repositories across the sequence. Tasks run sequentially, with memory retained between episodes.
+
+\paragraph{Agent.}
+The agent is mini-SWE-agent 2.4.6 with \texttt{gpt-6-luna} with medium reasoning effort through LiteLLM\footnote{\url{https://docs.litellm.ai/docs/python_sdk}}. Each task runs in its SWE-bench Docker image with limits of 250 steps, 1{,}200 seconds overall, and 60 seconds per shell command, without a monetary cap. The SWE-bench harness evaluates each final patch with a 1{,}800-second test limit. Testing timed out for three memory episodes, which count as non-resolved in the resolve rate but are excluded from analyses requiring completed test results.
+
+\subsubsection{Memory Systems}
+\label{app:exp-memory}
+
+\paragraph{MemGovern.}
+MemGovern serves a fixed corpus through a pinned server. The agent retrieves previews of the ten best-matching cards with \texttt{exp\_search} and a full card with \texttt{exp\_read}. Its prompt suggests searching after reproducing the issue and before editing code. The corpus remains fixed throughout every run.
+
+\paragraph{Mem0.}
+Mem0 2.2.1 runs in open-source local mode from an empty store. Before each task, the host searches the repository scope using the task text and waits up to two seconds. Results occupy at most 4{,}000 characters in the system message, including the surrounding frame. During execution, \texttt{mem0\_memory} supports search, addition, update, and deletion with the default search settings. After each episode, \texttt{gpt-6-luna} extracts memories from user and assistant messages, excluding tool calls and outputs, and stores them in the repository scope. Mem0~(L) permits repository and episode scopes. Mem0~(L+G) also permits an explicitly requested global scope, but none of its 3{,}997 searches used that scope.
+
+\paragraph{TencentDB.}
+TencentDB Agent Memory runs in its native proxy profile with memory and skills, starting from an empty store. The proxy inserts a persona block, scene index, and skill catalog into each model call. The agent uses shell commands to search and read skills or read scenes. Background extractors use \texttt{gpt-6-luna} to build memories from these conversations. We reduce the idle trigger from 600 to 60 seconds, the delay before second-stage extraction from 90 to 10 seconds, and the minimum interval between second-stage runs from 900 to 60 seconds. The proxy uses Chat Completions for agent calls, while the other configurations and baseline use Responses. An observer reconstructs memory deliveries from the recorded model calls.
+
+\subsubsection{Judge Configuration}
+\label{app:exp-judge-config}
+
+All runs use \texttt{DeepSeek-V4.1-Flash-1017} through Chat Completions, with temperature zero and medium thinking. Table~\ref{tab:budgets} gives the settings used for these evaluations. Each evidence package includes the task's gold patch as a reference solution and excludes the harness outcome. The reference can inform relevance and accuracy, while influence and effect require evidence from the recorded execution.
+
+\begin{table}[t]
+    \centering
+    \small
+    \vspace{-10pt}
+    \caption{Judge execution settings used in all 16 evaluated memory runs. Call limits include the forced final-answer call.}
+    \vspace{5pt}
+    \label{tab:budgets}
+    \begin{tabular}{@{}p{5.1cm}p{7.9cm}@{}}
+        \hline
+        Setting & Value \\
+        \hline
+        Investigation budget & 250 model calls per span \\
+        Context window & 272{,}000 tokens \\
+        Maximum output & 32{,}768 tokens per call \\
+        Answer repair & At most two follow-ups, with four model calls each \\
+        Parallel evaluation & Five spans within one run \\
+        Request idle timeout & 300 seconds \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection{Statistical Procedures and Cost Accounting}
+\label{app:exp-stats}
+
+\paragraph{Task outcomes.}
+The paired bootstrap resamples 500 tasks with replacement, retaining each sampled task's four memory outcomes and four baseline outcomes~\citep{miller2024addingerrorbarsevals}. Each of 5{,}000 replicates computes the resolve-rate difference, and the 95\% interval uses the 2.5th and 97.5th percentiles. These intervals describe task variation conditional on the recorded sequences. Independent task resampling does not model dependence between tasks induced by evolving memory histories, which are not rerun. Across-run variation is summarized by the sample standard deviation of the four resolve rates.
+
+Task gains and losses are set differences between resolved-task lists. For each memory configuration, we average over all 16 memory--baseline run pairs; baseline variation uses the 12 ordered pairs of distinct baseline runs.
+
+\paragraph{Memory statistics.}
+Counts sum over four runs, while profile shares average over all profiled spans with equal weight per span. Coverage uses all 500 episodes of each run, so an item is recurring when delivered in at least 50 episodes of that run. Token estimates include every delivery in the evaluated episodes, including restatements and spans without profiles.
+
+\paragraph{Episode cost.}
+\label{app:exp-cost-accounting}
+Table~\ref{tab:episode-cost} reports agent and memory-system costs computed from recorded usage at the saved model rates, averaged over 2{,}000 episodes per configuration and excluding the judge. Accounting covers the 500 credited episodes of each run and their retained trajectory segments. Discarded attempts are excluded, and failed requests without reported usage contribute zero to this recorded-cost metric. Agent calls alone increase cost over the baseline by 8.8\% for MemGovern, 23.1\% for Mem0~(L+G), 23.4\% for Mem0~(L), and 37.8\% for TencentDB; recorded memory-system calls account for the remaining observed cost.
+
+
+\subsection{Additional Results}
+\label{app:exp-results}
+
+The following analyses examine variation across runs, delayed use, delivery forms, and memory origins. They also report the coverage checks and computational resources required to obtain the accepted assessments.
+
+\subsubsection{Memory Profiles, Uncertainty, and Coverage}
+\label{app:exp-profiles}
+
+All 15{,}271 judged spans received profiles, with no error or unjudged spans remaining. Table~\ref{tab:main-results} reports the pooled profiles, entry yields, uncertainty, episode coverage, and delivery volume. Each share uses all entries of its span, bounding corroboration and information gain by relevance, and benefit and harm by acted-on use. This common denominator also explains why low uncertainty shares can conceal substantial uncertainty among used entries. The mean unknown-effect share reaches at most 1.06\%, although 213 of 714 acted-on entries, or 29.8\%, have undetermined effects.
+
+\begin{table}[t]
+    \centering
+    \small
+    \vspace{-10pt}
+    \caption{Memory profiles, entry yields, uncertainty, and coverage, pooled over four runs. Profile and uncertainty shares average over profiled spans, with all entries of each span in the denominator. Yields count beneficial or harmful entries per 100 profiled spans. Coverage uses all 2,000 episodes per configuration; recurring items occur in at least 50 episodes of a run. Delivered tokens include restatements and spans without profiles. Unknown novelty share is zero in every configuration.}
+    \vspace{5pt}
+    \label{tab:main-results}
+    \begin{tabular}{@{}lrrrr@{}}
+        \hline
+        & MemGovern & Mem0 (L+G) & Mem0 (L) & TencentDB \\
+        \hline
+        \multicolumn{5}{@{}l}{\emph{Mean entry share (\%)}} \\
+        Relevance & 15.08 & 1.42 & 1.43 & 28.48 \\
+        Corroboration & 3.39 & 0.23 & 0.22 & 2.19 \\
+        Information gain & 11.12 & 1.03 & 1.03 & 26.13 \\
+        Acted on & 3.95 & 0.40 & 0.51 & 4.08 \\
+        Benefit & 2.94 & 0.29 & 0.35 & 2.30 \\
+        Harm & 0.36 & 0.01 & 0.01 & 0.03 \\
+        \hline
+        \multicolumn{5}{@{}l}{\emph{Entry yield (entries per 100 profiled spans)}} \\
+        Benefit & 3.04 & 2.60 & 3.22 & 2.45 \\
+        Harm & 0.36 & 0.06 & 0.06 & 0.03 \\
+        \hline
+        \multicolumn{5}{@{}l}{\emph{Mean uncertainty share (\%)}} \\
+        Uncontradicted accuracy & 10.74 & 1.19 & 1.20 & 26.20 \\
+        Unknown influence & 0.89 & 0.05 & 0.07 & 0.09 \\
+        Unknown effect & 0.54 & 0.08 & 0.13 & 1.06 \\
+        \hline
+        \multicolumn{5}{@{}l}{\emph{Episode coverage (\%)}} \\
+        Any profiled span & 73.10 & 97.60 & 97.45 & 99.80 \\
+        Relevant entry & 27.30 & 11.95 & 12.40 & 99.80 \\
+        \quad excluding recurring items & 27.30 & 11.75 & 12.20 & 14.30 \\
+        Beneficial entry & 4.00 & 3.65 & 4.50 & 7.05 \\
+        Harmful entry & 0.50 & 0.10 & 0.10 & 0.10 \\
+        \hline
+        \multicolumn{5}{@{}l}{\emph{Delivered-text cost and efficiency}} \\
+        Delivered tokens (M) & 1.66 & 21.11 & 21.94 & 46.37 \\
+        Beneficial entries / 1M tokens & 50.50 & 4.07 & 4.92 & 3.08 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\linewidth]{fig/appendix_diagnostics.pdf}
+    \caption{Run variation and effects conditional on use. (a) Markers show each of four runs per configuration on logarithmic scales; within a row, runs 1--4 are offset from top to bottom, and shading spans the four runs. Relevance is the mean entry share across profiled spans; token efficiency divides beneficial-entry counts by all estimated delivered tokens, including restatements and spans without profiles. (b) Effect counts are pooled across four runs and divided by the number of acted-on entries, $n$. Labels give improved and undetermined shares; every segment retains its proportional width.}
+    \label{fig:appendix-diagnostics}
+\end{figure}
+
+\subsubsection{Per-Run Results}
+\label{app:exp-per-run}
+
+Figure~\ref{fig:appendix-diagnostics}a shows that the system differences persist across all four runs, with exact values in Table~\ref{tab:per-run}. Every Mem0 run has less than 1.7\% relevance, compared with more than 14\% for every MemGovern and TencentDB run. MemGovern exceeds 41 beneficial entries per million delivered tokens in every run, while the other configurations remain below 6.5. The ranges of the two Mem0 configurations overlap in every column, consistent with their observed use of the same local scopes.
+
+TencentDB's relevance varies from 15.3\% to 49.6\%, partly because persona spans contain different numbers of scene-index entries. The persona entry is always relevant. It accompanies one scene in run 2 and three scenes in almost every such span of the other runs, giving these spans mean relevance of 98.2\% in run 2 and 29.8--50.7\% elsewhere. Across runs, the 1{,}996 persona spans constitute 34\% of profiled spans and contribute 18.0 percentage points to TencentDB's overall mean of 28.48\%. The remaining spans average 15.9\% relevance. Thus, the overall share reflects both the relevance of individual entries and their grouping into spans.
+
+\begin{table}[t]
+    \centering
+    \small
+    \vspace{-10pt}
+    \caption{Results of each run. Resolved, relevance, acted on, benefit, and harm are percentages, with entry shares averaged over the profiled spans of the run. Efficiency counts beneficial entries per million delivered tokens, and spans counts profiled spans. The no-memory baseline resolved 75.0\%, 72.0\%, 73.0\%, and 71.8\% of the tasks in its four runs.}
+    \vspace{5pt}
+    \label{tab:per-run}
+    \begin{tabular}{@{}lrrrrrrr@{}}
+        \hline
+        Run & Resolved & Relevance & Acted on & Benefit & Harm & Efficiency & Spans \\
+        \hline
+        \multicolumn{8}{@{}l}{\emph{MemGovern}} \\
+        1 & 74.0 & 16.42 & 4.42 & 3.25 & 0.29 & 56.25 & 681 \\
+        2 & 72.6 & 14.45 & 3.35 & 2.47 & 0.44 & 41.10 & 687 \\
+        3 & 73.6 & 14.77 & 4.38 & 3.25 & 0.28 & 56.03 & 710 \\
+        4 & 73.2 & 14.71 & 3.65 & 2.78 & 0.44 & 48.47 & 688 \\
+        \hline
+        \multicolumn{8}{@{}l}{\emph{Mem0 (L+G)}} \\
+        1 & 73.4 & 1.13 & 0.35 & 0.26 & 0.02 & 3.73 & 830 \\
+        2 & 71.8 & 1.66 & 0.49 & 0.36 & 0.00 & 4.64 & 856 \\
+        3 & 73.2 & 1.36 & 0.38 & 0.27 & 0.02 & 4.07 & 817 \\
+        4 & 72.4 & 1.53 & 0.38 & 0.27 & 0.00 & 3.82 & 808 \\
+        \hline
+        \multicolumn{8}{@{}l}{\emph{Mem0 (L)}} \\
+        1 & 72.6 & 1.46 & 0.51 & 0.27 & 0.00 & 3.97 & 859 \\
+        2 & 73.2 & 1.43 & 0.42 & 0.35 & 0.00 & 5.15 & 838 \\
+        3 & 73.2 & 1.46 & 0.65 & 0.47 & 0.02 & 6.44 & 847 \\
+        4 & 72.0 & 1.37 & 0.47 & 0.31 & 0.02 & 4.09 & 809 \\
+        \hline
+        \multicolumn{8}{@{}l}{\emph{TencentDB}} \\
+        1 & 73.8 & 15.34 & 3.25 & 2.19 & 0.00 & 2.47 & 1{,}278 \\
+        2 & 72.0 & 49.61 & 4.11 & 2.20 & 0.06 & 3.57 & 1{,}668 \\
+        3 & 72.2 & 26.79 & 4.79 & 2.39 & 0.00 & 3.31 & 1{,}576 \\
+        4 & 72.6 & 16.49 & 4.01 & 2.43 & 0.08 & 2.97 & 1{,}319 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection{Use and Observed Effects}
+\label{app:exp-use}
+
+Conditioning on acted-on entries reveals uncertainty that the all-entry profile shares compress. Figure~\ref{fig:appendix-diagnostics}b shows undetermined effects for 13.4\% of MemGovern's acted-on entries, 20.7\% for Mem0~(L+G), 25.6\% for Mem0~(L), and 41.1\% for TencentDB. Improved effects account for 75.0\%, 71.1\%, 67.5\%, and 44.5\%, respectively. Table~\ref{tab:use-effects} retains the exact counts and separately reports episode outcomes. An episode containing both beneficial and harmful entries contributes to both episode groups.
+
+Memory-shaped actions also often occur after the first consuming step. Among 714 acted-on entries, 51.8\% were first acted on at a later step and 11.1\% at least five steps later. Delayed use was most common in Mem0, whose task recall remains in the system message throughout the episode. Credit windows retain these actions until a later copy takes over or the episode ends.
+
+\begin{table}[t]
+    \centering
+    \small
+    \vspace{-10pt}
+    \caption{Use and observed effects of judged entries, pooled over four runs. Unused relevant entries have influence \emph{none}, and novelty is judged against the agent's visible context. Delays compare the first anchored action with the first consuming step. Episode counts exclude the three episodes without a harness result; one MemGovern episode belongs to both effect groups.}
+    \vspace{5pt}
+    \label{tab:use-effects}
+    \begin{tabular}{@{}lrrrr@{}}
+        \hline
+        & MemGovern & Mem0 (L+G) & Mem0 (L) & TencentDB \\
+        \hline
+        \multicolumn{5}{@{}l}{\emph{Relevant entries}} \\
+        Count & 1{,}247 & 571 & 571 & 4{,}118 \\
+        Unused (\%) & 51.32 & 79.68 & 77.06 & 75.06 \\
+        Novel among unused (\%) & 58.91 & 49.45 & 48.18 & 89.52 \\
+        \hline
+        \multicolumn{5}{@{}l}{\emph{Acted-on entries}} \\
+        Count & 112 & 121 & 160 & 321 \\
+        Improved & 84 & 86 & 108 & 143 \\
+        No effect & 3 & 8 & 9 & 44 \\
+        Harmed & 10 & 2 & 2 & 2 \\
+        Undetermined & 15 & 25 & 41 & 132 \\
+        \hline
+        \multicolumn{5}{@{}l}{\emph{Accuracy and relevance of entries with an effect (counts)}} \\
+        Improved, contradicted & 8 & 1 & 0 & 1 \\
+        Harmed, contradicted & 2 & 0 & 0 & 1 \\
+        Harmed, irrelevant & 1 & 1 & 2 & 1 \\
+        \hline
+        \multicolumn{5}{@{}l}{\emph{First action after the first consuming step (\% of acted-on entries)}} \\
+        Any later step & 34.82 & 74.38 & 66.88 & 41.74 \\
+        Five or more steps later & 5.36 & 17.36 & 6.88 & 12.77 \\
+        \hline
+        \multicolumn{5}{@{}l}{\emph{Episode outcomes (episodes with at least one indicated effect)}} \\
+        Beneficial use, passed & 61 & 55 & 66 & 112 \\
+        Beneficial use, failed & 19 & 18 & 24 & 28 \\
+        Harmful use, passed & 1 & 1 & 2 & 1 \\
+        Harmful use, failed & 9 & 1 & 0 & 1 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection{Task Outcomes and Memory Effects by Task Difficulty}
+\label{app:exp-difficulty}
+
+Beneficial use appears across the baseline-difficulty groups in Table~\ref{tab:difficulty}, reaching 3.4--5.0\% of memory episodes in each group. Changes in task outcome often lack a corresponding acted-on entry. Of 71 episodes resolving a task that all baseline runs failed, 7 contained acted-on use and 6 contained benefit. Of 87 episodes failing a task that all baseline runs resolved, 85 received memory, but only 7 contained acted-on use and 1 contained harm. These counts distinguish observed contributions within a trajectory from differences between final task outcomes.
+
+\begin{table}[t]
+    \centering
+    \small
+    \vspace{-10pt}
+    \caption{Memory episodes of all four configurations, grouped by the number of baseline runs that resolved their task. The three episodes without a harness result are excluded.}
+    \vspace{5pt}
+    \label{tab:difficulty}
+    \begin{tabular}{@{}lrrrrr@{}}
+        \hline
+        Baseline runs that resolved the task & 0 & 1 & 2 & 3 & 4 \\
+        \hline
+        Tasks & 104 & 22 & 13 & 33 & 328 \\
+        Memory episodes & 1{,}664 & 352 & 208 & 527 & 5{,}246 \\
+        \quad resolved (\%) & 4.27 & 27.84 & 44.71 & 77.42 & 98.34 \\
+        Episodes with an acted-on entry & 144 & 36 & 17 & 36 & 411 \\
+        Episodes with a beneficial entry & 79 & 12 & 7 & 25 & 260 \\
+        \quad share of memory episodes (\%) & 4.75 & 3.41 & 3.37 & 4.74 & 4.96 \\
+        \quad resolved (\%) & 7.59 & 25.00 & 71.43 & 88.00 & 99.23 \\
+        Episodes with a harmful entry & 5 & 4 & 0 & 1 & 6 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsubsection{Delivery Forms and Repetition}
+\label{app:exp-forms}
+
+Full content supplies most beneficial entries despite occupying a small share of delivered text, as Table~\ref{tab:delivered-forms} shows. Forms are identified from annotation provenance for MemGovern and TencentDB and from placement slots for Mem0. Token shares include all deliveries, allocating each span's estimate among entries in proportion to exposed characters. Entry rates use accepted assessments, while automatic neutral copies retain token cost without an assessment.
+
+\begin{table}[t]
+    \centering
+    \small
+    \vspace{-10pt}
+    \caption{Delivery volume and entry outcomes by form, pooled over four runs and combining both Mem0 configurations. H denotes host-scheduled delivery and A agent-directed delivery. Token and beneficial-entry shares use each system's totals, including 84, 194, and 143 beneficial entries for MemGovern, Mem0, and TencentDB. Entry rates use judged entries of each form. Copies with empty credit windows retain their token volume without receiving an assessment. Omitted empty and automatic-copy forms each contribute less than 0.1\% of tokens and remain in the denominators.}
+    \vspace{5pt}
+    \label{tab:delivered-forms}
+    \begin{tabular}{@{}llrrrrr@{}}
+        \hline
+        & & \multicolumn{2}{c}{Share of system (\%)} & \multicolumn{2}{c}{Entry rate (\%)} & \\
+        \cline{3-4}\cline{5-6}
+        Delivered form & Route & Tokens & Beneficial & Relevant & Acted on & Harmful (n) \\
+        \hline
+        \multicolumn{7}{@{}l}{\emph{MemGovern}} \\
+        Search preview & A & 87.52 & 3.57 & 4.48 & 0.01 & 0 \\
+        Full card & A & 12.48 & 96.43 & 45.77 & 15.35 & 10 \\
+        \hline
+        \multicolumn{7}{@{}l}{\emph{Mem0}} \\
+        Task recall & H & 12.96 & 75.77 & 2.00 & 0.88 & 4 \\
+        Search result & A & 18.95 & 24.23 & 0.97 & 0.11 & 0 \\
+        Copy of visible entries & H, A & 68.08 & -- & -- & -- & -- \\
+        \hline
+        \multicolumn{7}{@{}l}{\emph{TencentDB}} \\
+        Skill catalog & H & 59.54 & 0.00 & 0.34 & 0.02 & 0 \\
+        Persona & H & 26.05 & 3.50 & 100.00 & 0.45 & 0 \\
+        Scene index & H, A & 9.11 & 0.00 & 24.57 & 1.58 & 0 \\
+        Skill search preview & A & 2.10 & 4.20 & 1.69 & 0.10 & 0 \\
+        Full skill & A & 1.99 & 86.01 & 21.25 & 20.92 & 1 \\
+        Scene content & A & 1.15 & 6.29 & 96.63 & 5.53 & 1 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Both Mem0 configurations use the same local scopes and are combined in the table. Agent-directed searches supply 75.4\% of judged entries, with 0.97\% relevance, while task recall supplies 147 of 194 beneficial entries. Repeated copies that add nothing to visible content form 3{,}208 spans with empty credit windows and consume 68.1\% of delivered tokens. Of that volume, 99.6\% appears in the system-message suffix and the remainder in search results.
+
+TencentDB's persona, scene index, and skill catalog account for 94.7\% of delivered tokens and 5 of 143 beneficial entries. Full skills, scene content, and skill-search previews supply the other 138. Catalogs and previews also guide access to fuller content through 1{,}500 selections, comprising 742 skill-catalog entries, 412 scene-index entries, and 346 skill-search previews. Almost all scene-index entries are host-scheduled, with only 5 of 4{,}986 coming from agent-directed listings.
+
+Recurring items account for 88.6\% of TencentDB's relevant entries, mainly through the persona block. The block is relevant in all 1{,}996 episodes receiving it, acted on in 9, and beneficial in 5. Excluding recurring items from the coverage calculation reduces relevance coverage from 99.8\% to 14.3\%. This calculation identifies which items account for broad relevance coverage in the recorded runs.
+
+Restatements account for 45{,}279 of TencentDB's 51{,}242 deliveries and 43{,}077 of Mem0's 55{,}051. Across configurations, neutral spans receive 97.5--99.1\% of delivered tokens. This category includes automatic copies, selections, and references, so its volume combines unused text with text that supports access to separately assessed content.
+
+\subsubsection{Memory Histories}
+\label{app:exp-histories}
+
+Memory histories connect later benefit to experience from earlier tasks. Table~\ref{tab:memory-origins} traces all 194 beneficial Mem0 entries and 138 of TencentDB's 143 to earlier episodes in the same run. Mem0's traced entries all originate in the same repository as their use, while 13 TencentDB entries originate in another repository. Median gaps of 19--53 tasks show that useful items persist beyond neighboring episodes. These are counts of beneficial assessments, so a stored item can contribute more than once.
+
+Failed source episodes produced 73 of the 331 traced entries with known source-task outcomes, or 22.1\%. One additional traced TencentDB entry has a source episode without a harness result and is excluded from this denominator. Thus, a failed attempt can supply useful guidance to a later task even when it does not solve its own task.
+
+\begin{table}[t]
+    \centering
+    \small
+    \vspace{-10pt}
+    \caption{Origins of beneficial entries, pooled over four runs. Traced origins are earlier episodes in the same run. Source-outcome counts exclude one TencentDB entry whose creation episode has no harness result. Gaps count task positions from creation to beneficial use among traced entries.}
+    \vspace{5pt}
+    \label{tab:memory-origins}
+    \begin{tabular}{@{}lrrr@{}}
+        \hline
+        & Mem0 (L+G) & Mem0 (L) & TencentDB \\
+        \hline
+        Beneficial entries & 86 & 108 & 143 \\
+        Traced origins & 86 & 108 & 138 \\
+        \quad with known source outcome & 86 & 108 & 137 \\
+        \quad from failed source episodes & 23 & 26 & 24 \\
+        \quad from another repository & 0 & 0 & 13 \\
+        Median gap in tasks & 40 & 53 & 19 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+MemGovern's fixed corpus also permits comparison of repeated uses. Its 84 beneficial entries came from 49 cards, including 21 that helped in at least two runs. Five cards produced its 10 harmful entries. A Django card harmed \texttt{django-14170} in all four runs, and a SymPy card harmed \texttt{sympy-23950} in three; every acted-on use of these two cards was harmful. Two other cards each helped the same task twice and harmed it once across runs, for \texttt{sympy-18698} and \texttt{sphinx-8638}. The fifth harmed \texttt{sympy-12419} once.
+
+\subsubsection{Benchmark Overlap in MemGovern's Corpus}
+\label{app:memgovern-overlap}
+
+An external repair corpus introduces a risk of \emph{retrieval-time benchmark leakage}: the agent may receive solution details from the same problem it is being evaluated on. In MemGovern, this overlap arises through cards derived from the benchmark problems' own issue discussions and repair attempts. For example, the card retrieved on \texttt{sphinx-8475} comes from \href{https://github.com/sphinx-doc/sphinx/pull/8131}{Sphinx PR~\#8131}, whose fix was subsequently cherry-picked into the \href{https://github.com/sphinx-doc/sphinx/pull/8475}{benchmark PR}. Its advice to catch \texttt{TooManyRedirects} and fall back to a GET request matches the gold repair.
+
+Matching card identifiers to GitHub records also links beneficial use to earlier attempts at the benchmark problems. The card used on \texttt{sympy-13974} comes from \href{https://github.com/sympy/sympy/pull/13784}{SymPy PR~\#13784}, an alternative attempt to solve the same issue. The card used on \texttt{pytest-5840} comes from \href{https://github.com/pytest-dev/pytest/pull/5823}{Pytest PR~\#5823}, which the benchmark fix superseded. The \texttt{sympy-20438} card in Figure~\ref{fig:case-studies} comes from \href{https://github.com/sympy/sympy/pull/16764}{SymPy PR~\#16764}, whose discussion contains the comment reproduced in the benchmark problem statement. These three cards contributed 7 of the 84 beneficial entry assessments (8.3\%).
+
+Source overlap can also preserve superseded guidance. The card judged harmful on \texttt{django-14170} in all four runs summarizes \href{https://github.com/django/django/pull/14157}{PR~\#14157}, which proposed removing the ISO-year lookup optimization. The accepted \href{https://github.com/django/django/pull/14170}{benchmark fix} instead retained the optimization and corrected its date bounds. MemGovern's reported relevance and token efficiency therefore include guidance from the benchmark problems' own development histories. This targeted review establishes specific overlaps; their prevalence across the full corpus remains unmeasured.
+
+\subsubsection{Judge Execution and Resource Use}
+\label{app:exp-judge-runs}
+
+\paragraph{Follow-ups.}
+Evidence checks triggered follow-ups for 949 of 15{,}271 judged spans. Rejection reasons overlap, including incomplete reads in 692 spans, invalid JSON in 173, other answer-contract violations in 96, anchors on unread steps in 55, and structural errors in 3. In 627 of the incomplete-read cases, the judge had assigned \emph{none}, \emph{referenced}, or \emph{selected} before reading the full credit window. These follow-ups enforced the evidence access required for claims about non-use or limited use.
+
+Among the 809 follow-up spans with a parseable first answer, 17 changed at least one signal before acceptance, including influence in 11, accuracy in 5, relevance in 3, and novelty in 1. Within the 687 parseable cases rejected for coverage, 8 changed a signal and 5 changed influence. Thus, most repairs expanded evidence access without changing the signal labels. Nineteen spans required a forced final answer, and all ultimately passed validation.
+
+\paragraph{Cost.}
+Judging required 77{,}329 model calls, averaging 5.06 per judged span, as detailed in Table~\ref{tab:judge-cost}. The prompt cache served 74.5\% of input tokens. TencentDB required the most follow-ups and calls per span. The batch runner evaluated one run at a time with five spans in parallel, totaling 31.5 hours across the recorded evaluation segments.
+
+\begin{table}[t]
+    \centering
+    \small
+    \vspace{-10pt}
+    \caption{Evaluation units, span triage, and judge usage, pooled over four runs. Spans split into judged, automatic neutral, and empty; triage counts include automatic neutral spans and exclude empty spans. Restatements are later deliveries within a span. Input tokens are split into uncached and cached tokens as reported by the provider.}
+    \vspace{5pt}
+    \label{tab:judge-cost}
+    \begin{tabular}{@{}lrrrrr@{}}
+        \hline
+        & MemGovern & Mem0 (L+G) & Mem0 (L) & TencentDB & Total \\
+        \hline
+        \multicolumn{6}{@{}l}{\emph{Evaluation units}} \\
+        Deliveries & 2{,}766 & 27{,}381 & 27{,}670 & 51{,}242 & 109{,}059 \\
+        \quad restatements (\%) & 0.00 & 78.11 & 78.39 & 88.36 & 81.02 \\
+        Spans & 2{,}766 & 5{,}994 & 5{,}980 & 5{,}963 & 20{,}703 \\
+        \quad automatic neutral & 0 & 1{,}582 & 1{,}626 & 3 & 3{,}211 \\
+        \quad empty & 0 & 1{,}101 & 1{,}001 & 119 & 2{,}221 \\
+        Judged spans & 2{,}766 & 3{,}311 & 3{,}353 & 5{,}841 & 15{,}271 \\
+        Judged entries & 21{,}270 & 46{,}553 & 47{,}071 & 57{,}300 & 172{,}194 \\
+        \hline
+        \multicolumn{6}{@{}l}{\emph{Span triage (counts)}} \\
+        Positive & 84 & 73 & 90 & 142 & 389 \\
+        Negative & 10 & 2 & 2 & 2 & 16 \\
+        Unresolved & 15 & 22 & 31 & 130 & 198 \\
+        Neutral & 2{,}657 & 4{,}796 & 4{,}856 & 5{,}570 & 17{,}879 \\
+        \hline
+        \multicolumn{6}{@{}l}{\emph{Judge usage}} \\
+        Spans with a follow-up & 61 & 161 & 141 & 586 & 949 \\
+        Forced final answers & 0 & 2 & 3 & 14 & 19 \\
+        Model calls & 11{,}599 & 16{,}483 & 16{,}770 & 32{,}477 & 77{,}329 \\
+        \quad per judged span & 4.19 & 4.98 & 5.00 & 5.56 & 5.06 \\
+        Uncached input (M) & 75.3 & 136.4 & 138.0 & 234.6 & 584.3 \\
+        Cached input (M) & 190.1 & 364.6 & 368.1 & 787.0 & 1{,}709.8 \\
+        Output (M) & 16.1 & 25.4 & 26.1 & 42.8 & 110.4 \\
+        Wall time (h) & 4.5 & 6.6 & 7.1 & 13.4 & 31.5 \\
+        \hline
+    \end{tabular}
+\end{table}

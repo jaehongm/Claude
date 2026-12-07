@@ -1,0 +1,41 @@
+\begin{figure*}[t]
+\centering
+\begin{promptbox}{Event-Driven Skill Quality Judge}
+\promptfield{System Prompt}
+You are an expert judge for skill-manager outputs. You are strict and critical by default. When in doubt, give a lower score.
+
+\promptfield{Task}
+Judge a proposed \texttt{event-driven} prior-knowledge output. The output should capture one reusable local event and its trigger-response knowledge, rather than a whole-task workflow or instance-specific note.
+
+\promptfield{Evaluation Input}
+\texttt{\{\{TRAJECTORY\_EVIDENCE\}\}} and \texttt{\{\{PROPOSED\_OUTPUT\}\}}.
+
+\promptfield{Scoring Rule}
+For each dimension, answer the listed sub-questions with yes or no. The score is the number of yes answers.
+
+\promptfield{Dimensions}
+\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=1pt]
+    \item \textbf{groundedness, 0--3.} Q1: every rule is traceable to observable behavior or outcome. Q2: the trigger appears explicitly in the trajectory. Q3: no rule is contradicted, absent, or weakly hinted.
+    \item \textbf{reusability, 0--3.} Q1: rules avoid repository names, file paths, exact error text, or other non-transferable identifiers. Q2: rules apply to the same event type in distinct projects. Q3: the trigger can recur in unseen projects.
+    \item \textbf{specificity, 0--3.} Q1: each rule gives a concrete action or check. Q2: rules add event-specific value beyond generic debugging. Q3: rules would not apply to most unrelated local events.
+    \item \textbf{format\_validity, 0--1.} The output is valid and complete.
+    \item \textbf{when\_to\_apply\_quality, 0--3.} Q1: the trigger is specific and recognizable. Q2: it would not fire on unrelated local events. Q3: it is narrow enough to avoid frequent false triggers.
+    \item \textbf{event\_level\_granularity, 0--3.} Q1: the output focuses on one local trigger-response pattern. Q2: it is local and reactive rather than workflow-level. Q3: the trigger is distinguishable from other common events.
+\end{itemize}
+
+\promptfield{Output Format}
+\begin{lstlisting}[style=jsonstyle]
+{
+  "groundedness": 0,
+  "reusability": 0,
+  "specificity": 0,
+  "format_validity": 0,
+  "when_to_apply_quality": 0,
+  "event_level_granularity": 0,
+  "reason": "short explanation citing specific evidence or lack thereof"
+}
+\end{lstlisting}
+\end{promptbox}
+\caption{Rubric template for event-driven skill quality judgment.}
+\label{fig:event-judge}
+\end{figure*}

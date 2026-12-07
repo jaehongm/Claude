@@ -1,0 +1,133 @@
+\section{\sys Overview}
+\label{s:overview}
+
+\begin{figure}[t]
+	\centering
+    \setlength{\belowcaptionskip}{-15pt}
+    \setlength{\abovecaptionskip}{5pt}
+	\includegraphics[width=0.8\linewidth]{figs/overview-v2.pdf}
+    \caption{\textbf{Overview of \sys{}.}
+    \emph{Locked objects are immutable: a Derivation pins Store blobs and may carry derived artifacts, and an Environment mounts Derivations as one tree.
+    Each resolved view is recorded on a Quest that tracks intent, statistics, and freshness. Store updates mark the Quest stale.
+    A Profile points at the current Environment and activates it as a symlink tree under \texttt{.memory/}.}}
+	\label{fig:overview}
+\end{figure}
+
+\subsection{Insight}
+
+The core limitation is that selected context never becomes an object.
+Related work therefore either stores raw sources and resolves them at use time, or searches for fragments when a query arrives.
+Both follow from the same assumption: what the agent should read will change with the next question.
+Our observation is that agent work drops this assumption.
+The agent stays inside one project,
+so the sources it should read are mostly determined by that project.
+Thus,
+our insight is that
+\emph{context selection can be precomputed and explicitly represented as an object with identity.}
+Later work can point at that identity instead of assembling the same context again.
+
+\subsection{Object Model and Architecture}
+
+\sys{} makes every computed result an immutable object with a stable identity,
+following the object model of Nix~\cite{269552}.
+The context an agent reads is one such result.
+\sys{} introduces five object types:
+\emph{Store, Derivation, Environment, Quest, and Profile.}
+We call a Derivation or an Environment a \emph{view}: a precomputed selection with a stable identity.
+\autoref{fig:overview} shows how they refer to each other.
+
+\myparagraph{Store.}
+\sys{} starts with files that later steps can refer to by identity.
+Each remembered file is an immutable object.
+An edit creates a new object and leaves the old one in place,
+so an earlier identity is still addressable.
+Objects sit in one tree whose root is global memory.
+The top level of that tree is memory kind.
+For instance,
+\texttt{/rules} for written instructions,
+\texttt{/docs} for project or API documents,
+and \texttt{/chat} for traces taken from earlier runs.
+Users then add their own levels under each kind.
+For example, \texttt{/rules/python} can hold the general Python guidance,
+while \texttt{/rules/python/vllm} contains guidance for vLLM-style repositories only.
+The tree records which paths exist and which versions each path has.
+A \texttt{latest/} index points at the current tip of every path,
+so a new resolve can start from the tips rather than walk history.
+
+\myparagraph{Derivation.}
+Once files have identities, a selection of them must have an identity as well.
+A Derivation is that object.
+It lists Store objects at pinned versions and arranges them in a subtree,
+so resolving the same Derivation yields the same tree.
+Different Derivations can select different Store objects.
+One may hold Python-project memory, another C++ rules, another the docs for library $L$ at version $v$.
+A Derivation may also carry derived artifacts of that selection: a summary of the chosen files, or embeddings used for retrieval over those files.
+Those artifacts hang on the Derivation itself.
+
+\myparagraph{Environment.}
+A project often needs several Derivations at once,
+but they should appear as one tree
+so that the agent can browse and read that context with ordinary file tools.
+An Environment mounts each Derivation into that tree and is the object later delivered to an agent.
+For example,
+one Environment may place
+a Python Derivation at \texttt{/python}
+and a C++ Derivation at \texttt{/cpp}.
+Changing the mount set, or changing a mounted Derivation, allocates a new Environment, and the previous one remains addressable.
+
+\myparagraph{Quest.}
+Source files keep changing after a view exists,
+so it must be able to report when its inputs have moved and to be resolved again.
+A Quest records why a Derivation or an Environment was built: the task the view serves, and the files it set out to gather.
+\sys{} writes the Quest in the same step as the view,
+so the intent stays attached to the objects it produced.
+In addition,
+the Quest is text, and an agent can grep it.
+Each resolve returns one Derivation identifier or one Environment identifier,
+and the Quest keeps a history of those identifiers.
+When a Store object under the current resolve gains a new version,
+the Quest marks that resolve stale and reports to the user.
+A later resolve can then produce a new identifier,
+once the user accepts the update.
+The Quest also counts resolves and reads as demand on the view.
+That signal can prompt a new summary on the Derivation or a split into finer Derivations.
+
+\myparagraph{Profile.}
+The Environment is what the agent should read,
+but it is still an object outside the project.
+An agent works in a project directory and needs that Environment to appear there,
+under a binding that can move.
+A Profile is that binding:
+a mutable pointer, kept in the project, to one Environment identifier.
+Moving the pointer to a newer Environment upgrades the memory.
+Moving it to an older identifier rolls the memory back.
+After the pointer is set, \sys{} builds a tree of symbolic links
+under the project directory (e.g., \texttt{.memory/}).
+Hence,
+the agent can read that directory with ordinary file tools,
+and a run records the Environment identifier as the context it received.
+
+\subsection{Workflow}
+
+The end-to-end flow has two paths: ingest and resolve.
+
+\myparagraph{Ingest.}
+A file enters the Store as an immutable object under its path.
+If that path already holds a file, the edit creates a new version and leaves the previous one addressable.
+Also, it updates the freshness of Quests that hold the old version.
+
+\myparagraph{Resolve.}
+To obtain a view, the agent first greps Quest text for a matching intent.
+A fresh match is reused directly.
+If the match is marked stale, the user decides whether to refresh it.
+If no suitable view exists,
+the agent walks the Store tree,
+selects the needed files,
+and builds Derivations.
+The selected Derivations are then mounted into an Environment.
+Building each Derivation or Environment also creates a Quest
+that records the intent behind that view.
+A Profile in the project then points at the Environment.
+When the Profile is activated,
+\sys{} can materialize the Environment under the project (e.g., \texttt{.memory/}),
+and the agent reads Store objects through that tree using ordinary file tools.

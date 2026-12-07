@@ -1,0 +1,124 @@
+\section{Pipeline Details}
+\label{sec:system}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/pipeline_gen.png}
+  \caption{The \mimeo{} pipeline. It first checks whether the name is ambiguous
+  and requests disambiguation if needed. It then searches eight kinds of
+  material and caches search excerpts, extracted page text, or transcripts.
+  The pipeline turns this material into labeled items, groups recurring ideas,
+  and ranks them by the number of source records supporting each one. A text
+  matcher drops quoted wording it cannot find in the cached source (13.2\% in
+  our logged runs). An editor model critiques and revises the resulting artifact.
+  ``Source'' here means a retrieved record, not necessarily an independent
+  publication.}
+  \label{fig:pipeline}
+\end{figure}
+
+\mimeo{} is a Python command-line tool. Running
+\texttt{mimeo "Richard Feynman"} produces a ready-to-install skill directory.
+The pipeline (Figure~\ref{fig:pipeline}) has eight stages and an optional
+portrait stage, which is off by default (Appendix~\ref{sec:ethics}). Each stage
+caches its output under a fingerprint of its inputs. If a run is interrupted
+or reconfigured, it repeats only the stages whose inputs changed. The prompts
+treat all fetched text as untrusted data. A URL-safety layer rejects addresses
+that carry credentials, point into private networks, or return oversized
+responses.
+
+\subsection{Identity disambiguation}
+A name can refer to several notable people. Silently combining an economist and a
+basketball coach would produce the wrong artifact. Before discovery, \mimeo{}
+uses one web search and one LLM classification call to decide whether the name
+is ambiguous. In an interactive run, the user picks a candidate. A
+non-interactive run stops and prints the exact \texttt{--disambiguator} flag to
+pass. The choice is cached separately for each model.
+
+\subsection{Source discovery}
+Discovery runs eight searches in parallel, one per kind of material: essays,
+talks and lectures, interviews, podcasts, frameworks and principles, books,
+papers, and letters or archives. The searches use 27 query templates in total.
+These categories cover modern figures, whose work appears in podcasts and blog
+posts, as well as historical figures, whose record is in journals and letters.
+The pipeline deduplicates results by normalized URL. If more than
+\texttt{max\_sources} (default 25) remain, an LLM scores each source in $[0,1]$
+for how central it is to the person's public record and keeps the top sources.
+
+\subsection{Fetching}
+The pipeline tries three methods for obtaining web material, in order: excerpts
+from the search API, a dedicated extraction API, and a local reader. Once the
+combined search excerpts exceed 2{,}000 characters, the pipeline accepts them
+without fetching the page body. Extracted web text is capped at 50{,}000
+characters, so the cache contains evidence from a source but not always the
+whole source. YouTube sources use caption transcripts. An optional mode
+transcribes podcast audio locally with Whisper. A separate optional
+deep-research stage can add a research-agent report as an extra source.
+
+\subsection{Per-source distillation}
+The authoring model turns every cached record into labeled items: principles
+(statement, rationale, supporting quote), frameworks (name, when to apply,
+steps), mental models, heuristics, signature quotes, and anti-patterns. Each
+item carries the id of its source record. Records longer than 50{,}000
+characters are split at paragraph boundaries (target 40{,}000, overlap
+2{,}000), distilled in parallel, and merged by normalized keys. In the pinned
+implementation, this path applies only to long transcript or audio records
+because the web fetcher has already capped page text at 50{,}000 characters.
+Book-length web sources can therefore be cut short without warning. Because the
+experiments ran against the pinned release, we keep this behavior and describe
+what the code does rather than what it was meant to do.
+
+\subsection{Cross-source clustering}
+The pipeline combines items from different records and merges duplicate
+concepts. Each merged item keeps a list of its source records. The number of
+records supporting an item determines its rank. Normalizing URLs removes exact
+duplicates, but it does not catch syndicated copies, mirrors, or two records
+made from the same talk. The count is useful for ranking, but it does not prove
+that several independent sources support an item. Repeated ideas usually rank
+above one-off remarks despite this limit. The pipeline clusters large corpora
+in batches that fit the prompt-size budget, then merges the batch results in
+memory using a fixed rule (descending frequency, alphabetical tiebreak).
+
+\subsection{Quotation-span matching}
+The pipeline checks every clustered quotation against the cached text of its
+listed records. It normalizes typography (smart quotes, dashes, whitespace, and
+case), first tries an exact substring match, and then falls back to a fuzzy
+window match at a 0.82 similarity threshold. It removes anything below that
+threshold and writes it to an audit file. The pinned implementation accepts
+spans shorter than 20 normalized characters automatically, without matching
+them, because short spans are hard to match reliably. None of the 311 spans in
+our logged sample was that short. A match shows only that the wording is
+present in the cached record. It does not show that the named person said it,
+that the surrounding claim follows, or that the record belongs to the right
+person. We call this outcome \emph{attested} rather than \emph{verified}. Work
+on source-grounded generation makes the same distinction between the presence
+of a citation and whether that citation supports the
+claim~\citep{liu2023verifiability, gao2023alce}.
+
+\subsection{Authoring}
+The authoring stage converts the filtered corpus into one or both target
+formats: a
+\texttt{SKILL.md} with YAML front matter and seven \texttt{references/} files
+(principles, frameworks, mental models, heuristics, anti-patterns, quotes,
+sources) following the Agent Skills anatomy~\citep{anthropic2025skills}, and/or
+a single always-on \texttt{AGENTS.md}~\citep{agentsmd2025}. The authoring prompt
+requires a source id for every claim, but the implementation does not enforce
+that requirement. Appendix~\ref{sec:intrinsic} finds four identifiers in the
+gallery that point at nothing. Our ablation also finds one matched quotation
+credited to the wrong listed source.
+
+\subsection{Critique and refinement}
+A critic pass scores the authored artifact from 0 to 10 against a checklist and
+lists the problems it finds by category (voice, duplication, unattributed
+claims, vagueness, structure, coverage). \mimeo{} uses the critique as
+editorial notes, rewrites the artifact, and scores it again. This loop stops
+when the score reaches a threshold (default 8) or the revision budget
+(default 2) runs out. It always keeps the best-scoring draft and records the
+full sequence of scores.
+
+\subsection{Caching, reproducibility, and telemetry}
+Every stage's cache key is a SHA-256 fingerprint of the stage inputs, the
+prompt-file contents, and the output schema. Editing a prompt therefore
+invalidates only the stages that depend on it. A machine-readable run summary
+records the number of sources at each stage, the matching statistics, the score
+history, and the time each stage took. The telemetry patch we applied to the
+pipeline for this study also records token counts, API call counts, and cost.

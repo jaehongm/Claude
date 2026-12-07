@@ -1,0 +1,212 @@
+\begin{tikzpicture}[font=\sffamily\footnotesize, line cap=round, line join=round]
+\input{figures/fig2_icons}
+\tikzset{
+  ttl/.style={anchor=west, font=\sffamily\normalsize\bfseries, inner sep=0pt},
+  wheelarr/.style={-{Stealth[length=7pt, width=6.5pt]}, line width=1.7pt, draw=metaC},
+  call/.style={{Stealth[length=5pt, width=4.5pt]}-{Stealth[length=5pt, width=4.5pt]}, line width=1.1pt},
+  flow/.style={-{Stealth[length=5pt, width=4.5pt]}, line width=1.1pt},
+  tedge/.style={line width=0.9pt, draw=inkC!40},
+  chosen/.style={-{Stealth[length=5.5pt, width=5pt]}, line width=1.8pt, draw=archK},
+  status/.style={circle, inner sep=0pt, minimum size=0.33cm, font=\scriptsize\bfseries, text=white},
+  num/.style={circle, text=white, inner sep=0pt, minimum size=0.42cm, font=\sffamily\footnotesize\bfseries},
+  stepl/.style={font=\sffamily\small\bfseries},
+  lg/.style={anchor=west, font=\sffamily\footnotesize, text=inkC, inner sep=1pt},
+  pill/.style={rounded corners=3pt, line width=0.7pt, inner sep=1.8pt, anchor=west, font=\sffamily\footnotesize},
+  goldstar/.style={star, star points=5, star point ratio=2.3, fill=goldC, draw=goldC!70!black,
+                   line width=0.3pt, inner sep=0pt, minimum size=0.4cm},
+}
+% A side panel with a tinted header: #1 x1, #2 y1, #3 x2, #4 y2, #5 color, #6 body fill.
+\newcommand{\figpanel}[6]{%
+  \fill[#6, rounded corners=8pt] (#1,#2) rectangle (#3,#4);
+  \begin{scope}
+    \clip[rounded corners=8pt] (#1,#2) rectangle (#3,#4);
+    \fill[#5!13] (#1,#4-0.62) rectangle (#3,#4);
+    \draw[#5!35, line width=0.6pt] (#1,#4-0.62) -- (#3,#4-0.62);
+  \end{scope}
+  \draw[#5, line width=1pt, rounded corners=8pt] (#1,#2) rectangle (#3,#4);}
+% A skill version: #1 position, #2 label, #3 color, #4 fill.
+\newcommand{\sk}[4]{%
+  \begin{scope}[shift={#1}]
+    \fill[#3] (-0.37,0.2) -- (-0.37,0.29) -- (-0.15,0.29) -- (-0.08,0.2) -- cycle;
+    \node[draw=#3, fill=#4, line width=0.9pt, rounded corners=1.5pt, minimum width=0.8cm,
+          minimum height=0.42cm, inner sep=0pt, text=#3, font=\footnotesize\bfseries] at (0,0) {#2};
+  \end{scope}}
+\def\cx{8.95} \def\cy{5.35} \def\R{2.9}
+% A step on the wheel: #1 angle, #2 index, #3 icon, #4 label, #5 color, #6 angle of the index,
+% #7 options and #8 position of the label.
+\newcommand{\wheelstep}[8]{%
+  \node[circle, minimum size=1.24cm, inner sep=0pt, fill=#5!10, draw=#5, line width=1.2pt] (b#2)
+    at ($(\cx,\cy)+(#1:\R)$) {};
+  \begin{scope}[shift={(b#2.center)}, scale=1.45] #3 \end{scope}
+  \node[num, fill=#5] at ($(b#2.center)+(#6:0.62)$) {#2};
+  \node[stepl, text=#5!85!black, #7] at #8 {#4};}
+
+% Center: the meta-skill package with the wheel.
+\fill[stageF, rounded corners=8pt] (5.1,1.05) rectangle (12.8,10.45);
+\draw[metaC, line width=1.2pt, rounded corners=8pt] (5.1,1.05) rectangle (12.8,10.45);
+\fill[metaC] (5.4,10.45) -- (5.4,10.84) -- (7.6,10.84) -- (7.95,10.45) -- cycle;
+\node[text=white, font=\small\bfseries\ttfamily, anchor=west] at (5.5,10.645) {meta-skill/};
+\icEdit{(8.3,10.66)}{metaC}
+\node[anchor=west, font=\sffamily\footnotesize\itshape, text=metaC] at (8.47,10.66) {Editable by self-improvement};
+\begin{scope}[every node/.append style={inner sep=1pt}]
+\node[anchor=west, font=\sffamily\footnotesize\itshape, text=inkC] (t0) at (5.45,9.8) {Target:};
+\sk{($(t0.east)+(0.5,0)$)}{}{taskC}{taskFill}
+\node[anchor=west, font=\sffamily\footnotesize, text=taskC] (t1) at ($(t0.east)+(0.95,0)$) {Task skill};
+\node[anchor=west, font=\sffamily\footnotesize\itshape, text=inkC] (t2) at ($(t1.east)+(0.12,0)$) {or};
+\sk{($(t2.east)+(0.52,0)$)}{}{metaC}{metaFill}
+\node[anchor=west, font=\sffamily\footnotesize, text=metaC] (t3) at ($(t2.east)+(0.97,0)$) {Meta-skill itself};
+\end{scope}
+\fill[white] (\cx,\cy) circle (\R+0.3);
+\draw[inkC!13, line width=9pt] (\cx,\cy) circle (\R);
+\foreach \a in {120, 60, 0, -60, -120, 180}
+  \draw[wheelarr] ($(\cx,\cy)+({\a-16}:\R)$) arc ({\a-16}:{\a-44}:\R);
+\wheelstep{120}{1}{\icTree{(0,0)}{archK}}{Inspect}{archK}{120}{}{($(\cx,\cy)+(120:1.92)$)}
+\wheelstep{60}{2}{\icDiagnose{(0,0)}{diagK}}{Diagnose}{diagK}{60}{}{($(\cx,\cy)+(60:1.92)$)}
+\wheelstep{0}{3}{\icPropose{(0,0)}{candK}}{Propose}{candK}{45}{anchor=east}{($(\cx,\cy)+(2.22,-0.1)$)}
+\wheelstep{-60}{4}{\icGauge{(0,0)}{evalK}}{Evaluate}{evalK}{-60}{}{($(\cx,\cy)+(-60:1.92)$)}
+\wheelstep{-120}{5}{\icShield{(0,0)}{revK}}{Review}{revK}{-120}{}{($(\cx,\cy)+(-120:1.92)$)}
+\wheelstep{180}{6}{\icDecide{(0,0)}{archK}}{Decide}{archK}{120}{anchor=west}{($(\cx,\cy)+(-2.22,-0.1)$)}
+\begin{scope}[shift={(\cx,\cy+0.31)}, scale=2.15] \icBot{(0,0)}{metaC}{glowMetaC} \end{scope}
+\node[font=\sffamily\small\bfseries, text=metaC] at (\cx,\cy-0.885) {Meta Agent};
+
+% Left: the archive as a search tree.
+\figpanel{0}{4.05}{4.8}{10.45}{archK}{white}
+\icDB{(0.4,10.14)}{archK}
+\node[ttl, text=archK] at (0.75,10.14) {Archive};
+\foreach \y/\i/\f in {8.35/1/archK!8, 7.4/2/white, 6.45/3/archK!8, 5.5/4/white} {
+  \fill[\f] (0.08,\y-0.475) rectangle (4.72,\y+0.475);
+  \node[font=\sffamily\footnotesize\bfseries, text=archK!60] at (0.38,\y) {\i};
+}
+\node[anchor=west, font=\sffamily\footnotesize\itshape, text=archK!80] at (0.1,9.12) {Iteration};
+\draw[tedge] (2.7,9.08) -- (3.6,8.6) (1.45,8.13) -- (1.15,7.65);
+\draw[chosen] (2.35,9.08) -- (1.75,8.6);
+\draw[chosen] (1.75,8.13) -- (2.32,7.65);
+\draw[chosen] (2.45,7.18) -- (2.45,6.7);
+\draw[chosen, dash pattern=on 4pt off 2.5pt] (3.25,6.45) .. controls (3.65,6.6) and (3.3,7.9) .. (3.45,8.12);
+\draw[chosen] (3.75,8.13) -- (3.75,5.75);
+\sk{(2.5,9.3)}{$s_0$}{inkC}{white}
+\sk{(1.6,8.35)}{$s_1$}{inkC}{white}
+\sk{(3.75,8.35)}{$s_2$}{inkC}{white}
+\sk{(1.05,7.4)}{$s_3$}{inkC}{white}
+\sk{(2.45,7.4)}{$s_4$}{inkC}{white}
+\sk{(2.45,6.45)}{$s_5$}{inkC}{white}
+\sk{(3.75,5.5)}{$s_6$}{inkC}{white}
+\node[status, fill=okC] at (2.2,8.35) {$\uparrow$};
+\node[status, fill=okC] at (4.35,8.35) {$\uparrow$};
+\node[status, fill=badC] at (1.65,7.4) {$\times$};
+\node[status, fill=toolC] at (3.05,7.4) {$=$};
+\node[status, fill=toolC] at (3.05,6.45) {$\downarrow$};
+\node[status, fill=okC] at (4.35,5.5) {$\uparrow$};
+\node[goldstar] at (3.1,5.5) {};
+\node[anchor=west, font=\sffamily\footnotesize, text=inkC] at (0.15,4.5) {Budget};
+\foreach \k in {1,...,8} {
+  \ifnum\k<7 \def\fc{archK}\else\def\fc{white}\fi
+  \draw[draw=archK, fill=\fc, rounded corners=1.2pt, line width=0.7pt] (0.95+\k*0.4,4.36) rectangle ++(0.3,0.28);
+}
+\draw[badC, line width=1pt] (3.7,4.28) -- (3.7,4.92);
+\fill[badC] (3.7,4.92) -- (4.04,4.82) -- (3.7,4.72) -- cycle;
+
+% Left: the reviewer.
+\figpanel{0}{1.05}{4.8}{3.75}{revK}{white}
+\icShield{(0.4,3.44)}{revK}
+\node[ttl, text=revK] at (0.75,3.44) {Reviewer};
+\begin{scope}[shift={(1.05,2.185)}, scale=2.0] \icBot{(0,0)}{revK}{glowRevC} \end{scope}
+\draw[revK, line width=0.9pt, fill=white, rounded corners=3pt] (2.05,1.15) rectangle (4.55,2.95);
+\fill[revK, rounded corners=1.5pt] (2.95,2.87) rectangle (3.65,3.03);
+\foreach \y/\t in {2.6/Changed, 2.27/Activated, 1.94/Usable} {
+  \draw[revK, line width=0.7pt, fill=white, rounded corners=1pt] (2.49,\y-0.12) rectangle (2.73,\y+0.12);
+  \draw[okC, line width=1.3pt] (2.54,\y) -- (2.595,\y-0.06) -- (2.7,\y+0.09);
+  \node[anchor=west, font=\sffamily\footnotesize, text=inkC] at (2.82,\y) {\t};
+}
+\draw[revK!30, line width=0.6pt] (2.25,1.73) -- (4.35,1.73);
+\node[rounded corners=2.5pt, fill=okC, text=white, font=\sffamily\footnotesize\bfseries, inner sep=2.4pt] at (3.3,1.44) {Accept};
+
+% Right: the first iteration of the 3D scene case.
+\figpanel{13.1}{7.75}{18.2}{10.45}{diagK}{white}
+\icDiagnose{(13.5,10.14)}{diagK}
+\node[ttl, text=diagK] at (13.85,10.14) {Diagnosis};
+\node[anchor=base west, font=\sffamily\footnotesize\itshape, text=taskC] at (13.45,9.25) {Task Agent};
+\node[anchor=base west, font=\sffamily\footnotesize\itshape, text=inkC!75] at (15.38,9.25) {Verifier};
+\draw[inkC!25, line width=0.6pt] (13.3,9.1) -- (17.95,9.1);
+\fill[inkC!6, rounded corners=3pt] (13.3,8.62) rectangle (17.95,9.02);
+\node[anchor=west, font=\sffamily\footnotesize, text=taskC] at (13.45,8.82) {Export parts};
+\node[anchor=west, font=\sffamily\footnotesize, text=okC] at (15.38,8.82) {$\checkmark$ Part meshes};
+\fill[badC!12, rounded corners=3pt] (13.3,8.1) rectangle (17.95,8.52);
+\node[anchor=west, font=\sffamily\footnotesize, text=taskC] at (13.45,8.31) {Merge link};
+\node[anchor=west, font=\sffamily\footnotesize, text=badC] at (15.38,8.31) {$\times$ Link geometry};
+
+\figpanel{13.1}{3.55}{18.2}{7.45}{candK}{white}
+\icPropose{(13.5,7.14)}{candK}
+\node[ttl, text=candK] at (13.85,7.14) {Candidate};
+\sk{(13.75,6.3)}{$s_0$}{inkC}{white}
+\draw[flow, draw=candK] (14.22,6.3) -- (14.73,6.3);
+\icEdit{(14.47,6.55)}{goldC}
+\sk{(15.2,6.3)}{$s_1$}{inkC}{white}
+\begin{scope}[shift={(16.0,6.52)}, scale=0.9] \icDoc{(0,0)}{candK} \end{scope}
+\node[anchor=west, font=\footnotesize\ttfamily, text=inkC] at (16.18,6.52) {SKILL.md};
+\icEdit{(17.85,6.52)}{goldC}
+\begin{scope}[shift={(16.0,6.08)}, scale=0.9] \icScript{(0,0)}{candK} \end{scope}
+\node[anchor=west, font=\footnotesize\ttfamily, text=inkC] at (16.18,6.08) {scripts/};
+\node[font=\sffamily\small\bfseries, text=okC] at (17.85,6.08) {+};
+\fill[white, rounded corners=3pt] (13.3,3.68) rectangle (18.0,5.78);
+\begin{scope}
+  \clip[rounded corners=3pt] (13.3,3.68) rectangle (18.0,5.78);
+  \fill[candK!13] (13.3,5.36) rectangle (18.0,5.78);
+\end{scope}
+\draw[candK!35, line width=0.6pt] (13.3,5.36) -- (18.0,5.36);
+\draw[candK, line width=0.9pt, rounded corners=3pt] (13.3,3.68) rectangle (18.0,5.78);
+\begin{scope}[shift={(13.52,5.57)}, scale=0.75] \icDoc{(0,0)}{candK} \end{scope}
+\node[anchor=west, font=\sffamily\footnotesize\bfseries, text=candK] at (13.72,5.57) {Proposal};
+\foreach \y in {4.94, 4.52, 4.1} \draw[candK!15, line width=0.6pt] (13.42,\y) -- (17.88,\y);
+\foreach \y/\l in {5.15/Observation, 4.73/Change, 4.31/Prediction, 3.89/Falsifier}
+  \node[anchor=west, font=\sffamily\footnotesize, text=inkC!65] at (13.42,\y) {\l};
+\node[anchor=west, font=\sffamily\footnotesize, text=inkC] at (15.32,5.15) {\textcolor{badC}{$\times$} Link geometry};
+\node[anchor=west, font=\sffamily\footnotesize, text=inkC] at (15.32,4.73) {\textcolor{candK}{\textbf{+}} Exporter script};
+\node[anchor=west, font=\sffamily\footnotesize, text=inkC] at (15.32,4.31) {\textcolor{okC}{$\checkmark$} Link geometry};
+\node[anchor=west, font=\sffamily\footnotesize, text=inkC] at (15.32,3.89) {Link still fails};
+
+\figpanel{13.1}{1.05}{18.2}{3.25}{evalK}{white}
+\icGauge{(13.5,2.97)}{evalK}
+\node[ttl, text=evalK] at (13.85,2.94) {Evaluation};
+\begin{scope}[shift={(14.3,1.68)}]
+  \draw[badC!75, line width=4.5pt, line cap=butt] (180:0.45) arc (180:120:0.45);
+  \draw[goldC, line width=4.5pt, line cap=butt] (120:0.45) arc (120:60:0.45);
+  \draw[okC, line width=4.5pt, line cap=butt] (60:0.45) arc (60:0:0.45);
+  \draw[inkC!30, line width=1.4pt] (0,0) -- (174:0.34);
+  \draw[-{Stealth[length=3pt]}, inkC!55, line width=0.7pt] (150:0.22) arc (150:35:0.22);
+  \draw[inkD, line width=1.8pt] (0,0) -- (6:0.34);
+  \fill[inkD] (0,0) circle (0.06);
+  \node[font=\sffamily\footnotesize, text=inkC] at (-0.7,0.02) {0};
+  \node[font=\sffamily\footnotesize, text=inkC] at (0.7,0.02) {1};
+\end{scope}
+\node[anchor=west, font=\sffamily\footnotesize, text=inkC] at (15.35,2.1) {Score \textbf{0} $\rightarrow$ \textbf{1}};
+\node[anchor=west, font=\sffamily\footnotesize, text=okC] at (15.35,1.67) {Skill activated $\checkmark$};
+
+% Connections.
+\draw[flow, draw=archK] (4.8,8.3) -- (b1);
+\draw[flow, draw=archK] (b6) -- (4.8,5.35);
+\draw[call, draw=revK] (b5) -- (4.8,2.4);
+\draw[flow, draw=diagK] (b2) -- (13.1,9.0);
+\draw[flow, draw=candK] (b3) -- (13.1,5.35);
+\draw[flow, draw=evalK] (b4) -- (13.1,2.15);
+
+% Legend.
+\begin{scope}[shift={(1.69,0.42)}]
+  \draw[chosen] (0,0) -- (0.6,0);
+  \node[lg] (l1) at (0.68,0) {Search path};
+  \draw[chosen, dash pattern=on 4pt off 2.5pt] ($(l1.east)+(0.28,0)$) -- ++(0.6,0) coordinate (e2);
+  \node[lg] (l2) at ($(e2)+(0.08,0)$) {Backtrack};
+  \node[status, fill=okC] (s3) at ($(l2.east)+(0.3,0)$) {$\uparrow$};
+  \node[lg] (l3) at ($(s3.east)+(0.08,0)$) {Better};
+  \node[status, fill=toolC] (s4) at ($(l3.east)+(0.26,0)$) {$=$};
+  \node[lg] (l4) at ($(s4.east)+(0.08,0)$) {Tie};
+  \node[status, fill=toolC] (s5) at ($(l4.east)+(0.26,0)$) {$\downarrow$};
+  \node[lg] (l5) at ($(s5.east)+(0.08,0)$) {Worse};
+  \node[status, fill=badC] (s6) at ($(l5.east)+(0.3,0)$) {$\times$};
+  \node[lg] (l6) at ($(s6.east)+(0.08,0)$) {Rejected};
+  \node[goldstar] (s7) at ($(l6.east)+(0.3,0)$) {};
+  \node[lg] (l7) at ($(s7.east)+(0.14,0)$) {Optimized skill};
+  \icFlag{($(l7.east)+(0.38,0)$)}{badC}
+  \node[lg] (l8) at ($(l7.east)+(0.6,0)$) {Early stop};
+\end{scope}
+\end{tikzpicture}

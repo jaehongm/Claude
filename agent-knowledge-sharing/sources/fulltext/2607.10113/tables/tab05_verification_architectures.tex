@@ -1,0 +1,35 @@
+% ------------------------------------------------------------
+% Table 3 : Verification architectures across the surveyed methods.
+% Columns: Verifier form | Timing | Admission policy | Cost | Coverage | Examples
+% Legend handled via threeparttable tablenotes (formal note, not paragraph).
+% ------------------------------------------------------------
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{threeparttable}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.7cm} c >{\raggedright\arraybackslash}p{2.1cm} c c >{\raggedright\arraybackslash}p{5.6cm} @{}}
+\toprule
+\textbf{Form} & \textbf{Timing}\tnote{a} & \textbf{Admission}\tnote{b} & \textbf{Cost} & \textbf{Coverage} & \textbf{Representative methods}\\
+\midrule
+Execution tests / rollouts        & W                 & hard               & high   & narrow\tnote{c}   & \paper{Voyager}, \paper{LATM}, \paper{SkillWeaver}, \paper{ASI}, \paper{WebXSkill}, \paper{ContractSkill}, \paper{SkillDroid}, \paper{EvoSkill}, \paper{LIVE-SWE}, \paper{SkillCraft}, \paper{SkillFoundry}, \paper{MUSE-Autoskill}, \paper{Metasurface}, \paper{MACRO}\\
+Judge-LLM rubric / meta-agent     & W + M             & hard / Pareto      & medium & medium            & \paper{Trace2Skill}, \paper{CoEvoSkills}, \paper{AutoRefine}, \paper{AgentSkillOS}, \paper{SkillNet}, \paper{SkillOrchestra}, \paper{CODE-SHARP}, \paper{AgentFactory}, \paper{SkillForge}, \paper{SkillGrad}, \paper{MedSkillAudit}\tnote{d}\\
+Ensemble voting                   & W + M             & maturity-gated     & medium & wide              & \paper{Agentic-Proposing}\tnote{e}\\
+Symbolic / audited                & W + M             & graph integrity    & medium & wide              & \paper{ASG-SI}, \paper{SkillOps}\\
+Rollback validation               & W + M             & $\Delta$-success $\leq 20\%$ & medium & behavioral       & \paper{PSN}\\
+Economic / utility                & I + eviction      & utility threshold  & low    & deferred          & \paper{Wild-Skills}, \paper{EffiSkill}, \paper{SkillGen}, \paper{SkillOpt}, \paper{SkillMaster}, \paper{SkillsVote}\\
+Security triage / red-team        & W + I             & quarantine / review & medium & adversarial       & \paper{AgentSkills-Wild}, \paper{Malicious-Skills-Wild}, \paper{Skill-Inject}, \paper{SkillJect}, \paper{SkillSieve}, \paper{STARS}, \paper{ClawSafety}, \paper{SkillAttack}, \paper{Supply-Chain-Poisoning}, \paper{Semantic-Supply}, \paper{BadSkill}, \paper{Credential Leakage}\\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\scriptsize
+\item[a] Timing codes: \textbf{W} = write-time, \textbf{I} = invocation-time, \textbf{M} = maintenance-time (periodic sweep over the library).
+\item[b] Admission policies: \emph{hard} thresholding = admit iff verifier returns success; \emph{Pareto} = admit iff candidate dominates existing skills on a vector of criteria; \emph{maturity-gated} = candidate enters as trial, promoted after usage budget; \emph{graph integrity} = admit iff graph-level audit predicates hold (\paper{ASG-SI}); \emph{$\Delta$-success $\leq 20\%$} = tentative admission reverted if task-success rate on recent tasks drops by more than 20\% (\paper{PSN}); \emph{stability-gated} = admit iff fast-loop performance variance is below threshold; \emph{utility threshold} = defer admission, evict below utility floor.
+\item[c] Execution verification is ``narrow'' because a passing unit test or rollout does not imply generalisation; this is partially why execution-verified methods cap their operator repertoire at $\{\opADD, \opREFINE, \opPRUNE\}$ (\S\ref{sec:mech:verif}).
+\item[d] \paper{AgentFactory}'s verifier is a meta-agent inspection of proposed subagents against a design specification; we classify it here as a judge-LLM variant (rather than as execution) because it inspects the proposal rather than running it against unit-test-style contracts.
+\item[e] \paper{Agentic-Proposing} uses a three-LLM-judge ensemble with majority voting. \paper{Agent0} and \paper{ASG-SI} are driven by curriculum-reward and audit-gated reward respectively; they are not verifier ensembles in the sense used in this row and therefore do not appear here.
+\end{tablenotes}
+\caption{\textbf{Verification architectures in the surveyed dynamic-skill methods.} Three axes organize the space: verifier \emph{form}, verification \emph{timing}, and \emph{admission policy}. The two rightmost columns record the qualitative cost per candidate skill and the coverage over the class of defects each form can catch.}
+\label{tab:verif}
+\end{threeparttable}
+\end{table}

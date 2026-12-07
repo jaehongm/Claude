@@ -1,0 +1,23 @@
+\begin{wrapfigure}{r}{0.46\textwidth}
+\centering
+\vspace{-6pt}
+\includegraphics[width=\linewidth]{figures/stale_core_ablation_bars.pdf}
+\caption{Component ablations on STALE Type~II with Qwen (\%). Definitions and
+full results: Appendix~\ref{app:core-ablation}.}
+\label{fig:stale-core-ablation}
+\vspace{-12pt}
+\end{wrapfigure}
+\paragraph{Component ablations.}
+We ablate implicit invalidation (II), obligation-aware selection (OAS), the
+complete-view gate (CVG), and source-bound private readmission (SBPR) in a
+separate Qwen study on STALE Type~II (Figure~\ref{fig:stale-core-ablation}).
+Full TRACE obtains 52.33\% Overall, 52.50\% VIA, and 50.50\% IIR. Removing II produces the
+largest decline: Overall falls by 25.83 percentage points and IIR by 31.00
+percentage points. Replacing OAS with relevance
+ranking reduces Overall to 38.67\%; removing CVG instead
+reduces it to 47.33\%. These interventions separate evidence selection from
+the decision to proceed when coverage is incomplete. Removing SBPR
+reduces Overall to 42.00\%, indicating that admission
+also needs to constrain the private-memory retrieval path. Full TRACE has
+the highest score on all three plotted metrics; Appendix~\ref{app:core-ablation}
+reports the corresponding LS results.

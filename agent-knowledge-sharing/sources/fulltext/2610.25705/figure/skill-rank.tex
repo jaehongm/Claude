@@ -1,0 +1,118 @@
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    width=0.85\textwidth,
+    height=9cm,
+    xmin=0,
+    xmax=19,
+    bar width=3pt,
+    enlarge y limits=0.06,
+    xlabel={Fully correct rate (\%)},
+    ylabel={Skill},
+    symbolic y coords={ 
+        plugin-security-audit,
+        sickn33-differential-review,
+        abstract-state-analyzer,
+        anthropic-vuln-scan,
+        posthog-contracts-security,
+        mcouthon-security-review,
+        security-review-deep,
+        ai-devkit-security-review,
+        vulnerability-pattern-matcher,
+        find-bugs,
+        code-vulnerability-review,
+        workerd-safety-review,
+        agentsmesh-security-auditor,
+        source-code-audit,
+        cybersecurity-review,
+        cortex-bug-hunter,
+        secure-code-review,
+        bug-hunter-hunter,
+        sendaifun-vulnhunter,
+        code-security-review,
+        commit-security-scan,
+        crewrig-security,
+        posthog-security-audit,
+        ecmwf-security-audit,
+        sast-gap-analyzer,
+        security-auditor,
+        vulnerability-analysis,
+        sast-flow-tracer,
+        yaklang-code-review,
+        audit-design-weaknesses,
+        forge-bughunter,
+        scrutineer-vuln-scan,
+        security-deep-dive,
+        memory-api-misuse,
+        concurrency-lens,
+        vbs-scan-security,
+        sc-race-condition
+    },
+    ytick=data,
+    y dir=reverse,
+    tick label style={font=\scriptsize},
+    label style={font=\small},
+    title style={font=\small},
+    xmajorgrids,
+    grid style={dashed,gray!30},
+    axis x line*=bottom,
+    axis y line*=left,
+    nodes near coords,
+    every node near coord/.append style={
+        font=\scriptsize,
+        anchor=west,
+        xshift=2pt
+    },
+    point meta=x,
+    nodes near coords={
+        \pgfmathprintnumber[fixed,precision=2]{\pgfplotspointmeta}\%
+    },
+    clip=false
+]
+\addplot coordinates {
+    (15.75,plugin-security-audit)
+    (15.50,sickn33-differential-review)
+    (15.00,abstract-state-analyzer)
+    (15.00,anthropic-vuln-scan)
+     (14.50,mcouthon-security-review)
+    (14.50,posthog-contracts-security)
+    (14.00,security-review-deep)
+    (14.00,ai-devkit-security-review)
+    (13.50,vulnerability-pattern-matcher)
+    (13.50,find-bugs)
+    (12.75,code-vulnerability-review)
+    (12.75,workerd-safety-review)
+    (12.50,agentsmesh-security-auditor)
+    (12.25,source-code-audit)
+    (12.25,cybersecurity-review)
+    (12.00,cortex-bug-hunter)
+    (12.00,secure-code-review)
+    (11.50,bug-hunter-hunter)
+    (11.25,sendaifun-vulnhunter)
+    (11.25,code-security-review)
+    (11.25,commit-security-scan)
+    (11.00,crewrig-security)
+    (11.00,posthog-security-audit)
+    (11.00,ecmwf-security-audit)
+    (10.75,sast-gap-analyzer)
+    (10.50,security-auditor)
+    (10.00,vulnerability-analysis)
+    (9.75,sast-flow-tracer)
+    (9.50,yaklang-code-review)
+    (8.75,audit-design-weaknesses)
+    (8.25,forge-bughunter)
+    (7.25,scrutineer-vuln-scan)
+    (6.75,security-deep-dive)
+    (5.75,memory-api-misuse)
+    (4.75,concurrency-lens)
+    (4.50,vbs-scan-security)
+    (3.00,sc-race-condition)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Fully correct rates of the 37 evaluated skills, ranked from highest to lowest. Each bar shows the percentage of fully correct runs out of 400 total runs for that skill.}
+\label{fig:skill-correct-rate}
+\vspace{-0.3cm}
+\end{figure*}

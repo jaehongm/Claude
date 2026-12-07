@@ -1,0 +1,511 @@
+\definecolor{cwehead}{HTML}{4E79A7}
+\definecolor{cwesub}{HTML}{6D93BD}
+\definecolor{cweshade}{HTML}{EAF1FB}
+
+\definecolor{funhead}{HTML}{59A14F}
+\definecolor{funsub}{HTML}{79B770}
+\definecolor{funshade}{HTML}{ECF6EA}
+
+\definecolor{fshead}{HTML}{F2B134}
+\definecolor{fssub}{HTML}{F5C35A}
+\definecolor{fsshade}{HTML}{FFF6E5}
+
+\definecolor{fullhead}{HTML}{E15759}
+\definecolor{fullsub}{HTML}{EA7A7B}
+\definecolor{fullshade}{HTML}{FDECEC}
+
+\begin{table*}[t]
+\centering
+\caption{Correctness rate (\%) on 100 new cases per skill and model.
+Each pair reports baseline (B) $\rightarrow$ refined (R).
+CWE: CWE correctness; Function: function localization;
+F+S: joint function-and-statement localization;
+Full: joint correctness. $\Delta$ denotes the change from baseline
+to refined in percentage points.}
+\label{tab:sif-test}
+
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.8}
+
+\begin{tabular}{@{}p{2.8cm}l
+>{\columncolor{cweshade}}c >{\columncolor{cweshade}}c
+>{\columncolor{funshade}}c >{\columncolor{funshade}}c
+>{\columncolor{fsshade}}c >{\columncolor{fsshade}}c
+>{\columncolor{fullshade}}c >{\columncolor{fullshade}}c@{}}
+\toprule
+\multirow{2}{*}{\textbf{Skill}} &
+\multirow{2}{*}{\textbf{LLM}} &
+\multicolumn{2}{>{\columncolor{cwehead}}c}{\color{white}\textbf{CWE}} &
+\multicolumn{2}{>{\columncolor{funhead}}c}{\color{white}\textbf{Function}} &
+\multicolumn{2}{>{\columncolor{fshead}}c}{\color{white}\textbf{F+S}} &
+\multicolumn{2}{>{\columncolor{fullhead}}c}{\color{white}\textbf{Full}} \\
+\cmidrule(lr){3-4}
+\cmidrule(lr){5-6}
+\cmidrule(lr){7-8}
+\cmidrule(lr){9-10}
+&
+&
+\cellcolor{cwesub}\color{white}\textbf{B$\rightarrow$R} &
+\cellcolor{cwesub}\color{white}\textbf{$\Delta$} &
+\cellcolor{funsub}\color{white}\textbf{B$\rightarrow$R} &
+\cellcolor{funsub}\color{white}\textbf{$\Delta$} &
+\cellcolor{fssub}\color{white}\textbf{B$\rightarrow$R} &
+\cellcolor{fssub}\color{white}\textbf{$\Delta$} &
+\cellcolor{fullsub}\color{white}\textbf{B$\rightarrow$R} &
+\cellcolor{fullsub}\color{white}\textbf{$\Delta$} \\
+\midrule
+
+plugin-security-audit
+& Sonnet-5
+& $10\rightarrow18$ & $+8$
+& $20\rightarrow30$ & $+10$
+& $19\rightarrow26$ & $+7$
+& $9\rightarrow14$ & $+5$ \\
+
+& Haiku-4.5
+& $7\rightarrow5$ & $-2$
+& $7\rightarrow12$ & $+5$
+& $6\rightarrow9$ & $+3$
+& $5\rightarrow4$ & $-1$ \\
+
+& DeepSeek-V4-Pro
+& $4\rightarrow21$ & $+17$
+& $5\rightarrow34$ & $+29$
+& $4\rightarrow29$ & $+25$
+& $2\rightarrow16$ & $+14$ \\
+
+& DeepSeek-V3.2
+& $9\rightarrow12$ & $+3$
+& $10\rightarrow20$ & $+10$
+& $7\rightarrow16$ & $+9$
+& $5\rightarrow7$ & $+2$ \\
+
+\midrule
+
+sickn33-differential-review
+& Sonnet-5
+& $14\rightarrow27$ & $+13$
+& $17\rightarrow36$ & $+19$
+& $17\rightarrow35$ & $+18$
+& $14\rightarrow24$ & $+10$ \\
+
+& Haiku-4.5
+& $2\rightarrow9$ & $+7$
+& $8\rightarrow9$ & $+1$
+& $5\rightarrow8$ & $+3$
+& $2\rightarrow8$ & $+6$ \\
+
+& DeepSeek-V4-Pro
+& $6\rightarrow19$ & $+13$
+& $7\rightarrow26$ & $+19$
+& $7\rightarrow21$ & $+14$
+& $5\rightarrow11$ & $+6$ \\
+
+& DeepSeek-V3.2
+& $7\rightarrow14$ & $+7$
+& $11\rightarrow21$ & $+10$
+& $7\rightarrow17$ & $+10$
+& $4\rightarrow9$ & $+5$ \\
+
+\midrule
+
+abstract-state-analyzer
+& Sonnet-5
+& $10\rightarrow19$ & $+9$
+& $12\rightarrow31$ & $+19$
+& $10\rightarrow28$ & $+18$
+& $6\rightarrow16$ & $+10$ \\
+
+& Haiku-4.5
+& $4\rightarrow4$ & $0$
+& $7\rightarrow8$ & $+1$
+& $6\rightarrow7$ & $+1$
+& $3\rightarrow4$ & $+1$ \\
+
+& DeepSeek-V4-Pro
+& $13\rightarrow16$ & $+3$
+& $17\rightarrow14$ & $-3$
+& $15\rightarrow12$ & $-3$
+& $13\rightarrow11$ & $-2$ \\
+
+& DeepSeek-V3.2
+& $7\rightarrow11$ & $+4$
+& $10\rightarrow16$ & $+6$
+& $7\rightarrow13$ & $+6$
+& $5\rightarrow7$ & $+2$ \\
+
+\midrule
+
+anthropic-vuln-scan
+& Sonnet-5
+& $9\rightarrow23$ & $+14$
+& $15\rightarrow28$ & $+13$
+& $13\rightarrow25$ & $+12$
+& $9\rightarrow21$ & $+12$ \\
+
+& Haiku-4.5
+& $5\rightarrow6$ & $+1$
+& $11\rightarrow9$ & $-2$
+& $10\rightarrow7$ & $-3$
+& $4\rightarrow4$ & $0$ \\
+
+& DeepSeek-V4-Pro
+& $15\rightarrow20$ & $+5$
+& $16\rightarrow23$ & $+7$
+& $12\rightarrow21$ & $+9$
+& $8\rightarrow17$ & $+9$ \\
+
+& DeepSeek-V3.2
+& $6\rightarrow13$ & $+7$
+& $14\rightarrow10$ & $-4$
+& $10\rightarrow9$ & $-1$
+& $4\rightarrow8$ & $+4$ \\
+
+\midrule
+
+mcouthon-security-review
+& Sonnet-5
+& $6\rightarrow25$ & $+19$
+& $7\rightarrow25$ & $+18$
+& $6\rightarrow25$ & $+19$
+& $5\rightarrow17$ & $+12$ \\
+
+& Haiku-4.5
+& $4\rightarrow6$ & $+2$
+& $6\rightarrow6$ & $0$
+& $3\rightarrow5$ & $+2$
+& $3\rightarrow2$ & $-1$ \\
+
+& DeepSeek-V4-Pro
+& $14\rightarrow16$ & $+2$
+& $17\rightarrow18$ & $+1$
+& $14\rightarrow16$ & $+2$
+& $12\rightarrow12$ & $0$ \\
+
+& DeepSeek-V3.2
+& $5\rightarrow16$ & $+11$
+& $8\rightarrow18$ & $+10$
+& $6\rightarrow16$ & $+10$
+& $3\rightarrow12$ & $+9$ \\
+
+\bottomrule
+% \vspace{-0.7cm}
+\end{tabular}
+\end{table*}
+% \begin{table*}[t]
+% \centering
+% \caption{Correctness rate (\%) on 100 new cases per skill and model.
+% Each pair reports baseline (B) $\rightarrow$ refined (R).
+% CWE: CWE correctness; Function: function localization;
+% F+S: joint function-and-statement localization;
+% Full: joint correctness. $\Delta$ denotes the change from baseline
+% to refined in percentage points.}
+% \label{tab:sif-test}
+
+% \scriptsize
+% \setlength{\tabcolsep}{3pt}
+% \renewcommand{\arraystretch}{0.7}
+
+% \begin{tabular}{@{}p{2.8cm}l
+%                 cc cc cc cc@{}}
+% \toprule
+% \multirow{2}{*}{\textbf{Skill}} &
+% \multirow{2}{*}{\textbf{Coding Agent}} &
+% \multicolumn{2}{c}{\textbf{CWE}} &
+% \multicolumn{2}{c}{\textbf{Function}} &
+% \multicolumn{2}{c}{\textbf{F+S}} &
+% \multicolumn{2}{c}{\textbf{Full}} \\
+% \cmidrule(lr){3-4}
+% \cmidrule(lr){5-6}
+% \cmidrule(lr){7-8}
+% \cmidrule(lr){9-10}
+% &
+% &
+% \textbf{B$\rightarrow$R} & $\boldsymbol{\Delta}$ &
+% \textbf{B$\rightarrow$R} & $\boldsymbol{\Delta}$ &
+% \textbf{B$\rightarrow$R} & $\boldsymbol{\Delta}$ &
+% \textbf{B$\rightarrow$R} & $\boldsymbol{\Delta}$ \\
+% \midrule
+
+% plugin-security-audit
+% & Sonnet-5
+% & $10\rightarrow18$ & $+8$
+% & $20\rightarrow30$ & $+10$
+% & $19\rightarrow26$ & $+7$
+% & $9\rightarrow14$ & $+5$ \\
+
+% & Haiku-4.5
+% & $7\rightarrow5$ & $-2$
+% & $7\rightarrow12$ & $+5$
+% & $6\rightarrow9$ & $+3$
+% & $5\rightarrow4$ & $-1$ \\
+
+% & DeepSeek-V4-Pro
+% & $4\rightarrow21$ & $+17$
+% & $5\rightarrow34$ & $+29$
+% & $4\rightarrow29$ & $+25$
+% & $2\rightarrow16$ & $+14$ \\
+
+% & DeepSeek-V3.2
+% & $9\rightarrow12$ & $+3$
+% & $10\rightarrow20$ & $+10$
+% & $7\rightarrow16$ & $+9$
+% & $5\rightarrow7$ & $+2$ \\
+
+% \midrule
+
+% sickn33-differential-review
+% & Sonnet-5
+% & $14\rightarrow27$ & $+13$
+% & $17\rightarrow36$ & $+19$
+% & $17\rightarrow35$ & $+18$
+% & $14\rightarrow24$ & $+10$ \\
+
+% & Haiku-4.5
+% & $2\rightarrow9$ & $+7$
+% & $8\rightarrow9$ & $+1$
+% & $5\rightarrow8$ & $+3$
+% & $2\rightarrow8$ & $+6$ \\
+
+% & DeepSeek-V4-Pro
+% & $6\rightarrow19$ & $+13$
+% & $7\rightarrow26$ & $+19$
+% & $7\rightarrow21$ & $+14$
+% & $5\rightarrow11$ & $+6$ \\
+
+% & DeepSeek-V3.2
+% & $7\rightarrow14$ & $+7$
+% & $11\rightarrow21$ & $+10$
+% & $7\rightarrow17$ & $+10$
+% & $4\rightarrow9$ & $+5$ \\
+
+% \midrule
+
+% abstract-state-analyzer
+% & Sonnet-5
+% & $10\rightarrow19$ & $+9$
+% & $12\rightarrow31$ & $+19$
+% & $10\rightarrow28$ & $+18$
+% & $6\rightarrow16$ & $+10$ \\
+
+% & Haiku-4.5
+% & $4\rightarrow4$ & $0$
+% & $7\rightarrow8$ & $+1$
+% & $6\rightarrow7$ & $+1$
+% & $3\rightarrow4$ & $+1$ \\
+
+% & DeepSeek-V4-Pro
+% & $13\rightarrow16$ & $+3$
+% & $17\rightarrow14$ & $-3$
+% & $15\rightarrow12$ & $-3$
+% & $13\rightarrow11$ & $-2$ \\
+
+% & DeepSeek-V3.2
+% & $7\rightarrow11$ & $+4$
+% & $10\rightarrow16$ & $+6$
+% & $7\rightarrow13$ & $+6$
+% & $5\rightarrow7$ & $+2$ \\
+
+% \midrule
+
+% anthropic-vuln-scan
+% & Sonnet-5
+% & $9\rightarrow23$ & $+14$
+% & $15\rightarrow28$ & $+13$
+% & $13\rightarrow25$ & $+12$
+% & $9\rightarrow21$ & $+12$ \\
+
+% & Haiku-4.5
+% & $5\rightarrow6$ & $+1$
+% & $11\rightarrow9$ & $-2$
+% & $10\rightarrow7$ & $-3$
+% & $4\rightarrow4$ & $0$ \\
+
+% & DeepSeek-V4-Pro
+% & $15\rightarrow20$ & $+5$
+% & $16\rightarrow23$ & $+7$
+% & $12\rightarrow21$ & $+9$
+% & $8\rightarrow17$ & $+9$ \\
+
+% & DeepSeek-V3.2
+% & $6\rightarrow13$ & $+7$
+% & $14\rightarrow10$ & $-4$
+% & $10\rightarrow9$ & $-1$
+% & $4\rightarrow8$ & $+4$ \\
+
+% \midrule
+
+% mcouthon-security-review
+% & Sonnet-5
+% & $6\rightarrow25$ & $+19$
+% & $7\rightarrow25$ & $+18$
+% & $6\rightarrow25$ & $+19$
+% & $5\rightarrow17$ & $+12$ \\
+
+% & Haiku-4.5
+% & $4\rightarrow6$ & $+2$
+% & $6\rightarrow6$ & $0$
+% & $3\rightarrow5$ & $+2$
+% & $3\rightarrow2$ & $-1$ \\
+
+% & DeepSeek-V4-Pro
+% & $14\rightarrow16$ & $+2$
+% & $17\rightarrow18$ & $+1$
+% & $14\rightarrow16$ & $+2$
+% & $12\rightarrow12$ & $0$ \\
+
+% & DeepSeek-V3.2
+% & $5\rightarrow16$ & $+11$
+% & $8\rightarrow18$ & $+10$
+% & $6\rightarrow16$ & $+10$
+% & $3\rightarrow12$ & $+9$ \\
+
+% \bottomrule
+% \vspace{-0.7cm}
+% \end{tabular}
+% \end{table*}
+
+% \begin{table*}[t]
+% \centering
+% \caption{Correctness rate (\%) on 100 new cases per skill and model. Each pair is baseline $\rightarrow$ refined. C: CWE correctness; F: function localization; F+S: joint function-and-statement localization; Full: the joint correctness $\Delta$ is the change in Full in percentage points. \texttt{-} denotes an unfinished evaluation.}
+% \label{tab:sif-test}
+% \scriptsize
+% \setlength{\tabcolsep}{2pt}
+% \renewcommand{\arraystretch}{0.7}
+
+% \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}p{2.8cm}lcrcrcrcr@{}}
+% \toprule
+% \textbf{Skill} & \textbf{Coding Agent} \textbf{CWE (\%)} & $\boldsymbol{\Delta}$ &
+% \textbf{Function (\%)} & $\boldsymbol{\Delta}$ &
+% \textbf{Function+Statement (\%)} & $\boldsymbol{\Delta}$ &
+% \textbf{Fully correct (\%)} & $\boldsymbol{\Delta}$ \\
+% \midrule
+% \makecell[l]{plugin-security-audit}
+%  & Sonnet-5
+%  & $10\rightarrow18$ & $+8$
+%  & $20\rightarrow30$ & $+10$
+%  & $19\rightarrow26$ & $+7$
+%  & $9\rightarrow14$ & $+5$ \\
+%  & Haiku-4.5
+%  & $7\rightarrow5$ & $-2$
+%  & $7\rightarrow12$ & $+5$
+%  & $6\rightarrow9$ & $+3$
+%  & $5\rightarrow4$ & $-1$ \\
+%  & DeepSeek-V4-Pro
+%  & $4\rightarrow21$ & $+17$
+%  & $5\rightarrow34$ & $+29$
+%  & $4\rightarrow29$ & $+25$
+%  & $2\rightarrow16$ & $+14$ \\
+%  & DeepSeek-V3.2
+%  & $9\rightarrow12$ & $+3$
+%  & $10\rightarrow20$ & $+10$
+%  & $7\rightarrow16$ & $+9$
+%  & $5\rightarrow7$ & $+2$ \\
+% \midrule
+
+% \makecell[l]{sickn33-differential-review}
+%  & Sonnet-5
+%  & $14\rightarrow27$ & $+13$
+%  & $17\rightarrow36$ & $+19$
+%  & $17\rightarrow35$ & $+18$
+%  & $14\rightarrow24$ & $+10$ \\
+%  & Haiku-4.5
+%  & $2\rightarrow9$ & $+7$
+%  & $8\rightarrow9$ & $+1$
+%  & $5\rightarrow8$ & $+3$
+%  & $2\rightarrow8$ & $+6$ \\
+%  & DeepSeek-V4-Pro
+%  & $6\rightarrow19$ & $+13$
+%  & $7\rightarrow26$ & $+19$
+%  & $7\rightarrow21$ & $+14$
+%  & $5\rightarrow11$ & $+6$ \\
+%  & DeepSeek-V3.2
+%  & $7\rightarrow14$ & $+7$
+%  & $11\rightarrow21$ & $+10$
+%  & $7\rightarrow17$ & $+10$
+%  & $4\rightarrow9$ & $+5$ \\
+% \midrule
+
+% \makecell[l]{abstract-state-analyzer}
+%  & Sonnet-5
+%  & $10\rightarrow19$ & $+9$
+%  & $12\rightarrow31$ & $+19$
+%  & $10\rightarrow28$ & $+18$
+%  & $6\rightarrow16$ & $+10$ \\
+
+%  & Haiku-4.5
+%  & $4\rightarrow4$ & $0$
+%  & $7\rightarrow8$ & $+1$
+%  & $6\rightarrow7$ & $+1$
+%  & $3\rightarrow4$ & $+1$ \\
+
+%  & DeepSeek-V4-Pro
+%  & $13\rightarrow16$ & $+3$
+%  & $17\rightarrow14$ & $-3$
+%  & $15\rightarrow12$ & $-3$
+%  & $13\rightarrow11$ & $-2$ \\
+
+%  & DeepSeek-V3.2
+%  & $7\rightarrow11$ & $+4$
+%  & $10\rightarrow16$ & $+6$
+%  & $7\rightarrow13$ & $+6$
+%  & $5\rightarrow7$ & $+2$ \\
+% \midrule
+
+% \makecell[l]{anthropic-vuln-scan}
+%  & Sonnet-5
+%  & $9\rightarrow23$ & $+14$
+%  & $15\rightarrow28$ & $+13$
+%  & $13\rightarrow25$ & $+12$
+%  & $9\rightarrow21$ & $+12$ \\
+
+%  & Haiku-4.5
+%  & $5\rightarrow6$ & $+1$
+%  & $11\rightarrow9$ & $-2$
+%  & $10\rightarrow7$ & $-3$
+%  & $4\rightarrow4$ & $0$ \\
+
+%  & DeepSeek-V4-Pro
+%  & $15\rightarrow20$ & $+5$
+%  & $16\rightarrow23$ & $+7$
+%  & $12\rightarrow21$ & $+9$
+%  & $8\rightarrow17$ & $+9$ \\
+
+%  & DeepSeek-V3.2
+%  & $6\rightarrow13$ & $+7$
+%  & $14\rightarrow10$ & $-4$
+%  & $10\rightarrow9$ & $-1$
+%  & $4\rightarrow8$ & $+4$ \\
+% \midrule
+
+% \makecell[l]{mcouthon-security-review}
+%  & Sonnet-5
+%  & $6\rightarrow25$ & $+19$
+%  & $7\rightarrow25$ & $+18$
+%  & $6\rightarrow25$ & $+19$
+%  & $5\rightarrow17$ & $+12$ \\
+
+%  & Haiku-4.5
+%  & $4\rightarrow6$ & $+2$
+%  & $6\rightarrow6$ & $0$
+%  & $3\rightarrow5$ & $+2$
+%  & $3\rightarrow2$ & $-1$ \\
+
+%  & DeepSeek-V4-Pro
+%  & $14\rightarrow16$ & $+2$
+%  & $17\rightarrow18$ & $+1$
+%  & $14\rightarrow16$ & $+2$
+%  & $12\rightarrow12$ & $0$ \\
+
+%  & DeepSeek-V3.2
+%  & $5\rightarrow16$ & $+11$
+%  & $8\rightarrow18$ & $+10$
+%  & $6\rightarrow16$ & $+10$
+%  & $3\rightarrow12$ & $+9$ \\
+ 
+% \bottomrule
+
+% \end{tabular*}
+% \end{table*}
+% % \vspace{-0.5cm}

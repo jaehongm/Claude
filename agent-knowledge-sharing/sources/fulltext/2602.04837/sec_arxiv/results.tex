@@ -1,0 +1,235 @@
+\section{Results and Analysis}
+
+\subsection{Main Results}
+
+\paragraph{GEA vs.\ State-of-the-Art Open-Ended Self-Evolving Systems.}
+As shown in Figure~\ref{fig:result}, GEA demonstrates substantial performance improvements over the DGM (self-evolving baseline) on both SWE-bench Verified and Polyglot. On SWE-bench Verified, GEA improves performance from 20.0\% to 71.0\%, while under the same number of evolved agents, the DGM baseline achieves only 56.7\%. On Polyglot, GEA boosts performance from 38.2\% to 88.3\%, significantly outperforming the DGM baseline (68.3\%). Notably, GEA exhibits faster and more pronounced improvement in the mid-to-late stages of evolution compared to DGM~\citep{zhang2025darwin}, one potential reason is that the archive has accumulated sufficient diverse evolutionary directions by this point, that can be progressively consolidated and reused, leading to more rapid and pronounced performance gain, aligning with Figure~\ref{fig:evolution-analysis}. We discuss this phenomenon in detail in Section~\ref{sec:evolution}.
+
+\paragraph{GEA vs.\ State-of-the-Art Human-Designed Agents.}
+GEA achieves performance comparable to or exceeding state-of-the-art human-designed agents on both benchmarks: 71.0\% vs.\ 71.8\% on SWE-bench Verified, and 88.3\% vs.\ 52.0\% on Polyglot. Using meta-learning without any human intervention, GEA automatically evolves agent frameworks that match or surpass carefully engineered human designs~\citep{aider-github,singh2025openai,wangopenhands}, demonstrating the potential and viability of fully autonomous agent improvement.
+
+\begin{figure*}[t]
+\centering
+
+\begin{subfigure}[t]{0.48\textwidth}
+  \vspace{0pt}
+  \centering
+  \includegraphics[width=\linewidth]{graph/swe_comparison.pdf}
+  \caption{GEA vs.\ DGM (Self-evolving Baseline) on SWE-bench}
+  \label{fig:result-a}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+  \vspace{0pt}
+  \centering
+  \includegraphics[width=\linewidth]{graph/polyglot_comparison.pdf}
+  \caption{GEA vs.\ DGM (Self-evolving Baseline) on Polyglot}
+  \label{fig:result-b}
+\end{subfigure}
+
+\caption{
+\textbf{Performance comparison between GEA and DGM (self-evolving baseline) on two coding benchmarks.} Under the same number of evolved agents, GEA exhibits substantially larger performance gains than DGM on both SWE-bench and Polyglot, demonstrating the improved efficiency of group-level evolution.
+}
+\label{fig:result}
+\end{figure*}
+
+\paragraph{Analysis of evolutionary patterns on two benchmarks.} GEA achieves state-of-the-art open-ended self-improvement on both benchmarks, with particularly strong performance on Polyglot~\citep{aider-github,aider-polyglot}. We further analyze and observe that the two benchmarks differ in task complexity: Polyglot~\citep{aider-github,aider-polyglot} primarily requires agents to modify a single file from scratch to resolve tasks, involving lower editing complexity without multi-file coordination. In contrast, SWE-bench Verified~\citep{swe-bench-verified,jimenez2024swe} typically requires coordinated modifications across multiple files, demanding that agents understand inter-file dependencies and locate relevant files for coordinated edits.
+
+This difference in complexity leads to distinct evolutionary patterns. On Polyglot~\citep{aider-github,aider-polyglot}, meta-learning produces larger, more concentrated patches: each iteration yields substantial performance gains, reaching 88.3\% in just 4 iterations with a total of 8,677 lines of code added. On SWE-bench Verified~\citep{swe-bench-verified,jimenez2024swe}, the evolved patches are smaller and more distributed, requiring 8 iterations to reach 71.0\% with 9,663 lines of code added. These observations suggest that GEA adapts its evolutionary behavior to varying task complexity, demonstrating the flexibility and generality of group-level meta-learning across different problem settings.
+
+\subsection{Evolution Analysis}
+\label{sec:evolution}
+
+Overall, our analysis shows that GEA can efficiently consolidate tool-level innovations discovered across the agents, rather than letting them remain isolated in separate evolutionary branches. Figure~\ref{fig:evolution-analysis} summarizes nine key tool-level modifications on agents' framework that drove improvements. GEA integrated eight of these functionalities into its best agent, whereas the best DGM agent integrated only five. Crucially, the four tools missing from the DGM agent \textit{were} explored in isolated branches (e.g., \textbf{T4} at iteration 9) but failed to propagate due to lineage isolation. In contrast, GEA systematically consolidated these dispersed capabilities; five of its integrated tools originated from different parent agents, confirming that explicit experience sharing prevents beneficial innovations from dying out.
+
+% \noindent
+% \begin{minipage}[t]{0.48\columnwidth}
+%   \centering
+%   \includegraphics[width=\linewidth]{graph/evolution_analysis.pdf}
+%   \captionof{figure}{\textbf{Evolution analysis of tool discovery and integration over iterations.}
+%   Each row (T1--T9) corresponds to a key tool-level functionality.
+%   Blue markers indicate tools discovered but not yet integrated; red markers indicate tools integrated into the best agent.}
+%   \label{fig:evolution-analysis}
+% \end{minipage}
+% \hfill
+% \begin{minipage}[t]{0.48\columnwidth}
+%   \centering
+%   \small
+%   \setlength{\tabcolsep}{4pt}
+%   \renewcommand{\arraystretch}{1.10}
+%   \begin{tabular}{l cc | cc}
+%     \toprule
+%     & \multicolumn{2}{c}{\textbf{Worst-Case Success} $\uparrow$} & \multicolumn{2}{c}{\textbf{Ancestor Count} $\uparrow$} \\
+%     \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+%     \textbf{Rank} & \textbf{DGM} & \textbf{GEA} & \textbf{DGM} & \textbf{GEA} \\
+%     \midrule
+%     Top-1 & 56.7\% & \textbf{71.0\%} & 9 \scriptsize{(15.0\%)} & \textbf{17} \scriptsize{(28.3\%)} \\
+%     Top-3 & 48.3\% & \textbf{63.3\%} & 13 \scriptsize{(21.7\%)} & \textbf{17} \scriptsize{(28.3\%)} \\
+%     Top-5 & 45.0\% & \textbf{58.3\%} & 16 \scriptsize{(26.7\%)} & \textbf{18} \scriptsize{(30.0\%)} \\
+%     \bottomrule
+%   \end{tabular}
+%   \captionof{table}{\textbf{Comparison of performance (Success Rate) and ancestor integration across the Top-k agents on SWE-bench Verified}. Performance is reported as the \emph{worst-case (minimum) success rate} among the top-$k$ agents. \emph{Ancestor Count} denotes the count of unique historical agents integrated into the solution. Notably, the worst-case performance of GEA's top-5 agents (58.3\%) exceeds the single best agent from DGM (56.7\%).}
+%   \label{tab:ancestor-integration}
+% \end{minipage}
+% \par\medskip
+
+
+\begin{figure}[t]
+\centering
+
+% ===== 左：Figure =====
+\begin{minipage}[t]{0.48\columnwidth}
+  \vspace{0pt} % 关键：顶端对齐
+  \centering
+  \includegraphics[width=\linewidth]{graph/evolution_analysis.pdf}
+
+  \captionof{figure}{\textbf{Evolution analysis of tool discovery and integration over iterations.}
+  Each row (T1--T9) corresponds to a key tool-level functionality.
+  Blue markers indicate tools that have been discovered but not yet integrated into the current best agent,
+  while red markers indicate tools integrated into the best-performing agent.}
+  \label{fig:evolution-analysis}
+\end{minipage}
+\hfill
+% ===== 右：Table =====
+\begin{minipage}[t]{0.48\columnwidth}
+  \vspace{0pt} % 关键：顶端对齐
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{l cc | cc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{Worst-Case Success} $\uparrow$}
+    & \multicolumn{2}{c}{\textbf{Ancestor Count} $\uparrow$} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    \textbf{Rank} & \textbf{DGM} & \textbf{GEA} & \textbf{DGM} & \textbf{GEA} \\
+    \midrule
+    Top-1 & 56.7\% & \textbf{71.0\%} & 9 \scriptsize{(15.0\%)} & \textbf{17} \scriptsize{(28.3\%)} \\
+    Top-3 & 48.3\% & \textbf{63.3\%} & 13 \scriptsize{(21.7\%)} & \textbf{17} \scriptsize{(28.3\%)} \\
+    Top-5 & 45.0\% & \textbf{58.3\%} & 16 \scriptsize{(26.7\%)} & \textbf{18} \scriptsize{(30.0\%)} \\
+    \bottomrule
+  \end{tabular}
+
+  \captionof{table}{\textbf{Comparison of performance (Success Rate) and ancestor integration across the Top-k agents on SWE-bench Verified}. Performance is reported as the \emph{worst-case (minimum) success rate} among the top-$k$ agents. \emph{Ancestor Count} denotes the count of unique historical agents integrated into the solution. Notably, the worst-case performance of GEA's top-5 agents (58.3\%) exceeds the single best agent from DGM (56.7\%).}
+  \label{tab:ancestor-integration}
+\end{minipage}
+
+\end{figure}
+
+
+
+
+% \begin{wraptable}{r}{0.48\columnwidth}
+%   \vspace{-6pt}
+%   \centering
+%   \small
+%   \setlength{\tabcolsep}{4pt}
+%   \renewcommand{\arraystretch}{1.15}
+%   \begin{tabular}{l cc | cc}
+%     \toprule
+%     & \multicolumn{2}{c}{\textbf{Worst-Case Success} $\uparrow$} & \multicolumn{2}{c}{\textbf{Ancestor Count} $\uparrow$} \\
+%     \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+%     \textbf{Rank} & \textbf{DGM} & \textbf{GEA} & \textbf{DGM} & \textbf{GEA} \\
+%     \midrule
+%     Top-1 & 56.7\% & \textbf{71.0\%} & 9 \scriptsize{(15.0\%)} & \textbf{17} \scriptsize{(28.3\%)} \\
+%     Top-3 & 48.3\% & \textbf{63.3\%} & 13 \scriptsize{(21.7\%)} & \textbf{17} \scriptsize{(28.3\%)} \\
+%     Top-5 & 45.0\% & \textbf{58.3\%} & 16 \scriptsize{(26.7\%)} & \textbf{18} \scriptsize{(30.0\%)} \\
+% \bottomrule
+%   \end{tabular}
+%   \vspace{-4pt}
+%   \caption{\textbf{Comparison of performance (Success Rate) and ancestor integration across the Top-k agents on SWE-bench Verified}. Performance is reported as the \emph{worst-case (minimum) success rate} among the top-$k$ agents. \emph{Ancestor Count} denotes the count of unique historical agents integrated into the solution. Notably, the worst-case performance of GEA's top-5 agents (58.3\%) exceeds the single best agent from DGM (56.7\%).}
+%   \label{tab:ancestor-integration}
+%   \vspace{-10pt}
+% \end{wraptable}
+
+
+
+
+
+
+
+To quantify this consolidation, we track the number of unique \textit{ancestor agents} contributing to the final solutions (Table~\ref{tab:ancestor-integration}). The best GEA agent integrates experiences from 17 unique ancestors (28.3\% of the population)—nearly double that of the best DGM agent (9 ancestors). 
+
+This broader integration correlates directly with population-wide quality. As shown in Table~\ref{tab:ancestor-integration}, we report the \emph{worst-case} performance among the top-$k$ agents. Notably, the \textbf{worst} of GEA's top-5 agents achieves 58.3\%, which strictly outperforms the \textbf{single best} agent produced by DGM (56.7\%). This confirms that GEA does not merely produce outliers, but systematically elevates the entire population by effectively consolidating complementary and diverse evolutionary paths. More broadly, this efficient experience consolidation suggests that GEA may exhibit stronger evolutionary capabilities in environments with greater diversity. Since open-ended evolution naturally leads to a monotonically growing diversity in the archive, GEA not only achieves stronger performance as evolution progresses but also gains enhanced self-improvement capabilities, consistent with the results shown in Figure~\ref{fig:result}.
+
+
+
+
+
+% \begin{table}[h]
+% \centering
+% \begin{small}
+% \begin{tabular}{l cc | cc}
+% \toprule
+% & \multicolumn{2}{c}{\textbf{Worst-Case Success} $\uparrow$} & \multicolumn{2}{c}{\textbf{Ancestor Count} $\uparrow$} \\
+% \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+% \textbf{Rank} & \textbf{DGM} & \textbf{GEA} & \textbf{DGM} & \textbf{GEA} \\
+% \midrule
+% Top-1 & 56.7\% & \textbf{71.0\%} & 9 \scriptsize{(15.0\%)} & \textbf{17} \scriptsize{(28.3\%)} \\
+% Top-3 & 48.3\% & \textbf{63.3\%} & 13 \scriptsize{(21.7\%)} & \textbf{17} \scriptsize{(28.3\%)} \\
+% Top-5 & 45.0\% & \textbf{58.3\%} & 16 \scriptsize{(26.7\%)} & \textbf{18} \scriptsize{(30.0\%)} \\
+% \bottomrule
+% \end{tabular}
+% \vspace{4pt}
+% \caption{
+% \textbf{Comparison of performance (Success Rate) and ancestor integration across the Top-k agents on SWE-bench Verified}. Performance is reported as the \emph{worst-case (minimum) success rate} among the top-$k$ agents. \emph{Ancestor Count} denotes the count of unique historical agents integrated into the solution. Notably, the worst-case performance of GEA's top-5 agents (58.3\%) exceeds the single best agent from DGM (56.7\%).
+% }
+% \label{tab:ancestor-integration}
+% \end{small}
+% \end{table}
+
+\subsection{Transferability}
+
+ We evaluate the generalization and model transferability of the best-discovered agent produced by GEA.
+Specifically, we replace the coding model used in the acting module with different GPT-series and Claude-series models during benchmark evaluation.
+We then compare the performance of the initial(iteration--0) agent and the GEA best-discovered agent under each coding model.
+
+As illustrated in Figures~\ref{fig:model-transfer}, GEA's best-discovered agent driven by GPT-series and Claude-series models consistently achieve higher performance than their corresponding initial agents on both SWE-bench and Polyglot benchmarks. This indicates that the improvements induced by group-evolving persist across different backbone models.
+
+\begin{wrapfigure}{r}{0.48\columnwidth}
+  \vspace{-6pt} % 可微调
+  \centering
+  \includegraphics[width=\linewidth]{graph/model_transfer_SWE.pdf}\\[4pt]
+  \includegraphics[width=\linewidth]{graph/model_transfer_polyglot.pdf}
+  \vspace{-6pt}
+  \caption{\textbf{Model transfer results on both benchmarks.}
+  Across all coding models, the GEA best agent consistently outperforms the corresponding initial (iteration--0) agent,
+  demonstrating that the improvements induced by group-level evolution generalize across different underlying model backbones.}
+  \label{fig:model-transfer}
+  \vspace{-10pt}
+\end{wrapfigure}
+
+
+Further analysis reveals that all performance-improving patches discovered during GEA evolution, including those from the best agent and the top-3 performing agents, primarily target the agent's workflow and tool usage rather than model-specific prompting, details can be found in Table~\ref{tab:top3_agents} in Appendix.
+
+
+These findings together with Figures~\ref{fig:model-transfer} demonstrate that although GEA leverages a specific backbone model to drive evolution, it discovers agent-level improvements that are largely model-agnostic and the evolved agents could generalize across different coding models.
+\begin{table}[t]
+    \centering
+    \small
+    % 增加行高，使表格更透气
+    \renewcommand{\arraystretch}{1.2}
+    % 调整列间距 (可选)
+    \setlength{\tabcolsep}{8pt}
+    
+    \begin{tabular}{lcccccc}
+        \toprule
+        \textbf{Method} & E1 & E2 & E3 & E4 & E5 & \textbf{Avg.} $\downarrow$ \\
+        \midrule
+        DGM & 5  & 4  & 5  & 6  & 5  & 5.0 \\
+        GEA (Ours) & 1  & 1  & 2  & 1  & 2  & \textbf{1.4} \\
+        \bottomrule
+    \end{tabular}
+    \vspace{4pt}
+    \caption{
+    \textbf{Robustness to framework-level bugs.}
+    We report the number of evolution iterations required to repair injected bugs across five independent trials (E1--E5). 
+    Each entry denotes the number of iterations needed for the agent to successfully repair the injected framework-level bug in a given trial.  \textbf{Lower means} that
+    GEA repairs bugs significantly \textbf{faster} than DGM.
+    }
+    \label{tab:robustness-results}
+\end{table}
+
+
+\subsection{Robustness} To evaluate the robustness of GEA, we introduce framework-level bugs by manually injecting errors into agent implementations. Specifically, we randomly select an agent from the GEA archive and manually inject framework-level bugs into its implementation. We then form a group consisting of this faulty agent and another bug-free agent from its original parent group, and perform group evolution to assess whether GEA can leverage experience from the better-performing agent (i.e., the one without framework-level bugs) to repair the faulty one. For comparison, under the self-evolution setting, the bugged agent evolves independently without access to external experience sharing. In both settings, we measure the number of iterations required to successfully repair the bug.
+
+As shown in Table~\ref{tab:robustness-results}, across five independent trials, GEA requires only 1.4 iterations on average to repair the injected bugs, whereas the self-evolving baseline (DGM) requires 5. This substantial gap demonstrates that group-evolving agents benefit from intra-group experience sharing, enabling successful framework-level experiences from better-performing agents to guide the repair of faulty ones, confirming the robustness of the group-evolving paradigm.

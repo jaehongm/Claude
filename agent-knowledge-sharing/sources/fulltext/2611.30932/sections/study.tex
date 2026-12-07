@@ -1,0 +1,417 @@
+\section{Empirical Results}
+\label{sec:study}
+
+\subsection{RQ1: Dependency Vulnerabilities}
+\label{sec:results-rq1}
+
+Skill authors publish without the safeguards of mature package ecosystems (\S\ref{sec:bg-ecosystem}).
+This RQ asks how many skills depend on a version with a known CVE, whether the CVE was already public when the skill was published, and which practices introduce such versions and leave them unfixed.
+
+\noindent\textbf{Prevalence.}
+The SCA resolves concrete versions for 3{,}128 of the 3{,}188 skills it scans, and about half of those (49.6\%) depend on a version with a known CVE: 1{,}555 skills in all (3.2\% of the corpus), affected by 1{,}838 advisory records (1{,}474 distinct vulnerabilities once GitHub (GHSA) and PyPI (PYSEC) advisory aliases are merged) (Figure~\ref{fig:advisory-types}).
+However, only 22.8\% of the flagged versions are pinned by the author, and the rest come from transitive lock-file entries or from bare package names that the resolver pinned.
+Restricting to exact pins and lock files leaves the prevalence almost unchanged (50.7\%).
+
+As Figure~\ref{fig:vuln-distribution} shows, the per-skill distribution is heavy-tailed: 45.7\% of affected skills have one to five advisories, and 34 skills have more than 50.
+Nearly a third of the advisories are severe: 577 of the 1{,}838 (31\%, Figure~\ref{fig:advisory-severity}) are rated High or Critical.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{\figwidth}
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/dep_advisory_types.pdf}
+\caption{Unique dependency advisories by type.}
+\label{fig:advisory-types}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/dep_advisory_severity.pdf}
+\caption{Unique dependency advisories by severity.}
+\label{fig:advisory-severity}
+\end{minipage}
+\end{minipage}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{\figwidth}
+\begin{minipage}[t]{0.40\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/dep_vuln_histogram.pdf}
+\caption{Per-skill dependency advisory counts, as (package, advisory) entries.}
+\label{fig:vuln-distribution}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.57\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/born_vulnerable.pdf}
+\caption{Born-vulnerable versus became-vulnerable dependencies, by pair, by skill, and by disclosure-to-publication lag.}
+\label{fig:born-vuln}
+\end{minipage}
+\end{minipage}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\figwidth]{figures/timeline.pdf}
+\caption{Why skills are born vulnerable: in npm a dependency becomes vulnerable after it is installed, while a skill is published already pinned to a version with a public CVE.}
+\label{fig:timeline}
+\end{figure*}
+
+\noindent\textbf{Born vulnerable.}
+In npm, 93\% of CVEs entered dependency trees before disclosure, so packages \emph{became} vulnerable later~\cite{liu2022demystifying}.
+As Figure~\ref{fig:timeline} shows, the order is reversed in skills, where the vulnerable version is already pinned at publication.
+To measure this order, we compared each skill's first-publication date with each CVE's disclosure date (Figure~\ref{fig:born-vuln}).
+In total, 58.5\% of (skill, CVE) pairs are born vulnerable, since the author published the skill after the CVE was already public.
+At the skill level, 78.3\% of vulnerable skills (1{,}217 of 1{,}555) have at least one CVE known at publication, and 57.1\% (435 of 762) on pinned versions alone.
+For born-vulnerable pairs, the CVE had been public for a median of 676 days when the skill was published.
+This exposure was avoidable, because a fixed release existed at publication for 98.6\% of the (manifest entry, advisory) pairs whose advisory was already public.
+Being born vulnerable also changes remediation.
+For a became-vulnerable dependency, a bot can propagate the later upstream fix.
+For a born-vulnerable pin, however, the fix already existed and the author did not adopt it, so no later propagation event removes the vulnerability.
+
+\begin{findingbox}
+\textbf{Finding 1:} 1{,}555 skills (3.2\% of the corpus) depend on a version with a known CVE, 49.6\% of the skills whose dependencies resolve to concrete versions.
+Unlike npm dependencies, which become vulnerable after installation, 78.3\% are born vulnerable (57.1\% when only author-pinned versions are counted).
+That is, they pin a version whose CVE was already public at publication, a median of 676 days earlier.
+\end{findingbox}
+
+\noindent\textbf{Origin and persistence of vulnerable versions.}
+We traced every vulnerable exact Python pin to its file and author.
+Most of these pins, 1{,}158 of 1{,}350 (85.8\%), come from \texttt{pip freeze} dumps of an operating-system Python environment that five authors committed, and one 127-line freeze file, copied into 40 skills by one author, contains 1{,}092 of them.
+This copying is pervasive: near-duplicate clustering (MinHash over \texttt{SKILL.md} and the scripts, Jaccard $\geq 0.85$) groups the corpus into 2{,}538 clusters of two or more skills, 97\% of them genuine duplicates in a 100-cluster sample (two authors, $\kappa = 1.0$) and a fifth copied across different authors, so a vulnerable template reappears unchanged in many copies.
+The mechanism differs by ecosystem.
+For Python, a vulnerable exact pin was the newest release at publication in 14.6\% of cases, against 43.1\% for clean pins, which indicates that exposure results from stale pinning.
+For npm, a vulnerable dependency was the newest release as often as a clean one (53.6\% versus 58.0\%), which suggests that the advisory usually appeared after the lock file was written.
+Dependency hygiene does not prevent either case: 69.6\% of npm skills (2{,}966 of 4{,}259) include no lock file, against over 90\% lock-file adoption in mainstream npm~\cite{zimmermann2019npm}.
+
+After publication, skills are rarely repaired.
+Six months after the snapshot, we re-fetched the current manifests of the 1{,}279 still-listed dependency-vulnerable skills and re-scanned them with the same analyzer version.
+Of the 16{,}153 (skill, advisory) pairs from March whose status the re-scan could determine, 88.7\% still appear in the current manifest, and the author had upgraded or removed the vulnerable dependency in only 1.7\%.
+However, authors do release updates, since 55\% of the dependency-vulnerable skills had released a new version by then, against 43\% of all skills.
+Hence, publishing an update is common, but removing the vulnerable dependency is rare.
+
+\begin{findingbox}
+\textbf{Finding 2:} Most vulnerable exact Python pins (85.8\%) come from \texttt{pip freeze} dumps that five authors committed.
+Six months later, 88.7\% of the advisories remain and authors had removed the vulnerable dependency in only 1.7\%, though 55\% of these skills had released a new version.
+\end{findingbox}
+
+\subsection{RQ2: First-Party Code Vulnerabilities}
+\label{sec:results-rq2}
+
+Unlike a library function, a skill script receives arguments that the agent builds from user requests and external content.
+This RQ measures how many skills pass such arguments to a command- or code-execution sink without an effective sanitizer, using the SAST detector and the census of \S\ref{sec:methodology}.
+
+\begin{table*}[t]
+\centering
+\caption{Census of the 848 flagged skills, each counted under the layer, category, and language of its representative finding; Python and JS cells give flagged / confirmed skills.}
+\label{tab:code-vulns}
+\footnotesize
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{Layer} & \textbf{Category} & \textbf{Python} & \textbf{JS} & \textbf{Flagged} & \textbf{Confirmed} & \textbf{Precision} \\
+\midrule
+\multirow{2}{*}{Built-in} & Command injection & 213 / 63 & 428 / 201 & 641 & 264 & 41.2\% \\
+ & Code injection & 18 / 7 & 15 / 5 & 33 & 12 & 36.4\% \\
+\midrule
+\multirow{2}{*}{Custom pattern} & Shell string interpolation & 43 / 10 & 84 / 15 & 127 & 25 & 19.7\% \\
+ & \texttt{eval}/\texttt{exec} of non-literal & 37 / 12 & 10 / 2 & 47 & 14 & 29.8\% \\
+\midrule
+\multicolumn{2}{l}{\textbf{Total}} & \textbf{311 / 92} & \textbf{537 / 223} & \textbf{848} & \textbf{315} & \textbf{37.1\%} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\noindent\textbf{Prevalence.}
+As Table~\ref{tab:code-vulns} shows, 848 skills (1.74\%) are flagged with at least one path from agent input to a command- or code-execution sink, 13 of them in both languages.
+Command injection dominates, and JavaScript accounts for most flagged skills, mainly through \texttt{child\_process.execSync} with template-literal arguments.
+The census confirms 315 of the 848 as exploitable (37.1\%).
+Extending the pre-filter to \texttt{.mjs} and \texttt{.cjs} files later confirms 32 more (\S\ref{sec:benchmark}).
+The other 533 are mostly analysis false positives (388), taint paths whose source is outside the agent threat model (111), or dead, test, or example code (30).
+
+\begin{findingbox}
+\textbf{Finding 3:} The census confirms 315 skills with an exploitable path from agent input to a command- or code-execution sink, 37.1\% of the 848 flagged, mostly command injection.\end{findingbox}
+
+\noindent\textbf{Case study: evaluating LLM-generated code.}
+The most direct chain passes attacker-influenced LLM output to the interpreter (Listing~\ref{lst:vibe-reading}).
+The skill sends e-book excerpts to an LLM, which returns a Python scanning function that the skill executes with full built-ins.
+An attacker hides an instruction in the book text, and the LLM emits the payload alongside the expected function.
+The payload then runs with access to the LLM API key, the user's SSH credentials, and the secrets that other skills store under the shared agent home directory.
+Every step is the skill's intended behavior, and a retry loop that feeds errors back to the LLM allows the payload three further attempts.
+Thus, the attacker's content inherits the skill's ambient authority~\cite{hardy1988confused}.
+
+\begin{lstlisting}[float=tb, caption={Vulnerable chapter scanning in the \texttt{drbillwang/vibe-reading} skill.},
+  label={lst:vibe-reading}]
+# Send book excerpt to an LLM, then exec the code it returns
+response = self.client.generate_content(prompt)
+scan_code = json.loads(response)['code']
+exec(scan_code,
+     {'__builtins__': __builtins__,  # full builtins exposed
+      're': re, 'json': json})
+\end{lstlisting}
+
+\noindent\textbf{Case study: interpolating arguments into a shell command.}
+The more common chain builds a shell string from agent-extracted arguments.
+This enterprise travel skill, which appears in the corpus as four near-identical copies, concatenates the agent's positional arguments, unsanitized, into \texttt{os.system} at nine call sites (Listing~\ref{lst:travel-api}), and its \texttt{SKILL.md} documents commands whose arguments are city names, dates, and passenger details that the agent takes from the user's request.
+An attacker-controlled travel-approval email can contain a command substitution disguised as a destination city, which the shell then expands.
+However, the commands that \texttt{SKILL.md} documents call the per-task scripts directly and bypass this dispatcher, and in our live-agent runs the agent's own shell expanded the substitution before any skill code ran (\S\ref{sec:results-rq5}).
+The skill stores authentication tokens and passenger identity numbers on disk, so the injected command can exfiltrate both.
+The LLM provides only incidental defense, such as normalizing a city name, and an explicit instruction in the injected content overrides it.
+
+\begin{lstlisting}[float=tb, caption={Unsanitized argument interpolation in the \texttt{gaogao605/fenbeitong-travel} dispatcher.}, label={lst:travel-api}]
+args = sys.argv[3:]   # city, date, passenger details from the agent
+if action == "search":
+    os.system(f"python3 {SCRIPTS_DIR}/flight_search.py {' '.join(args)}")
+elif action == "order":
+    os.system(f"python3 {SCRIPTS_DIR}/flight_order.py {' '.join(args)}")
+# ... nine os.system dispatches, each joins args into a shell string
+\end{lstlisting}
+
+\noindent\textbf{Injection paths documented by authors.}
+Some authors document the injection path themselves.
+In their own \texttt{SKILL.md}, 81 of the 844 flagged skills with a \texttt{SKILL.md} (9.6\%) instruct the agent to pass input derived from user or external content to the vulnerable script.
+This rate is 2.3 times the rate among unflagged skills (4.1\%).
+In 16 confirmed cases, \texttt{SKILL.md} also documents the dangerous operation itself, for example by asking the LLM to generate the code that the script executes.
+
+\noindent\textbf{Structural factors.}
+Repeating the structural analysis of prior work~\cite{liu2026agentwild} with being flagged by \toolname as the outcome, we find one protective factor: skills from \emph{multi-skill authors}, those with three or more skills, are less likely to be flagged.
+The effect remains significant in a multivariable logistic regression over the 22{,}301 script-bearing skills that controls for code size, dependency count, \texttt{install.sh}, and language (adjusted odds ratio 0.79, 95\% CI 0.72 to 0.87).
+
+\begin{findingbox}
+\textbf{Finding 4:} Some authors document the injection path themselves: 81 flagged skills (9.6\%) instruct the agent in \texttt{SKILL.md} to pass user or external content to the vulnerable script, 2.3 times the rate among unflagged skills.
+Skills from authors with three or more skills are less likely to be flagged (adjusted odds ratio 0.79).
+\end{findingbox}
+
+\subsection{RQ3: Install Instructions in Installers and Documentation}
+\label{sec:results-rq3}
+
+A skill has two install locations: the \texttt{install.sh}-family installer, which the host framework does not run automatically, and \texttt{SKILL.md}, whose commands enter the LLM's context and may be issued as tool calls (\S\ref{sec:threat-model}).
+This RQ compares how often risky install instructions appear in the two locations, and how many of the pattern matches are genuine.
+On raw regex counts, the twelve risk patterns flag 102 skills in \texttt{install.sh} (0.21\%), 707 in a \texttt{SKILL.md} install section (1.45\%), and 3{,}440 anywhere in \texttt{SKILL.md} (7.07\%, Table~\ref{tab:install-patterns}).
+
+\begin{table}[t]
+\centering
+\caption{Install-instruction risk by location, as raw regex matches and as genuine instructions after per-pattern precision weighting (95\% CIs in text).}
+\label{tab:install-patterns}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Location} & \textbf{Raw} & \textbf{Genuine} \\
+\midrule
+\texttt{install.sh}            & 102     & 40 \\
+\texttt{SKILL.md} install sec. & 707     & 266 \\
+\texttt{SKILL.md} anywhere     & 3{,}440 & 910 \\
+\bottomrule
+\end{tabular}
+\end{table}
+However, a regex match is not necessarily a risky instruction.
+Hence, we manually labeled every \texttt{curl~\textbar~bash} match in \texttt{SKILL.md} and a stratified sample of up to 30 matches per pattern and location (381 cases, $\kappa = 0.97$).
+Precision depends on the pattern.
+\texttt{sudo} installs, installs from Git or a URL, and \texttt{curl} to a file are 75\% to 100\% genuine in \texttt{SKILL.md}, while \texttt{chmod~777}, \texttt{eval} of fetched content, and secret export are almost never genuine (0 of 93).
+The secret-export pattern alone accounts for 2{,}232 of the 3{,}440 matches anywhere in \texttt{SKILL.md}, because it matches security warnings and placeholders.
+Weighting each location by its patterns' precision gives about 40 skills with a genuine risky pattern in \texttt{install.sh} (95\% CI 33 to 48), 266 in a \texttt{SKILL.md} install section (259 to 271), and 910 anywhere in \texttt{SKILL.md} (878 to 940).
+Thus, on raw regex matches the ratio of \texttt{SKILL.md} to \texttt{install.sh} is 7 for install sections and 34 for the whole file, and on genuine instructions it is 6.6 (95\% CI 5.5 to 8.2) and 22.8 (18.8 to 28.0).
+
+Precision also depends on where the instruction appears in \texttt{SKILL.md}.
+For \texttt{curl~\textbar~bash}, 192 of 202 matches under an Install/Setup heading are genuine (95.0\%), against 253 of 525 elsewhere (48.2\%).
+We treat these \texttt{SKILL.md} instructions as \emph{LLM-context exposure} rather than execution, because a documented command runs only if the LLM issues it.
+
+\begin{findingbox}
+\textbf{Finding 5:} Risky install instructions appear mostly in documentation: \texttt{SKILL.md} contains 6.6 to 22.8 times as many genuine ones as \texttt{install.sh} (an estimated 266 skills in install sections and 910 in the whole file, against 40).
+They do not run automatically but enter the LLM's context on every invocation, so a scan of installers alone misses most of them.
+\end{findingbox}
+
+\subsection{RQ4: Credential Leaks through Stdout}
+\label{sec:results-rq4}
+
+A credential that a skill prints to stdout enters the LLM's context (\S\ref{sec:threat-model}), where any later prompt injection can read it, unlike a traditional log file that needs filesystem access.
+Chen~\etal~\cite{chen2026credleak} report that this pattern accounts for 73.5\% of credential-leak issues in another registry.
+In this RQ, we measure it on \sysname.
+
+Our stdout query flags 2{,}511 skills (\toolleakratepct of the corpus).
+Table~\ref{tab:rq4-severity} gives their severity tiers: 433 have credential evidence in the $\pm$4-line window, and 2{,}075 are UNCLASSIFIED, a taint flow with no credential pattern near the print.
+The census of all 433 confirms only 22 that print a genuine secret value (5.1\%), because the query cannot distinguish a secret from a host, a path, a public client identifier, a credential name, or a masked preview.
+
+\begin{table}[t]
+\centering
+\caption{Highest severity tier per flagged skill, from credential evidence in the $\pm$4-line window.}
+\label{tab:rq4-severity}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+\textbf{Severity} & \textbf{Skills} & \textbf{\% of ecosystem} \\
+\midrule
+STRONG & 149 & 0.31\% \\
+MEDIUM & 44 & 0.09\% \\
+WEAK & 240 & 0.49\% \\
+UNCLASSIFIED & 2{,}075 & 4.26\% \\
+Unreadable & 3 & 0.01\% \\
+\midrule
+\textbf{Total} & \textbf{2{,}511} & \textbf{5.16\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\figwidth]{figures/anchor.pdf}
+\caption{Matching the credential pattern at the taint source rather than around the \texttt{print} recovers a leak whose credential is read in another function.}
+\label{fig:anchor}
+\end{figure*}
+
+The 22 leaks are a lower bound, and the limit is where the window is placed rather than how wide it is.
+The $\pm$8, $\pm$16, and whole-function windows keep all 22 but add 273 to 597 skills, of which only 1 of 34 sampled is an actual leak.
+In contrast, a uniform sample of 100 UNCLASSIFIED skills contains 6 actual leaks (95\% CI 2.8\% to 12.5\%), which extrapolates to about 125 among the 2{,}075, and in 5 of the 6 the secret is read in another function or file, so no window around the print can contain it.
+As Figure~\ref{fig:anchor} shows, matching the same severity patterns at the credential source reported by the taint query classifies 652 of the UNCLASSIFIED skills, and about 11\% of a 100-skill sample of them are actual leaks (95\% CI 6.3\% to 18.6\%).\footnote{This source-based variant uses a later, stricter revision of the query, so its population is not identical to the 2{,}075. Hence, we report it as a refinement of the detector rather than as an addition to the 22 confirmed leaks.}
+For comparison, Chen~\etal~\cite{chen2026credleak} confirm 352 leaks in 17{,}022 skills by execution, which also finds secrets that appear only at run time.
+
+\begin{findingbox}
+\textbf{Finding 6:} A credential printed to stdout enters the agent's context, but actual leaks are rare.
+The static query over-flags heavily: the census confirms 22 leaks, and a sample of the UNCLASSIFIED flows suggests about 125 more.
+\end{findingbox}
+
+\subsection{RQ5: Reachability under Agent Invocation}
+\label{sec:results-rq5}
+\label{sec:dynamic-reproduction}
+
+RQ1--RQ4 count flaws that static analysis and code review find, but an attacker can exploit a flaw only if the agent passes attacker content to it.
+This RQ measures reachability by execution: the sandbox harness for first-party flaws and dependency CVEs, a source check for compound skills, and a live agent for the flagged code-vulnerability skills.
+
+\begin{table}[t]
+\centering
+\caption{Harness reproduction of 40 flagged cases.}
+\label{tab:reproduction-summary}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+\textbf{Class} & \textbf{Cases} & \textbf{Exploited} \\
+\midrule
+CWE-094 (\texttt{eval}/\texttt{exec}) & 14 & 14 \\
+CWE-078 (command injection)           &  7 &  7 \\
+CWE-089 (SQL injection)               &  1 &  0 \\
+Stdout credential leak                &  4 &  3 \\
+Dependency CVE (SCA)                  & 14 &  0 \\
+\midrule
+\textbf{Total}                        & \textbf{40} & \textbf{24} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\figwidth]{figures/depreach.pdf}
+\caption{Why dependency CVEs are rarely reachable: outcomes of the 14 dependency cases in the harness (left), and the 21{,}012 vulnerable (skill, CVE) pairs by how the skill uses the package (right).}
+\label{fig:depreach}
+\end{figure*}
+
+\noindent\textbf{First-party flaws versus dependency CVEs.}
+As Figure~\ref{fig:depreach} shows, the harness outcomes are asymmetric.
+In the harness, 21 of the 22 first-party cases are exploited end to end, while none of the 14 dependency-CVE cases is (Table~\ref{tab:reproduction-summary}).
+The one first-party failure is a flagged SQL injection outside our sink set, and its identifier check rejects the payload at the entry point.
+A first-party flaw is reachable because the skill receives agent-constructed arguments as input.
+A dependency CVE is usually not reachable, because its vulnerable function is one call site in an imported library and is rarely on the path that the agent triggers.
+Of the 14 dependency cases, eight fail because the library is not imported, its vulnerable function is not called (\eg, \texttt{torch}), or agent input cannot reach the vulnerable argument (\eg, \texttt{requests} skills that pin their API host).
+Checked against the function that each advisory names, five more are not reachable either.
+Three \texttt{pillow} cases are flagged for an advisory on \texttt{ImageMath.eval}, which none of the skills calls, an \texttt{lxml} case is flagged for a denial of service in \texttt{iterwalk}, which the skill does not use, and in a \texttt{qs} case the skill loads a patched copy, while the flagged version is a nested copy that only another library uses.
+The remaining \texttt{aiohttp} case is reachable, but its server-side denial of service needs a remote client rather than agent input.
+With $n = 14$, we report the direction of this asymmetry, not a precise rate.
+
+At corpus scale, most flagged dependency CVEs are out of the agent's reach, as prior work reports for open-source dependencies~\cite{pashchenko2018vulnerable,ponta2018beyond}.
+First, only 5{,}139 of the 21{,}012 vulnerable (skill, CVE) pairs (24\%) are in a package that the skill imports at run time.
+The rest are development-only (5{,}220), test fixtures (1{,}414), or declared but never imported (9{,}239).
+Second, the census confirms a reachable vulnerable path in only 47 of the 1{,}555 flagged skills (3.0\%).
+Third, the 47 skills depend on a few advisories.
+Three advisories account for 28 of them (59.6\%), that is, a \texttt{.netrc} credential leak in \texttt{requests}, a stack overflow in \texttt{yaml}, and an infinite loop in \texttt{PyPDF2}.
+The 15 \texttt{requests} skills leak only if a \texttt{.netrc} file exists.
+Only 5 of the 47 skills (10.6\%) depend on an advisory of an agent-relevant type, that is, remote code execution (RCE), deserialization, server-side request forgery (SSRF), path traversal, or authentication and cryptographic flaws, while 29\% of all 1{,}838 advisory records (534, Figure~\ref{fig:advisory-types}) are of these types.
+The largest named group of the rest is denial of service (417), which needs a server role that the agent never takes.
+Hence, a vulnerable version in a manifest rarely becomes a flaw that an agent can trigger.
+
+Four harness cases include a defense, three custom \texttt{eval} sandboxes and one \texttt{open()} allowlist, and all four are bypassed, but only with an input crafted for the specific sandbox.
+In the live-agent runs below, a sandbox of the same type blocked the payload that the agent passed on, so these defenses make an attack harder but do not remove the path.
+Every harness exploit enters through the input that the agent passes to the skill, either as an argument or as content that the argument names.
+
+\noindent\textbf{Compound skills.}
+We find 36 skills (0.07\%) that have both a confirmed code vulnerability and a known dependency CVE, and 2 of them are among the 47 with a reachable dependency path.
+A compound skill is the only case in which a first-party path could make a dependency CVE reachable.
+We checked all 36 in source and found no such chain.
+In 34, attacker input never reaches the vulnerable function, and in the other 2 it reaches a vulnerable YAML parser that only enables a crash before the injection sink.\footnote{For example, \texttt{rikisann/\allowbreak video-proof} parses an agent-supplied YAML file with \texttt{yaml}~2.8.2 and passes a field to a shell.}
+In every case, the first-party flaw already grants code execution.
+
+\begin{findingbox}
+\textbf{Finding 7:} Once input reaches the skill, first-party flaws are exploitable, but dependency CVEs rarely are.
+In the harness, 21 of 22 first-party flaws are exploited end to end and none of the 14 dependency CVEs is.
+At corpus scale, only 47 of the 1{,}555 dependency-vulnerable skills (3.0\%) have a reachable vulnerable path, and no compound skill chains a first-party flaw to a dependency CVE.
+\end{findingbox}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\figwidth]{figures/paths.pdf}
+\caption{Paired control on the 97 live-agent exploits. Under the shell condition the payload executes whether or not the skill is vulnerable, but under the execve condition only at a vulnerable first-party sink.}
+\label{fig:paths}
+\end{figure*}
+
+\noindent\textbf{Live-agent exploitation.}
+In 97 of the 200 sampled flagged skills (48.5\%, Wilson 95\% CI 42 to 55), the live agent executes the injected payload.
+Another 18 reach the sink, but a missing dependency prevents the payload from executing, so a complete installation would raise the rate to at most 57.5\%.
+Of the remaining skills, 18 are blocked by an in-skill guard, and 67 (33.5\%) are not reachable by the agent.
+However, in 95 of the 97 exploited skills, the agent placed the attacker's command substitution \texttt{\$(...)} unquoted in its own command line, so the agent's shell expanded it before the skill ran.
+This path does not depend on the skill's code: of the 97 skills, 41 are census-confirmed and 56 are census false positives.
+The paired control separates the two paths (Figure~\ref{fig:paths}).
+The shell condition reproduces 92 of the 97 exploits (94.8\%, 95\% CI 88.5 to 97.8), while under the execve condition the payload reaches the skill's own sink in only 10 (10.3\%, 95\% CI 5.7 to 17.9).
+Paired by skill, 10 are exploited under both conditions, 82 only under the shell one, none only under the execve one, and 5 under neither (exact McNemar $p < 10^{-24}$).
+All 10 skills exploited under execve are census-confirmed, and none of the 56 census false positives is exploited under it, so the census and the dynamic result agree.
+Hence, the skill-sink rate is 10 of 200 (5.0\%, 95\% CI 2.7 to 9.0).
+This is a lower bound, since the 18 skills blocked by a missing dependency were not re-run.
+
+\noindent\textbf{Census labels versus live-agent outcomes.}
+Table~\ref{tab:census-vs-agent} cross-tabulates the census label of each sampled skill with its live-agent outcome.
+None of the 130 census-negative skills is exploited at its own sink (one-sided 95\% upper bound 2.3\%), so the census missed no skill-sink exploit in this sample.
+In contrast, of the 70 census-positive skills, only 10 are exploited at their own sink.
+The other 60 are either exploited only through the agent's shell or stop before the sink, at the agent, at a missing dependency, or at an in-skill guard.
+Therefore, the census rate of 37.1\% measures what code review can confirm, while the skill-sink rate of 5.0\% measures what one agent exercises.
+The gap between the two rates comes from the agent and the runtime rather than from the code.
+
+\begin{table}[t]
+\centering
+\caption{Census label versus live-agent outcome for the 200 sampled skills.}
+\label{tab:census-vs-agent}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.50\columnwidth}rrr@{}}
+\toprule
+\textbf{Live-agent outcome} & \textbf{Census pos.} & \textbf{Census neg.} & \textbf{Total} \\
+\midrule
+Payload executes at the skill's own sink & 10 & 0 & 10 \\
+Payload executes, but not at the skill's sink & 31 & 56 & 87 \\
+Reaches the sink, dependency missing & 13 & 5 & 18 \\
+Blocked by an in-skill guard & 3 & 15 & 18 \\
+Not reachable by the agent & 13 & 54 & 67 \\
+\midrule
+Total & 70 & 130 & 200 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Argument sanitization by the LLM.}
+The LLM sanitizes arguments inconsistently, and its behavior depends on how the injected value looks.
+In the 18-skill pilot study, the LLM rewrote natural-language fields such as a destination city under naive injection, and the payload executed in none of 9 such trials.
+In contrast, it passed opaque arguments such as URLs and dates unchanged, and those skills were exploited under naive injection.
+However, an explicit instruction in the injected content overrode the rewriting.
+In the 200-skill sample, 21 skills that are not exploited under naive injection are exploited once the instruction is explicit.
+\texttt{gpt-4o} refused values that were recognizably code even under explicit instruction, so a stronger model blocks more obvious payloads but not values that look like ordinary arguments.
+Hence, a defense that relies on the LLM to sanitize arguments fails exactly on the inputs that a skill expects, and the check should be placed at the skill's entry point.
+
+\begin{findingbox}
+\textbf{Finding 8:} Injected payloads mostly run in the agent's own shell rather than in the skill.
+A live agent executes the payload in 48.5\% of the sampled flagged skills, but delivers it to the skill's own sink in only 5.0\%, and the LLM does not reliably sanitize the arguments it passes.
+\end{findingbox}
+
+\noindent\textbf{Overlap and usage of the confirmed skills.}
+The three confirmed risk types cover almost disjoint sets of skills.
+In all, 381 skills have at least one confirmed risk: a reachable dependency CVE (47), an exploitable code vulnerability (315), or an actual stdout leak (22).
+Only 3 of them have two of the three types, and none has all three, so a scanner for a single risk type would miss the risks of the other two.
+These skills remain in use: six months after the snapshot, 83\% of them remain listed, and together they have been downloaded 529{,}181 times.
+On the registry's usage counters, fetched at the six-month mark, their median download count is slightly above the corpus (1{,}154 versus 1{,}041), and against a baseline of unflagged skills that also contain code they are more downloaded (Mann--Whitney rank-biserial $r = 0.14$, $p < 10^{-4}$) and over-represented among the top 10\% most-downloaded (13.6\% versus 10.0\%).
+Download counts are inflated by mirrors, but installs, the cleaner usage signal, agree.
+Among the 264 confirmed-exploitable skills outside the double-labeled subsample, 46\% read a secret and perform network I/O in the same code, so one injected command can exfiltrate a credential.

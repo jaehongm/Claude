@@ -1,0 +1,134 @@
+\begin{table*}[t]
+\centering
+\caption{Correctness rate (\%) on 100 new cases per skill and model.
+Each pair reports baseline (B) $\rightarrow$ refined (R).
+CWE: CWE correctness; Function: function localization;
+F+S: joint function-and-statement localization;
+Full: all three correct for the same finding.
+Each $\Delta$ denotes the change from baseline to refined in percentage points.}
+\label{tab:qwen-sif-test}
+
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{0.82}
+
+\begin{tabular}{@{}l p{2.9cm} cc cc cc cc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Model}} &
+\multirow{2}{*}{\textbf{Skill}} &
+\multicolumn{2}{c}{\textbf{CWE}} &
+\multicolumn{2}{c}{\textbf{Function}} &
+\multicolumn{2}{c}{\textbf{F+S}} &
+\multicolumn{2}{c}{\textbf{Full}} \\
+\cmidrule(lr){3-4}
+\cmidrule(lr){5-6}
+\cmidrule(lr){7-8}
+\cmidrule(lr){9-10}
+&
+&
+\textbf{B$\rightarrow$R} & $\boldsymbol{\Delta}$ &
+\textbf{B$\rightarrow$R} & $\boldsymbol{\Delta}$ &
+\textbf{B$\rightarrow$R} & $\boldsymbol{\Delta}$ &
+\textbf{B$\rightarrow$R} & $\boldsymbol{\Delta}$ \\
+\midrule
+
+\multirow{5}{*}{Qwen3-Coder-Next (80B)}
+& plugin-security-audit
+& $11\rightarrow15$ & $+4$
+& $7\rightarrow9$ & $+2$
+& $4\rightarrow3$ & $-1$
+& $3\rightarrow3$ & $0$ \\
+
+& sickn33-differential-review
+& $5\rightarrow7$ & $+2$
+& $8\rightarrow6$ & $-2$
+& $4\rightarrow2$ & $-2$
+& $3\rightarrow0$ & $-3$ \\
+
+& abstract-state-analyzer
+& $7\rightarrow5$ & $-2$
+& $6\rightarrow4$ & $-2$
+& $3\rightarrow2$ & $-1$
+& $2\rightarrow1$ & $-1$ \\
+
+& anthropic-vuln-scan
+& $4\rightarrow4$ & $0$
+& $4\rightarrow7$ & $+3$
+& $1\rightarrow2$ & $+1$
+& $1\rightarrow2$ & $+1$ \\
+
+& mcouthon-security-review
+& $2\rightarrow3$ & $+1$
+& $5\rightarrow3$ & $-2$
+& $0\rightarrow0$ & $0$
+& $0\rightarrow0$ & $0$ \\
+
+\midrule
+
+\multirow{5}{*}{Qwen3-Coder (480B)}
+& plugin-security-audit
+& $6\rightarrow5$ & $-1$
+& $4\rightarrow3$ & $-1$
+& $3\rightarrow2$ & $-1$
+& $3\rightarrow1$ & $-2$ \\
+
+& sickn33-differential-review
+& $2\rightarrow1$ & $-1$
+& $4\rightarrow4$ & $0$
+& $2\rightarrow1$ & $-1$
+& $1\rightarrow0$ & $-1$ \\
+
+& abstract-state-analyzer
+& $6\rightarrow7$ & $+1$
+& $5\rightarrow3$ & $-2$
+& $3\rightarrow2$ & $-1$
+& $3\rightarrow2$ & $-1$ \\
+
+& anthropic-vuln-scan
+& $3\rightarrow4$ & $+1$
+& $4\rightarrow4$ & $0$
+& $0\rightarrow0$ & $0$
+& $0\rightarrow0$ & $0$ \\
+
+& mcouthon-security-review
+& $3\rightarrow2$ & $-1$
+& $1\rightarrow2$ & $+1$
+& $1\rightarrow1$ & $0$
+& $1\rightarrow0$ & $-1$ \\
+
+\midrule
+
+\multirow{5}{*}{Qwen3-Coder-30B}
+& plugin-security-audit
+& $7\rightarrow8$ & $+1$
+& $2\rightarrow2$ & $0$
+& $1\rightarrow2$ & $+1$
+& $1\rightarrow2$ & $+1$ \\
+
+& sickn33-differential-review
+& $2\rightarrow0$ & $-2$
+& $4\rightarrow5$ & $+1$
+& $0\rightarrow1$ & $+1$
+& $0\rightarrow0$ & $0$ \\
+
+& abstract-state-analyzer
+& $0\rightarrow1$ & $+1$
+& $1\rightarrow1$ & $0$
+& $0\rightarrow0$ & $0$
+& $0\rightarrow0$ & $0$ \\
+
+& anthropic-vuln-scan
+& $2\rightarrow5$ & $+3$
+& $2\rightarrow4$ & $+2$
+& $1\rightarrow0$ & $-1$
+& $1\rightarrow0$ & $-1$ \\
+
+& mcouthon-security-review
+& $0\rightarrow2$ & $+2$
+& $2\rightarrow2$ & $0$
+& $0\rightarrow1$ & $+1$
+& $0\rightarrow1$ & $+1$ \\
+
+\bottomrule
+\end{tabular}
+\end{table*}

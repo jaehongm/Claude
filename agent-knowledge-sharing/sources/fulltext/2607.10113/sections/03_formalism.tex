@@ -1,0 +1,95 @@
+\section{Skill Records and Library Updates}
+\label{sec:formalism}
+
+The preceding section and Table~\ref{tab:skill-senses} establish the terminology. This section gives the lightweight notation used in the rest of the survey. The notation is a comparison scaffold, not a separate model of skill learning: it lets us say which artifact is being edited, which verifier admits it, which lineage record survives, and how the library changes from one state to the next.
+
+\subsection{The six senses of ``skill''}
+\label{sec:six-senses}
+
+Table~\ref{tab:skill-senses} partitions the literature along five dynamic properties: whether the artifact is \emph{executable}, \emph{editable in place}, \emph{portable across models}, \emph{inspectable by humans}, and attached to a \emph{verification handle}. These properties largely determine which triggers, operators, and signals a method can support.
+
+The executable-code sense, occupied by \paper{Voyager}, \paper{LATM}, \paper{LIVE-SWE}, \paper{AgentFactory}, \paper{SAGE}, \paper{ASI}, \paper{HASP}, and \paper{SkillOps}~\citep{voyager_2023,latm_2023,liveswe_2025,agentfactory_2026,sage_2025,asi_2025,hasp_2026,skillops_2026}, treats a skill as a named program or typed contract that can be invoked, inspected, edited line-by-line, and verified by tests, validators, or environment feedback. The NL-heuristic sense, occupied by \paper{ERL}, \paper{RetroAgent}, \paper{EvolveR}, and \paper{EmbodiSkill}~\citep{erl_2026,retroagent_2026,evolver_2025,embodiskill_2026}, treats a skill as a short lesson or procedural specification injected at retrieval time; it is editable and portable but only indirectly verifiable through downstream task success. The SKILL.md sense, occupied by \paper{MetaClaw}, \paper{ABSTRAL}, \paper{Trace2Skill}, \paper{Memento}, \paper{K2-Agent}, \paper{AutoRefine}, \paper{SkillFlow-Bench}, \paper{SkillOpt}, \paper{SkillGrad}, and \paper{MUSE-Autoskill}~\citep{metaclaw_2026,abstral_2026,trace2skill_2026,memento_2026,k2agent_2026,autorefine_2026,skillflow_benchmark_2026,skillopt_2026,skillgrad_2026,muse_autoskill_2026}, unifies code and prose behind a progressive-disclosure package: L1 metadata for routing, L2 instructions for the agent, and L3 code, schemas, or sub-skills for execution and verification. Product/specification sources describe the public packaging convention as a directory with a \texttt{SKILL.md} descriptor, optional scripts, and progressive disclosure from metadata to full instructions and resources~\citep{anthropic_agent_skills_2025,agentskills_spec_2025}; we use those sources only for format facts, not as evidence for lifecycle effectiveness.
+
+The parametric sense, represented by \paper{SkillsCrafter}, \paper{SELAUR}, \paper{SKILL0}, and \paper{LSE}~\citep{skillscrafter_2026,selaur_2026,skill0_2026,lse_2026}, treats a skill as a weight delta, trained prompt module, or internalized procedure; such artifacts are probed behaviorally, ported only across compatible base models, and edited through training. The memory/trajectory sense, present in \paper{SimpleMem}, \paper{MUSE}, \paper{CASCADE}, \paper{XSkill}, \paper{SkillTTA}, and the case layer of \paper{Memento}~\citep{simplemem_2026,muse_2025,cascade_2025,xskill_2026,skilltta_2026,memento_2026}, blurs skills with retrievable episodes; the boundary is whether the trace has an invocable interface. The registry-retrieved and capability-label senses, present in \paper{SkillFlow-2025}, \paper{SkillsVote}, \paper{SkillsInjector}, \paper{Co-Evolving-Agents}, and some of \paper{GEA}~\citep{skillflow_2025,skillsvote_2026,skillsinjector_2026,coevolving_2025,gea_2026}, are the most brittle under dynamic evolution because retrieval success or claimed capability has no robust edit body unless paired with executable skill contents and admission checks.
+
+In the rest of the paper, ``skill'' means executable code, NL heuristic, SKILL.md package, or parametric skill by default; memory/trajectory and capability-label artifacts are treated as boundary cases.
+
+This definition also separates \emph{skills} from ordinary \emph{tools}. A tool is usually an externally supplied callable resource: the agent decides when to invoke it, but the tool's body, interface, and release process are not learned by the agent. A dynamic skill is a persistent artifact whose lifecycle is itself part of learning. The same Python function or MCP endpoint can therefore be a tool in a generic tool-use benchmark and a skill in a dynamic-skill system if the agent proposes it, revises it from trajectories, verifies it for admission, stores lineage, and later maintains or transfers it. The distinction is operational rather than syntactic: what matters is whether the artifact participates in $\lib_t \to \lib_{t+1}$.
+
+\subsection{From static skill records to editable records}
+\label{sec:sevenTuple}
+
+\paragraph{Starting point.}
+The canonical reference for skills as temporally extended actions is the options framework of \citet{sutton1999options}: an option is a triple $\langle I, \policy, \beta \rangle$ of an initiation set $I\subseteq \mathcal{S}$, a policy $\policy$, and a termination condition $\beta$. Within the LLM-agent literature, the systematization-of-knowledge paper by \citet{sok_agentic_skills_2026} reinterprets this triple for language agents as a four-tuple
+\begin{equation}
+\skillT \;=\; \langle \applic,\; \policy,\; \term,\; \iface \rangle,
+\label{eq:sok}
+\end{equation}
+where $\applic$ is an applicability predicate (``when is this skill relevant''), $\policy$ is the executable policy (code, prompt template, adapter, or lesson text), $\term$ is a termination condition (success, exception, or budget exhaustion), and $\iface$ is a \emph{reusable interface}: the invocation name, expected inputs, outputs, preconditions, return values, and composition points that let another agent, tool, or skill call the artifact.
+
+\paragraph{Five concrete gaps.} The \paper{SoK-Skills} four-tuple is adequate for \emph{static} libraries, but dynamic libraries require five missing objects. First, a \emph{time index} distinguishes $\skillT_t$ from later refinements, replacements, and merges. Second, an \emph{edit operator} records whether a method rewrites NL lessons (\paper{ERL}, \paper{EvolveR}, \paper{RetroAgent}), function bodies (\paper{SAGE}), SKILL.md prose (\paper{AutoRefine}, \paper{Memento}), symbolic refactors (\paper{PSN})~\citep{psn_2026}, or mutation heuristics (\paper{CODE-SHARP})~\citep{codesharp_2026}. Third, an \emph{admission gate} captures filters such as \paper{EvoSkill}'s Pareto front~\citep{evoskill_2026}, \paper{SkillCraft}'s MCP verifier~\citep{skillcraft_2026}, and \paper{ASG-SI}'s audited graph~\citep{asgsi_2025}. Fourth, \emph{lineage} supports rollback, supersession, and maturity gating in systems such as \paper{AgentDevel}, \paper{PSN}, \paper{Memento}, and \paper{Trace2Skill}~\citep{agentdevel_2026,psn_2026,memento_2026,trace2skill_2026}. Fifth, a \emph{library-level object} is needed because the main transition is $\lib_t \to \lib_{t+1}$, not merely one tuple to another.
+
+\paragraph{The extended tuple.}
+We therefore represent an editable skill record with seven fields
+\begin{equation}
+\skillT_t \;=\; \big\langle\, \applic_t,\; \policy_t,\; \term_t,\; \iface_t,\; \edit_t,\; \verif_t,\; \lineage_t \,\big\rangle,
+\label{eq:sevenTuple}
+\end{equation}
+with the new components interpreted as skill-record fields. The tuple should not be read to mean that every skill owns an independent learning algorithm. In most systems, the update policy is library-level, while individual skill records expose the handles that policy can use: editable body, verification evidence, interface, and lineage.
+
+The \emph{edit field} $\edit_t$ records how a candidate revision can be generated for this artifact under an edit instruction $u_t$ (chosen from the operator vocabulary introduced below in \S\ref{sec:libraryDynamics}). In deterministic systems, $\edit_t:\skillT_t \times u_t \to \skillT_{t+1}$ maps directly to a successor skill. In stochastic proposal systems such as mutation-based search, $\edit_t$ is better read as a proposal kernel $q_t(\skillT' \mid \skillT_t,u_t)$, from which a realized candidate $\tilde{\skillT}_{t+1}$ is sampled before admission. The edit component therefore need not guarantee improvement; the admission predicate below decides whether the realized candidate changes library state. The \emph{verification field} $\verif_t:\skillT_t \to \{0,1\}$ records the available admissibility handle---whether a proposed or edited skill can pass a quality gate before entering $\lib_{t+1}$---and may be a unit test (\paper{LATM}), a grounded rollout (\paper{SkillWeaver}, \paper{EvoSkill}), a meta-agent inspection (\paper{AgentFactory}), an ensemble judge (\paper{Trace2Skill}, \paper{AgentSkillOS}), a static analyzer (\paper{SkillCraft}), a symbolic audit (\paper{ASG-SI}), or a Bayesian prior over future utility (\paper{CODE-SHARP}). The \emph{lineage relation} $\lineage_t$ records which version supersedes which; methods that support rollback, A/B maturity, or blast-radius limits require an explicit $\lineage$.
+
+A static library is the limiting case in which no update trigger admits a library edit, so $\lib_{t+1}=\lib_t$ except for exogenous releases. An unconditional verifier with repeated $\opADD$ is not static; it is an unfiltered append-only store. The artifact type determines feasible $(\edit,\verif,\lineage)$ choices: executable skills support machine-checkable gates, NL heuristics require indirect verification, parametric skills move edits onto a training timescale, and capability labels usually lack a well-defined edit operator. Cross-skill operations such as composition, merging, and splitting are library-level transitions, so we describe them next.
+
+\subsection{\texorpdfstring{Library dynamics: $\lib_t \to \lib_{t+1}$}{Library dynamics over time}}
+\label{sec:libraryDynamics}
+
+A dynamic skill system is a library plus rules for how that library changes. Write
+\begin{equation}
+\lib_t \;=\; \{\skillT^{(1)}_t,\, \skillT^{(2)}_t,\, \ldots,\, \skillT^{(N_t)}_t\}\cup\mathcal{M}_t,
+\label{eq:library}
+\end{equation}
+where $\mathcal{M}_t$ holds auxiliary metadata: invocation statistics, call graphs, maturity labels, verifier caches, and any cross-skill edges (prerequisite, composition, shared resources, author). The library transition is then
+\begin{equation}
+\lib_{t+1} \;=\; \mathcal{T}\!\big(\lib_t,\; \trig_t,\; \signal_t\big)
+\;=\; \mathrm{Apply}\!\big(\vec{u}_t(\trig_t, \signal_t),\; \lib_t\big),
+\label{eq:libStep}
+\end{equation}
+where $\trig_t$ is an \emph{evolution trigger} (a timer, a task boundary, a failure event, a user edit), $\signal_t$ is the \emph{learning signal} the system uses to choose an edit (task reward, natural-language critique, self-judgment, cross-user aggregate, teacher signal), and $\vec{u}_t$ is a vector of operator-instruction pairs drawn from the ten-element vocabulary
+\[
+\begin{aligned}
+\vec{u}_t \subseteq
+\{&\opADD,\opREFINE,\opMERGE,\opSPLIT,\opPRUNE,
+\opDISTILL,\opABSTRACT,\\
+&\opCOMPOSE,\opREWRITE,\opRERANK\}
+\times \mathrm{Instruction}.
+\end{aligned}
+\]
+The ten operators have fixed meanings throughout the paper: $\opADD$ inserts a skill; $\opREFINE$ edits content without changing the interface; $\opMERGE$ combines skills; $\opSPLIT$ factors one skill into components; $\opPRUNE$ removes or quarantines; $\opDISTILL$ compresses trajectories into a skill; $\opABSTRACT$ lifts a concrete procedure to a template; $\opCOMPOSE$ chains skills into a composite; $\opREWRITE$ changes the body and possibly the interface; and $\opRERANK$ changes retrieval priors without changing content. Representative instances include \paper{Voyager} and \paper{SAGE} for $\opADD$, \paper{Memento}, \paper{PSN}, \paper{SkillOpt}, and \paper{SkillGrad} for $\opREFINE$, \paper{Trace2Skill} and \paper{AutoRefine} for $\opMERGE$, \paper{SkillX} for $\opSPLIT$, \paper{Wild-Skills} and \paper{ClawSafety}~\citep{clawsafety_2026} for $\opPRUNE$, \paper{CASCADE} and \paper{MUSE} for $\opDISTILL$, \paper{CUA-Skill}, \paper{CoEvoSkills}, and \paper{SkillGen} for $\opABSTRACT$, \paper{SkillCraft}, \paper{SkillOrchestra}, and \paper{HASP} for $\opCOMPOSE$, \paper{EvolveR} and \paper{EmbodiSkill} for $\opREWRITE$, and \paper{SkillRouter} and \paper{SkillsInjector} for $\opRERANK$. Almost no method implements all ten; the supported subset is one of the clearest taxonomic fingerprints.
+
+\paragraph{Verification as library-level gate.} Although $\verif$ is indexed per skill record in Equation~\ref{eq:sevenTuple}, verification acts at \emph{admission} time: an edit yields a candidate $\skillT^*$, and $\skillT^*$ enters $\lib_{t+1}$ only if the library-level admission policy accepts the candidate using the available verification handle. This edit-versus-admission distinction underlies the verification architecture of Section~\ref{sec:mechanisms} and the R1 pattern in Section~\ref{sec:regularities}.
+
+\paragraph{Two timescales.} The trigger $\trig_t$ can be a per-step failure (\paper{SELAUR}), per-task retrospective pass (\paper{SAGE}, \paper{ERL}), periodic maintenance cycle (\paper{AutoRefine}), or release decision (\paper{AgentDevel}). Parametric systems such as \paper{MetaClaw}, \paper{SKILL0}, and \paper{LSE} add a slow loop in which many fast-loop library updates are distilled into weights or adapters.
+
+\paragraph{Scope.} Throughout the rest of the paper, ``dynamic skill'' refers to a skill $\skillT_t$ with an editable body, an admission/verification handle, or lineage metadata, or to a library $\lib_t$ that evolves under a non-empty update vector $\vec{u}_t$. A \emph{static} library is the special case $\vec{u}_t\equiv\varnothing$. The survey addresses the dynamic case; static-library methods are included only as baselines or as infrastructure substrates on which dynamic methods are built.
+
+\subsection{Worked instantiation: AutoRefine as a library transition}
+\label{sec:worked-example}
+
+The notation is intended to describe concrete system behavior, not just to name components. Consider an \paper{AutoRefine}-style maintenance cycle~\citep{autorefine_2026}. A skill document in the current library can be written as
+\[
+\skillT^{(i)}_t=\langle \applic_t,\policy_t,\term_t,\iface_t,\edit_t,\verif_t,\lineage_t\rangle,
+\]
+where $\applic_t$ is the task or state description under which the skill should be retrieved, $\policy_t$ is the SKILL.md instruction body plus optional executable helper, $\term_t$ is the success/failure or budget condition observed during use, and $\iface_t$ is the call signature or natural-language invocation handle. After a trajectory exposes a failure or redundancy, the trigger is $\trig_t=\textsc{TaskEnd}$ or $\textsc{Periodic}$, and the signal $\signal_t$ is a critique, execution trace, or downstream utility measurement. The update rule chooses an operator vector such as
+\[
+\begin{aligned}
+\vec{u}_t=\{&
+(\opREFINE,\text{patch ambiguous step}),\\
+&(\opMERGE,\text{combine duplicate routines}),\\
+&(\opPRUNE,\text{quarantine low-utility skill})\}.
+\end{aligned}
+\]
+Each realized edit yields a candidate $\skillT^\ast$. The admission gate evaluates $\verif_t(\skillT^\ast)$ using the method's judge, execution feedback, or consistency checks. If the candidate passes, $\skillT^\ast$ enters $\lib_{t+1}$ and $\lineage_{t+1}$ records that it supersedes or merges earlier artifacts; if it fails, $\lib_{t+1}$ retains the prior version or marks the candidate for later review. In this example, the transition in Equation~\ref{eq:libStep} is not a single append operation: it is a gated composition of $\opREFINE$, $\opMERGE$, and $\opPRUNE$ over a versioned artifact store.
+
+%%% ---- Potential inline summary of symbols; commented out to keep prose light ----
+% \paragraph{Symbols used in this paper.} $\skillT$ skill, $\applic$ applicability, $\policy$ policy, $\term$ termination, $\iface$ interface, $\edit$ edit operator, $\verif$ verification predicate, $\lineage$ lineage partial order, $\lib$ library, $\trig$ evolution trigger, $\signal$ learning signal, $\retr$ retrieval function, $\{\opADD,\ldots,\opRERANK\}$ t

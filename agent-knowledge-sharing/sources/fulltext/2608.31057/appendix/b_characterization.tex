@@ -1,0 +1,118 @@
+\FloatBarrier
+\section{Extended State Characterization}
+\label{app:characterization}
+\setcounter{table}{0}
+
+\subsection{Size, retention, and task heterogeneity}
+For each trajectory, object records are deduplicated by ID, not by equal
+content. The analysis keeps \texttt{in\_context=true}, giving 1,350 objects
+and excluding 306 disk-only records. An object's proxy size uses the host's
+\texttt{cl100k\_base} accounting. Its recorded retention interval is
+$r_o=\max(0,\min\{e_o,T\}-c_o)$, where $c_o$ is creation, $T$ is the
+trajectory endpoint, and $e_o$ is first eviction, or $T$ if absent.
+Thus $s_or_o$ is an interval-based token-step proxy, not a sum of provider
+charges and not the period for which the object is semantically useful;
+Table~\ref{tab:size_details} reports the resulting size and retention
+distributions by type.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Object-size distributions and recorded retention in the SWE corpus.
+P90 is a linearly interpolated descriptive percentile; objects are not treated
+as independent experimental replicates.}
+\label{tab:size_details}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Type & Objects & Median size & P90 size & Mean $r_o$ & $\sum s_or_o$ \\
+\midrule
+\inputtablerows{generated/app_sizes}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pooled shares in the main text divide summed content volume by total volume.
+Table~\ref{tab:task_shares} instead gives every task equal weight. For example,
+tool output contributes 55.5\% of pooled volume but 50.8\% of the mean
+within-task share. These are different estimands, not conflicting measurements.
+The distributions show variation that a single pooled percentage conceals.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Within-task content-volume shares (\%). SWE statistics use 55 tasks;
+the last column uses 18 separate Terminal-Bench trajectories, including zero
+shares when a type is absent. P10--P90 is a descriptive range, not a confidence interval.}
+\label{tab:task_shares}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Type & SWE mean & SWE median & SWE P10--P90 & Terminal mean \\
+\midrule
+\inputtablerows{generated/app_task_shares}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Terminal-Bench probe has more tool-output volume and less artifact volume
+than the SWE sample. It is a boundary observation: repository work and terminal
+tasks need not induce the same mix. It does not establish transfer of either
+policy or consistency of semantic-staleness behavior across workloads.
+
+\subsection{Composition over the recorded trajectory}
+\begin{table}[!ht]
+\centering\small
+\caption{Mean within-step attributed-context shares (\%) at selected
+checkpoints, recomputed post hoc. Each row averages only trajectories with a
+recorded LLM step at that checkpoint. The changing denominator is essential.}
+\label{tab:temporal}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Step & Trajectories & Tool output & Artifact & Instruction & Agent state \\
+\midrule
+\inputtablerows{generated/app_temporal}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Unlike the once-per-object volume measure, Table~\ref{tab:temporal} describes
+the state included at individual LLM steps. Later rows contain fewer,
+longer-running tasks; their shifts cannot be interpreted as a balanced
+longitudinal effect over all 55 tasks. In particular, a rising agent-state
+share among survivors does not demonstrate rising utility.
+
+\subsection{Structural compression probe}
+The archived probe contains 468 raw/compressed/pointer rows for 156 sampled
+objects. No summary-model probe results are present in this file. The sampler
+uses available content and per-type limits, rather than a random task sample;
+it does not enforce the characterization table's in-context filter. Because
+the CSV lacks task IDs, these rows cannot be assumed to be a mapped subset
+of the 1,350 context objects or independent task-level replicates.
+
+The structural rules retain code signatures/imports for artifacts, selected
+diagnostic lines for tool outputs, and a head portion for instructions and
+agent state. Different ratios therefore describe these type-dependent rules
+on this sample, not an intrinsic or optimal compressibility of each type.
+The literal-fact metric extracts strings such as paths, error names, symbols,
+test names, and test-count phrases and checks whether they remain verbatim.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Descriptive structural compression. Ratio is compressed/raw proxy
+tokens. ``All'' is the archived mean literal-string retention; empty fact
+sets receive 1 by convention. ``Nonempty'' is a new post-hoc sensitivity
+summary restricted to rows with at least one extracted fact.}
+\label{tab:compression_probe}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Type & Objects & Ratio & All & Empty fact sets & Nonempty \\
+\midrule
+\inputtablerows{generated/app_compression}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 0.150 artifact ratio versus 0.673 for tool outputs in
+Table~\ref{tab:compression_probe} supports considering
+type-specific representations. It does not show semantic preservation or
+unchanged task performance. Empty fact sets are common in instructions and
+agent state, limiting the interpretation of their high ``All'' values.
+We omit the old object-level significance test: task clustering cannot be
+reconstructed reliably from the stored probe table alone.

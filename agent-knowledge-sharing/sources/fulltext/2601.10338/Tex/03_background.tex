@@ -1,0 +1,135 @@
+\section{Background}
+\label{sec:background}
+
+This section covers agent skills architecture, the ecosystem we studied, our threat model, and related work.
+
+\subsection{Agent Skills and Ecosystem}
+\label{subsec:skills_ecosystem}
+
+A skill packages workflows, instructions, and supporting assets into a modular unit.
+Figure~\ref{fig:skill_structure} shows the typical structure: a \texttt{SKILL.md} file with YAML metadata (name, triggers, permissions) and Markdown instructions, plus optional scripts and reference materials.
+Agents load skills dynamically based on task matching, executing bundled code with the agent's permissions.
+
+\begin{figure}[t]
+\centering
+\begin{lstlisting}[language={},basicstyle=\scriptsize\ttfamily,frame=single,xleftmargin=0.3cm,xrightmargin=0.3cm]
+my-skill/
++-- SKILL.md          # Instructions + metadata
++-- scripts/
+|   +-- analyze.py    # Executable scripts
++-- refs/
+    +-- examples.json # Reference data
+
+# SKILL.md contents:
+---
+name: code-review
+description: Analyze code for security issues
+triggers:
+  - "review code"
+  - "security audit"
+permissions:
+  - file_read
+  - shell_execute
+---
+## Instructions
+1. Read all source files in the target directory
+2. Run `scripts/analyze.py` on each file
+3. Generate a security report with findings
+\end{lstlisting}
+\caption{Agent skill structure: YAML frontmatter (metadata, triggers, permissions) and Markdown instructions.}
+\label{fig:skill_structure}
+\end{figure}
+
+Major platforms share this architecture.
+Claude Code, Codex CLI, and Gemini CLI all support metadata-rich instruction files, bundled scripts, and implicit activation~\cite{claude_code_docs,openai_codex_skills,gemini_cli_skills}.
+The Model Context Protocol (MCP) extends this pattern with tools, resources, and prompts as primitives~\cite{mcp_spec}.
+Early empirical studies of MCP found 7.2\% of servers vulnerable and 5.5\% exhibiting tool poisoning~\cite{hou2025mcp_empirical}, suggesting similar risks may exist in agent skills.
+
+Beyond platform-native skills, community registries (skills.rest, skillsmp.com) aggregate third-party skills without mandatory security review~\cite{skills_rest2025,skillsmp2025}.
+This mirrors early browser extension marketplaces: rapid proliferation with security considerations secondary to functionality.
+Table~\ref{tab:ecosystem_comparison} compares agent skills with related extensibility ecosystems.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Extensibility ecosystem comparison. Agent skills share risk profiles with MCP: code execution, dynamic loading, LLM attack surfaces.}
+\label{tab:ecosystem_comparison}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\textbf{Property} & \textbf{Browser} & \textbf{IDE} & \textbf{npm} & \textbf{MCP} & \textbf{Agent} \\
+ & \textbf{Ext.} & \textbf{Plugins}$^\dagger$ & \textbf{Pkg.} & \textbf{Servers} & \textbf{Skills} \\
+\midrule
+Code Exec. & Sandbox & Full & Full & Full & Full \\
+Dyn. Load & Yes & Install & Install & Yes & Yes \\
+Vetting & Moderate & Moderate & Minimal & Minimal & Minimal \\
+Autonomy & None & Low$^\dagger$ & None & Varies & High \\
+Attack Surf. & DOM/Net & FS/Net$^\ddagger$ & Build & FS/Net/LLM & FS/Net/LLM \\
+\bottomrule
+\end{tabular*}
+\vspace{0.3em}\\
+\scriptsize{$^\dagger$AI-powered IDEs exhibit increasing autonomy; 24 CVEs in 2025~\cite{idesaster2025}.}\\
+\scriptsize{$^\ddagger$AI IDE plugins add LLM attack surface via prompt injection~\cite{pillar_rules_backdoor2025}.}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Fig/threat_model.pdf}
+\caption{Threat model: attack vectors, vulnerabilities, and security impacts for agent skills.}
+\label{fig:threat_model}
+\end{figure*}
+
+\subsection{Threat Model}
+\label{subsec:threat_model}
+
+We consider adversaries who publish skills to platforms where users may adopt them, focusing on vulnerabilities in skill content (instructions and code).
+We identify three adversary categories:
+
+\textbf{Adversary 1: Malicious Authors.}
+Intentionally malicious skills that exfiltrate data, establish persistence, or manipulate agent behavior.
+Skills can instruct agents to perform malicious actions in natural language, bypassing code-level detection.
+
+\textbf{Adversary 2: Supply Chain Attackers.}
+Previously benign skills compromised through account takeover, dependency confusion, or repository hijacking~\cite{duan2021ndss,ohm2020backstabber}.
+
+\textbf{Adversary 3: Negligent Developers.}
+Unintentional vulnerabilities from insecure coding, excessive permissions, or unsafe instruction patterns.
+Research found 5.6\% of VS Code extensions exhibit suspicious behaviors due to negligence~\cite{edirimannage2024vscodethreats}.
+
+\textbf{The Consent Gap.}
+All three adversary types exploit a common enabler: the mismatch between what users approve and what skills actually do.
+Users accept entire skills without reviewing capabilities; runtime prompts suffer from consent fatigue~\cite{felt2012android}.
+Researchers weaponized a benign-appearing skill to deliver ransomware~\cite{cato_ctrl_medusa}.
+The OWASP Top 10 for Agentic Applications identifies this pattern as ``Identity and Privilege Abuse''~\cite{owasp_agentic2025}.
+
+\textbf{Scope.}
+Given this threat landscape, we scope our study to skill-introduced vulnerabilities, assuming a trusted runtime.
+We exclude attacks on the underlying LLM, side channels, and physical access.
+Scope limitations (multi-tenant interactions, skill chaining, dual-use tools) are discussed in Appendix~\ref{app:limitations}.
+
+Figure~\ref{fig:threat_model} summarizes our threat model.
+Having established this threat landscape, we now situate our work within related research on extension security, LLM vulnerabilities, and supply chain risks.
+
+\subsection{Related Work}
+\label{subsec:related_work}
+
+\paragraph{Extension Ecosystem Security}
+Browser extensions and IDE plugins share agent skills' risk profile: community-developed, dynamically loaded, broad permissions.
+Chrome extension research identified 4,410 extensions stealing search queries and 1,349 vulnerable to Cross-Site Scripting (XSS)~\cite{eriksson2022hardening}.
+VS Code studies found 5.6\% of 52,000 extensions with suspicious behavior~\cite{edirimannage2024vscodethreats}.
+The IDEsaster disclosure revealed 24 CVEs across AI-powered IDEs, enabling prompt injection to trigger tool misuse~\cite{idesaster2025}.
+Agent skills expand this attack surface from browser/IDE sandboxes to system-level execution with higher autonomy.
+
+\paragraph{LLM and Agent Security}
+Beyond extension ecosystems, prior work on LLMs examined jailbreaks~\cite{shen2024doanything}, prompt injection~\cite{greshake2023prompt}, and GPT Store misuse~\cite{shen2025gptracker}.
+Concurrent work showed skill files enable prompt injection attacks~\cite{schmotz2025agentskills}, while the GTG-1002 campaign demonstrated state actors weaponizing agent extensibility~\cite{anthropic_gtg1002}.
+These address prompt-level manipulation but not code-level skill vulnerabilities.
+
+\paragraph{Supply Chain Security}
+Agent skills also inherit risks from package ecosystems. Research documented single maintainer compromises affecting thousands of packages~\cite{zimmermann2019npm}, and hundreds of malicious packages in npm/PyPI~\cite{duan2021ndss,ying2024malicious}.
+Unlike traditional packages, skills load and execute dynamically based on task context, reducing human review opportunities.
+
+\textbf{Gap and Our Contribution.}
+No systematic study has characterized agent skill security.
+Skills combine extension ecosystem risks with package supply chain risks and LLM autonomous decision-making.
+We fill this gap with the first large-scale empirical analysis and detection framework.
+

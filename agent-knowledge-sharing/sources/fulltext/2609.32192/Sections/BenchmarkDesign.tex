@@ -1,0 +1,41 @@
+\section{The \comembench Benchmark}
+\label{sec:benchmark_design}
+
+\comembench represents each instance as an executable task graph with node-local
+specifications, typed and version-aware handoffs, resources, and a domain-native
+evaluator. Its pipeline recovers domain task graphs, extracts topology-controlled
+workflows, adds matched isolation challenges, and certifies their execution.
+Figure~\ref{fig:benchmark-construction} summarizes the design.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/ComemBench-Fig2.pdf}
+    \caption{Overview of the \comembench construction pipeline.}
+    \label{fig:benchmark-construction}
+    \vspace{-1.2em}
+\end{figure*}
+
+\subsection{Workflow and boundary \textcolor{black}{operationalization}}
+\label{sec:workflow_formulation}
+
+An executable workflow comprises a request $q$, task graph $G=(V,E)$, node-local
+specifications $\mathcal{X}=\{x_v\}_{v\in V}$, resources and initial state
+$\mathcal{R}$, and a domain-native evaluator $\Phi$:
+\begin{equation}
+    \mathcal{W}=(q,G,\mathcal{X},\mathcal{R},\Phi).
+\end{equation}
+{\color{black}Nodes denote executable task units, while edges encode witnessed task dependencies rather than physical agents or an agent communication network. A required edge $e=(u,v)$ carries a handoff contract $h_e=(u,v,\tau,z,\nu,\sigma)$ that records the producer and consumer, semantic type, entity scope, version, and verification requirement. The corresponding artifacts are benchmark-visible workflow records, including evidence, plans, candidate results, execution-state and verification receipts, and domain deliverables.\par}
+
+{\color{black}For a consumer $v$ at workflow state $s$, an information item $m$ is applicable when it can legitimately support $v$ under the current task dependencies and state; otherwise it is inapplicable. The \emph{collaborative memory boundary} is the task- and state-conditioned distinction between these cases. Its required-sharing side preserves information needed by the consumer, while its isolation side prevents inapplicable information from changing the consumer's verified behavior. This notion covers episodic records, structured state, and procedural or skill-like memory, independent of how a system stores or retrieves them.\par}
+
+{\color{black}\comembench makes the two sides observable at declared workflow handoffs. A required artifact provides a positive probe for sharing; a matched, contextually inapplicable artifact provides a negative intervention for isolation. Handoff metadata---including semantic type, entity scope, version, and verification state---supplies the task- and state-specific evidence used to construct and validate these probes. Evaluation then uses artifact exposure and native execution receipts, allowing systems to realize memory through transcripts, retrieval stores, structured representations, or procedural mechanisms.\par}
+
+\subsection{Executable environments}
+\label{sec:executable_environments}
+\label{sec:testbed}
+
+\comembench executes 800 workflows in domain-native environments. Across 200 workflows per domain, stateful tasks draw from 25 pinned MCP servers detailed in Appendix~\ref{app:mcp_inventory}, activating only the 4--10 declared per task; code tasks span 12 repositories and use issue-specific Docker environments evaluated by the official SWE-bench harness against fixed base commits and \textsc{fail-to-pass}/\textsc{pass-to-pass} tests; retrieval tasks use 200 immutable corpus snapshots containing 16,335 document records, with document-level and exact-span verification; and mathematical tasks compile submitted proofs in isolated copies of three commit-locked Lean~4.7 projects. These native evaluators produce node-level receipts and terminal workflow verdicts.
+
+Each run follows a prepare--execute--verify--cleanup protocol bound to pinned assets, environment configurations, source revisions, and evaluator versions. Stateful tasks additionally record state digests and cleanup receipts, while infrastructure outcomes remain separate from method failures.
+
+\input{Sections/DatasetConstruction}

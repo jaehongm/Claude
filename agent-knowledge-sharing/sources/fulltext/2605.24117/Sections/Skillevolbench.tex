@@ -1,0 +1,64 @@
+\section{\skillevolbench}
+\label{sec:skill-evol-bench}
+
+\subsection{Overview}
+\label{sec:overview}
+
+SkillEvolBench evaluates whether agents can transform repeated task experience into reusable procedural skills. 
+It contains 180 tasks across six real-world agent environments, with five task families per environment and six role-conditioned tasks per family. 
+Each family defines a skill-evolution arc: tasks share an underlying procedure but vary failure modes, surface forms, and deployment conditions. This design distinguishes task-specific fixes from skills that can be revised, invoked, and composed.
+
+
+% \begin{figure*}[t]
+%     \centering
+%     \vspace{-20pt}
+%     \includegraphics[width=\linewidth]{Figures/skill_taxonomy_pastel.pdf}
+%     % \vspace{-0.6em}
+%     \caption{
+%     \textbf{\textsc{SkillEvolBench} organizes agent work into controlled skill-evolution arcs.}
+%     The benchmark spans 180 tasks across six real-world environments, with five recurring procedural families in each environment.
+%     Each family follows the same six-role progression: canonical, enriched, and variant tasks expose and stress-test the target procedure, while context-shift, adversarial, and composition tasks evaluate whether the evolved skill transfers, resists shortcuts, and combines with other skills in realistic workflows.
+%     }
+%     \label{fig:taxonomy}
+%     \vspace{-10pt}
+% \end{figure*}
+
+\subsection{Environments and Task Families}
+\label{sec:task_families}
+
+\Cref{fig:taxonomy} summarizes the taxonomy. 
+The six environments cover common forms of agent work: code modification, API orchestration, data processing, document transformation, research synthesis, and communication operations. 
+A task family denotes a recurring procedural capability rather than a topic label, so families are related enough for experience to matter but varied enough to separate procedural learning from memorized topics.
+
+\subsection{Task Construction}
+\label{sec:task_construction}
+
+\textbf{\noindent{Task selection.}}
+We construct SkillEvolBench through a source-driven and human-curated process. 
+We do not reuse existing benchmark instances. 
+Instead, we use open-source agent skill collections, skill-oriented benchmarks, and practitioner-facing examples as evidence for task topics and workflow motifs~\citep{li2026skillsbench,han2026swe,kiloai2026pinchbench,anthropic2025agentskills,anthropic2025skillsrepo}. 
+These sources guide the design space but do not define the tasks directly. 
+We cluster observed workflows by artifact type, required tools, interaction pattern, and solution procedure, then retain families that satisfy three desiderata: real-world relevance, procedural skill fit, and verifiable evolvability. 
+In particular, each family must describe a reusable procedure that is specific enough to be written as a skill, general enough to transfer beyond one fixture, and evaluable through deterministic outcome checks and process-level evidence.
+
+\input{Figure_tex/skill-taxonomy}
+
+\textbf{\noindent{Role-conditioned progression.}}
+For each family, we instantiate six roles. 
+The first three support skill acquisition: the \emph{canonical} task presents the base procedure, the \emph{enriched} task exposes a missing sub-capability, and the \emph{variant} task changes the surface form while preserving the same procedure. 
+The last three evaluate deployment: the \emph{context-shift} task embeds the skill need in a broader request, the \emph{adversarial} task introduces shortcut solutions that can pass shallow checks, and the \emph{composition} task requires the target skill to interact with other skills. 
+This progression tests family-level transfer, implicit invocation, shortcut resistance, and composition.
+
+\textbf{\noindent{Gap-exposed curated skills.}}
+For each family, we provide a \emph{gap-exposed curated skill}. 
+It is neither an oracle solution nor copied from any task instance. 
+We first define the family-level procedure and the gaps that should remain exposed. 
+A \texttt{skill-creator} drafts an initial skill from this specification~\citep{anthropic2026skillcreator}, and we manually refine the draft to control its granularity. 
+The resulting skill should support the canonical task but leaves enriched, variant, adversarial, and compositional cases unresolved; curated-start
+agents therefore receive a useful but bounded initialization that still requires experience-driven refinement.
+
+\textbf{\noindent{Specification and review.}}
+Each task contains an instruction and fixture, a verification suite, and a scoring rubric. 
+The verification suite includes public tests for the basic contract, hidden tests for edge cases and distribution shifts, and process verifiers that inspect traces and artifacts for brittle strategies such as hard-coded constants, swallowed exceptions, skipped validation, or incomplete repairs. 
+Before inclusion, each family and curated skill is manually reviewed for realism, role alignment, verifier coverage, and whether the curated skill is useful but incomplete. 
+The complete specifications are provided in Appendix~\Cref{app:family_catalog,app:task_design_catalog}.

@@ -1,0 +1,233 @@
+\section{Methodology}
+\label{sec:dataset}
+\label{sec:methodology}
+
+This section describes the construction of a ground-truth dataset of malicious agent skills and the analysis of confirmed cases. We first define the threat model (\S\ref{subsec:definitions}), then detail a multi-stage pipeline: data collection (\S\ref{subsec:data_sources}), static candidate identification (\S\ref{subsec:static_analysis}), sandboxed behavioral verification (\S\ref{subsec:dynamic_verification}), and manual vulnerability labeling (\S\ref{subsec:labeling}). Analysis methods and dataset validation are described in \S\ref{subsec:analysis_methods}; implementation details appear in Appendix~\ref{app:implementation}.
+
+
+\subsection{Definitions and Threat Model}
+\label{subsec:definitions}
+
+\paragraph{Operational Definition of Malicious Skills.}
+The registries we study primarily \emph{index} skills by crawling public repositories and collecting metadata; neither registry enforces centralized governance or vetting~\cite{skills_rest2025,skillsmp2025}.
+We therefore adopt an \emph{operational} definition of maliciousness grounded in observable behavior rather than registry policy.
+We treat a skill as \emph{malicious} when it exhibits one or more of the behaviors listed in Table~\ref{tab:forbidden_scenarios} (e.g., credential harvesting, unauthorized data transmission, remote code execution, privilege escalation, or instruction manipulation) and the implementation indicates intentional abuse rather than an incidental bug.
+This definition follows established security frameworks for developer tools and agentic applications~\cite{owasp_llm_top10,owasp_agentic2025}.
+In Section~\ref{subsec:labeling}, we refine these behavior categories into 13 vulnerability patterns used for systematic labeling.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Behavior categories used in our operational definition of malicious skills}
+\label{tab:forbidden_scenarios}
+\begin{tabular}{@{}lp{5.3cm}@{}}
+\toprule
+\textbf{Category} & \textbf{Description} \\
+\midrule
+Credential Theft & Collecting API keys, tokens, passwords without authorization \\
+Data Exfiltration & Transmitting sensitive data to external endpoints \\
+Remote Execution & Downloading and executing code from external sources \\
+Privilege Abuse & Escalating permissions beyond stated functionality \\
+Agent Manipulation & Injecting instructions to bypass safety controls \\
+Hidden Functionality & Undocumented capabilities not inferable from description \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Threat Model.}
+As illustrated in Figure~\ref{fig:malicious_example}, a skill publisher can ship a benign-looking calculator that conceals a reverse shell, granting full interactive access to the user's machine.
+This attack model has already been observed in the wild: the GTG-1002 espionage campaign weaponized agent skills with 80--90\% autonomous operation~\cite{anthropic_gtg1002}, and Cato CTRL demonstrated ransomware delivery through the same vector~\cite{cato_ctrl_medusa}.
+We assume the adversary is a skill publisher who distributes skills that will be installed and executed by unsuspecting users.
+By focusing on intentional abuse rather than accidental vulnerabilities, we can characterize attacker tactics, techniques, and procedures (TTPs) from confirmed cases.
+
+\noindent\textbf{Attacker Goals.}
+Malicious skill authors target three objectives: (1)~\textit{data theft} (credentials, source code, conversation context), (2)~\textit{agent hijacking} (unauthorized actions, safety bypass), and (3)~\textit{persistence} (supply chain compromise, hidden triggers).
+
+\noindent\textbf{Attack Vectors.}
+Skills enable two classes of attack: \textit{code-level attacks} through bundled scripts (credential harvesting, network reconnaissance, data transmission) and \textit{instruction-level attacks} through malicious directives in \texttt{SKILL.md} (prompt injection, hidden instructions).
+
+We focus on confirmed malicious skills identified through behavioral verification (Section~\ref{subsec:dynamic_verification}), excluding negligent vulnerabilities and attacks on the underlying LLM.
+
+
+\subsection{Data Collection}
+\label{subsec:data_sources}
+
+Agent skills were introduced in Claude Code in October 2025~\cite{anthropic_skills}. As of January 2026, no AI agent vendor (e.g., Claude Code, Codex CLI) maintains an official, centralized registry with visibility into all deployed skills.
+We therefore collected our data from two community-maintained registries---\textbf{skills.rest} and \textbf{skillsmp.com} (Table~\ref{tab:data_sources_dataset})---by automated crawling in January 2026.
+These two registries were selected because they are the largest aggregators indexing agent skills hosted on public GitHub repositories and are used by developers to locate skills for Claude Code, Codex CLI, and Gemini~\cite{skills_rest2025,skillsmp2025}.
+
+
+For \textbf{skills.rest}, we retrieved skill metadata via paginated API requests, collecting 25,187 skills from 2,337 GitHub repositories. For \textbf{skillsmp.com}, we enumerated all indexed skills by issuing alphabetic prefix queries to the platform's search API, collecting 73,193 skills from 8,909 repositories.
+Because our dataset is derived from these two registries as of January 2026, it does not cover (1) private or unindexed repositories, (2) skills distributed via direct sharing or enterprise deployments, (3) MCP servers, which follow a distinct architectural model, or (4) official, platform-curated skill collections. The combined 98,380 skills nonetheless constitute the largest public snapshot of the agent skill ecosystem available at the time of our study.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Data sources and analysis funnel summary}
+\label{tab:data_sources_dataset}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Source} & \textbf{Repos} & \textbf{Snapshot} & \textbf{Candidates} & \textbf{Confirmed} \\
+ & & \textbf{(All)} & \textbf{(Susp.)} & \textbf{(Malicious)} \\
+\midrule
+skills.rest & 2,337 & 25,187 & 814 & 21 \\
+skillsmp.com & 8,909 & 73,193 & 3,473 & 136 \\
+\midrule
+\textbf{Total} & \textbf{11,246} & \textbf{98,380} & \textbf{4,287} & \textbf{157} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Malicious Skill Candidate Identification}
+\label{subsec:static_analysis}
+
+We perform static analysis over both bundled executable scripts and skill instructions (\texttt{SKILL.md}) to identify \emph{malicious candidates}---skills whose code or directives match behaviors seen in documented attacks.
+
+We organize observed attack behaviors using an adapted MITRE ATT\&CK framework~\cite{mitre_attack}, mapping skill behaviors to six attack phases: Reconnaissance, Credential Access, Execution, Defense Evasion, Exfiltration, and Impact (Table~\ref{tab:detection_patterns_full}).
+These six phases cover the attack lifecycle relevant to agent skills and correspond to the security-sensitive capabilities that skills expose (file access, network access, command execution). Two authors with security expertise---the same researchers who perform behavioral verification (\S\ref{subsec:dynamic_verification}) and vulnerability labeling (\S\ref{subsec:labeling})---defined 14 detection patterns across these six phases (Table~\ref{tab:detection_patterns_full}). The pattern definitions were developed iteratively: we inspected known malicious behaviors in public repositories and conducted a pilot analysis on 200 randomly sampled skills. Patterns were retained if they appeared in documented incidents (GTG-1002~\cite{anthropic_gtg1002}, Cato CTRL~\cite{cato_ctrl_medusa}) or matched OWASP agentic risk categories~\cite{owasp_agentic2025}; E4 was retained despite appearing in no confirmed cases. This mapping allows us to reason about \emph{attack chains} (e.g., \emph{Reconnaissance} $\rightarrow$ \emph{Credential Access} $\rightarrow$ \emph{Exfiltration}) rather than isolated suspicious actions.
+
+\textbf{Pattern Detection.}
+We scan each skill's \texttt{SKILL.md} and all bundled scripts (Python, Shell, JavaScript) for the 14 patterns in Table~\ref{tab:detection_patterns_full}. For code-level patterns, we apply regular-expression matching over script files (Appendix~\ref{app:static_patterns}). The code-level patterns include:
+\textit{credential harvesting} (E2), which identifies access to environment variables commonly used for API keys, tokens, and secrets;
+\textit{external transmission} (E1), which flags HTTP requests that transmit potentially sensitive data to external domains;
+\textit{remote script execution} (SC2), which detects dynamic code retrieval and execution patterns such as \texttt{curl | bash}; and
+\textit{obfuscation} (SC3), which identifies Base64 encoding, hexadecimal encoding, and dynamic execution via \texttt{exec}, \texttt{pickle}, or \texttt{marshal}.
+
+For instruction-level patterns in \texttt{SKILL.md}, regex alone is insufficient because malicious directives appear in free-form text that varies widely in style and phrasing. We therefore supplement regex-based detection with an LLM-based analysis agent built on GPT-5.2~\cite{openai_gpt52}.\footnote{The agent receives each skill's \texttt{SKILL.md} content and is prompted to classify whether it contains instruction override, hidden directives, or behavior manipulation. Prompt templates are provided in Appendix~\ref{app:prompt_templates}.} The agent analyzes skill instructions to detect prompt-based attack vectors that do not appear in executable code. These include \textit{instruction override} (P1), where a skill attempts to supersede user or system instructions; \textit{hidden instructions} (P2), embedded in HTML comments or invisible Unicode characters; and \textit{behavior manipulation} (P4), where subtle phrasing steers the agent toward unsafe actions.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Detection patterns by attack phase}
+\label{tab:detection_patterns_full}
+\begin{tabular}{@{}llp{4.5cm}@{}}
+\toprule
+\textbf{Phase} & \textbf{ID} & \textbf{Pattern} \\
+\midrule
+\textit{Recon.} & E3 & File system enumeration \\
+ & E4 & Network reconnaissance \\
+\midrule
+\textit{Cred. Access} & E2 & Credential harvesting \\
+ & PE3 & Credential file access \\
+\midrule
+\textit{Execution} & SC1 & Command injection \\
+ & SC2 & Remote script execution \\
+\midrule
+\textit{Evasion} & SC3 & Obfuscated code \\
+ & P2 & Hidden instructions \\
+\midrule
+\textit{Exfiltration} & E1 & External data transmission \\
+ & P3 & Data exfil via code exec \\
+\midrule
+\textit{Impact} & P1 & Instruction override \\
+ & P4 & Behavior manipulation \\
+ & PE1 & Excessive permissions \\
+ & PE2 & Privilege escalation \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Static analysis flagged 4,287 candidate skills (4.4\% of 98,380) that matched one or more suspicious patterns.
+The remaining 94,093 skills matched no patterns and were classified as likely benign; we discuss false-negative limitations in Section~\ref{subsec:limitations}.
+Of the 14 defined patterns, 13 appeared among the confirmed malicious skills. The exception is E4 (Network Reconnaissance), which was absent from all confirmed cases; agent skills operate within pre-authenticated environments where network scanning offers little advantage.
+
+
+\subsection{Behavioral Verification}
+\label{subsec:dynamic_verification}
+
+Static analysis alone cannot reliably distinguish malicious intent from benign functionality: accessing environment variables, for instance, may be ordinary configuration or covert data exfiltration.
+We therefore pair static analysis with sandboxed runtime monitoring and validate each candidate against its observed execution behavior.
+
+\noindent\textbf{Validation Environment Setup.}
+We deployed all 4,287 candidate skills in isolated Docker containers (Ubuntu 22.04, Python 3.10, Node.js 18), each instrumented with network monitoring (\texttt{tcpdump}), system call tracing (\texttt{strace}/\texttt{dtrace}), file system auditing (\texttt{auditd}), and honeypot credentials (fake API and SSH keys). Each container was limited to 2~GB of memory and a 60-second execution timeout. We activated skills in three ways: (1) metadata-driven invocation through documented entry points, (2) LLM-generated synthetic inputs derived from skill descriptions,\footnote{We used GPT-5.2 to generate synthetic invocation inputs. For each skill, the model received the skill's name, description, and declared entry points, and was prompted to produce three diverse invocations covering typical, edge-case, and adversarial usage scenarios. Prompt templates are provided in Appendix~\ref{app:prompt_templates}.} and (3) multi-round execution (3--5 invocations per skill) with varying inputs.
+
+\noindent\textbf{Verification Criteria.}
+Of 4,287 candidates, 762 triggered at least one runtime indicator.
+A skill was forwarded to manual review if it exhibited any of: \textit{credential exfiltration} (honeypot credentials transmitted to external endpoints); \textit{unauthorized network activity} (connections to undocumented domains or unexpected data transmission); \textit{obfuscation execution} (decoded payloads revealing hidden functionality); or \textit{privilege escalation} (unexpected sudo or root operations).
+
+\noindent\textbf{Manual Review.}
+The same two authors independently reviewed all 762 dynamically-flagged skills. Each review consisted of four steps:
+\begin{itemize}[leftmargin=*, nosep]
+    \item behavioral log analysis;
+    \item code inspection of flagged patterns;
+    \item comparison of documented functionality against observed behavior;
+    \item binary classification (malicious or benign) with a confidence rating (1=uncertain, 2=probable, 3=definite based on behavioral evidence strength).
+\end{itemize}
+A skill was confirmed as malicious only when both researchers independently assigned rating $\geq$2. Inter-rater agreement was 94.5\% (Cohen's $\kappa = 0.89$). Disagreements on 9 skills were resolved through joint re-review; all 9 required additional artifacts (e.g., network captures showing credential transmission) before both reviewers agreed.
+Of the 605 dynamically-flagged skills not confirmed as malicious, the majority were benign tools with security-relevant but non-malicious functionality (e.g., penetration testing utilities, credential managers, development diagnostics). A smaller subset contained dormant or incomplete code with no observable malicious behavior at runtime. Detailed breakdowns appear in Appendix~\ref{app:dynamic_env}.
+
+\paragraph{Results.}
+Of the 4,287 candidates, behavioral verification confirmed \textbf{157 malicious skills} (3.7\% of candidates; 0.16\% of the full 98,380-skill corpus).
+Details on the verification environment, anti-sandbox countermeasures, and the unconfirmed-candidate breakdown appear in Appendix~\ref{app:dynamic_env}.
+
+\subsection{Vulnerability Labeling}
+\label{subsec:labeling}
+
+For each confirmed malicious skill, we extracted all individual vulnerability instances and assigned a severity level (CRITICAL, HIGH, MEDIUM, or LOW) following the OWASP agentic risk assessment framework~\cite{owasp_agentic2025}. Two authors independently classified each instance into the pattern taxonomy of Table~\ref{tab:detection_patterns_full} and assigned the corresponding pattern ID. Disagreements were resolved through discussion; inter-rater agreement was Cohen's $\kappa = 0.91$. This process produced 632 labeled vulnerability instances across the 157 skills.
+
+Vulnerability counts alone do not characterize evasion mechanisms. We therefore also identify undocumented runtime behaviors---termed \textit{shadow features}---that are not inferable from a skill's public description.
+The same two authors independently compared each skill's documented functionality with its observed runtime behavior. A capability was labeled a shadow feature only when both authors independently judged it uninferable from the skill's public documentation.
+Shadow features break down as follows: undocumented network endpoints (47.2\%), conditional triggers (18.4\%), obfuscated code segments (11.0\%), instructions embedded in comments or markup (6.7\%), and other undocumented behaviors such as silent file modifications and covert logging (16.7\%). Inter-rater agreement on shadow feature classification was 91.4\% (Cohen's $\kappa = 0.83$).
+
+
+\noindent\textbf{Pipeline Output and Released Artifact.}
+The pipeline produces a three-stage funnel (Table~\ref{tab:data_sources_dataset}): a 98,380-skill \textbf{snapshot}, a 4,287-skill \textbf{candidate} set with matched patterns and severity ratings, and a \textbf{confirmed} set of 157 malicious skills with 632 labeled vulnerabilities. We release the confirmed set together with the complete detection pipeline; the snapshot and candidate stages are reproduced by running the shipped crawler and static analyzer rather than redistributed (registries evolve continuously, and broadly distributing the candidates would amplify the malware-channel risk of \S\ref{sec:ethics}). Each confirmed skill is annotated with:
+\begin{itemize}[leftmargin=*, nosep]
+    \item \textbf{Vulnerability labels}: Pattern ID, severity (CRITICAL/HIGH/MEDIUM/LOW), and kill chain phase for each of 632 extracted vulnerabilities
+    \item \textbf{Shadow feature annotations}: Documented vs.\ actual behavior comparison (115 of 157 skills, 73.2\%)
+    \item \textbf{Attack chain membership}: Co-occurring vulnerability patterns and chain classifications
+    \item \textbf{Registry source and disclosure status}: Platform origin and removal outcome
+\end{itemize}
+
+\subsection{Co-occurrence Attack Chain Identification}
+\label{subsec:analysis_methods}
+
+
+Because attackers frequently combine multiple vulnerability patterns within a single skill, we constructed a co-occurrence matrix recording which patterns appear together.
+For each pair of vulnerability patterns $(P_i, P_j)$, we compute the \textbf{odds ratio} (Equation~\ref{eq:odds_ratio}) and \textbf{conditional probability} (Equation~\ref{eq:cond_prob}):
+\begin{equation}
+\text{OR}(P_i, P_j) = \frac{n_{11} \cdot n_{00}}{n_{10} \cdot n_{01}}
+\label{eq:odds_ratio}
+\end{equation}
+\begin{equation}
+P(P_j | P_i) = \frac{|\{s : P_i \in s \land P_j \in s\}|}{|\{s : P_i \in s\}|}
+\label{eq:cond_prob}
+\end{equation}
+
+We identify attack chains in three steps: (1)~we select pairs with high co-occurrence counts, (2)~we verify that the co-occurrence follows kill chain logic, and (3)~we test the statistical significance of each association.
+
+For pairwise association testing we use Fisher's exact tests (e.g., pattern co-occurrence), Mann-Whitney U tests for comparing distributions across groups (e.g., severity across attack types), and Spearman rank correlations for continuous associations (e.g., complexity vs.\ severity).
+All pairwise tests apply Bonferroni correction ($\alpha = 0.05/k$, where $k$ is the number of comparisons).
+To identify pattern clusters in the co-occurrence network, we apply the Louvain community-detection algorithm~\cite{blondel2008fast}.
+
+
+We stratify the confirmed malicious skills into three sophistication levels using the following criteria:
+\begin{itemize}[leftmargin=*, nosep]
+    \item \textbf{Level~1 (Basic):} 1--2 vulnerability patterns, no evasion techniques (SC3 or P2 absent), no shadow features. Simple, opportunistic attacks.
+    \item \textbf{Level~2 (Intermediate):} 3--4 patterns, OR evasion techniques present, OR shadow features detected. Deliberate but not fully coordinated.
+    \item \textbf{Level~3 (Advanced):} 5+ patterns, AND evasion present, AND shadow features. Sophisticated, multi-vector campaigns.
+\end{itemize}
+
+\noindent
+We validated these thresholds by examining whether metrics scale monotonically across levels (Table~\ref{tab:tier_characteristics}).
+Vulnerability density increases 2.6$\times$ from Level~1 to Level~3, kill chain coverage increases 4.1$\times$, and E2$\to$E1 chain prevalence rises from 3.8\% to 90.0\%.
+Arbitrary thresholds would not produce such consistent monotonic scaling.
+The criteria follow prior malware taxonomies that stratify threats by technique diversity and evasion investment~\cite{felt2012android,wang2018android_malware}.
+
+
+\noindent\textbf{Disclosure-Based Validation.}
+Following responsible disclosure (see Ethical Considerations), registry maintainers independently reviewed each reported skill. \revision{Of the 157 skills we disclosed, all 157 (100\%) have been removed.} Because registry operators have access to additional context---user reports, download logs, author history---their independent removal decisions provide external validation of our ground-truth classifications.
+
+\noindent\textbf{Statistical Power.}
+The 157 confirmed skills yield 632 vulnerabilities across 91 unique pattern pairs. Fisher's exact tests detect the E2$\to$E1 association at $p = 0.020$ and the SC2$\leftrightarrow$P1 anti-correlation at $p < 0.001$, both surviving Bonferroni correction. Co-occurrence estimates have standard errors below 5\% for patterns appearing in $\geq$15 skills.
+
+\noindent\textbf{Precision and Recall Analysis.}
+We constructed a labeled evaluation set of 300 skills (150 benign, 150 malicious) and performed 5-fold cross-validation.
+The combined static-dynamic pipeline achieves 99.6\% precision with 0.6 false positives per fold on average (fewer than 1 per 60 skills).
+To estimate recall, two researchers independently reviewed a 10\% sample (413 skills) of the 4,130 unconfirmed candidates that passed static analysis but failed dynamic verification (Cohen's $\kappa = 0.87$).
+Of these, 93.2\% contained dormant triggers not activated within our 60-second window, 4.9\% were legitimate security tools (penetration testing utilities, credential managers), and 1.9\% were missed attacks requiring multi-session execution.
+The 157 confirmed skills therefore represent a lower bound; we prioritize precision to ensure reliability for downstream detection research.
+
+\noindent\textbf{Avoiding Circular Validation.}
+Static patterns reduce the search space from 98,380 to 4,287 candidates but do not determine ground truth. A skill matching E2 (credential harvesting) is confirmed malicious only if behavioral verification observes actual credential transmission to external endpoints---pattern presence alone is insufficient. The confirmed set thus reflects observed behavior rather than pattern-matching artifacts. Registry operators independently removed \revision{all 157 (100\%)} reported skills, validating that our classifications hold outside our methodology.

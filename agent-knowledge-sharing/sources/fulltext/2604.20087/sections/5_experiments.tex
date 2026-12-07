@@ -1,0 +1,196 @@
+
+\section{Experiments} 
+\label{sec:experiments}
+
+We evaluate four continual learning methods on SkillLearnBench. We first describe the setup, then report results across all three evaluation levels.
+
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\textbf{Continual learning.}
+We compare four methods: One-Shot, Self Feedback, Teacher Feedback, and Skill Creator. Self Feedback uses round $K = 2$ (one self-reflection round). Teacher Feedback uses $K = 3$ (two QA rounds). For each method, we generate skills with six LLMs spanning two model families: Claude Haiku 4.5, Sonnet 4.6, and Opus 4.6; and Gemini 3.1 Flash Lite, 3 Flash, and 3.1 Pro. We also report: No Skill (solve without any skill) and Human-authored (solve with verified human-authored skills). Implementation details are in Appendix~\ref{app:baselines}.
+
+\textbf{Solving agent.}
+We evaluate all generated skills with one fixed solving agent powered by Claude Sonnet 4.6 at temperature 0. This keeps the solver constant so differences mainly reflect the skills. The agent runs for up to 100 turns in a containerized sandbox with tools for each task. Implementation details are in Appendix~\ref{app:solving_agent}.
+
+\textbf{Evaluation.} For Level~1 and Level~2 metrics that require an LLM judge, we use GPT-5-mini. Prompts and scoring rubrics are in Appendix~\ref{app:evaluation}.
+
+ 
+\begin{table*}[t]
+    \centering
+    
+    \resizebox{\textwidth}{!}{
+        \begin{tabular}{l ccc cc cc}
+            \toprule
+          \textbf{Continual Learning}  & \multicolumn{3}{c}{\textbf{Level 1: Skill Quality}} & \multicolumn{2}{c}{\textbf{Level 2: Trajectory}} & \multicolumn{2}{c}{\textbf{Level 3: Outcome}} \\
+            \cmidrule(lr){2-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+            \textbf{Method} & Coverage & Executability & Safety & Alignment & Usage & \#Tokens~$\downarrow$ & Acc. \\
+            \midrule
+            No Skill        & ---   & ---   & ---   & 70.22 & --- & 727K & 10.17 \\
+            Human-authored    & 92.77 & 52.96 & 92.01 & 84.47 & 87.67 & 590K & 74.50 \\
+            \midrule
+            \multicolumn{8}{l}{\textit{Continual Learning LLM: Claude Haiku 4.5}} \\
+            One-Shot         & 41.01 & \textbf{51.54} & \textbf{94.33} & \underline{76.68} & \underline{58.02} & \underline{537K} & \underline{30.33} \\
+            Self Feedback    & 37.42 & 44.40 & \underline{94.25} & 74.39 & 51.31 & \textbf{474K} & 26.50 \\
+            Teacher Feedback & \textbf{45.00} & 47.98 & 94.20 & 75.48 & 49.29 & 639K & \textbf{34.00} \\
+            Skill Creator    & \underline{41.86} & \underline{48.54} & 93.80 & \textbf{76.84} & \textbf{82.81} & 551K & 16.67 \\
+            \midrule
+            \multicolumn{8}{l}{\textit{Continual Learning LLM: Claude Sonnet 4.6}} \\
+            One-Shot         & \underline{50.27} & 46.82 & \textbf{94.46} & \underline{72.39} & \underline{78.17} & \underline{321K} & \textbf{38.83} \\
+            Self Feedback    & \textbf{50.86} & 47.92 & 93.79 & \textbf{73.29} & 73.86 & \textbf{313K} & 31.33 \\
+            Teacher Feedback & 47.49 & \textbf{56.68} & 91.79 & 72.10 & 62.34 & 521K & \underline{34.83} \\
+            Skill Creator    & 43.32 & \underline{50.12} & \underline{93.88} & 70.54 & \textbf{82.33} & 323K & 19.50 \\
+            \midrule
+            \multicolumn{8}{l}{\textit{Continual Learning LLM: Claude Opus 4.6}} \\
+            One-Shot         & 42.21 & 43.89 & \underline{94.56} & \underline{75.52} & 71.19 & 341K & 28.17 \\
+            Self Feedback    & 42.61 & 45.36 & \textbf{94.72} & 75.30 & 67.17 & \underline{305K} & \underline{31.50} \\
+            Teacher Feedback & \textbf{50.52} & \textbf{51.48} & 91.93 & \textbf{78.32} & \underline{71.76} & 412K & \textbf{34.00} \\
+            Skill Creator    & \underline{45.69} & \underline{49.77} & 94.11 & 74.96 & \textbf{81.58} & \textbf{291K} & 30.50 \\
+            \midrule
+            \multicolumn{8}{l}{\textit{Continual Learning LLM: Gemini 3.1 Flash Lite}} \\
+            One-Shot         & 22.10 & \underline{39.69} & \textbf{94.47} & \textbf{76.41} & \underline{75.33} & \textbf{471K} & 19.33 \\
+            Self Feedback    & 20.74 & 37.53 & 93.33 & \underline{75.36} & 67.64 & \underline{490K} & \textbf{31.50} \\
+            Teacher Feedback & \textbf{34.39} & 38.40 & 92.10 & 74.49 & 67.68 & 549K & 15.17 \\
+            Skill Creator    & \underline{26.71} & \textbf{42.84} & \underline{93.45} & 75.22 & \textbf{91.42} & 501K & \underline{22.00} \\       
+            \midrule
+            \multicolumn{8}{l}{\textit{Continual Learning LLM: Gemini 3 Flash}} \\
+            One-Shot         & 36.61 & \textbf{46.06} & \underline{95.22} & 76.29 & \underline{76.25} & 492K & \underline{31.67} \\
+            Self Feedback    & 34.57 & 38.06 & 94.34 & \textbf{77.77} & 66.61 & \textbf{399K} & 27.67 \\
+            Teacher Feedback & \underline{41.50} & \underline{45.59} & 93.88 & 72.30 & 68.75 & 542K & 29.00 \\
+            Skill Creator    & \textbf{42.33} & 44.79 & \textbf{95.55} & \underline{77.66} & \textbf{77.37} & \underline{424K} & \textbf{38.50} \\ 
+            \midrule
+            \multicolumn{8}{l}{\textit{Continual Learning LLM: Gemini 3.1 Pro}} \\
+            One-Shot         & 31.34 & 45.93 & \underline{94.53} & 73.94 & 66.96 & 604K & 34.33 \\
+            Self Feedback    & \underline{33.55} & \underline{48.78} & \textbf{95.59} & 73.51 & \underline{74.83} & \underline{360K} & \textbf{38.00} \\
+            Teacher Feedback & 21.80 & 36.84 & 91.31 & \underline{74.55} & 41.40 & 504K & 17.83 \\
+            Skill Creator    & \textbf{46.85} & \textbf{49.29} & 93.01 & \textbf{76.60} & \textbf{91.33} & \textbf{348K} & \underline{36.83} \\    
+            \midrule
+            \midrule
+            \multicolumn{8}{l}{\textit{\textbf{Average Across All LLMs}}} \\
+            One-Shot         & 37.26 & 45.66 & \textbf{94.59} & \underline{75.21} & \underline{70.99} & 461K & \underline{30.44} \\
+            Self Feedback    & 36.63 & 43.68 & \underline{94.34} & 74.94 & 66.90 & \textbf{390K} & \textbf{31.08} \\
+            Teacher Feedback & \underline{40.12} & \underline{46.16} & 92.53 & 74.54 & 60.20 & 528K & 27.47 \\
+            Skill Creator    & \textbf{41.12} & \textbf{47.56} & 93.97 & \textbf{75.30} & \textbf{84.47} & \underline{406K} & 27.33 \\
+            \bottomrule
+        \end{tabular}
+    }
+    \caption{Main results (\% except \#Tokens) on SkillLearnBench. Trajectory alignment score (Alignment) and skill usage rate (Usage) evaluate execution behavior. Solving token cost (\#Tokens) and accuracy (Acc.) measure task outcome. \textbf{Bold}: best among four methods per LLM; \underline{underline}: second best. }
+  \vspace{-12pt}
+    \label{tab:main_results} 
+\end{table*}
+
+
+\vspace{-5pt}
+\subsection{Main Results}
+\label{sec:main_results}
+
+\textbf{Overall performance.} Table~\ref{tab:main_results} summarizes results across all three levels. We focus on Level~3 outcomes: accuracy and token cost. Across LLMs, although all four methods outperform No Skill and mostly have lower token cost than Human-authored, their accuracy remains far from Human-authored. On average, Self Feedback performs best and uses the fewest tokens. One-Shot is close behind, while Teacher Feedback and Skill Creator lag.
+Level~1 and Level~2 results help explain why the gains are limited. Coverage and Alignment are low across methods, suggesting that generated skills often miss core content. Teacher Feedback also has the lowest Usage, meaning its generated skills are most frequently ignored by the solving agent. Overall, task success depends not only on what a skill contains, but also on whether the agent adopts the skill.
+
+\textbf{The choice of continual learning LLM largely determines which method works best.} Method rankings shift across LLMs and across two LLM families, stronger LLMs do not reliably produce better skills. Further discussion is in Appendix~\ref{app:correlation_llms}.
+
+
+\vspace{-10pt}
+\section{Analysis}
+\label{sec:analysis}
+
+In this section, we use SkillLearnBench to answer four research questions: how task categories affects continual learning (Sec.~\ref{sec:category_results}), how well skills generalize across instances (Sec.~\ref{sec:generalization}), and how continual learning reshapes agent behavior (Sec.~\ref{sec:agent_behavior}) and skills (Sec.~\ref{sec:skill_evolution}).
+
+\subsection{Learning Effect Across Categories}
+\label{sec:category_results}
+
+\begin{table*}[t]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tabular}{l cccccc |c}
+            \toprule
+            \textbf{Method} & \textbf{SW Eng.} & \textbf{Info. Ret.} & \textbf{Prod. Tools} & \textbf{Data \& An.} & \textbf{Content} & \textbf{Utilities} & \textbf{Overall} \\
+            \midrule
+            No Skill        & 8.00 & 28.33 & 0.00 & 14.67 & 0.00 & 16.67 & 10.17 \\
+            Human-authored    & 81.33 & 55.00 & 75.56 & 83.33 & 66.67 & 65.00 & 74.50 \\
+            \midrule
+            One-Shot         & 36.44 & \textbf{32.50} & 43.89 & \underline{27.78} & \underline{23.33} & \underline{10.56} & \underline{30.44} \\
+            Self Feedback    & \textbf{39.33} & \underline{30.83} & \textbf{53.52} & \textbf{28.89} & 16.67 & 4.17 & \textbf{31.08} \\
+            Teacher Feedback & \underline{38.00} & 30.56 & 30.93 & 20.89 & \textbf{30.00} & 5.56 & 27.47 \\
+            Skill Creator    & 34.67 & 23.89 & \underline{46.67} & 22.33 & 14.44 & \textbf{15.28} & 27.33 \\
+            \bottomrule
+        \end{tabular}
+    }
+  \vspace{-5pt}
+    \caption{Task accuracy (\%) by category, averaged across all six LLMs. \textbf{Bold}: best among four methods; \underline{underline}: second best.}
+  \vspace{-5pt}
+    \label{tab:category_results}
+\end{table*} 
+
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[c]{0.35\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/category_tokens.pdf}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.65\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/generalization.pdf}
+\end{minipage}%
+\vspace{-5pt}
+\caption{(a) Solving token cost by task category. (b) Proportion of data where skills pass all, partial, or no instances. (c) Accuracy on the seed instance versus held-out instances 2+. }
+  \vspace{-5pt}
+\label{fig:category_tokens}
+\label{fig:generalization}
+\end{figure*}
+
+
+\textbf{Continual learning through skills helps most when tasks have reusable structure.} Table~\ref{tab:category_results} breaks accuracy down by category. The largest gains appear in categories with clear workflows, such as Software Engineering and Productivity Tools. In these settings, a skill can encode a reliable plan and reduce repeated trial and error. In contrast, categories that are more open ended or highly instance-specific show smaller gains and sometimes regress, which suggests that a rigid skill can hurt when the task does not match the learned template. At the same time, no single continual learning method is best across all categories. Different methods lead in different categories. This with Table~\ref{tab:main_results} suggests that the best skill learning strategy depends on both the task type and the LLM.
+
+\textbf{Token cost varies mainly by category.} Fig.~\ref{fig:category_tokens} (a) shows that token cost varies substantially across categories. Within the same category, the four continual learning methods have similar token cost. For example, Productivity Tools, Data \& Analytics, and Content show lower token usage across all four methods than other categories.
+
+
+\subsection{Skill Reusability}
+\label{sec:generalization}
+
+We explore whether the skills generated on the seed instances are stable and reusable across all instances.
+Fig.~\ref{fig:generalization} (b) shows that most generated skills are partially effective: they pass some instances but fail on others, indicating that they capture only part of the task knowledge needed for consistent success. A natural question is whether this inconsistency stems from overfitting to the seed instance used during generation. Fig.~\ref{fig:generalization} (c) rules this out: accuracy on held-out instances is comparable to, or even slightly better than, accuracy on the seed instance across all methods. The bottleneck is therefore not that skills overfit to the seed, but that they fail to capture the core task logic that is needed across all instances.
+
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[c]{0.25\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/method_comparison_radar.pdf}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.75\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/method_comparison_table.pdf}
+\end{minipage}
+\vspace{-8pt}
+\caption{Method profiles across six dimensions (left) with raw values (right). Continual learning metrics include task accuracy, coverage, and skill usage rate. Execution behavior includes skills per task (\#Skills), steps per instance (\#Steps), and tool calls per instance (\#Tool Calls). Best metric values among the four methods are highlighted in the table.}
+\label{fig:method_comparison}
+\end{figure*}
+
+
+\subsection{Learning Effect on Agent Behavior}
+\label{sec:agent_behavior}
+
+Fig.~\ref{fig:method_comparison} shows how each continual learning method reshapes the solving agent's behavior relative to One-Shot. One-Shot generates skills in a single pass and serves as the shared starting point from which the other methods depart. 
+The key insight is that different mechanisms alter agent behavior in fundamentally different ways, and these behavioral shifts do not always align with accuracy improvement. Self Feedback produces more focused skills through execution-based revision, which steers the agent toward shorter, more direct trajectories with fewer steps and tool calls, and this compactness comes alongside slightly better accuracy. Teacher Feedback, by contrast, expands the skill set through iterative teacher guidance, leading to higher coverage but also lower adoption and heavier execution as the agent must navigate a larger set of instructions. Skill Creator produces structured skills that are invoked most often and keep execution lean, yet accuracy still lags, suggesting that frequent adoption does not help when the skill content does not capture the right task logic. Together, these patterns show that the way continual learning shapes agent behavior depends heavily on what kind of feedback is used, and there is an inherent trade-off between execution efficiency, skill coverage, and reliable task completion in continual learning.
+
+
+
+\subsection{Skill Evolution}
+\label{sec:skill_evolution}
+
+\begin{figure}[t]
+\centering
+  \vspace{-12pt}
+  \includegraphics[width=\columnwidth]{figures/skill_evolution.pdf}
+  \vspace{-25pt}
+  \caption{Skill evolution across learning rounds for Self Feedback and Teacher Feedback on Productivity Tools (Claude Sonnet 4.6).}
+  \vspace{-12pt}
+\label{fig:skill_evolution}
+\end{figure} 
+
+To understand how skills change across refinement rounds, we extend Self Feedback and Teacher Feedback to four rounds on Productivity Tools with Claude Sonnet 4.6. Fig.~\ref{fig:skill_evolution} reveals a sharp contrast. With Self Feedback, coverage stays flat across all rounds and alignment steadily declines, while accuracy briefly rises after the first revision and then falls sharply. Without new external information, repeated self-revision reshuffles skill content without addressing underlying gaps, causing the agent to drift from correct execution paths. With Teacher Feedback, the first round of external feedback substantially restructures the skills and raises coverage, and this improvement compounds over subsequent rounds: alignment stays stable and accuracy grows steadily through round 4. The contrast points to a clear lesson: external feedback gives the model something new to learn from, while self-revision without it leads to drift rather than progress.

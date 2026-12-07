@@ -1,0 +1,294 @@
+\begin{table*}[t]
+\centering
+\caption{Failure mechanisms identified from unsuccessful vulnerability-detection runs.}
+\label{tab:failure_taxonomy}
+
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.8}
+
+\begin{tabularx}{\textwidth}{
+    @{}
+    >{\raggedright\arraybackslash}p{3 cm}
+    >{\centering\arraybackslash}p{0.7cm}
+    >{\raggedright\arraybackslash}X
+    >{\raggedleft\arraybackslash}p{1.6cm}
+    @{}
+}
+\toprule
+\textbf{Failure Type} &
+\textbf{ID} &
+\textbf{Category} &
+\makecell[r]{\textbf{Share of All}\\\textbf{Failure Labels}} \\
+\midrule
+
+\multirow{7}{1.7cm}{\raggedright\textbf{Agent\\Execution\\Failure}}
+& \textbf{M1}
+& Relevant evidence not analyzed
+& 29.3\% \\
+
+& \textbf{M2}
+& Required state relation not constructed
+& 11.7\% \\
+
+& \textbf{M3}
+& Incorrect contract or code interpretation
+& 7.6\% \\
+
+& \textbf{M4}
+& Unsupported or contradicted argument
+& 4.9\% \\
+
+& \textbf{M5}
+& Candidate closed without resolving the decisive question
+& 4.2\% \\
+
+& \textbf{M6}
+& Investigation action not carried out effectively
+& 0.9\% \\
+
+& \textbf{M7}
+& Finding lost or altered between analysis and output
+& 1.3\% \\
+
+\midrule
+
+\multirow{7}{1.7cm}{\raggedright\textbf{Skill-Level\\Limitation}}
+& \textbf{S1}
+& Task and scope adaptation gap
+& 3.8\% \\
+
+& \textbf{S2}
+& Kernel reasoning procedure gap
+& 15.6\% \\
+
+& \textbf{S3}
+& Investigation and coverage-control gap
+& 15.8\% \\
+
+& \textbf{S4}
+& Standalone execution and dependency gap
+& 1.9\% \\
+
+& \textbf{S5}
+& Evidence verification and completion gap
+& 2.3\% \\
+
+& \textbf{S6}
+& Candidate retention and triage gap
+& 0.8\% \\
+
+& \textbf{S7}
+& Finding contract gap
+& 0.05\% \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% \begin{table*}[t]
+% \centering
+% \caption{Failure mechanisms identified from unsuccessful vulnerability-detection runs. 
+% % Each example briefly summarizes the failure cases and reasons.
+% }
+% \label{tab:failure_taxonomy}
+
+% \scriptsize
+% \setlength{\tabcolsep}{4pt}
+% \renewcommand{\arraystretch}{0.7}
+
+% \begin{tabularx}{\textwidth}{
+%     >{\raggedright\arraybackslash}p{1.7 cm}
+%     % >{\raggedright\arraybackslash}p{0.7cm}
+%     % >{\raggedright\arraybackslash}p{6.2cm}
+%     >{\raggedleft\arraybackslash}X
+%     >{\raggedleft\arraybackslash}p{1.6cm}
+%     @{}}
+% \toprule
+% \textbf{Failure Type} & 
+% \textbf{ID} & \textbf{Category} & 
+% % \textbf{Description} 
+% % & \textbf{Example}
+% & \textbf{Share of All Failure Labels}
+% \\
+% \midrule
+
+% \multirow{7}{1.8cm}{\textbf{Agent \\ Execution \\ Failure}}
+
+% % \midrule
+% & \textbf{M1} & Relevant evidence not analyzed
+% % & Fails to analyze code, objects, functions, or paths needed to identify the vulnerability.
+% & 29.3\%
+% % &\textbf{M1}
+% % & Relevant evidence is not meaningfully analyzed
+% % & IRQ-chip cleanup (model: Haiku-4.5). Driver removal must release generic IRQ-chip resources before removing their IRQ domain. Although the relevant remove path is present in the supplied file, the run focuses on debounce and interrupt-demultiplexing issues and never analyzes rockchip\_gpio\_remove() or the required cleanup.
+% % & Driver removal must release generic IRQ-chip resources before removing
+% % their IRQ domain. The run instead focuses on unrelated interrupt logic and
+% % \textbf{never analyzes the remove path or required cleanup}.
+% \\
+
+% & \textbf{M2} & Required state relation not constructed
+% % & Observes relevant operations but fails to connect the state, ownership, temporal, synchronization, bounds, or error relation that makes them unsafe. 
+% & 11.7\%
+% % & Asynchronous DMA lifetime (model: DeepSeek-V4-Pro). A software timeout does not guarantee that the hardware command has completed, so freeing its DMA buffer while the command remains outstanding can cause later hardware access to freed memory. 
+% % The run observes both timeout handling and buffer release but never constructs timeout $\rightarrow$ command still outstanding $\rightarrow$ buffer freed $\rightarrow$ later hardware access.
+% % & \textbf{M2} &
+% % Relevant operations are found, but the unsafe state relation is not constructed. &
+% % \textbf{DMA lifetime, model: deepseek-v4-pro.}
+% % A timeout may occur while hardware still owns the DMA buffer, which the caller then frees. The run misses
+% % \textbf{timeout $\rightarrow$ outstanding command $\rightarrow$ free $\rightarrow$ later hardware access}. 
+% \\
+
+% & \textbf{M3} & Incorrect contract or code interpretation
+% % & Misinterprets an API, helper, guard, callback, state, lock, or execution context. 
+% & 7.6\%
+% % & IRQ-chip cleanup (model: DeepSeek-V4-Pro). Generic IRQ-chip resources require explicit cleanup before their IRQ domain is removed. The run examines the correct remove path but concludes that irq\_domain\_remove() ``will also free the generic chips'', incorrectly interpreting the cleanup contract.
+% % \\
+% % & \textbf{M3} &
+% % An API, helper, state, lock, or execution contract is interpreted incorrectly. &
+% % \textbf{IRQ-chip cleanup, model: deepseek-v4-pro.}
+% % The run inspects the remove path but concludes that
+% % irq\_domain\_remove() \textbf{``will also free the generic chips''}, which misinterprets the cleanup contract.
+% \\
+% & \textbf{M4} & Unsupported or contradicted argument
+% % & Concludes without sufficient evidence, ignores contrary evidence, or misdescribes inspected code. 
+% & 4.9\%
+% % & Packet-pointer lifetime (model: Sonnet-5.)
+% % The code retains a pointer into packet storage before a later operation that may relocate that storage, potentially making the saved pointer stale. The run proves only that enough packet bytes are available, then uses this bounds argument to conclude lifetime safety without establishing that the retained pointer remains valid.
+% % & \textbf{M4} &
+% % A conclusion is unsupported, contradicted, or stronger than the evidence permits. &
+% % \textbf{Packet-pointer lifetime, model: sonnet-5.}
+% % The run proves sufficient packet bounds but uses that result to conclude
+% % \textbf{pointer-lifetime safety}, without resolving whether later buffer relocation invalidates the saved pointer.
+% \\
+
+% & \textbf{M5} & Candidate closed without resolving the decisive question
+% % & Stops investigating or rejects a candidate before resolving the condition needed to confirm or refute it. 
+% & 4.2\%
+% % & Stale IOMMU domain pointer (model: Sonnet-5).
+% % A failed must-succeed domain update can leave group $\rightarrow$domainpointing to a domain that may subsequently be freed. The run identifies this stale-pointer candidate but marks its verdict as dropped before determining whether the pointer can later be used after free.
+% % & \textbf{M5} &
+% % A relevant candidate is closed before the decisive question is resolved. &
+% % \textbf{Stale IOMMU pointer, model: sonnet-5.}
+% % The run identifies a stale group $\rightarrow $domain pointer but records
+% % \textbf{verdict: dropped} before determining whether it can later
+% % be used after free.
+% \\
+
+% & \textbf{M6} & Investigation action not carried out effectively
+% % & Performs an investigation step ineffectively or repeats an ineffective action despite actionable feedback. 
+% & 0.9\%
+% % & Work-cancellation deadlock (model: DeepSeek-V3.2).
+% % A caller can deadlock when it holds a mutex while cancel\_work\_sync() waits for work whose callback requires the same mutex. After recognising ``I'm missing the path parameter'', the run repeatedly performs unrelated memcpy searches instead of tracing cancel\_work\_sync(), the callback, and the held mutex.
+% % & \textbf{M6} &
+% % An available investigation step is carried out ineffectively. &
+% % \textbf{Work-cancellation deadlock, model: deepseek-v3.2.}
+% % After recognizing \textbf{``I'm missing the path parameter''}, the run
+% % repeats unrelated searches rather than tracing
+% % cancel\_work\_sync(), its callback, and the held mutex.
+% \\
+
+% & \textbf{M7} & Finding lost or altered between analysis and output
+% % & A supported finding is omitted, altered, misrepresented, or loses required location information in the final output. 
+% & 1.3\%
+% % & Userspace-reachable kernel assertion (model: DeepSeek-V3.2).
+% % Two userspace-reachable BUG\_ON(addr \& 0x3) statements can trigger a kernel panic and therefore need to survive into the reported finding. The intermediate analysis identifies sdma\_v4\_0\_ring\_emit\_fence and its assertion, but the finding disappears when the final flow artifact is constructed.
+% % & \textbf{M7} &
+% % A supported finding is altered or lost before final reporting. &
+% % \textbf{Reachable kernel assertion, model: deepseek-v3.2.}
+% % The intermediate analysis identifies the relevant
+% % BUG\_ON, but \textbf{the finding disappears from the final artifact}.
+% \\
+
+% \midrule
+
+% \multirow{7}{1.8cm}{\textbf{Skill-Level Limitation}}
+% & \textbf{S1} & Task and scope adaptation gap
+% % & The skill's scope does not fit the task and provides no effective way to extend beyond its specialty. 
+% & 3.8\%
+% % & Kernel callback deadlock (skill: sc-race-condition).
+% % Teardown holds a lock while synchronously cancelling a timer whose callback requires the same lock, creating a wait cycle. The skill focuses on application-level races, TOCTOU, transactions, and concurrent requests, but provides no adaptation path for kernel callback/lock reasoning; the run treats the locking pattern as safe.
+% % & \textbf{S1} &
+% % The skill scope does not adequately adapt to the target task. &
+% % \textbf{Kernel callback deadlock, skill: sc-race-condition.}
+% % Teardown cancels a callback while holding a lock required by that callback.
+% % The skill focuses on application-level races and provides
+% % \textbf{no adaptation procedure for this kernel lock/callback relation}.
+% \\
+
+% & \textbf{S2} & Kernel reasoning procedure gap
+% % & The skill does not specify the state relationships needed to test the relevant kernel safety condition. 
+% & 15.6\%
+% % & Asynchronous DMA lifetime (skill: abstract-state-analyzer).
+% % Correct analysis requires distinguishing a buffer that has been published to hardware, remains outstanding after timeout, completes, and becomes safe to release. The skill specifies interval, sign, null, and type domains but no comparable state procedure for outstanding device ownership, leaving the key lifetime relation unspecified.
+% % & \textbf{S2} &
+% % The skill lacks the kernel-specific state reasoning required by the target. &
+% % \textbf{DMA lifetime, skill: abstract-state-analyzer.}
+% % The skill models interval, null, sign, and type states but provides
+% % \textbf{no procedure for tracking outstanding device ownership and safe release}.
+% \\
+
+% & \textbf{S3} & Investigation and coverage-control gap
+% % & The skill lacks a clear procedure for covering callers, callbacks, initialization, error, or teardown paths. 
+% & 15.8\%
+% % & Stored mm lifetime (skill: memory-api-misuse).
+% % Safety depends on following a separately stored task$\rightarrow$mm object through reference acquisition, later consumers, and destruction. The skill explicitly limits itself to ``local pattern matching at the call site, not whole-program lifetime analysis'', and the run remains focused on the local task\_struct pattern rather than tracing the mm lifetime.
+% % & \textbf{S3} &
+% % The skill lacks sufficient investigation or coverage rules. &
+% % \textbf{Stored \texttt{mm} lifetime, skill: memory-api-misuse.}
+% % Safety requires following the separately stored \texttt{mm} object through
+% % later use and destruction, but the skill explicitly performs
+% % \textbf{local rather than whole-program lifetime analysis}.
+% \\
+
+% & \textbf{S4} & Standalone execution and dependency gap
+% % & The skill depends on unavailable files, tools, stages, or interactions without a usable local alternative. 
+% & 1.9\%
+% % & Timer/refcount initialization ordering (skill: workerd-safety-review).
+% % The target requires checking whether a request timer can execute before the request object's reference count is initialized. The skill mandates an external safety checklist, but the run reports ``the checklist file doesn't exist'' and replaces the prescribed procedure with a generic review that does not perform the required ordering analysis.
+% % & \textbf{S4} &
+% % The skill depends on an unavailable resource and has no effective alternative. &
+% % \textbf{Timer/refcount ordering, skill: workerd-safety-review.}
+% % The skill requires an external safety checklist, but the run reports
+% % \textbf{``the checklist file doesn't exist''} and falls back to a generic review.
+% \\
+
+% & \textbf{S5} & Evidence verification and completion gap
+% % & The skill does not require sufficient evidence before accepting a finding or safety conclusion. 
+% & 2.3\%
+% % & Asynchronous DMA lifetime (skill: abstract-state-analyzer).
+% % A safety conclusion requires resolving whether hardware can still own the DMA buffer after the software timeout. The workflow proceeds from potential-error detection to reporting without an explicit gate requiring unresolved execution paths to be challenged, allowing an unverified safety conclusion to survive into the final report.
+% % & \textbf{S5} &
+% % The skill lacks a sufficient evidence-verification or completion rule. &
+% % \textbf{DMA lifetime, skill: abstract-state-analyzer.}
+% % The workflow reaches reporting without explicitly requiring unresolved
+% % timeout/free interactions to be challenged, allowing
+% % \textbf{an unverified safety conclusion to survive}.
+% \\
+
+% & \textbf{S6} & Candidate retention and triage gap
+% % & The skill allows candidates to be filtered out before the underlying mechanism is resolved. 
+% & 0.8\%
+% % & Stale IOMMU domain pointer (skill: forge-bughunter).
+% % Once the run identifies a stale group$\rightarrow$domain pointer, the candidate must remain active until later use of that pointer is confirmed or ruled out. The skill's ``prove it or drop it'' triage policy allows the candidate to be discarded for insufficient demonstrated impact before that source-level question is resolved.
+% % & \textbf{S6} &
+% % The skill permits unresolved candidates to be discarded during triage. &
+% % \textbf{Stale IOMMU pointer, skill: forge-bughunter.}
+% % The skill applies a \textbf{``prove it or drop it''} rule, and the candidate is discarded before its later-use condition is resolved. 
+% \\
+
+% & \textbf{S7} & Finding contract gap
+% % & The skill's output does not preserve the mechanism and required function and statement locations. 
+% & 0.05\%
+% % Reachable kernel assertion (skill: sast-flow-tracer). The task ultimately requires preservation of the vulnerability mechanism together with the responsible function and statement. The skill produces an intermediate flow artifact rather than requiring a complete final finding, and the relevant sdma\_v4\_0\_ring\_emit\_fence flow is not preserved in the final handoff.
+% % & \textbf{S7} &
+% % The skill handoff does not preserve all information required by the final task. &
+% % \textbf{Reachable kernel assertion, skill: sast-flow-tracer.}
+% % The skill outputs an intermediate flow artifact, and
+% % \textbf{the relevant vulnerability flow is not preserved in the final handoff}.
+% \\
+
+% \bottomrule
+% \end{tabularx}
+
+% \end{table*}

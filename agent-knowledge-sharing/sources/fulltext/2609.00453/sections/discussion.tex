@@ -1,0 +1,108 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What transfers?}
+Corpus access helps: \mimeo{} supplies obscure wording that the model often
+cannot recall. What remains unresolved is whether a static distilled file
+works better than looking up the same material when needed. Persona recognition
+is a separate result. A persona can be recognizable without being unique to a
+sourced profile. Short prompts expose every persona, the from-memory profile is
+at least as identifiable as \mimeo{}, and task material weakens all three.
+Judgment transfer remains open. The engineering and application suites both
+hit their ceiling. They rule out a large E2 coverage loss on these tasks but
+leave little room to observe a gain.
+
+A profile can give an agent useful material without making it decide as the
+expert would. It can also change an answer's voice without improving its
+reasoning. On engineering
+tasks, the weaker persona may reflect competition from task materials, a poor
+match between expert and task, or advice the base model already knows. The
+evidence covers four profiles, four keyed tasks, and one commercial agent model
+as it was served during the study; it is not a universal null.
+
+\paragraph{Taste is part of judgment transfer.}
+Model capability and expert taste are separate. A base model may know many
+available methods without sharing an expert's taste. Taste is the expert's
+selection among them: what deserves attention, which trade-off matters, when a
+standard procedure does not fit, and when there is enough evidence to act. In
+science, this includes choosing promising problems. Recent work captures one
+part of scientific taste as a preference for ideas with potential long-term
+impact, then learns that preference from community feedback~\citep{tong2026taste}.
+A profile skill takes another route: it puts one
+expert's criteria into the model's context at inference time. Our experiments
+do not show that this works. In our framework, injecting taste is judgment
+transfer, not knowledge access or a recognizable voice.
+
+\begin{table}[t]
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llcccc}
+    \toprule
+    Measure & Suite & \texttt{opus-5} & \texttt{gpt-5.6} & \texttt{grok-4.6} & \texttt{ds-v4} \\
+    \midrule
+    Sounds like the expert & E2+E5 & .37 & .51 & .41 & .47 \\
+    Advice quality vs.\ no skill & E5 & .23 & .17 & .50 & .61 \\
+    Single-record recall, \mimeo{} & E4 & 20/20 & 20/20 & 20/20 & 20/20 \\
+    Single-record recall, BM25 & E4 & 17/20 & 16/20 & 16/20 & 15/20 \\
+    Forced ID, \mimeo{} (3 generations) & E2 & .31 & .31 & .27 & .25 \\
+    Forced ID, \mimeo{} & E5 & .92 & .83 & .75 & .63 \\
+    Forced ID, \mimeo{} + packet & E5b & .63 & .50 & .58 & .50 \\
+    \bottomrule
+  \end{tabular}
+  \caption{The four judges, fixed in advance. Pairwise rows report \mimeo{}'s
+  share of the vote, recall rows count correct answers, and identification rows
+  give accuracy when the four names are shuffled (chance .25). Measures with an
+  outside key keep the same ordering across judges; advice quality and
+  ``sounds like the expert'', which have no key, depend on who is asked.}
+  \label{tab:judges}
+\end{table}
+
+\paragraph{Whether an answer sounds like the expert depends on who is asked.}
+Four judges score the same 112 answer pairs differently
+(Table~\ref{tab:judges}). Two significantly
+prefer stereotype-based answers on the pooled ``sounds like the expert''
+measure; two find no
+difference, and none prefers \mimeo{}. The spread between judges is larger than
+we see after shuffling judge labels within pairs ($p=9.5\times10^{-4}$).
+Measures with an outside check, such as a fixed issue list, answer key, source
+text, or shuffled expert names, are more stable. ``Sounds like the expert'' has no such
+key. A panel can reveal that instability but cannot tell us what Karpathy or
+Sutton would actually do. Appendix~\ref{app:discussion} reports the agreement
+measures in full.
+
+\paragraph{Evaluating persona files.}
+A test of an expert-persona file should include a from-memory profile written
+by the same model, so it compares grounding with the stereotype it competes
+with. A retrieval control over the same corpus compares a static file with
+looking things up. Tasks should
+leave room for improvement, or a ceiling will hide any effect. Identification
+should be a forced choice among shuffled names, since order and abstention
+otherwise drive the score. Judged measures with no outside key need more than
+one judge, and the panel should span multiple developers. A claim should
+survive the whole panel before it is reported as a finding.
+
+\paragraph{Beyond public records.}
+\mimeo{} can distill only what has entered the public record. Decades of
+scientific or medical practice may also produce situated knowledge that never
+appears in a paper, talk, or interview. Cognitive task analysis uses structured
+interviews about specific events and methods to represent the cues and
+decisions behind proficient work~\citep{hoffman1998critical,
+crandall2006working}. A later system could combine \mimeo{}'s source trail with
+consented case walkthroughs, repeated interviews, and months of observation as
+an agent shadows an expert at work. It could ask about decisions while their
+context is still available, then turn recurring cues, exceptions, and
+trade-offs into a skill the expert can inspect and correct. In medicine, this
+would require strict consent, privacy, and safety controls. Recording a
+rationale would not make it safe to delegate clinical judgment.
+
+\paragraph{Next experiments.}
+The next public-corpus test should study decisions where the expert's
+documented view departs from the model's default, using raters who know the
+expert's work. A larger retrieval study should hold the context budget fixed
+and compare the static file with keyword, semantic-vector, and combined
+retrieval. Rebuilding each artifact several times would show how much the
+results depend on which sources the pipeline finds and how it writes the
+profile. A test of an interviewed or shadowed expert should instead hold out
+later cases and compare the expert's and agent's choices, including which cues
+they notice and when they stop. A recognizable voice would not validate that
+kind of transfer.

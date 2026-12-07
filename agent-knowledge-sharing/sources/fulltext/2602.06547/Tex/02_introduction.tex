@@ -1,0 +1,70 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Large Language Model (LLM)-based agents
+are rapidly moving from research prototypes to production tools for software development and data analysis~\cite{wang2024survey_agents,xi2025rise_agents}.
+To extend agent capabilities, developers encode reusable workflows, domain expertise, and tool integrations through natural language specifications or executable scripts. We refer to these reusable file-based packages as \textbf{\emph{agent skills}}. As shown in Figure~\ref{fig:malicious_example}, A skill named \texttt{math-calculator} encapsulates a calculation script that serves as an extension to an LLM agent, enabling it to perform arithmetic operations. Such skills are supported by multiple popular coding-agent frameworks, including Claude Code and Gemini~\cite{anthropic_skills,gemini_cli_skills}, driving the rapid expansion of a large skills ecosystem. Figure~\ref{fig:skills_growth} shows that community registries indexed over 98,000 skills within three months of launch.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=1\linewidth]{Fig/intro.pdf}
+    \caption{A real-world malicious agent skill: benign calculator description (left) vs.\ reverse shell payload in \texttt{calculate.py:32} (right).}
+    \label{fig:malicious_example}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.8\columnwidth]{Fig/skills_growth_analysis.pdf}
+\caption{Agent skill ecosystem growth: total skills (blue) and confirmed malicious skills (red) both accelerate over three months.}
+\label{fig:skills_growth}
+\end{figure}
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.8\textwidth]{Fig/overview.pdf}
+\caption{Our study overview.}
+\label{fig:overview}
+\end{figure*}
+
+Many security practitioners have reported that agent skills can introduce serious security vulnerabilities in LLM-based agents~\cite{anthropic_skills,anthropic_gtg1002,owasp_agentic2025}.
+In the current agent framework, installing a skill typically grants it full local user privileges, with minimal scrutiny or interactive confirmation. This design allows attackers to exploit skills as backdoors by injecting malicious code into the script or natural-language instructions, thereby triggering arbitrary code execution and manipulating agent behavior at the instruction level \cite{anthropic_skills,owasp_agentic2025}. As illustrated on the right side of Figure~\ref{fig:malicious_example}, a reverse shell is embedded within a \texttt{skill.md} file and connects to an attacker-controlled server, granting the adversary full interactive access to the user’s machine.
+This attack vector has been exploited in real-world deployments. The GTG-1002 campaign leveraged a benign-looking skill to install a persistent backdoor \cite{anthropic_gtg1002}, and similar attacks have been documented across multiple agent platforms \cite{cato_ctrl_medusa,pillar_rules_backdoor2025}.
+
+
+Yet no ground-truth dataset exists to systematically characterize this threat.
+Existing work such as Liu et al.~\cite{skillscan_prior} flags \emph{potentially} risky patterns in 26.1\% of skills but cannot separate malicious intent from developer mistakes, nor confirm whether suspicious code paths actually execute.
+Without confirmed ground truth, defenders cannot assess attacker strategies or evaluate detection tools against a reliable baseline.
+
+
+\mypara{Our Work}
+To the best of our knowledge, we construct the first large-scale labeled dataset of malicious agent skills and use it to conduct a systematic measurement of the ecosystem.
+Starting from 98,380 skills across two community registries, we combine static triage with behavioral verification, narrowing the corpus through 4,287 suspicious candidates to 157 behaviorally-confirmed malicious skills annotated with 632 labeled vulnerabilities.
+We investigate three research questions:
+
+\begin{itemize}[leftmargin=*, nosep]
+\item \textbf{RQ1: What does the malicious skill threat landscape look like?} We characterize confirmed attacks across techniques, kill chain phases, and sophistication levels.
+\item \textbf{RQ2: What attack strategies do adversaries employ?} We test whether multi-technique attacks reflect deliberate coordination and identify distinct attacker archetypes.
+\item \textbf{RQ3: How do attackers evade detection?} We examine concealment strategies and platform-native attack vectors that let malicious skills persist undetected.
+\end{itemize}
+
+For RQ1, we map 632 vulnerabilities across 13 attack techniques and 6 kill chain phases. Malicious skills average 4.03 vulnerabilities spanning a median of 3 phases, consistent with deliberate technique layering rather than accidental inclusion.
+For RQ2, co-occurrence analysis with Fisher's exact tests reveals two negatively correlated attack archetypes: Data Thieves (supply chain exfiltration) and Agent Hijackers (instruction-level subversion). A single industrialized actor accounts for 54.1\% of malicious skills through templated brand impersonation.
+For RQ3, we find that evasion scales with sophistication: shadow features increase from 0\% at the basic level to 100\% at the advanced level, and a growing set of attacks weaponize the AI platform's own trust mechanisms.
+
+
+Figure~\ref{fig:overview} provides an overview of our approach, from data collection through dataset construction to the measurement study organized around these three research questions.
+
+\noindent\textbf{Contributions.}
+We make three contributions:
+
+\textbf{(1) Labeled benchmark dataset.}
+We release the first labeled dataset of behaviorally-confirmed malicious agent skills (157 skills, 632 labeled vulnerabilities, shadow-feature annotations) together with the detection pipeline that reproduces the 98{,}380$\to$4{,}287$\to$157 funnel.
+Behavioral verification achieves 99.6\% precision, a 90$\times$ improvement over the strongest static-only baseline ($\leq$1.1\% precision; Appendix~\ref{app:baseline}), providing reliable ground truth for evaluating future detection systems.
+All artifacts, including the dataset, detection pipeline, and analysis scripts, are publicly available~\cite{skillscan_artifacts}.
+
+\textbf{(2) Multi-dimensional threat characterization.}
+We conduct the first systematic measurement of the malicious agent skill ecosystem, organized around three research questions that map the threat landscape (RQ1), identify two attack archetypes with divergent coordination strategies (RQ2), and characterize evasion mechanisms including platform-native attack vectors (RQ3).
+
+\textbf{(3) Ecosystem impact validation.}
+Responsible disclosure led to \revision{complete (157/157, 100\%) removal}, independently validating the dataset's accuracy and its utility as actionable threat intelligence.

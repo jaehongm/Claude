@@ -1,0 +1,30 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We introduced \skillevolbench{}, a diagnostic benchmark for evaluating whether agents can transform episodic task experience into reusable procedural skills. 
+Rather than only measuring whether skills help at inference time, \skillevolbench{} targets the missing step from experience reuse to skill formation. 
+Its role-conditioned task families, verifier-backed feedback, frozen deployment phase, replay setting, and \textsc{Raw-Trajectory} control help separate local task recovery from transferable procedural reuse. 
+
+Across ten model configurations and three agent harnesses, our experiments show that current agentic LLMs often adapt locally but rarely form reliable reusable skills. 
+Skill-based conditions can improve acquisition or replay, yet their gains are unstable under context shift, adversarial shortcuts, and composition. 
+The comparison with \textsc{Raw-Trajectory} reveals a lossy abstraction bottleneck: agents often use episodic traces more effectively than the distilled skills derived from them. 
+The Tier-3 capacity diagnostic further shows that writing larger skill libraries is not sufficient; additional resources help only when they preserve stable procedures rather than episode-specific clutter. 
+Environment-level and cost--success analyses show that skill evolution remains strongly shaped by task structure, deployment role, authoring cost, and base-model ability. 
+
+Together, these results suggest that the key challenge is not simply storing more experience, revising skills more often, or giving agents larger resource libraries. 
+The core problem is selective procedural abstraction: agents must preserve the details that support future invocation, verification, robustness, and composition while filtering out local repairs and episode-specific noise. 
+\skillevolbench{} provides a testbed for measuring progress on this step from one-off task experience to durable procedural knowledge under deployment shift.
+
+%\section{Limitations and Future Directions}
+%\label{sec:limitations}
+
+%SkillEvolBench is designed as a diagnostic benchmark and therefore does not cover every form of lifelong agent improvement. 
+%It focuses on external skill artifacts rather than parameter updates, persistent memory systems, or human-in-the-loop skill curation. 
+%Its environments and task families cover diverse procedural patterns, but they still represent a bounded slice of real-world agent behavior. 
+%The benchmark also evaluates skill evolution under a fixed sequential protocol: libraries are scoped by environment, deployment is frozen, and updates are produced by a host-side Skill Author rather than by end-to-end learned memory policies. 
+%These design choices make the abstraction problem measurable, but they do not exhaust the space of possible memory architectures, retrieval policies, or agent self-improvement strategies.
+
+%Future skill-evolution systems need mechanisms that decide when an update improves generality, detect over-specialized patches, preserve useful procedural evidence, and support modular composition across tasks. 
+%The results also suggest that larger libraries require better selection and routing: future agents must know which resources to persist, when to load them, and when to ignore locally useful but non-transferable details. 
+%Such mechanisms may make agents more reliable by exposing when learned procedures fail under transfer or adversarial conditions, while also serving as safeguards as more capable agents accumulate reusable procedures over time. 
+%SkillEvolBench provides a testbed for measuring progress on this step from one-off experience to durable procedural knowledge.

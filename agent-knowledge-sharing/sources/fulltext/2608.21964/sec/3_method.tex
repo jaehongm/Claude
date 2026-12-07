@@ -1,0 +1,90 @@
+\section{Repo2Skill-Evo: Maintaining Repository Skills across Releases}
+
+\label{sec:repo2skill}
+
+Repo2Skill-Evo has two components, a procedure for obtaining a fixed, traceable $V_1$ skill set to maintain, and a release-level task that asks whether agents can keep that set current. We describe the skill set first, then the maintenance task, scaffold, and evaluation. Figure~\ref{fig:pipeline} summarizes the full pipeline.
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=\textwidth]{figures/pipeline.pdf}
+\caption{Repo2Skill and Repo2Skill-Evo on a release example. Using a simplified \texttt{CLI-Anything} $v0.2.0\!\rightarrow\!v0.3.0$ update, the figure illustrates three stages: (1) Repo2Skill generates candidate $V_1$ skill packages, after which an expert selects, revises, and verifies one to produce the fixed $V_1$ skill set; (2) the release patch changes a documented schema behavior; and (3) Repo2Skill-Evo asks a maintenance agent to remove obsolete lines while preserving valid content. Evaluation uses the patch-grounded gold obsolete set $G_{\Delta}$ (Section~\ref{sec:metric}). The same construction is applied across all 105 release transitions.}
+\label{fig:pipeline}
+
+\end{figure}
+
+\subsection{Repo2Skill: Distilling a Traceable Skill Set}
+\label{sec:distill}
+
+Before asking whether agents can keep a skill set current, we first need a fixed $V_1$ skill set whose repository-specific claims can be traced to source evidence. Repo2Skill serves this role by distilling repository-specific procedural knowledge into grounded skill packages (Figure~\ref{fig:pipeline}, left), providing the common starting point for the maintenance experiments that follow.
+
+\paragraph{Skill representation.} A skill is a self-contained package that documents a reusable procedure in \texttt{SKILL.md}, with optional runnable \texttt{scripts} and supporting \texttt{references}. Repo2Skill adapts this format to repository settings by distilling repository-specific procedures into a skill set $\mathcal{S}=\{s_1,\dots,s_m\}$. Provenance is recorded during distillation. The agent logs the source paths and symbols behind each claim as external metadata, which supports the grounding gate and later tracing of content affected by repository changes.
+
+\paragraph{The distillation agent.}
+\label{sec:orchestration}
+
+The agent's \textsc{analyze} stage performs static analysis to build a symbol index $I_{\mathrm{sym}}$ that maps repository symbols and file paths to source locations. This index anchors subsequent logic analysis and material collection. The distillation agent then runs a think--act--observe loop over a workspace state
+\[
+w_t=(\mathcal{H}_t,A_t,L_t,M_t,\mathcal{S}_t),
+\]
+where $\mathcal{H}_t$ is the interaction history and $A_t$, $L_t$, $M_t$, and $\mathcal{S}_t$ are the accumulated analysis report, logic read-map, material documents, and skill package. At each step, the agent chooses from
+\[
+\mathcal{A}_{\mathrm{distill}}=
+\{\textsc{analyze},\textsc{logic},\textsc{materials},
+\textsc{draft},\textsc{validate},\textsc{finish}\}.
+\]
+
+\textsc{Analyze} runs first to construct $I_{\mathrm{sym}}$, after which \textsc{logic} derives a routing read-map and \textsc{materials} collects repository-grounded evidence over the same repository partitions. \textsc{Draft} jointly uses these intermediate products to author the skill package, \textsc{validate} applies the grounding gate, and \textsc{finish} terminates the run once validation succeeds. The stages follow this order by default, with earlier stages revisited only for recovery after a failure or validation rejection. Figure~\ref{fig:pipeline} illustrates this process through a simplified worked example.
+
+\paragraph{Grounding gate.}
+\label{sec:grounding}
+
+After \textsc{draft}, \textsc{validate} applies structural and grounding checks to the candidate skill set by verifying the source paths and symbols referenced in the generated \texttt{SKILL.md} files and \texttt{scripts} against the $V_1$ repository. For candidates meeting the minimum reference count, validation fails once the fraction of unverifiable references exceeds a preset threshold, and only the candidates that pass proceed to expert selection and refinement. The gate therefore establishes source traceability, and its scope stops at reference resolution, since a referenced path or symbol can resolve even when the surrounding guidance uses it incorrectly. Semantic correctness and procedural coverage accordingly fall to the expert, who reviews both during selection and refinement.
+
+\paragraph{Candidate generation and selection.} For each transition, Claude-opus-4.6~\citep{claude_opus46} and GPT-5.4~\citep{gpt54} each produce one candidate $V_1$ skill set under the same staged Repo2Skill procedure, using only the pre-release repository. An expert selects the stronger candidate, then revises and verifies it against the $V_1$ repository. The resulting ${\mathcal{S}_{V_1}}$ is frozen before gold-label construction begins and is shared by all maintenance agents. Appendix~\ref{app:v1-skills} details this process.
+
+\subsection{Maintenance Task}
+\label{sec:evo-task}
+
+Once a repository advances from $V_1$ to $V_2$, parts of its $V_1$ skill set may no longer match the updated interfaces, defaults, file layouts, or procedures. Maintenance therefore requires mapping patch-level changes to the affected guidance and making targeted updates while preserving content that remains valid. Repo2Skill-Evo operationalizes this problem over official release transitions. The right panel of Figure~\ref{fig:pipeline} summarizes the maintenance setting and evaluation.
+
+\paragraph{Task definition.} Each maintenance instance is a tuple $(\mathcal{S}_{V_1}, \Delta_{V_1\to V_2}, \mathcal{U}_{\mathrm{maint}})$ formed by the fixed $V_1$ skill set $\mathcal{S}_{V_1}$, the official release patch $\Delta_{V_1\to V_2}$, and the maintenance tool interface $\mathcal{U}_{\mathrm{maint}}$ available to the agent. The agent produces an updated skill set $\mathcal{S}_{V_2}$ and is evaluated on the set-level transformation $\mathcal{S}_{V_1}\rightarrow\mathcal{S}_{V_2}$. Successful maintenance requires the three capabilities below.
+
+\begin{itemize}
+
+\item \textbf{Patch-to-skill localization.} Identify the skill content affected by patch-level changes to APIs, files, commands, configurations, or usage procedures.
+
+\item \textbf{Obsolete-knowledge removal.} Remove or revise stale references, signatures, examples, tables, and prose that are no longer valid under $V_2$.
+
+\item \textbf{Information retention.} Preserve skill content that remains valid, avoiding unsupported rewrites, dropped context, or wholesale regeneration that discards useful repository-specific knowledge.
+
+\end{itemize}
+
+These requirements motivate our patch-grounded removal metric and complementary final-state NL Judge.
+
+\subsection{Agent Scaffold}
+
+To attribute performance differences to model behavior, we evaluate every model in the same deliberately minimal single-agent environment. The scaffold provides six generic tools covering shell execution, bounded file discovery and inspection, string-based editing, and termination, without any task-specific localization or repair module. Each agent receives the same fixed $V_1$ skill set, official release patch, and standard operating procedure (SOP) prompt, and edits the workspace to produce $\mathcal{S}_{V_2}$. All runs use a pre-specified turn budget. The budget is stated at initialization, and the remaining budget is reported to the agent throughout execution. If the budget is exhausted before the agent finishes, the resulting partial skill set is still evaluated. This controlled scaffold enables comparison of localization, editing, and convergence behavior under the same external constraints.
+
+\subsection{Evaluation Metric}
+\label{sec:metric}
+
+The headline evaluation is a strictly patch-grounded removal metric. It scores whether the agent removes or modifies the $V_1$ knowledge that the release patch directly shows to be obsolete, while penalizing edits to $V_1$ lines outside the patch-supported obsolete set. Since valid $V_2$ content may admit multiple realizations, additions and reformulations in the updated skill set are assessed by the complementary NL Judge described below.
+
+\paragraph{Gold obsolete set.} For each transition, we construct a \textbf{gold obsolete set} $G_{\Delta}$ containing the $V_1$ skill lines that the official $V_1\!\rightarrow\!V_2$ release patch directly shows to be no longer valid under $V_2$. This includes content invalidated by changes to APIs, signatures, defaults, files, commands, configurations, schemas, behavioral contracts, or other repository behavior exposed by the patch. Obsolete content may appear in prose, examples, reference tables, or scripts. Throughout the metric, a line denotes one physical line of a skill file, and diff matches are made against the original $V_1$ lines without merging, splitting, or normalization. $G_{\Delta}$ is defined on the $V_1$ side of the transition: it identifies lines that require deletion or revision while leaving the form of a valid $V_2$ replacement unconstrained. We construct $G_{\Delta}$ by automated candidate discovery followed by line-level manual verification against direct patch evidence (Appendix~\ref{app:gold-labels}).
+
+\paragraph{Removal precision, recall, and $F_1$.} We evaluate the $V_1$-side removal target defined by $G_{\Delta}$. Let $R$ denote the set of $V_1$ skill lines that appear on the deletion side of the skill-set diff between $\mathcal{S}_{V_1}$ and the agent-produced $\mathcal{S}_{V_2}$. Thus, $R$ captures both deletions and revisions to existing guidance, while newly added $V_2$ lines are not included. A gold obsolete line counts as hit when its original form appears on the deletion side of the $\mathcal{S}_{V_1}\!\rightarrow\!\mathcal{S}_{V_2}$ diff. We deliberately do not match newly generated ``+'' lines, since a valid post-release replacement may admit multiple semantically equivalent realizations, and final-state quality is instead assessed by the NL Judge. We compute
+
+\[
+\mathrm{Recall} =
+\frac{|G_{\Delta}\cap R|}{|G_{\Delta}|},
+\qquad
+\mathrm{Precision} =
+\frac{|G_{\Delta}\cap R|}{|R|},
+\qquad
+F_1 =
+\frac{2|G_{\Delta}\cap R|}{|G_{\Delta}|+|R|}.
+\]
+
+Recall measures the fraction of patch-verified stale lines that are removed or revised, whereas precision measures the fraction of changed $V_1$ lines that belong to $G_{\Delta}$. Their harmonic mean balances stale-content coverage against edit restraint under the minimal-edit objective. All 105 transitions have $|G_{\Delta}|>0$, so recall is always defined. When $R\neq\varnothing$ but $G_{\Delta}\cap R=\varnothing$, precision is zero, and when $R=\varnothing$, recall and $F_1$ are zero while precision is undefined.
+
+For each transition and metric, avg@3 is the mean over three runs and best@3 is the maximum over the three runs, with undefined precision values omitted. We then macro-average these transition-level scores across the corpus. Recall and $F_1$ therefore include all 105 transitions, whereas macro precision excludes a transition only when precision is undefined in all three runs. Our headline score is avg@3 macro $F_1$, with macro recall and precision reported separately. \paragraph{Complementary NL Judge.} Because the patch-grounded metric scores the $V_1$-side removal target, the semantic correctness of replacement and newly added $V_2$ content falls to a complementary NL Judge~\citep{geval,llm_judge,prometheus}. For each run, the judge reads the release patch, the $V_1$ skills, the produced $\mathcal{S}_{V_2}$ skill set, and limited run metadata. The judge assigns five 0--2 scores. \textsc{API} checks whether the produced skills describe the correct $V_2$ API, \textsc{Files} checks whether the skill prose, scripts, and references are mutually consistent, \textsc{Info} checks whether still-valid $V_1$ guidance was retained, \textsc{Prompt} checks adherence to the patch-grounded maintenance instructions, and \textsc{NL} checks whether the prose describes the post-release state directly. API correctness, file consistency, and retention are aggregated across impacted skills, while prompt adherence and NL correctness are package-level judgments. The Sum score (0--10) is the total over these five dimensions, with structurally invalid skill sets form-gated to zero.

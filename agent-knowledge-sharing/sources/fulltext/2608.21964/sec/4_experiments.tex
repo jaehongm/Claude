@@ -1,0 +1,187 @@
+\section{Experiments}
+\label{sec:experiments}
+
+Our experiments center on whether agents can maintain repository skills across releases. We first conduct a focused utility study to assess whether the fixed $V_1$ skills encode repository-specific knowledge with meaningful downstream utility, thereby motivating their maintenance. We then evaluate maintenance performance and diagnose the sources of failure.
+
+\subsection{Setup}
+\label{sec:setup}
+
+\textbf{Maintenance data.} Repo2Skill-Evo contains 105 selected official release transitions from 57 public GitHub repositories, with one fixed $V_1$ skill set per transition and 1{,}158 individual skills in total. Each transition pairs official $V_1$ and $V_2$ tags with the corresponding source diff. The corpus focuses on the fast-moving AI/ML and LLM-agent ecosystem, covering agent and RAG frameworks, training and inference stacks, and supporting infrastructure, while retaining several mature general-purpose libraries for breadth. We prioritize transitions with visible source-level changes that may affect repository-specific procedural knowledge (Appendix~\ref{app:dataset-construction}). Across the corpus, the 105 gold obsolete sets contain 12{,}217 patch-verified stale $V_1$ skill lines, with individual sets ranging from 5 to 375 lines and a median of 92 (Appendix~\ref{app:gold-size}).
+
+\textbf{Models and protocol.} We evaluate Claude-opus-4.6, GLM-5.1~\citep{glm5}, GPT-5.4, Kimi-K2.5~\citep{kimi_k25}, Doubao-Seed2-pro~\citep{doubao_seed2}, and MiniMax-M2.5~\citep{minimax_m2}. Each model runs three times per transition under the same agent scaffold and 50-turn budget. For each transition, all runs receive the same fixed $V_1$ skill set and official $V_1\!\rightarrow\!V_2$ release patch in a standardized tool environment.
+
+\textbf{Corpus composition.} Figure~\ref{fig:corpus} summarizes the corpus along two axes: repository domain and observed maintenance difficulty. By domain, the corpus includes 33 transitions from agent and RAG frameworks, 32 from training and inference infrastructure, 17 from data and classic ML libraries, 16 from compiler, kernel, and systems software, and 7 from general-purpose libraries and applications. For each transition, we average avg@3 $F_1$ across the six maintenance models and classify the resulting observed difficulty as \textsc{Easy} ($\geq 0.65$), \textsc{Medium} ($[0.40, 0.65)$), or \textsc{Hard} ($<0.40$). Appendix~\ref{app:corpus} provides the classification criteria, per-transition assignments, per-model scores, and domain-level outcomes.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/data.pdf}
+\caption{Composition of the Repo2Skill-Evo corpus, covering 105 release transitions across 57 repositories. The outer ring shows repository domain, and the inner ring shows observed maintenance difficulty, defined by the mean avg@3 $F_1$ across the six maintenance agents. Per-transition assignments and the full score matrix appear in Appendix~\ref{app:corpus}.}
+\label{fig:corpus}
+
+\end{figure}
+
+\subsection{Motivating Study: Fixed Skills Provide Meaningful Repository Utility}
+\label{sec:rq1}
+
+Before evaluating whether repository skills can be maintained across releases, we first ask whether the fixed $V_1$ skills encode repository-specific knowledge worth maintaining. Prior work has shown that skill benefits vary substantially across tasks~\citep{skillsbench,swe_skills_bench}. We therefore evaluate the downstream utility of the Repo2Skill-Evo skills and examine where their gains are largest.
+
+\paragraph{Experimental protocol.} We randomly sample ten repositories from the corpus and define one artifact-generation task per repository, together with a repository-specific utility rubric that remains hidden from the model. We evaluate GPT-5.4 in a $2\times2$ ablation over source and skill access, with three runs in each of the four conditions \texttt{baseline}, \texttt{skill-only}, \texttt{source-only}, and \texttt{source+skill}. Appendix~\ref{app:skill-gain} defines these conditions along with the three contrasts and reports the per-repository scores. We use baseline utility as a coarse proxy for prior repository knowledge and split the repositories at the median into low- and high-baseline groups (Table~\ref{tab:skill-gain}).
+
+\begin{table}[H]
+\centering
+\caption{Repository-skill utility by baseline-utility group. Values are group means of artifact utility scores (0--10), manually scored under repository-specific rubrics, with three runs per repository and condition. Groups are formed by a median split of baseline utility. Skill and source deltas are relative to baseline; skill~$\Delta_{\mathrm{src}}$ is relative to source-only. Appendix~\ref{app:skill-gain} provides per-repository scores and cost statistics.}
+\label{tab:skill-gain}
+
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Group & \#repos & baseline & skill-only & source-only & source+skill &
+skill~$\Delta$ & source~$\Delta$ & skill~$\Delta_{\mathrm{src}}$ \\
+\midrule
+All repositories & 10 & 5.88 & 8.68 & 8.64 & 9.01 & +2.80 & +2.76 & +0.37 \\
+Low-baseline repositories & 5 & 4.48 & 8.46 & 8.46 & 8.86 &
+\textbf{+3.98} & +3.98 & +0.40 \\
+High-baseline repositories & 5 & 7.28 & 8.89 & 8.82 & 9.15 &
++1.61 & +1.54 & +0.33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Skills provide substantial downstream utility.} Across all ten repositories, skill-only raises mean utility from 5.88 to 8.68, a gain of 2.80 points, and nearly matches source-only at 8.64. The fixed skills therefore provide task-relevant repository knowledge that the model does not consistently recover without external context.
+
+\textbf{Gains are largest at low baseline utility.} Skill-only raises mean utility in the low-baseline group from 4.48 to 8.46, a gain of 3.98 points, compared with 1.61 points in the high-baseline group. Within this sample, skills provide the largest absolute gains on repositories where the model performs worst without source or skill access.
+
+\textbf{Skills provide comparable utility at substantially lower cost.} Skill-only and source-only achieve nearly identical mean utility (8.68 versus 8.64), but skill-only uses 51{,}821 mean tokens and 3.9 iterations, compared with 272{,}620 tokens and 10.8 iterations for source-only. When source is already available, adding skills increases mean utility from 8.64 to 9.01 while modestly reducing mean token usage (Appendix~\ref{app:skill-gain}). Together, these results show that the fixed $V_1$ skills encode useful, compact repository knowledge, motivating their maintenance across releases.
+
+\subsection{Agents Do Not Reliably Maintain Repository Skills across Releases}
+
+We now evaluate the maintenance task defined in Section~\ref{sec:evo-task}. Table~\ref{tab:main} reports the headline patch-grounded removal scores. The metric rewards the removal or revision of obsolete $V_1$ lines while penalizing edits to $V_1$ lines outside $G_{\Delta}$.
+
+\textbf{Maintenance remains far from solved.} Claude-opus-4.6 achieves the highest avg@3 macro $F_1$ at 69.7\%, followed by GLM-5.1 at 64.3\%, while the remaining four models fall below 60\%. GPT-5.4 obtains the highest avg@3 macro recall at 74.6\%, but its substantially lower macro precision of 55.7\% limits its avg@3 macro $F_1$ to 58.8\%. Kimi-K2.5, Doubao-Seed2-pro, and MiniMax-M2.5 achieve avg@3 macro $F_1$ scores of only 47.0\%, 39.8\%, and 29.9\%, respectively.
+
+These score profiles have direct maintenance consequences. Low recall leaves patch-verified stale guidance in the produced skill set, whereas low precision reflects broader editing outside the patch-grounded obsolete set and therefore weaker adherence to the task's minimal-edit objective. Repository-level macro averaging preserves the model ordering, and 95\% paired repository-clustered bootstrap intervals for the three adjacent avg@3 $F_1$ differences among the top four models all exclude zero (Appendix~\ref{app:robustness}).
+
+\begin{table}[H]
+\centering
+\caption{Patch-grounded maintenance scores (\%) over 105 release transitions and three runs per model. R, P, and $F_1$ denote transition-macro recall, precision, and $F_1$. avg@3 averages the three runs for each transition, whereas best@3 takes the per-transition maximum over the three runs before macro-averaging. Macro $F_1$ is averaged directly over transitions and is therefore not the harmonic mean of the displayed macro R and P. Models are sorted by avg@3 macro $F_1$; the best result in each column is shown in bold.}
+\label{tab:main}
+
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{l rrr rrr}
+\toprule
+& \multicolumn{3}{c}{avg@3 macro} & \multicolumn{3}{c}{best@3 macro} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Model & R & P & $F_1$ & R & P & $F_1$ \\
+\midrule
+Claude-opus-4.6  & 70.4 & \textbf{75.7} & \textbf{69.7} & 79.3 & 82.2 & \textbf{76.1} \\
+GLM-5.1          & 64.1 & 72.4 & 64.3 & 78.1 & 80.9 & 73.9 \\
+GPT-5.4          & \textbf{74.6} & 55.7 & 58.8 & \textbf{87.9} & 67.9 & 70.4 \\
+Kimi-K2.5        & 40.4 & 71.6 & 47.0 & 55.0 & 84.9 & 60.7 \\
+Doubao-Seed2-pro & 31.9 & 73.3 & 39.8 & 44.7 & 85.0 & 53.4 \\
+MiniMax-M2.5     & 22.6 & 74.9 & 29.9 & 36.6 & \textbf{86.8} & 46.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Models occupy different points on the recall--precision tradeoff.} GPT-5.4 removes or revises a broader set of $V_1$ lines and achieves the highest recall, but many of these changes fall outside $G_{\Delta}$. Claude-opus-4.6 and GLM-5.1 maintain more balanced recall--precision profiles. The lower-scoring models tend toward high precision and low recall: MiniMax-M2.5, for example, reaches 74.9\% precision but removes or revises only 22.6\% of the verified stale content. High precision in this regime does not imply successful maintenance; it coexists with substantial under-editing. Section~\ref{sec:failure-diagnosis} connects these outcome profiles to affected-file coverage and edit-selection diagnostics derived from the execution traces and output diffs.
+
+\textbf{Repeated attempts reveal capability but not reliability.} Selecting the highest $F_1$ among three runs for each transition raises macro $F_1$ by 6.4 points for Claude-opus-4.6 and by 9.6--16.1 points for the remaining models. These gains indicate that models sometimes produce substantially better updates than their mean single-run performance suggests. However, even best@3 reaches only 76.1\% for the strongest model, and no other model exceeds 73.9\%. Moreover, best@3 selects the strongest of three observed outcomes and therefore reflects attainable performance across repeated attempts rather than single-attempt reliability. Together with the within-transition run-to-run variability reported in Appendix~\ref{app:robustness}, the generally larger best@3--avg@3 gaps for the lower-scoring models indicate that maintenance quality is unstable across repeated attempts.
+
+\textbf{Complementary evaluation identifies the same upper tier.} Table~\ref{tab:nljudge} reports five-dimensional NL Judge scores assigned by GPT-5.4 and Claude-opus-4.6. Both judges rank Claude-opus-4.6 first, GPT-5.4 second, and GLM-5.1 third. They therefore identify the same top-three set as the patch-grounded evaluation. All models produce at least some structurally invalid skill sets, with 7--26 invalid runs out of 315 per model. The NL Judge complements the headline metric by assessing the final skill set across five rubric dimensions, whereas the patch-grounded removal metric provides a direct and auditable measure of stale-content removal and off-target editing. Full dimension-level results appear in Appendix~\ref{app:nljudge-full}.
+
+\begin{table}[H]
+\centering
+\caption{Complementary NL Judge scores over 315 runs per maintenance model. Each judge reports the mean 0--10 Sum score, with structurally invalid outputs form-gated to zero before averaging. Invalid reports the number of such outputs. The best score in each judge column is shown in bold.}
+\label{tab:nljudge}
+
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrr}
+\toprule
+Model & GPT-5.4 judge & Claude-opus-4.6 judge & Invalid \\
+\midrule
+Claude-opus-4.6  & \textbf{7.54} & \textbf{7.86} & 9 \\
+GLM-5.1          & 7.09 & 6.98 & 7 \\
+GPT-5.4          & 7.18 & 7.31 & 26 \\
+Kimi-K2.5        & 6.49 & 6.24 & 14 \\
+Doubao-Seed2-pro & 6.54 & 6.22 & 15 \\
+MiniMax-M2.5     & 6.01 & 5.27 & 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The maintenance shortfall extends across the corpus.} Transition difficulty varies substantially, but poor performance is not confined to a few isolated cases. Under the observed-difficulty stratification defined in Section~\ref{sec:setup}, 25 of the 105 transitions fall below 0.40, 60 fall in $[0.40,0.65)$, and only 20 reach at least 0.65 when averaging the six models' avg@3 $F_1$ scores. Thus, 85 transitions fall below the \textsc{Easy} threshold. Appendix~\ref{app:corpus} provides the full stratification and representative high- and low-scoring transitions.
+
+\subsection{Failure Diagnosis: Coverage and Editing Bottlenecks}
+\label{sec:failure-diagnosis}
+
+Maintenance can fail because agents miss affected skill files, edit too little or too broadly, or run out of turns before finishing. We analyze all 1{,}890 runs using execution traces and maintained-output diffs. Table~\ref{tab:behavior} summarizes the resulting model-level diagnostics. Affected-file coverage measures the fraction of gold-affected skill files localized during a run. Removal load, $|R|/|G_{\Delta}|$, measures the volume of changed $V_1$ lines relative to the gold removal target, while off-target editing measures the fraction of changed $V_1$ lines outside $G_{\Delta}$. Together, these diagnostics distinguish missed localization and under-editing from broad, poorly targeted editing. They are used only for post hoc analysis. Appendix~\ref{app:behavior-metrics} provides the full definitions.
+
+\begin{table}[H]
+\centering
+\caption{Post hoc diagnostics over 315 runs per model. Coverage and removal load are mean ratios; full coverage, off-target editing, no-removal runs, and budget exhaustion are percentages; turns is the mean number of turns per run.}
+\label{tab:behavior}
+
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l rrrrrrr}
+\toprule
+Model & mean file cov. & full file cov. & removal load & off-target &
+no-removal & budget exh. & turns \\
+\midrule
+Claude-opus-4.6  & 0.95 & 75.9 & 1.01 & 24.0 & 0.6 & 1.9 & 25.3 \\
+GLM-5.1          & 0.95 & 78.1 & 1.01 & 27.6 & 0.6 & 41.3 & 42.4 \\
+GPT-5.4          & 0.93 & 69.2 & 2.84 & 44.3 & 0.0 & 0.0 & 17.8 \\
+Kimi-K2.5        & 0.74 & 25.7 & 0.60 & 28.6 & 2.9 & 47.3 & 43.5 \\
+Doubao-Seed2-pro & 0.53 & 10.5 & 0.42 & 25.9 & 4.1 & 14.6 & 33.1 \\
+MiniMax-M2.5     & 0.51 & 9.5  & 0.30 & 22.7 & 20.0 & 68.6 & 47.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Coverage is strongly associated with maintenance quality.} Across all 1{,}890 runs, affected-file coverage correlates with both $F_1$ ($r=0.650$) and recall ($r=0.701$), and these associations persist after removing additive model and transition effects (Appendix~\ref{app:behavior-metrics}). Runs with full affected-file coverage average 67.3\% $F_1$ and 72.1\% recall, compared with 41.0\% $F_1$ for partial-coverage runs. These results consistently associate incomplete localization with missed stale content.
+
+\textbf{Oracle localization improves performance but leaves substantial residual errors.} We test localization more directly through an oracle ablation on the hardest-20 subset, restricted to transitions with at least 20 gold obsolete lines. We append only the gold-affected skill roots and file paths to the original prompt, without providing patch hunks, line numbers, obsolete-line labels, or edit instructions.
+
+\begin{table}[H]
+\centering
+\caption{Oracle skill-file localization on the hardest-20 subset. Values are avg@3 macro scores (\%). Gain columns report mean per-transition oracle-minus-baseline differences.}
+\label{tab:oracle-localization}
+
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lrrr rrr rrr@{}}
+\toprule
+& \multicolumn{3}{c}{Baseline} & \multicolumn{3}{c}{Oracle} &
+\multicolumn{3}{c}{Gain} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Model & R & P & $F_1$ & R & P & $F_1$ &
+$\Delta$R & $\Delta$P & $\Delta F_1$ \\
+\midrule
+Claude-opus-4.6  & 55.4 & 64.4 & 53.6 & 63.5 & 68.2 & 62.3 & +8.1  & +3.8  & +8.7 \\
+GLM-5.1          & 46.2 & 65.2 & 48.7 & 54.8 & 66.0 & 55.9 & +8.6  & +0.7  & +7.2 \\
+GPT-5.4          & 65.6 & 47.9 & 48.2 & 73.3 & 50.5 & 54.6 & +7.7  & +2.6  & +6.3 \\
+Kimi-K2.5        & 14.2 & 50.4 & 19.0 & 31.8 & 61.9 & 36.6 & +17.6 & +11.5 & +17.6 \\
+Doubao-Seed2-pro & 11.5 & 58.6 & 16.9 & 30.2 & 68.9 & 37.6 & +18.7 & +10.3 & +20.8 \\
+MiniMax-M2.5     & 6.7  & 50.0 & 10.1 & 18.0 & 69.4 & 23.0 & +11.2 & +19.1 & +12.9 \\
+\midrule
+\textbf{Mean}    & 33.3 & 56.1 & 32.8 & 45.3 & 64.1 & 45.0 & +12.0 & +8.0 & +12.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Averaged across the six models, avg@3 macro $F_1$ increases from 32.8\% to 45.0\%, a mean transition-level gain of 12.2 points (95\% paired bootstrap CI: $[+6.8,+17.8]$), while recall increases by 12.0 points. Recall improves for every model. Yet even with oracle paths, the best model reaches only 62.3\% $F_1$ on this subset. File-level localization is therefore important but insufficient: agents must still identify the affected claims within each file and select the appropriate edits. Appendix~\ref{app:oracle-localization} provides the full experimental details.
+
+\textbf{Models exhibit distinct failure profiles.} Figure~\ref{fig:scatter} visualizes the transition-level recall--precision tradeoff behind the model averages.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/recall_precision_scatter.pdf}
+\caption{Removal recall versus precision for each model--transition pair after avg@3 aggregation. Pairs with undefined precision are omitted. Diamonds mark per-model means, and light curves show iso-$F_1$ contours.}
+\label{fig:scatter}
+
+\end{figure}
+
+The diagnostics reveal different routes to failure. GPT-5.4 achieves high affected-file coverage but has a removal load of 2.84 and the highest off-target editing rate, consistent with its high-recall, low-precision profile. In contrast, Kimi-K2.5, Doubao-Seed2-pro, and MiniMax-M2.5 show substantially lower coverage and removal loads, indicating that many failures arise before enough affected content is reached and edited. Kimi-K2.5 and MiniMax-M2.5 also frequently exhaust the turn budget. GLM-5.1 achieves high coverage and a near-unit removal load but exhausts the budget in 41.3\% of runs, showing that finding the affected files does not by itself ensure successful completion. Claude-opus-4.6 exhibits the most balanced profile, combining high coverage, a near-unit removal load, and infrequent budget exhaustion. Overall, the results point to two complementary maintenance bottlenecks: localizing the affected skill content and selecting edits that are sufficiently complete without becoming overly broad.

@@ -1,0 +1,55 @@
+\begin{table}[t]
+\centering
+\caption{Localization and correctness performance by model.}
+\label{tab:model_localization}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model} &
+\makecell{\textbf{Function}\\\textbf{Localized}} &
+\makecell{\textbf{Function + Statement}\\\textbf{Localized}} &
+\textbf{Correct} &
+\makecell{\textbf{Function} $\rightarrow$\\\textbf{Statement}} &
+\makecell{\textbf{Locations} $\rightarrow$\\\textbf{Correct}} \\
+\midrule
+
+Claude Haiku-4.5
+& 767 (20.73\%)
+& 545 (14.73\%)
+& 205 (5.54\%)
+& 71.06\%
+& 37.61\% \\
+
+Claude Sonnet-5
+& 980 (26.49\%)
+& 693 (18.73\%)
+& 473 (12.78\%)
+& 70.71\%
+& 68.25\% \\
+
+DeepSeek-V3.2
+& 577 (15.59\%)
+& 395 (10.68\%)
+& 213 (5.76\%)
+& 68.46\%
+& 53.92\% \\
+
+DeepSeek-V4-Pro
+& 1,286 (34.76\%)
+& 1,068 (28.86\%)
+& 747 (20.19\%)
+& 83.05\%
+& 69.94\% \\
+
+\midrule
+\textbf{All models}
+& \textbf{3,610 (24.39\%)}
+& \textbf{2,701 (18.25\%)}
+& \textbf{1,638 (11.07\%)}
+& \textbf{74.82\%}
+& \textbf{60.64\%} \\
+
+\bottomrule
+\end{tabular}
+\end{table}

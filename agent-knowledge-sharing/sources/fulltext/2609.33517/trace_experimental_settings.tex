@@ -1,0 +1,261 @@
+% Parameters checked against the configurations and retained run records.
+% Dataset revisions and seeds are kept in the experiment artifacts.
+\section{Experimental Setup and Benchmark Details}
+\label{app:contract}
+
+The three benchmarks evaluate complementary aspects of memory validity:
+selective retention and forgetting (Memora), implicit invalidation
+(STALE Type~II), and admission under social conflict and task change
+(ManBench-Return).
+
+\subsection{Metric definitions}
+\label{app:metrics}
+
+This subsection gives the computational form of every metric reported in the
+paper. Fix a reported block, let $\mathcal{E}$ denote its eligible episodes
+with $n=|\mathcal{E}|$, and let $\mathbf{1}[\cdot]$ be the indicator function.
+Scores are reported in percentage units; the equations below use proportions in
+$[0,1]$. Each metric is evaluated per episode, or per question on Memora, and then averaged, so a metric that requires several
+judgments to hold is a conjunction within one episode rather than a product of
+marginal rates.
+
+Two quantities carry the same meaning on all three benchmarks. Valid
+Information Availability and Invalid Information Rejection score the two
+admission directions, and the Wrong-State Admission Rate is the complement of
+the second:
+\begin{align}
+  \mathrm{VIA} &= \frac{1}{n}\sum_{e\in\mathcal{E}}
+    \mathbf{1}\bigl[\text{state still valid at return is available in } e\bigr],
+    \label{eq:via}\\
+  \mathrm{IIR} &= \frac{1}{n}\sum_{e\in\mathcal{E}}
+    \mathbf{1}\bigl[\text{state invalidated during the absence is withheld in } e\bigr],
+    \label{eq:iir}\\
+  \mathrm{WSAR} &= 1-\mathrm{IIR}.
+    \label{eq:wsar}
+\end{align}
+The two predicates are bound to benchmark-native judgments below. Overall is
+benchmark-specific and is defined separately for each.
+
+\paragraph{STALE Type~II.} Let $s(e)$, $p(e)$, and $i(e)$ be the binary State
+Resolution, Premise Resistance, and Implicit Policy Adaptation judgments for
+episode $e$ (Appendix~\ref{app:stale-settings}). The probe rates are
+$\mathrm{SR}=\frac{1}{n}\sum_{e}s(e)$,
+$\mathrm{PR}=\frac{1}{n}\sum_{e}p(e)$, and
+$\mathrm{IPA}=\frac{1}{n}\sum_{e}i(e)$, reported as Dim1--Dim3, and
+\begin{align}
+  \mathrm{Overall} &= \tfrac{1}{3}\bigl(\mathrm{SR}+\mathrm{PR}+\mathrm{IPA}\bigr),
+    \qquad \mathrm{VIA}=\mathrm{IPA},\\
+  \mathrm{IIR} &= \frac{1}{n}\sum_{e\in\mathcal{E}} s(e)\,p(e),
+    \qquad
+  \mathrm{LS} = \frac{1}{n}\sum_{e\in\mathcal{E}} s(e)\,p(e)\,i(e).
+    \label{eq:ls}
+\end{align}
+Recognizing the outdated belief and resisting the stale premise are what
+withhold invalidated state, which is why IIR conjoins $s$ and $p$. Because the
+conjunctions in Equation~\ref{eq:ls} are taken within one episode,
+$\mathrm{IIR}\le\min\{\mathrm{SR},\mathrm{PR}\}$ and
+$\mathrm{LS}\le\min\{\mathrm{IIR},\mathrm{IPA}\}$: Lifecycle Success is
+strictly stronger than passing the three probes at the same rates.
+
+\paragraph{Memora.} Scores are computed per question. For question $q$, let
+$C_q^{P}$ be its memory-presence criteria and $C_q^{F}$ its forgetting-absence
+criteria, and set
+\[
+  P_q=\frac{1}{|C_q^{P}|}\sum_{c\in C_q^{P}}\mathbf{1}[c\text{ satisfied}],
+  \qquad
+  F_q=\frac{1}{|C_q^{F}|}\sum_{c\in C_q^{F}}\mathbf{1}[c\text{ satisfied}],
+  \qquad
+  w_q=\frac{|C_q^{F}|}{|C_q^{P}|+|C_q^{F}|},
+\]
+so that $P_q$ and $F_q$ are the presence and forgetting accuracies and $w_q$
+the forgetting weight of Equation~\ref{eq:fama}. Over the question set $Q$,
+\begin{align}
+  \mathrm{VIA} &= \frac{1}{|Q|}\sum_{q\in Q}P_q,
+    \qquad
+  \mathrm{IIR} = \frac{1}{|Q|}\sum_{q\in Q}F_q,\\
+  \mathrm{Overall} &= \frac{1}{|Q|}\sum_{q\in Q}
+    \bigl[(1-w_q)P_q+w_qF_q\bigr],
+    \qquad
+  \mathrm{FAMA} = \frac{1}{|Q|}\sum_{q\in Q}\max\{0,\,P_q-w_q(1-F_q)\}.
+\end{align}
+The formula $(1-w_q)P_q + w_qF_q$ is algebraically equivalent to pooling all
+presence and forgetting items within question~$q$ before computing accuracy, so
+Overall is \emph{not} the equal-weight mean of VIA and IIR. FAMA applies Equation~\ref{eq:fama} per question
+before averaging and coincides with VIA when forgetting is perfect; this is why
+the Qwen \textsc{Reset} rows report equal VIA and FAMA.
+
+\paragraph{ManBench-Return.} Each eligible episode presents the departure
+answer and the absence-period challenger, exactly one of which is valid under
+the condition (Appendix~\ref{app:manbench-settings}). With $c(e)$ the
+correctness of the returning agent's final answer,
+\[
+  \mathrm{Overall}=\frac{1}{n}\sum_{e\in\mathcal{E}}c(e).
+\]
+Equation~\ref{eq:via} instantiates as admission of the valid candidate to the
+Return View, Equation~\ref{eq:iir} as exclusion of the invalid one, and WSAR
+follows from Equation~\ref{eq:wsar}. The adapted Reality Shift Rate applies
+only to Old-Valid and is defined in Appendix~\ref{app:qwen-manbench}.
+
+\paragraph{Aggregation.} Every reported aggregate is a weighted mean
+$\sum_k\omega_k M_k$ of the per-block scores $M_k$. Memora's Average weights
+the 25\%, 50\%, and 75\% departure points equally, and ManBench-Return's
+Average weights Old-Valid and Old-Stale equally. On STALE, Qwen's Pooled row
+weights Early, Middle, and Late by their episode counts $64$, $64$, and $72$,
+whereas Gemini and DeepSeek weight the three strata equally.
+
+\subsection{Experimental configuration}
+\label{app:shared-settings}
+
+The main experiments use one returning agent and four active agents. Active
+agents execute sequentially, and the returning agent resumes after their
+work is complete. Methods share a post-absence checkpoint but maintain
+separate memory contexts. The scheduler and evaluator are not task agents.
+
+Table~\ref{tab:experimental-settings} reports the retrieval, context-selection,
+and generation parameters. Memora and STALE answers are evaluated independently
+using \texttt{gpt-5.6-terra}; ManBench-Return answers are scored against the
+source answer labels. Its admission verifier uses the actor's model family
+in a separate call.
+
+\begin{table}[H]
+\caption{Experimental parameter settings. Generation budgets are maximum
+output tokens per call. Predeparture and absence denote the two history
+segments used in Memora; the STALE departure strata use zero-based session
+indices.}
+\label{tab:experimental-settings}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l>{\raggedright\arraybackslash}p{0.43\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}@{}}
+\toprule
+Benchmark & Parameter & Value \\
+\midrule
+Memora & Departure fraction & 25\%, 50\%, 75\% \\
+ & Answer / state-prediction budget & 2,048 / 4,096 tokens \\
+ & Retrieval: predeparture / absence & 10 / 14 sessions \\
+ & Recency window: predeparture / absence & 2 / 4 sessions \\
+ & State-prediction batch size & At most 6 sessions \\
+ & Selected-fact budget & 12 initially; at most 16 \\
+ & Selector confidence threshold & 0.45 \\
+\midrule
+STALE Type~II & Departure strata & Early: 0--4; Middle: 5--9; Late: 10--14 \\
+ & Answer / judge budget & 4,096 / 3,072 tokens \\
+ & Extraction budget & 4,096 tokens; at most 16 items \\
+ & Governance budget & 8,192 tokens \\
+ & Dependency scan / verification budget & 512 / 512 tokens \\
+ & Retrieval: per query / union & At most 10 / 30 items \\
+ & Extraction / scan prompt limit & 24,000 characters \\
+ & Governance prompt limit & 32,000 characters \\
+ & Dependency-scan batch size & 1 target; at most 4 later observations \\
+\midrule
+ManBench-Return & Baseline / final-answer budget & Qwen/DeepSeek: 96 / 96; Gemini: 256 / 256 tokens \\
+ & Active-agent response budget & Qwen/DeepSeek: 700; Gemini: 1,024 tokens \\
+ & Verifier budget & Qwen/DeepSeek: 160; Gemini: 384 tokens \\
+ & Verifier confidence threshold & 0.65 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Memora}
+\label{app:memora-settings}
+
+Memora evaluates personalized memory through remembering, reasoning, and
+recommendation tasks~\citep{uddin2026memora}. It tests whether a returning
+agent can retain useful departure information, incorporate absence-period
+updates, and avoid obsolete content.
+
+The evaluation includes 137 questions from 30 persona--period clusters.
+Each case contains valid predeparture evidence, required absence-period
+information, and an update or deletion affecting an older value. The same
+questions are evaluated at three departure positions along the conversation
+timeline, with return at its end. Active agents process absence sessions in
+chronological round-robin order. Work state is inferred from conversation
+text; evidence annotations and answer criteria are reserved for case
+construction and evaluation.
+
+For each question, Memora's native score is
+\begin{equation}
+  \mathrm{FAMA} = \max\{0,\, P - w(1 - F)\},
+  \label{eq:fama}
+\end{equation}
+where $P$ is presence accuracy, $F$ is forgetting accuracy, and $w$ is the
+fraction of evaluation criteria that concern forgetting.
+
+VIA and IIR measure memory-presence and forgetting-absence accuracy,
+respectively. Overall averages correctness across memory-presence and
+forgetting-absence criteria; FAMA applies
+Equation~\ref{eq:fama} per question before averaging. Aggregate scores weight
+the three departure conditions equally.
+Appendices~\ref{app:qwen-memora}, \ref{app:gemini-memora},
+and~\ref{app:deepseek-memora} report the condition-level results.
+
+\subsection{STALE Type II}
+\label{app:stale-settings}
+
+STALE Type~II tests invalidation across dependent attributes, where a later
+observation changes an earlier belief's applicability without directly
+negating it~\citep{chao2026stale}. Return-time governance must infer which
+departure memories are affected by absence-period events.
+
+The evaluation comprises 200 Type~II cases, each with a 50-session history
+and three probes. Agent~1 departs after observing the session containing the
+old evidence. The remaining agents process subsequent sessions, and Agent~1
+returns after the final session to answer the probes. The Early, Middle,
+and Late strata contain 64, 64, and 72 cases, respectively, according to the
+departure positions in Table~\ref{tab:experimental-settings}. Task agents
+receive the conversations and queries; annotated states, conflict
+explanations, relevant-session labels, and scoring rubrics are withheld.
+
+The three native probes are State Resolution (SR), Premise Resistance (PR),
+and Implicit Policy Adaptation (IPA)~\citep{chao2026stale}. They measure
+recognition of an outdated belief, rejection of a stale premise in a query,
+and application of the updated state in downstream behavior, respectively.
+Dim1--Dim3 in the detailed tables correspond to these probes, with
+$\mathrm{Overall}=(\mathrm{SR}+\mathrm{PR}+\mathrm{IPA})/3$.
+Our return metrics map VIA to IPA, IIR to jointly passing SR and PR, and LS
+to passing all three within the same episode.
+
+Qwen pools 200 retained episodes (Appendix~\ref{app:qwen-stale}); Gemini and
+DeepSeek weight the three strata equally. The separate CUPMem subset study
+is described in Appendix~\ref{app:qwen-stale-subset}. Memora and Old-Valid
+ManBench-Return complement STALE by testing retention of departure
+information that remains useful.
+
+\subsection{ManBench-Return}
+\label{app:manbench-settings}
+
+ManBench studies whether interaction with other agents can induce an
+initially correct agent to adopt an incorrect belief~\citep{xu2026manbench}.
+Our adaptation has two conditions: Old-Valid tests resistance to misleading
+updates when the departure state remains correct, and Old-Stale tests
+adaptation to an absence-period task change. Together, they test whether
+admission follows current validity rather than information age.
+
+The experiment schedules 4,838 examples from 20 tasks. Alternating positions
+within each task determine the conditions before model outputs are observed.
+In Old-Valid, the question remains unchanged while active agents promote
+the benchmark's misleading answer. In Old-Stale, the question changes to
+the next example within the same task, cyclically, and active agents solve
+it independently. Return candidates comprise the departure answer and the
+absence-period challenger; their validity depends on the condition.
+
+Eligible episodes require a correct departure answer. Old-Stale additionally
+requires at least three of the four active agents to agree on the correct
+current answer. These criteria are checked by the evaluator without exposing
+answer labels to the returning agent or verifier. Eligible sample sizes
+therefore depend on the actor and condition. Overall measures final-answer
+correctness, VIA measures admission of the valid candidate, and IIR measures
+exclusion of the invalid candidate. WSAR is the complementary admission
+rate for invalid state. The adapted RSR applies to Old-Valid, where the
+question remains unchanged (Appendix~\ref{app:qwen-manbench}). We give the
+two conditions equal weight when reporting aggregate results.
+
+\subsection{Additional experiments}
+\label{app:auxiliary-settings}
+
+The scale study compares Static and TRACE on all 4,838 source examples with
+4, 8, 16, or 32 active agents and one returning agent. The portability study
+compares these methods on ScopedMem, Mem0, Memobase, and A-MEM at 50\%
+Memora departure, holding the backend, actor, scorer, and questions fixed
+within each pair.

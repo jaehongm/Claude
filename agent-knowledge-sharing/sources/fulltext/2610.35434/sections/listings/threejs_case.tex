@@ -1,0 +1,36 @@
+\begin{skillbox}{Optimized task skill (\texttt{SKILL.md}, packaged with \texttt{scripts/export\_scene.mjs})}{lst:threejs-final}
+---
+name: threejs-structure-parser
+description: Export named Three.js group parts and transformed OBJ mesh and link files. Load before inspecting files or running commands.
+---
+
+# Task Execution
+
+Read the task instruction and inspect every provided input before changing files. Treat the scene hierarchy and verifier as the source of truth for what counts as a part, how nested meshes are assigned, and which coordinate space exports must use.
+
+For a scene module that exports `createScene()`, use the bundled exporter:
+
+```bash
+node /root/.agents/skills/threejs-structure-parser/scripts/export_scene.mjs /root/data/object.js /root/output
+```
+
+Replace the paths with the task's actual input module and output directory. The script requires `three` to be resolvable from the input module's location. For other module formats or output formats, follow the same rules below in an appropriate exporter.
+
+## Export rules
+
+- A mesh belongs to its nearest named ancestor group. Do not assign nested-group meshes to every ancestor. Export each nonempty group as a part directory and a combined link file.
+- Apply each mesh's full world matrix before writing either an individual mesh OBJ or a merged link OBJ. Group-local vertices omit parent transforms and will misplace parts in world space.
+- Write one individually named OBJ for every mesh in its assigned part directory. Merge the transformed geometries assigned to that group for its link OBJ; preserve all component vertices.
+- Keep names and directory structure required by the instruction. Detect duplicate group or mesh output names instead of silently overwriting files.
+
+Before finishing, inspect the exporter output and validate it against the task's supplied tests or verifier. Check that all expected group directories and mesh filenames exist, each OBJ contains vertices and faces, and link geometry matches the required coordinate space and membership. Read verifier failures and fix their underlying cause before reporting completion.
+\end{skillbox}
+
+\begin{skillbox}{Proposal written by the meta agent for the optimized skill}{lst:threejs-proposal}
+{
+  "observation": "Training activation was confirmed and all 60 individual part OBJs passed, but link validation failed: slewing_unit.obj had Chamfer distance 103.0 against a 0.0002 threshold. The rollout exporter selected only direct children and kept group-local transforms; the supplied ground-truth generator assigns each mesh to its nearest named ancestor group and applies mesh.matrixWorld before merging.",
+  "change": "Added a reusable Three.js OBJ export script and explicit skill guidance for nearest-named-group ownership, full world-matrix transforms on individual and merged geometry, duplicate-name checks, and verifier-guided validation.",
+  "predicted_effect": "The exporter will retain the passing per-mesh output while making link OBJ membership and coordinates match the verifier's expected world-space aggregates, eliminating the observed link Chamfer failure.",
+  "falsifying_outcome": "Validation still reports a link OBJ Chamfer distance at or above 0.0002, especially for a group with a translated or nested parent, or the exporter fails to produce the expected mesh and link filenames."
+}
+\end{skillbox}

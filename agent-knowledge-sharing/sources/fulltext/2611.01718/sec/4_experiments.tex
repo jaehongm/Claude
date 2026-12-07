@@ -1,0 +1,95 @@
+\section{Experiments}
+\label{sec:exp}
+
+We apply \methodname{} to recorded SWE-bench Verified~\citep{jimenez2024swebench} runs of three memory systems to examine what it reveals that task outcomes do not. We first compare the memory profiles of configurations with similar resolve rates and then ask whether task outcomes reflect observed memory effects. Next, we trace benefit and cost to delivery forms, repeated delivery, and memory histories. Appendix~\ref{app:exp-judge-runs} reports judge follow-ups and resource use.
+
+\subsection{Experimental Setup}
+\label{subsec:exp-setup}
+
+\paragraph{Tasks and agent.}
+We use all 500 tasks of SWE-bench Verified~\citep{jimenez2024swebench}, drawn from 12 Python repositories, and order them to approximate ongoing development work. Every run, with or without memory, executes the same sequence one task at a time. Systems that write memories start each run with an empty store, and each system decides how to update it as the sequence proceeds, so later tasks can use memories from earlier ones. Within each repository, tasks follow pull-request creation order, so each project's tasks arrive in their historical order. The sequence also interleaves the repositories, as a developer who maintains several codebases moves between them, and each system's own scope rules determine whether memories from one project can reach tasks in another. The agent is mini-SWE-agent~\citep{yang2024sweagent} with \texttt{gpt-6-luna}~\footnote{\url{https://developers.openai.com/api/docs/models/gpt-6-luna}}, and the SWE-bench harness evaluates its final patches.
+
+% We use all 500 tasks of SWE-bench Verified~\citep{jimenez2024swebench}, drawn from 12 Python repositories. Each run executes the same sequence, interleaving repositories while preserving pull-request creation order within each repository, so memories from earlier tasks are available to later ones. The agent is mini-SWE-agent~\citep{yang2024sweagent} with \texttt{gpt-6-luna}, and the SWE-bench harness evaluates its final patches.
+
+\paragraph{Memory systems.}
+We evaluate three systems in four configurations, which together cover the host-scheduled and agent-directed delivery routes. MemGovern~\citep{wang2026memgovernenhancingcodeagents} serves a fixed corpus of experience cards distilled from GitHub issues  discussions, pull requests, and patches, and no run writes to it. The agent decides when to consult the corpus, using \texttt{exp\_search} to obtain previews of the ten best-matching cards and \texttt{exp\_read} to read one card in full. MemGovern's prompt suggests this retrieval after the agent reproduces the issue and before it edits code. An audit of delivered cards found overlap with benchmark source discussions and repair details; Appendix~\ref{app:memgovern-overlap} reports the evidence and provenance limits.
+Mem0~\citep{chhikara2025mem0buildingproductionreadyai} starts each task with a task recall, in which the host searches the repository scope with the task text and places the results in the system message, where they remain for the whole episode. During the task, the agent can also search or save memories through a tool. After each episode, Mem0 extracts memories from the conversation, excluding tool calls and their outputs, and stores them in the repository scope before the next task begins. The local configuration, Mem0~(L), limits memory to repository and episode scopes. The local plus global configuration, Mem0~(L+G), additionally permits a global scope shared across repositories, which the agent must request explicitly. TencentDB Agent Memory~\citep{tencentcloud2026tencentdbagentmemory} (TencentDB) keeps one store per run that all repositories share. Its model proxy inserts into every model call a persona block of general working principles, a scene index listing documents for recurring problem types, and a skill catalog of procedures distilled from earlier tasks. The agent can open scenes and search or open skills with shell commands. After each task, background extractors create and revise these memories from the agent's conversation on the system's own timers, which we shortened for these runs.
+
+\paragraph{Runs and evaluation.}
+Each memory configuration and a no-memory baseline run the sequence four times with the same agent model, giving 8,000 memory episodes and 2,000 baseline episodes. We judge the recorded deliveries with \texttt{DeepSeek-V4.1-Flash-1017}~\citep{deepseekai2026deepseekv41flashpushinglimitskv}, giving the judge each task's gold patch but not its harness outcome. Memory statistics follow the definitions in Section~\ref{subsec:checks-verdicts}, and delivered-token estimates include repeated deliveries. Resolve-rate differences pair each task's four memory runs with its four baseline runs~\citep{miller2024addingerrorbarsevals}, and their 95\% intervals come from a bootstrap over tasks. Appendix~\ref{app:exp-setup} gives the configuration, pooling, and statistical details.
+
+\subsection{Similar Task Outcomes, Different Memory Profiles}
+\label{subsec:exp-profiles}
+
+\begin{table}[t]
+    \centering
+    \small
+    \vspace{-10pt}
+    \caption{Task success and mean cost per episode. Resolve rates are mean $\pm$ sample standard deviation across four runs. Differences from the no-memory baseline are in percentage points, with 95\% confidence intervals from a paired bootstrap over tasks. Costs are computed from recorded agent and memory-system usage for retained executions.}
+    \vspace{5pt}
+    \label{tab:episode-cost}
+    \begin{tabular}{@{}lrrrr@{}}
+        \hline
+        Configuration & Resolved (\%) & \shortstack{Difference (pp)\\estimate [95\% interval]} & \shortstack{Cost per\\episode (USD)} & \shortstack{Cost\\increase (\%)} \\
+        \hline
+        MemGovern & $73.4 \pm 0.6$ & $+0.40\;[-0.70, 1.50]$ & 0.0049 & $+$8.8 \\
+        Mem0 (L+G) & $72.7 \pm 0.7$ & $-0.25\;[-1.55, 1.00]$ & 0.0062 & $+$37.7 \\
+        Mem0 (L) & $72.8 \pm 0.6$ & $-0.20\;[-1.50, 1.05]$ & 0.0062 & $+$38.1 \\
+        TencentDB & $72.7 \pm 0.8$ & $-0.30\;[-1.50, 0.85]$ & 0.0178 & $+$293.2 \\
+        No memory & $73.0 \pm 1.5$ & --- & 0.0045 & --- \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Task outcomes barely separate the configurations, as Table~\ref{tab:episode-cost} shows. Resolve rates range from 72.65\% to 73.35\%, against 72.95\% without memory, and every 95\% interval for the difference from the baseline contains zero. These differences of at most 0.40 percentage points are smaller than the spread across the baseline's own runs, which resolved 71.8--75.0\% of the tasks. Moreover, all 16 memory runs fall within this range, according to Table~\ref{tab:per-run}. Recorded episode costs increase by 8.8\% for MemGovern and 293.2\% for TencentDB.
+
+Unlike task outcomes, \methodname{} separates the three systems, with each pair differing at least tenfold in relevance share or in token efficiency. As Figure~\ref{fig:experiment-comparison} shows, MemGovern's mean relevance share of 15.08\% is more than ten times Mem0's 1.42--1.43\%. TencentDB's relevance share is the highest at 28.48\%, but the spans that carry its always-relevant persona block contribute 18.0 of these percentage points. The remaining TencentDB spans average 15.9\%, which is close to MemGovern's share and still more than ten times Mem0's. MemGovern's token efficiency of 50.50 beneficial entries per million delivered tokens is more than ten times the 3.08--4.92 of the other configurations. MemGovern, however, also has the highest harm share, 0.36\% against 0.01--0.03\%. These separations also hold across runs. Each MemGovern and TencentDB run exceeds every Mem0 run in relevance share, and each MemGovern run exceeds every other run in token efficiency. The two Mem0 configurations have nearly identical profiles, consistent with their observed scope usage. The agent never requested the global scope, so both used repository and episode scopes.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.9\linewidth]{fig/fig3-experiments_comparison.pdf}
+    \caption{Six-axis memory profiles, pooled over four runs per configuration, with each profiled span weighted equally. (a) The radar plot uses a common logarithmic radial scale from 0.001\% at the center to 100\% at the outer ring, with tenfold increases between adjacent rings. (b) Heatmap cells report the same means as percentages, with shading on the same logarithmic scale. Lower harm shares are better. Table~\ref{tab:main-results} reports these shares alongside uncertainty and token efficiency.}
+    \label{fig:experiment-comparison}
+\end{figure}
+
+Despite these differences, all systems share two bottlenecks that keep most delivered memory from shaping the agent's actions. First, 71.5--98.6\% of a span's entries were irrelevant on average. Second, 51.3--79.7\% of the relevant entries remained unused, meaning that the agent did not act on, select, or reference them within their credit windows. Redundancy explains only part of this non-use, because many unused entries were novel relative to the agent's prior context. Table~\ref{tab:use-effects} puts this novel share at 48--59\% in MemGovern and Mem0 and at 90\% in TencentDB. As a result of both bottlenecks, the agent acted on only 0.40--4.08\% of a span's entries on average, and beneficial entries reached only 3.65--7.05\% of episodes.
+
+When the agent did act on an entry, benefit was far more common than harm. Of the 714 acted-on entries, 421 were beneficial, 16 were harmful, and 64 had no effect, while the remaining 213, or 29.8\%, had an undetermined effect, including 132 of TencentDB's 321. Use also often came late, as the first credited action followed the first consuming step for 51.8\% of acted-on entries. An evaluation of the agent's immediate response alone would therefore miss these uses, whereas credit windows capture them by following the trajectory.
+
+\subsection{Task Outcomes Conceal Memory Effects}
+\label{subsec:exp-hidden}
+
+Memory can advance a task that ultimately fails or divert an agent that eventually succeeds. Among episodes with a harness result, 89 of 383 with beneficial use failed (23.2\%), while 5 of 16 with harmful use passed (31.3\%). Figure~\ref{fig:case-studies} illustrates both patterns. In panel a, a TencentDB skill sends the agent to the wrong component before it recovers and resolves the task. In panel b, a MemGovern card guides a subset repair, but the agent leaves an equality error unfixed and the task fails.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\linewidth]{fig/fig4-case-studies.pdf}
+    \caption{Memory effects concealed by task outcomes. (a) A TencentDB skill for a different Napoleon bug directs the agent into the wrong component (steps 2--5). A reproduction rules out Napoleon at step 7, and the agent fixes \texttt{sphinx/util/docfields.py} at step 9; the task passes despite the detour. (b) A MemGovern card guides the agent to add a subset handler at step 8, changing the reported subset check from \texttt{None} to \texttt{True}. The equality error persists, and at step 14 the agent decides to leave it unfixed despite the card's advice to repair it; the task fails. Timelines show complete episodes with steps numbered locally. Arrows mark first consumption, shading marks credit windows, and blue steps mark actions based on memory. Red and green annotations highlight problems and repairs. Memory effects are judge assessments; task outcomes come from the SWE-bench harness.}
+    \label{fig:case-studies}
+\end{figure}
+
+Most beneficial use occurs on tasks that the baseline already solves reliably. Specifically, 260 of the 383 episodes, or 67.9\%, concern tasks resolved in all four baseline runs. At the other extreme, 73 of the 79 episodes with beneficial use on tasks unresolved in all four baseline runs still failed, as detailed in Table~\ref{tab:difficulty}. Local progress can therefore coexist with nearly unchanged aggregate resolve rates.
+
+Conversely, most changes in task outcome lack a corresponding acted-on entry in the record. Across configurations, memory runs gain 17.3--20.4 tasks and lose 15.3--21.4 tasks relative to baseline runs on average over all run pairs, comparable to the 18.1 tasks that differ in each direction between baseline runs. Of the 71 memory episodes that succeeded where all four baseline runs failed, only 6 contained beneficial use; of the 87 that failed where all four baseline runs succeeded, only 1 contained harmful use. Most of these episodes contained no acted-on entry (64 of 71 gains and 80 of 87 losses). Delivery-level evidence is therefore needed to identify how memory shaped the recorded execution.
+
+\subsection{Tracing Benefit, Cost, and Harm to Their Sources}
+\label{subsec:exp-sources}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\linewidth]{fig/experiments_forms.pdf}
+    \caption{Delivered-token and beneficial-entry shares by delivery form. Circles show each form's share of estimated delivered tokens, including restatements, and diamonds show its share of beneficial entries. Values pool four runs per configuration, with both Mem0 configurations combined. Forms with no beneficial entries and less than 0.1\% of tokens are omitted from the plot but retained in the token denominators. Full cards, task recall, and full skills supply most beneficial entries at small token shares. Table~\ref{tab:delivered-forms} gives the detailed breakdown.}
+    \label{fig:forms}
+\end{figure}
+
+Benefit concentrates in a small share of the delivered text, as Figure~\ref{fig:forms} shows. Full cards account for 96.4\% of MemGovern's beneficial entries but 12.5\% of its delivered tokens. Mem0's task recall supplies 75.8\% of its beneficial entries with 13.0\% of its tokens, and full skills supply 86.0\% of TencentDB's beneficial entries with 2.0\% of its tokens. Previews and indexes contribute mainly by selection. In particular, 709 MemGovern previews and 1,500 TencentDB catalog, index, or preview entries led the agent to read fuller content, which is assessed as its own delivery.
+
+In Mem0 and TencentDB, much of the remaining volume comes from repeated delivery. TencentDB restates 88.4\% of its deliveries and Mem0 78.2\%, and in Mem0, copies of entries that are still visible to the agent take 68.1\% of delivered tokens. Recurring content also inflates coverage: TencentDB delivers a relevant entry in 99.8\% of episodes, mostly through its persona block.
+% , but in only 14.3\% once items that reach at least a tenth of a run's episodes are excluded.
+We define recurring items as those delivered in at least 50 of the 500 episodes in a run. Excluding these items from the coverage calculation leaves only 14.3\% of episodes with a relevant entry.
+
+The unused relevant entries and these differences across delivery forms identify a gap between retrieval and useful memory action. They motivate evaluating how recalled content is filtered, deduplicated, and organized into guidance for the current task and step. Such processing targets both excess token volume and the agent's ability to use the retained information.
+
+Memory histories connect useful guidance to its origin. All 194 beneficial Mem0 entries and 138 of TencentDB's 143 trace to items written in earlier episodes of the same run. Among the 331 entries with known source-task outcomes, 73, or 22.1\%, come from failed episodes. One additional traced source episode has no harness result. A failed attempt can therefore still leave useful memory for later tasks.
+
+Only 3 of the 16 harmful entries were contradicted by the available evidence, while 5 others contained irrelevant guidance that the agent followed, such as the skill in Figure~\ref{fig:case-studies} (a). Conversely, 10 entries made claims that contradicted the evidence, but following their advice still helped move the task forward. For example, testing a suggested fix revealed the actual cause of the problem. These cases show why accuracy and observed effect require separate assessments. Memory histories also expose recurring harm: two MemGovern cards produced 7 of its 10 harmful entries, and every acted-on use of either card harmed its task, one card in all four runs and the other in three, as detailed in Appendix~\ref{app:exp-histories}. Such items are direct targets for revision or removal.

@@ -1,0 +1,281 @@
+% =====================================
+% ByteDance Seed Paper Template (FINAL)
+% =====================================
+
+\documentclass[]{bytedance_seed}
+
+% =====================================
+% HARD FIX: header & logo squashing
+% =====================================
+\makeatletter 
+\AtBeginDocument{%
+  % 给 header 真实的物理高度
+  \setlength{\headheight}{34pt}%
+  \setlength{\headsep}{18pt}%
+}
+
+% 在 maketitle 之后强制留出垂直空间
+\let\old@maketitle\maketitle
+\renewcommand{\maketitle}{%
+  \old@maketitle
+  \vspace{8pt} % ← 这一行是「不瘪」的关键
+}
+\makeatother
+
+% =====================================
+% Encoding & Font
+% =====================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+% =====================================
+% Math
+% =====================================
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{bbm}
+\usepackage{nicefrac}
+
+% =====================================
+% Figures & Graphics
+% =====================================
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{wrapfig}
+\graphicspath{{figure/}}
+
+% =====================================
+% Tables
+% =====================================
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{threeparttable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{longtable}
+\usepackage{adjustbox}
+\usepackage{arydshln}
+
+% =====================================
+% Colors
+% =====================================
+\usepackage[table]{xcolor}
+
+\definecolor{bestblue}{RGB}{222,236,255}
+\definecolor{gainred}{HTML}{B22222}
+\definecolor{lossblue}{HTML}{1F4E8C}
+\definecolor{neutralgray}{HTML}{777777}
+\definecolor{osured}{RGB}{187,0,0}
+
+% =====================================
+% Algorithms
+% =====================================
+\usepackage[ruled]{algorithm2e}
+\usepackage{algpseudocode}
+
+% =====================================
+% Layout & Polish
+% =====================================
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{multicol}
+
+% =====================================
+% Hyperlinks & References
+% =====================================
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{cleveref}
+
+\crefname{section}{sec.}{secs.}
+\Crefname{section}{Sec.}{Secs.}
+\crefname{figure}{fig.}{figs.}
+\Crefname{figure}{Fig.}{Figs.}
+% =====================================
+% Code / Verbatim
+% =====================================
+\usepackage{fvextra}
+
+% =====================================
+% Boxes
+% =====================================
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{listings,breakable,skins}
+
+% =====================================
+% Seed / Theme Color Override
+% =====================================
+\definecolor{SeedBlue}{RGB}{187,0,0}
+\definecolor{PrimaryColor}{RGB}{187,0,0}
+\definecolor{AccentColor}{RGB}{187,0,0}
+
+% =====================================
+% Custom Table Commands
+% =====================================
+\newcommand{\bestcell}[1]{%
+    \cellcolor{bestblue}\textbf{#1}
+}
+
+\newcommand{\pp}[1]{%
+    \textcolor{gray}{\scriptsize #1 pp}
+}
+
+\newcommand{\score}[2]{%
+    \makecell[c]{#1\\[-0.15em]\pp{#2}}
+}
+
+\newcommand{\rowgroup}[1]{%
+\addlinespace[0.45em]
+\multicolumn{7}{@{}l}{\textit{\textbf{#1}}}\\[-0.15em]
+\cmidrule(lr){1-7}
+}
+
+\newcommand{\providergroup}[1]{%
+\addlinespace[0.15em]
+\multicolumn{7}{@{}l}{\scriptsize\textsc{#1}}\\[-0.25em]
+}
+
+\newcommand{\harnesscell}[2]{%
+  \multirow{#1}{*}{%
+    \rotatebox[origin=c]{90}{\makecell[c]{#2}}
+  }%
+}
+
+\newcommand{\pos}[1]{%
+    \textcolor{gainred}{+#1}
+}
+
+\newcommand{\down}[1]{%
+    \textcolor{lossblue}{#1}
+}
+
+\newcommand{\zero}[1]{%
+    \textcolor{neutralgray}{#1}
+}
+
+\newcommand{\NA}{%
+    \textcolor{neutralgray}{--}}
+    
+\newcommand{\cond}[1]{%
+    \textsc{#1}
+}
+
+% =====================================
+% Benchmark / Model Commands
+% =====================================
+\newcommand{\skillevolbench}{SkillEvolBench}
+\newcommand{\model}{\textsc{Model}}
+
+% =====================================
+% Misc
+% =====================================
+\newcommand{\zw}[1]{\textcolor{red}{#1}}
+
+\makeatletter
+\newcommand{\authorbreak}{\par\vspace{0.5em}}
+\makeatother
+
+% =====================================
+% Prompt Box
+% =====================================
+\newtcolorbox{promptbox}[2][Judge Prompt]{
+  colback=black!5!white,
+  arc=5pt,
+  boxrule=0.6pt,
+  fonttitle=\bfseries,
+  title=#1,
+  before upper={\small},
+  colframe=osured,
+  label=#2,
+}
+
+
+\makeatletter
+\makeatother
+
+% =====================================
+% Title & Author
+% =====================================
+\title{\skillevolbench:  Benchmarking the Evolution from Episodic Experience to Procedural Skills}
+
+\author{
+Yingtie Lei\textsuperscript{1*},
+Zhongwei Wan\textsuperscript{1*},
+Jiankun Zhang\textsuperscript{2},
+Samiul Alam\textsuperscript{1},
+Zixuan Zhong\textsuperscript{3},
+Peizhou Huang\textsuperscript{4},
+Xin Wang\textsuperscript{1},
+Jingxuan Zhang\textsuperscript{1},
+Donghao Zhou\textsuperscript{5},
+Yunta Hsieh\textsuperscript{4},
+Zhihao Dou\textsuperscript{6},
+Hui Shen\textsuperscript{4},
+Yan Xu\textsuperscript{7},
+Dimitrios Dimitriadis\textsuperscript{7},
+Tuo Zhang\textsuperscript{7},
+Mi Zhang\textsuperscript{1}
+}
+
+\affiliation{%
+  {\fontsize{9}{11}\selectfont
+  \textsuperscript{1}The Ohio State University,
+  \textsuperscript{2}The University of Chicago,
+  \textsuperscript{3}University College London,
+  \textsuperscript{4}University of Michigan,
+  \textsuperscript{5}The Chinese University of Hong Kong,
+  \textsuperscript{6}Case Western Reserve University,
+  \textsuperscript{7}Amazon\\[2pt]
+  
+  \textsuperscript{*} Equal contribution\\[2pt]
+  
+  {\textbf{Correspondence:} 
+  Tuo Zhang \href{mailto:tuozhang@amazon.com}{\texttt{tuozhang@amazon.com}},
+  Mi Zhang \href{mailto:mizhang.1@osu.edu}{\texttt{mizhang.1@osu.edu}}}\\
+  
+  {\textbf{Project Page:} 
+  \url{https://skillevolbench.github.io/}}
+  }%
+}
+
+% \contribution{This work was conducted jointly by all authors.
+% Full author list and affiliations are provided in the appendix.}
+
+
+
+
+% \checkdata[Project Leader]{Zhongwei Wan at \email{xxx@bytedance.com}}
+
+
+% =====================================
+% Abstract
+% =====================================
+\abstract{
+Large language model (LLM) agents accumulate rich episodic trajectories while solving real-world tasks, but it remains unclear whether such experience can be distilled into reusable procedural skills. We introduce \textbf{\skillevolbench}, a diagnostic benchmark for evaluating this step from experience reuse to skill formation. It contains 180 tasks across six real-world agent environments, organized into role-conditioned task families with shared latent procedures. Agents learn from acquisition tasks, update an external skill library using compacted trajectories and verifier feedback, and then face frozen deployment tasks testing context shift, adversarial shortcuts, and composition. By comparing self-generated and curated-start skill evolution against no-skill and raw-trajectory controls, \skillevolbench~separates procedural abstraction from base capability, curated prior knowledge, and direct reuse of episodic traces. Across ten model configurations and three agent harnesses, we find that current agents often adapt locally but rarely form robust reusable skills. Skill-based conditions can improve acquisition or replay, and individual models sometimes gain on specific deployment axes, but these gains are unstable under frozen deployment. Raw-trajectory reuse frequently outperforms distilled skills, suggesting that current abstraction procedures discard contextual and procedural cues that remain useful for future tasks. Capacity and cost analyses further show that writing more skills or larger Tier-3 resource libraries is not sufficient: additional updates can improve coverage while introducing episode-specific drift and procedural clutter. These findings position \skillevolbench~as a testbed for measuring when one-off experience becomes durable procedural knowledge rather than task-local memory.
+}
+
+
+% =====================================
+% Document
+% =====================================
+\begin{document}
+\maketitle
+\input{Figure_tex/teaser}
+\input{Sections/Intro}
+\input{Sections/Related-work}
+\input{Sections/Skillevolbench}
+\input{Sections/Skill-evolution-protocol}
+\input{Sections/Experimental-setup-and-results}
+\input{Sections/Conclusion}
+
+\bibliography{reference}
+\bibliographystyle{unsrtnat}
+
+\newpage
+
+\input{appendix}
+
+\end{document}

@@ -1,0 +1,568 @@
+\begin{thebibliography}{73}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Polanyi(2009)]{polanyi2009tacit}
+Michael Polanyi.
+\newblock \emph{The Tacit Dimension}.
+\newblock University of Chicago Press, 2009.
+\newblock ISBN 9780226672984.
+\newblock Originally published 1966; new foreword by Amartya Sen.
+
+\bibitem[{Anthropic}(2025)]{anthropic2025skills}
+{Anthropic}.
+\newblock Agent skills.
+\newblock \url{https://claude.com/blog/skills}, 2025.
+\newblock Announced 16 October 2025; published as an open standard on 18
+  December 2025 at \url{https://agentskills.io}, developed by Anthropic and
+  open to contributions from the broader ecosystem; client showcase
+  \url{https://agentskills.io/clients}; example skills repository
+  \url{https://github.com/anthropics/skills}.
+
+\bibitem[{AGENTS.md contributors}(2025)]{agentsmd2025}
+{AGENTS.md contributors}.
+\newblock {AGENTS.md}: A simple, open format for guiding coding agents.
+\newblock \url{https://agents.md}, 2025.
+\newblock Collaborative format from OpenAI Codex, Amp, Jules (Google), Cursor,
+  and Factory; contributed to the Agentic AI Foundation under the Linux
+  Foundation in December 2025.
+
+\bibitem[Kong et~al.(2024)Kong, Zhao, Chen, Li, Qin, Sun, Zhou, Wang, and
+  Dong]{kong2024roleplay}
+Aobo Kong, Shiwan Zhao, Hao Chen, Qicheng Li, Yong Qin, Ruiqi Sun, Xin Zhou,
+  Enzhi Wang, and Xiaohang Dong.
+\newblock Better zero-shot reasoning with role-play prompting.
+\newblock In \emph{Proceedings of NAACL}, 2024.
+
+\bibitem[Xu et~al.(2023)Xu, Yang, Lin, Wang, Zhou, Zhang, and
+  Mao]{xu2023expertprompting}
+Benfeng Xu, An~Yang, Junyang Lin, Quan Wang, Chang Zhou, Yongdong Zhang, and
+  Zhendong Mao.
+\newblock {ExpertPrompting}: Instructing large language models to be
+  distinguished experts.
+\newblock \emph{arXiv preprint arXiv:2305.14688}, 2023.
+
+\bibitem[Zheng et~al.(2024)Zheng, Pei, Logeswaran, Lee, and
+  Jurgens]{zheng2024helpful}
+Mingqian Zheng, Jiaxin Pei, Lajanugen Logeswaran, Moontae Lee, and David
+  Jurgens.
+\newblock When ``a helpful assistant'' is not really helpful: Personas in
+  system prompts do not improve performances of large language models.
+\newblock In \emph{Findings of EMNLP}, 2024.
+
+\bibitem[Hu and Collier(2024)]{hu2024quantifying}
+Tiancheng Hu and Nigel Collier.
+\newblock Quantifying the persona effect in {LLM} simulations.
+\newblock In \emph{Proceedings of ACL}, 2024.
+
+\bibitem[Xiao et~al.(2026)Xiao, Liu, Zhou, Wu, He, Lin, and
+  Xie]{persona2026retrieval}
+Shuai Xiao, Su~Liu, Weikai Zhou, Jialun Wu, Xinjie He, Zhiyuan Lin, and Qiyang
+  Xie.
+\newblock When does persona prompting actually help? {A} retrieval and metric
+  analysis of expert role injection in {LLMs}.
+\newblock \emph{arXiv preprint arXiv:2605.29420}, 2026.
+
+\bibitem[Li et~al.(2026{\natexlab{a}})Li, Liu, Chen, You, Di, He,
+  et~al.]{skillsbench2026}
+Xiangyi Li, Yimin Liu, Wenbo Chen, Bingran You, Zonglin Di, Yifeng He, et~al.
+\newblock {SkillsBench}: Benchmarking how well agent skills work across diverse
+  tasks.
+\newblock \emph{arXiv preprint arXiv:2602.12670}, 2026{\natexlab{a}}.
+
+\bibitem[Han et~al.(2026)Han, Zhang, Song, Fang, Chen, Sun, and
+  Hu]{sweskillsbench2026}
+Tingxu Han, Yi~Zhang, Wei Song, Chunrong Fang, Zhenyu Chen, Youcheng Sun, and
+  Lijie Hu.
+\newblock {SWE-Skills-Bench}: Do agent skills actually help in real-world
+  software engineering?
+\newblock \emph{arXiv preprint arXiv:2603.15401}, 2026.
+
+\bibitem[Gloaguen et~al.(2026)Gloaguen, M{\"u}ndler, M{\"u}ller, Raychev, and
+  Vechev]{eval2026agentsmd}
+Thibaud Gloaguen, Niels M{\"u}ndler, Mark M{\"u}ller, Veselin Raychev, and
+  Martin Vechev.
+\newblock Evaluating {AGENTS.md}: Are repository-level context files helpful
+  for coding agents?
+\newblock \emph{arXiv preprint arXiv:2602.11988}, 2026.
+
+\bibitem[Liu et~al.(2023)Liu, Zhang, and Liang]{liu2023verifiability}
+Nelson~F. Liu, Tianyi Zhang, and Percy Liang.
+\newblock Evaluating verifiability in generative search engines.
+\newblock In \emph{Findings of EMNLP}, pages 7001--7025, 2023.
+\newblock \doi{10.18653/v1/2023.findings-emnlp.467}.
+
+\bibitem[Gao et~al.(2023{\natexlab{a}})Gao, Yen, Yu, and Chen]{gao2023alce}
+Tianyu Gao, Howard Yen, Jiatong Yu, and Danqi Chen.
+\newblock Enabling large language models to generate text with citations.
+\newblock In \emph{Proceedings of EMNLP}, pages 6465--6488, 2023{\natexlab{a}}.
+\newblock \doi{10.18653/v1/2023.emnlp-main.398}.
+
+\bibitem[Tong et~al.(2026)Tong, Li, Li, Yang, Mou, Ma, Xi, Chen, Liu, Cheng,
+  Zhang, Chen, Ge, Guo, Ying, Sun, Zheng, Chen, Zhao, Ding, Huang, Jiang, and
+  Qiu]{tong2026taste}
+Jingqi Tong, Mingzhe Li, Hangcheng Li, Yongzhuo Yang, Yurong Mou, Weijie Ma,
+  Zhiheng Xi, Hongji Chen, Xiaoran Liu, Qinyuan Cheng, Ming Zhang, Qiguang
+  Chen, Weifeng Ge, Qipeng Guo, Tianlei Ying, Tianxiang Sun, Yining Zheng,
+  Xinchi Chen, Jun Zhao, Ning Ding, Xuanjing Huang, Yu-Gang Jiang, and Xipeng
+  Qiu.
+\newblock {AI} can learn scientific taste.
+\newblock \emph{arXiv preprint arXiv:2603.14473}, 2026.
+
+\bibitem[Hoffman et~al.(1998)Hoffman, Crandall, and
+  Shadbolt]{hoffman1998critical}
+Robert~R. Hoffman, Beth Crandall, and Nigel Shadbolt.
+\newblock Use of the critical decision method to elicit expert knowledge: A
+  case study in the methodology of cognitive task analysis.
+\newblock \emph{Human Factors}, 40\penalty0 (2):\penalty0 254--276, 1998.
+\newblock \doi{10.1518/001872098779480442}.
+
+\bibitem[Crandall et~al.(2006)Crandall, Klein, and
+  Hoffman]{crandall2006working}
+Beth Crandall, Gary~A. Klein, and Robert~R. Hoffman.
+\newblock \emph{Working Minds: A Practitioner's Guide to Cognitive Task
+  Analysis}.
+\newblock MIT Press, 2006.
+\newblock \doi{10.7551/mitpress/7304.001.0001}.
+
+\bibitem[Baayen et~al.(2008)Baayen, Davidson, and Bates]{baayen2008mixed}
+R.~Harald Baayen, Douglas~J. Davidson, and Douglas~M. Bates.
+\newblock Mixed-effects modeling with crossed random effects for subjects and
+  items.
+\newblock \emph{Journal of Memory and Language}, 59\penalty0 (4):\penalty0
+  390--412, 2008.
+\newblock \doi{10.1016/j.jml.2007.12.005}.
+
+\bibitem[Luz~de Araujo and Roth(2025)]{luzdearaujo2024helpful}
+Pedro~Henrique Luz~de Araujo and Benjamin Roth.
+\newblock Helpful assistant or fruitful facilitator? {I}nvestigating how
+  personas affect language model behavior.
+\newblock \emph{PLOS ONE}, 20\penalty0 (6):\penalty0 e0325664, 2025.
+\newblock \doi{10.1371/journal.pone.0325664}.
+\newblock arXiv:2407.02099.
+
+\bibitem[Luz~de Araujo et~al.(2025)Luz~de Araujo, R{\"o}ttger, Hovy, and
+  Roth]{luzdearaujo2025principled}
+Pedro~Henrique Luz~de Araujo, Paul R{\"o}ttger, Dirk Hovy, and Benjamin Roth.
+\newblock Principled personas: Defining and measuring the intended effects of
+  persona prompting on task performance.
+\newblock In \emph{Proceedings of EMNLP}, pages 26857--26886, 2025.
+\newblock \doi{10.18653/v1/2025.emnlp-main.1364}.
+
+\bibitem[Hu et~al.(2026)Hu, Rostami, and Thomason]{prism2026}
+Zizhao Hu, Mohammad Rostami, and Jesse Thomason.
+\newblock Expert personas improve {LLM} alignment but damage accuracy:
+  Bootstrapping intent-based persona routing with {PRISM}.
+\newblock \emph{arXiv preprint arXiv:2603.18507}, 2026.
+
+\bibitem[Zou et~al.(2023)Zou, Phan, Chen, Campbell, Guo, Ren, Pan, Yin,
+  Mazeika, Dombrowski, Goel, Li, Byun, Wang, Mallen, Basart, Koyejo, Song,
+  Fredrikson, Kolter, and Hendrycks]{zou2023repe}
+Andy Zou, Long Phan, Sarah Chen, James Campbell, Phillip Guo, Richard Ren,
+  Alexander Pan, Xuwang Yin, Mantas Mazeika, Ann-Kathrin Dombrowski, Shashwat
+  Goel, Nathaniel Li, Michael~J. Byun, Zifan Wang, Alex Mallen, Steven Basart,
+  Sanmi Koyejo, Dawn Song, Matt Fredrikson, Zico Kolter, and Dan Hendrycks.
+\newblock Representation engineering: A top-down approach to {AI} transparency.
+\newblock \emph{arXiv preprint arXiv:2310.01405}, 2023.
+
+\bibitem[Rimsky et~al.(2024)Rimsky, Gabrieli, Schulz, Tong, Hubinger, and
+  Turner]{rimsky2024caa}
+Nina Rimsky, Nick Gabrieli, Julian Schulz, Meg Tong, Evan Hubinger, and
+  Alexander~Matt Turner.
+\newblock Steering {Llama} 2 via contrastive activation addition.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics}, pages 15504--15522, 2024.
+\newblock \doi{10.18653/v1/2024.acl-long.828}.
+\newblock Cited as printed in the ACL Anthology; the first author publishes as
+  Nina Panickssery on the current arXiv version.
+
+\bibitem[Chen et~al.(2025)Chen, Arditi, Sleight, Evans, and
+  Lindsey]{chen2025personavectors}
+Runjin Chen, Andy Arditi, Henry Sleight, Owain Evans, and Jack Lindsey.
+\newblock Persona vectors: Monitoring and controlling character traits in
+  language models.
+\newblock \emph{arXiv preprint arXiv:2507.21509}, 2025.
+
+\bibitem[Hong et~al.(2026)Hong, Imani, and Ahmed]{skillsmells2026}
+David~Boram Hong, Aaron Imani, and Iftekhar Ahmed.
+\newblock From anatomy to smells: An empirical study of {SKILL.md} in agent
+  skills.
+\newblock \emph{arXiv preprint arXiv:2607.01456}, 2026.
+
+\bibitem[Jimenez et~al.(2024)Jimenez, Yang, Wettig, Yao, Pei, Press, and
+  Narasimhan]{jimenez2024swebench}
+Carlos~E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir
+  Press, and Karthik Narasimhan.
+\newblock {SWE-bench}: Can language models resolve real-world {GitHub} issues?
+\newblock In \emph{ICLR}, 2024.
+
+\bibitem[Dong et~al.(2026)Dong, Gao, Li, Xu, Hua, and Yang]{skillharm2026}
+Gen Dong, Yanjie Gao, Liqun Li, Tianyin Xu, Yu~Hua, and Fan Yang.
+\newblock Agent skills can be harmful: An empirical study of skill-induced
+  failures in {LLM} agents.
+\newblock \emph{arXiv preprint arXiv:2608.11888}, 2026.
+
+\bibitem[Bakal(2026)]{knowledgeactivation2026}
+Gal Bakal.
+\newblock Knowledge activation: {AI} skills as the institutional knowledge
+  primitive for agentic software development.
+\newblock \emph{arXiv preprint arXiv:2603.14805}, 2026.
+
+\bibitem[Xia et~al.(2026)Xia, Zhu, Xing, Lu, Sejdinovic, and Xu]{skillarch2026}
+Boming Xia, Liming Zhu, Zhenchang Xing, Qinghua Lu, Dino Sejdinovic, and Xiwei
+  Xu.
+\newblock Harnessing agent skills: Architectural patterns and a reference
+  architecture for skill-mediated {LLM} agents.
+\newblock \emph{arXiv preprint arXiv:2606.20631}, 2026.
+
+\bibitem[Xu and Yan(2026)]{skillsurvey2026}
+Renjun Xu and Yang Yan.
+\newblock Agent skills for large language models: Architecture, acquisition,
+  security, and the path forward.
+\newblock In \emph{Agent Skills Workshop at the ACM Conference on AI and
+  Agentic Systems}, 2026.
+
+\bibitem[Ding et~al.(2026)Ding, Zhou, Jin, Tong, Zhou, and
+  Metaxas]{skillevalsurvey2026}
+Kexin Ding, Yang Zhou, Can Jin, Feng Tong, Mu~Zhou, and Dimitris~N. Metaxas.
+\newblock Agent skill evaluation and evolution: Frameworks and benchmarks.
+\newblock \emph{arXiv preprint arXiv:2606.11435}, 2026.
+
+\bibitem[Zhou et~al.(2023)Zhou, Muresanu, Han, Paster, Pitis, Chan, and
+  Ba]{zhou2022ape}
+Yongchao Zhou, Andrei~Ioan Muresanu, Ziwen Han, Keiran Paster, Silviu Pitis,
+  Harris Chan, and Jimmy Ba.
+\newblock Large language models are human-level prompt engineers.
+\newblock In \emph{ICLR}, 2023.
+
+\bibitem[Yang et~al.(2024)Yang, Wang, Lu, Liu, Le, Zhou, and
+  Chen]{yang2023opro}
+Chengrun Yang, Xuezhi Wang, Yifeng Lu, Hanxiao Liu, Quoc~V. Le, Denny Zhou, and
+  Xinyun Chen.
+\newblock Large language models as optimizers.
+\newblock In \emph{ICLR}, 2024.
+
+\bibitem[Fernando et~al.(2024)Fernando, Banarse, Michalewski, Osindero, and
+  Rockt{\"a}schel]{fernando2023promptbreeder}
+Chrisantha Fernando, Dylan~Sunil Banarse, Henryk Michalewski, Simon Osindero,
+  and Tim Rockt{\"a}schel.
+\newblock {Promptbreeder}: Self-referential self-improvement via prompt
+  evolution.
+\newblock In \emph{Proceedings of ICML}, volume 235 of \emph{PMLR}, pages
+  13481--13544, 2024.
+
+\bibitem[Khattab et~al.(2024)Khattab, Singhvi, Maheshwari, Zhang, Santhanam,
+  Vardhamanan, Haq, Sharma, Joshi, Moazam, Miller, Zaharia, and
+  Potts]{khattab2023dspy}
+Omar Khattab, Arnav Singhvi, Paridhi Maheshwari, Zhiyuan Zhang, Keshav
+  Santhanam, Sri Vardhamanan, Saiful Haq, Ashutosh Sharma, Thomas~T. Joshi,
+  Hanna Moazam, Heather Miller, Matei Zaharia, and Christopher Potts.
+\newblock {DSPy}: Compiling declarative language model calls into
+  state-of-the-art pipelines.
+\newblock In \emph{ICLR}, 2024.
+\newblock Spotlight; the arXiv version is titled ``... into Self-Improving
+  Pipelines''.
+
+\bibitem[Agrawal et~al.(2026)Agrawal, Tan, Soylu, Ziems, Khare, Opsahl-Ong,
+  Singhvi, Shandilya, Ryan, Jiang, Potts, Sen, Dimakis, Stoica, Klein, Zaharia,
+  and Khattab]{agrawal2025gepa}
+Lakshya~A. Agrawal, Shangyin Tan, Dilara Soylu, Noah Ziems, Rishi Khare, Krista
+  Opsahl-Ong, Arnav Singhvi, Herumb Shandilya, Michael~J. Ryan, Meng Jiang,
+  Christopher Potts, Koushik Sen, Alexandros~G. Dimakis, Ion Stoica, Dan Klein,
+  Matei Zaharia, and Omar Khattab.
+\newblock {GEPA}: Reflective prompt evolution can outperform reinforcement
+  learning.
+\newblock In \emph{ICLR}, 2026.
+\newblock Oral.
+
+\bibitem[Madaan et~al.(2023)Madaan, Tandon, Gupta, Hallinan, Gao, Wiegreffe,
+  Alon, Dziri, Prabhumoye, Yang, Gupta, Majumder, Hermann, Welleck,
+  Yazdanbakhsh, and Clark]{madaan2023selfrefine}
+Aman Madaan, Niket Tandon, Prakhar Gupta, Skyler Hallinan, Luyu Gao, Sarah
+  Wiegreffe, Uri Alon, Nouha Dziri, Shrimai Prabhumoye, Yiming Yang, Shashank
+  Gupta, Bodhisattwa~Prasad Majumder, Katherine Hermann, Sean Welleck, Amir
+  Yazdanbakhsh, and Peter Clark.
+\newblock {Self-Refine}: Iterative refinement with self-feedback.
+\newblock In \emph{NeurIPS}, 2023.
+
+\bibitem[Wang et~al.(2024{\natexlab{a}})Wang, Xie, Jiang, Mandlekar, Xiao, Zhu,
+  Fan, and Anandkumar]{wang2023voyager}
+Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu,
+  Linxi Fan, and Anima Anandkumar.
+\newblock {Voyager}: An open-ended embodied agent with large language models.
+\newblock \emph{Transactions on Machine Learning Research}, 2024{\natexlab{a}}.
+
+\bibitem[Zhao et~al.(2024)Zhao, Huang, Xu, Lin, Liu, and Huang]{zhao2023expel}
+Andrew Zhao, Daniel Huang, Quentin Xu, Matthieu Lin, Yong-Jin Liu, and Gao
+  Huang.
+\newblock {ExpeL}: {LLM} agents are experiential learners.
+\newblock In \emph{AAAI}, 2024.
+
+\bibitem[Wang et~al.(2025)Wang, Mao, Fried, and Neubig]{wang2024awm}
+Zora~Zhiruo Wang, Jiayuan Mao, Daniel Fried, and Graham Neubig.
+\newblock Agent workflow memory.
+\newblock In \emph{Proceedings of ICML}, volume 267 of \emph{PMLR}, pages
+  63897--63911, 2025.
+
+\bibitem[Li et~al.(2026{\natexlab{b}})Li, Zhang, Zhang, Liu, and
+  Liu]{codeskill2026}
+Yanzhou Li, Yiran Zhang, Xiaoyu Zhang, Xiaoxia Liu, and Yang Liu.
+\newblock {CODESKILL}: Learning self-evolving skills for coding agents.
+\newblock \emph{arXiv preprint arXiv:2605.25430}, 2026{\natexlab{b}}.
+
+\bibitem[Ma et~al.(2026)Ma, Huang, Bao, Zhuang, Shukla, Galley, Zhang, and
+  Feuerriegel]{skillgen2026}
+Yuchen Ma, Yue Huang, Han Bao, Haomin Zhuang, Swadheen Shukla, Michel Galley,
+  Xiangliang Zhang, and Stefan Feuerriegel.
+\newblock {SkillGen}: Verified inference-time agent skill synthesis.
+\newblock \emph{arXiv preprint arXiv:2605.10999}, 2026.
+
+\bibitem[Zhou et~al.(2026{\natexlab{a}})Zhou, Zhang, Cheng, Zhang, Lan, Chen,
+  Yang, Xu, Chen, Wang, and Hu]{skillgenbench2026}
+Yifan Zhou, Zhentao Zhang, Ziming Cheng, Shuo Zhang, Qizhen Lan, Zhangquan
+  Chen, Zhi Yang, Qianyu Xu, Ronghao Chen, Huacan Wang, and Sen Hu.
+\newblock {SkillGenBench}: Benchmarking skill generation pipelines for {LLM}
+  agents.
+\newblock \emph{arXiv preprint arXiv:2605.18693}, 2026{\natexlab{a}}.
+
+\bibitem[Kandpal et~al.(2023)Kandpal, Deng, Roberts, Wallace, and
+  Raffel]{kandpal2023longtail}
+Nikhil Kandpal, Haikang Deng, Adam Roberts, Eric Wallace, and Colin Raffel.
+\newblock Large language models struggle to learn long-tail knowledge.
+\newblock In \emph{Proceedings of ICML}, 2023.
+
+\bibitem[Sun et~al.(2024)Sun, Xu, Zha, Liu, and Dong]{sun2024headtotail}
+Kai Sun, Yifan~Ethan Xu, Hanwen Zha, Yue Liu, and Xin~Luna Dong.
+\newblock Head-to-tail: How knowledgeable are large language models ({LLM}s)?
+  {A.K.A.} {W}ill {LLM}s replace knowledge graphs?
+\newblock In \emph{Proceedings of NAACL}, 2024.
+
+\bibitem[Lewis et~al.(2020)Lewis, Perez, Piktus, Petroni, Karpukhin, Goyal,
+  K{\"u}ttler, Lewis, Yih, Rockt{\"a}schel, Riedel, and Kiela]{lewis2020rag}
+Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir
+  Karpukhin, Naman Goyal, Heinrich K{\"u}ttler, Mike Lewis, Wen-tau Yih, Tim
+  Rockt{\"a}schel, Sebastian Riedel, and Douwe Kiela.
+\newblock Retrieval-augmented generation for knowledge-intensive {NLP} tasks.
+\newblock In \emph{NeurIPS}, 2020.
+
+\bibitem[Ovadia et~al.(2024)Ovadia, Brief, Mishaeli, and
+  Elisha]{ovadia2023finetuning}
+Oded Ovadia, Menachem Brief, Moshik Mishaeli, and Oren Elisha.
+\newblock Fine-tuning or retrieval? {C}omparing knowledge injection in {LLMs}.
+\newblock In \emph{Proceedings of EMNLP}, pages 237--250, 2024.
+\newblock \doi{10.18653/v1/2024.emnlp-main.15}.
+
+\bibitem[Xie et~al.(2024)Xie, Zhang, Chen, Lou, and Su]{xie2024chameleon}
+Jian Xie, Kai Zhang, Jiangjie Chen, Renze Lou, and Yu~Su.
+\newblock Adaptive chameleon or stubborn sloth: Revealing the behavior of large
+  language models in knowledge conflicts.
+\newblock In \emph{ICLR}, 2024.
+
+\bibitem[Menick et~al.(2022)Menick, Trebacz, Mikulik, Aslanides, Song,
+  Chadwick, Glaese, Young, Campbell-Gillingham, Irving, and
+  McAleese]{menick2022verified}
+Jacob Menick, Maja Trebacz, Vladimir Mikulik, John Aslanides, Francis Song,
+  Martin Chadwick, Mia Glaese, Susannah Young, Lucy Campbell-Gillingham,
+  Geoffrey Irving, and Nat McAleese.
+\newblock Teaching language models to support answers with verified quotes.
+\newblock \emph{arXiv preprint arXiv:2203.11147}, 2022.
+
+\bibitem[Gao et~al.(2023{\natexlab{b}})Gao, Dai, Pasupat, Chen, Chaganty, Fan,
+  Zhao, Lao, Lee, Juan, and Guu]{gao2023rarr}
+Luyu Gao, Zhuyun Dai, Panupong Pasupat, Anthony Chen, Arun~Tejasvi Chaganty,
+  Yicheng Fan, Vincent Zhao, Ni~Lao, Hongrae Lee, Da-Cheng Juan, and Kelvin
+  Guu.
+\newblock {RARR}: Researching and revising what language models say, using
+  language models.
+\newblock In \emph{Proceedings of ACL}, 2023{\natexlab{b}}.
+
+\bibitem[Min et~al.(2023)Min, Krishna, Lyu, Lewis, Yih, Koh, Iyyer,
+  Zettlemoyer, and Hajishirzi]{min2023factscore}
+Sewon Min, Kalpesh Krishna, Xinxi Lyu, Mike Lewis, Wen-tau Yih, Pang~Wei Koh,
+  Mohit Iyyer, Luke Zettlemoyer, and Hannaneh Hajishirzi.
+\newblock {FActScore}: Fine-grained atomic evaluation of factual precision in
+  long form text generation.
+\newblock In \emph{Proceedings of EMNLP}, 2023.
+
+\bibitem[Zheng et~al.(2023)Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li,
+  Li, Xing, Zhang, Gonzalez, and Stoica]{zheng2023judging}
+Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao
+  Zhuang, Zi~Lin, Zhuohan Li, Dacheng Li, Eric~P. Xing, Hao Zhang, Joseph~E.
+  Gonzalez, and Ion Stoica.
+\newblock Judging {LLM}-as-a-judge with {MT-Bench} and {Chatbot Arena}.
+\newblock In \emph{NeurIPS Datasets and Benchmarks}, 2023.
+
+\bibitem[Shi et~al.(2025)Shi, Ma, Liang, Diao, Ma, and
+  Vosoughi]{shi2024judging}
+Lin Shi, Chiyu Ma, Wenhua Liang, Xingjian Diao, Weicheng Ma, and Soroush
+  Vosoughi.
+\newblock Judging the judges: A systematic study of position bias in
+  {LLM}-as-a-judge.
+\newblock In \emph{Proceedings of IJCNLP-AACL}, pages 292--314, 2025.
+\newblock \doi{10.18653/v1/2025.ijcnlp-long.18}.
+
+\bibitem[Wataoka et~al.(2024)Wataoka, Takahashi, and
+  Ri]{wataoka2024selfpreference}
+Koki Wataoka, Tsubasa Takahashi, and Ryokan Ri.
+\newblock Self-preference bias in {LLM}-as-a-judge.
+\newblock \emph{arXiv preprint arXiv:2410.21819}, 2024.
+\newblock NeurIPS 2024 Safe Generative AI Workshop.
+
+\bibitem[Panickssery et~al.(2024)Panickssery, Bowman, and
+  Feng]{panickssery2024selfpref}
+Arjun Panickssery, Samuel~R. Bowman, and Shi Feng.
+\newblock {LLM} evaluators recognize and favor their own generations.
+\newblock In \emph{NeurIPS}, 2024.
+
+\bibitem[Tan et~al.(2025)Tan, Zhuang, Montgomery, Tang, Cuadron, Wang, Popa,
+  and Stoica]{tan2025judgebench}
+Sijun Tan, Siyuan Zhuang, Kyle Montgomery, William~Y. Tang, Alejandro Cuadron,
+  Chenguang Wang, Raluca~Ada Popa, and Ion Stoica.
+\newblock {JudgeBench}: A benchmark for evaluating {LLM}-based judges.
+\newblock In \emph{ICLR}, 2025.
+
+\bibitem[Samuel et~al.(2025)Samuel, Zou, Zhou, Chaudhari, Kalyan, Rajpurohit,
+  Deshpande, Narasimhan, and Murahari]{samuel2024personagym}
+Vinay Samuel, Henry~Peng Zou, Yue Zhou, Shreyas Chaudhari, Ashwin Kalyan,
+  Tanmay Rajpurohit, Ameet Deshpande, Karthik Narasimhan, and Vishvak Murahari.
+\newblock {PersonaGym}: Evaluating persona agents and {LLMs}.
+\newblock In \emph{Findings of EMNLP}, 2025.
+
+\bibitem[Wang et~al.(2024{\natexlab{b}})Wang, Xiao, Huang, Yuan, Xu, Guo, Tu,
+  Fei, Leng, Wang, Chen, Li, and Xiao]{wang2024incharacter}
+Xintao Wang, Yunze Xiao, Jen-tse Huang, Siyu Yuan, Rui Xu, Haoran Guo, Quan Tu,
+  Yaying Fei, Ziang Leng, Wei Wang, Jiangjie Chen, Cheng Li, and Yanghua Xiao.
+\newblock {InCharacter}: Evaluating personality fidelity in role-playing agents
+  through psychological interviews.
+\newblock In \emph{Proceedings of ACL}, 2024{\natexlab{b}}.
+
+\bibitem[Cheng et~al.(2023)Cheng, Piccardi, and Yang]{cheng2023compost}
+Myra Cheng, Tiziano Piccardi, and Diyi Yang.
+\newblock {CoMPosT}: Characterizing and evaluating caricature in {LLM}
+  simulations.
+\newblock In \emph{Proceedings of EMNLP}, 2023.
+
+\bibitem[Park et~al.(2023)Park, O'Brien, Cai, Morris, Liang, and
+  Bernstein]{park2023generative}
+Joon~Sung Park, Joseph~C. O'Brien, Carrie~J. Cai, Meredith~Ringel Morris, Percy
+  Liang, and Michael~S. Bernstein.
+\newblock Generative agents: Interactive simulacra of human behavior.
+\newblock In \emph{Proceedings of the 36th Annual ACM Symposium on User
+  Interface Software and Technology (UIST)}, pages 1--22, 2023.
+\newblock \doi{10.1145/3586183.3606763}.
+
+\bibitem[Shao et~al.(2023)Shao, Li, Dai, and Qiu]{shao2023characterllm}
+Yunfan Shao, Linyang Li, Junqi Dai, and Xipeng Qiu.
+\newblock {Character-LLM}: A trainable agent for role-playing.
+\newblock In \emph{Proceedings of EMNLP}, 2023.
+
+\bibitem[Wang et~al.(2024{\natexlab{c}})Wang, Peng, Que, Liu, Zhou, Wu, Guo,
+  Gan, Ni, Yang, Zhang, Zhang, Ouyang, Xu, Huang, Fu, and
+  Peng]{wang2023rolellm}
+Zekun~Moore Wang, Zhongyuan Peng, Haoran Que, Jiaheng Liu, Wangchunshu Zhou,
+  Yuhan Wu, Hongcheng Guo, Ruitong Gan, Zehao Ni, Jian Yang, Man Zhang,
+  Zhaoxiang Zhang, Wanli Ouyang, Ke~Xu, Stephen~W. Huang, Jie Fu, and Junran
+  Peng.
+\newblock {RoleLLM}: Benchmarking, eliciting, and enhancing role-playing
+  abilities of large language models.
+\newblock In \emph{Findings of ACL}, pages 14743--14777, 2024{\natexlab{c}}.
+\newblock \doi{10.18653/v1/2024.findings-acl.878}.
+
+\bibitem[Chen et~al.(2024)Chen, Wang, Xu, Yuan, Zhang, Shi, Xie, Li, Yang, Zhu,
+  Chen, Li, Chen, Hu, Wu, Ren, Fu, and Xiao]{chen2024rpla}
+Jiangjie Chen, Xintao Wang, Rui Xu, Siyu Yuan, Yikai Zhang, Wei Shi, Jian Xie,
+  Shuang Li, Ruihan Yang, Tinghui Zhu, Aili Chen, Nianqi Li, Lida Chen, Caiyu
+  Hu, Siye Wu, Scott Ren, Ziquan Fu, and Yanghua Xiao.
+\newblock From persona to personalization: A survey on role-playing language
+  agents.
+\newblock \emph{Transactions on Machine Learning Research}, 2024.
+
+\bibitem[Xu et~al.(2025)Xu, Wang, Chen, Yuan, Yuan, Liang, Chen, Dong, and
+  Xiao]{xu2024destiny}
+Rui Xu, Xintao Wang, Jiangjie Chen, Siyu Yuan, Xinfeng Yuan, Jiaqing Liang,
+  Zulong Chen, Xiaoqing Dong, and Yanghua Xiao.
+\newblock Character is destiny: Can persona-assigned language models make
+  personal choices?
+\newblock In \emph{Findings of EMNLP}, pages 15038--15059, 2025.
+\newblock \doi{10.18653/v1/2025.findings-emnlp.813}.
+\newblock Earlier version titled ``Character is Destiny: Can Role-Playing
+  Language Agents Make Persona-Driven Decisions?''.
+
+\bibitem[Li et~al.(2025)Li, Xia, Yuan, Dong, Sha, Li, and
+  Sui]{behaviorchain2025}
+Rui Li, Heming Xia, Xinfeng Yuan, Qingxiu Dong, Lei Sha, Wenjie Li, and Zhifang
+  Sui.
+\newblock How far are {LLMs} from being our digital twins? {A} benchmark for
+  persona-based behavior chain simulation.
+\newblock In \emph{Findings of ACL}, 2025.
+
+\bibitem[Zhou et~al.(2026{\natexlab{b}})Zhou, Liu, Yuan, Shao, and
+  Hu]{colleagueskill2026}
+Tianyi Zhou, Dongrui Liu, Leitao Yuan, Jing Shao, and Xia Hu.
+\newblock {COLLEAGUE.SKILL}: Automated {AI} skill generation via expert
+  knowledge distillation.
+\newblock \emph{arXiv preprint arXiv:2605.31264}, 2026{\natexlab{b}}.
+
+\bibitem[Robertson and Zaragoza(2009)]{robertson2009bm25}
+Stephen Robertson and Hugo Zaragoza.
+\newblock The probabilistic relevance framework: {BM25} and beyond.
+\newblock \emph{Foundations and Trends in Information Retrieval}, 4\penalty0
+  (1--2):\penalty0 1--174, 2009.
+\newblock \doi{10.1561/1500000019}.
+\newblock Volume and pages per the publisher of record and Crossref; some
+  listings cite 3(4):333--389.
+
+\bibitem[McNemar(1947)]{mcnemar1947}
+Quinn McNemar.
+\newblock Note on the sampling error of the difference between correlated
+  proportions or percentages.
+\newblock \emph{Psychometrika}, 12\penalty0 (2):\penalty0 153--157, 1947.
+\newblock \doi{10.1007/BF02295996}.
+
+\bibitem[Wilson(1927)]{wilson1927}
+Edwin~B. Wilson.
+\newblock Probable inference, the law of succession, and statistical inference.
+\newblock \emph{Journal of the American Statistical Association}, 22\penalty0
+  (158):\penalty0 209--212, 1927.
+\newblock \doi{10.1080/01621459.1927.10502953}.
+
+\bibitem[Holm(1979)]{holm1979}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6\penalty0 (2):\penalty0
+  65--70, 1979.
+\newblock URL \url{https://www.jstor.org/stable/4615733}.
+\newblock No registered DOI; JSTOR stable ID 4615733.
+
+\bibitem[Lakens(2017)]{lakens2017tost}
+Dani{\"e}l Lakens.
+\newblock Equivalence tests: A practical primer for $t$ tests, correlations,
+  and meta-analyses.
+\newblock \emph{Social Psychological and Personality Science}, 8\penalty0
+  (4):\penalty0 355--362, 2017.
+\newblock \doi{10.1177/1948550617697177}.
+
+\bibitem[Krippendorff(2004)]{krippendorff2004}
+Klaus Krippendorff.
+\newblock \emph{Content Analysis: An Introduction to Its Methodology}.
+\newblock Sage, 2nd edition, 2004.
+\newblock Chapter 11 defines the $\alpha$ agreement coefficient.
+
+\bibitem[Shrout and Fleiss(1979)]{shrout1979icc}
+Patrick~E. Shrout and Joseph~L. Fleiss.
+\newblock Intraclass correlations: Uses in assessing rater reliability.
+\newblock \emph{Psychological Bulletin}, 86\penalty0 (2):\penalty0 420--428,
+  1979.
+\newblock \doi{10.1037/0033-2909.86.2.420}.
+
+\bibitem[Cohen(1960)]{cohen1960kappa}
+Jacob Cohen.
+\newblock A coefficient of agreement for nominal scales.
+\newblock \emph{Educational and Psychological Measurement}, 20\penalty0
+  (1):\penalty0 37--46, 1960.
+\newblock \doi{10.1177/001316446002000104}.
+
+\end{thebibliography}

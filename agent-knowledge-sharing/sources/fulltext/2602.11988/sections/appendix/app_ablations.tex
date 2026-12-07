@@ -1,0 +1,39 @@
+\section{Additional Results}
+\label{app:ablations}
+
+In this section, we propose an additional evaluation of the effects of \agentsmds{} on coding agents. 
+In particular, we show that \agentsmds{} can act as effective overviews when no documentation is present. We evaluate how the length of \agentsmds{} influences our results, which categories within \agentsmds{} have the most impact, and whether contamination explains why we do not observe performance improvements when using \agentsmds{}.
+
+\input{figures/main_eval/nodocs/nodocs.tex}
+
+\paragraph{\Agentsmds{} are redundant documentation}
+We show in \cref{sec:eval:main} that \agentsmds{} do not provide an effective repository overview.
+Our hypothesis is that LLM-generated \agentsmds{} are mostly redundant with existing documentation, while developer-provided \agentsmds{} add additional information.
+We confirm this hypothesis by manually removing all documentation (files ending with \texttt{.md}, example code, and the contents of the \texttt{docs/}) after generating the \agentsmd{} and before evaluating the coding agents, excluding \claudecode{} for cost reasons, and show the results in \cref{fig:experiment4_perf}.
+In this setting, where \agentsmds{} are the only source of documentation available, we find that LLM-generated \agentsmds{} not only consistently improve performance by $2.7$\% on average, but also outperform developer-written ones across settings.
+This may also explain anecdotal evidence reporting that coding agents perform better after adding \agentsmds{}~\citep{builderioImproveYourAICodeOutputWithAgentsMd}, since many less popular repositories contain little to no documentation.
+
+\input{figures/appendix/context_files/context_files_length_experiment1.tex}
+\input{table/category_ablation.tex}
+
+\paragraph{The length of \agentsmds{} does not influence our findings}
+In \cref{fig:context_file_length_exp1}, we bin the success rate and per-instance cost results from \cref{fig:experiment1_perf} and \cref{tab:main_cost} by the length of the \agentsmd{}.
+We observe no clear dependency between the success rate or the per-instance cost and the \agentsmd{} length. 
+This suggests that the length of \agentsmds{} does not influence our findings, and that the increase in cost is better explained by the fact that coding agents tend to follow instructions written in the \agentsmds{} (see \cref{sec:eval:trace}).
+
+\paragraph{No specific categories in LLM-generated \agentsmds{} help significantly}
+We manually inspect LLM-generated \agentsmds{} and identify three categories that appear in most of them: \emph{Overview} (Does the context file explain the codebase structure), \emph{Tooling} (How to set up the environment? Which tools to use?), and \emph{Testing} (How to run tests in the codebase?).
+For developer-provided \agentsmds{}, there are no clear categories shared between them.
+
+To assess the importance of each category, we use \textsc{GPT-5.4} to remove each individual category from the \agentsmd{}, and then rerun \swebench{} and \planbench{} on \gptfive{}.
+\cref{tab:category_ablation} shows that the testing category leads to a significant increase in cost in both \swebench{} and \planbench{}, and the tooling category leads to a significant increase in cost for \swebench{}.
+Meanwhile, no category has a significant positive or negative effect on benchmark accuracy. 
+Even if tendencies appear, such that omitting test harness details in \swebench{} increases performance, this is contradicted by a slightly negative effect of omitting it on \planbench{}.
+Overall, these results back our recommendation that LLM-generated context files do influence behaviors (as seen by the cost increase) but ultimately do not significantly help improve coding agents' accuracy, even when considering only particular parts of the context file.
+
+\input{figures/appendix/ablation/contamination_ablation.tex}
+
+\paragraph{Contamination does not influence our results}
+To isolate the effect of contamination on our results, we split \planbench{} instances by whether the PR predates each model’s knowledge cutoff and compute accuracy for all three settings: no context files, LLM-generated context files, and human context files. 
+Before the knowledge cutoff, this corresponds to $17$\% of instances for \sonnet{}, $40$\% of instances for \gptfive{}, and $12$\% of instances for \gptfivemini{} and \qwen{}. 
+\cref{fig:contamination_ablation} shows no significant or consistent difference between pre- and post-cutoff instance success rates, suggesting that contamination does not affect our conclusions.

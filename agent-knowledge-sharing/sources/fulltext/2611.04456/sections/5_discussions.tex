@@ -1,0 +1,124 @@
+\section{Discussions}
+
+\subsection{Automated Annotation Accuracy}
+\label{dis:accuracy}
+
+As described in Sections~\ref{sec:3_component_identification} and~\ref{sec:3_taxonomy_evolution_pattern_and_motivation}, we first constructed the component taxonomy and
+the evolution pattern/motivation taxonomy based on manually inspected samples, and then used LLMs for large-scale automated annotation. To examine the reliability of the automated annotations, we report the manual annotation results for components, change patterns, and motivations, respectively, and cross-validate them against the model-generated annotations. 
+Due to space limitations, we only report accuracy scores. Detailed results are provided in our online appendix\footref{fn:online_appendix}.
+
+\begin{table}[t]
+    \centering
+    \caption{Agreement between automated annotations and manual annotation labels. The first \textit{Component} is sampled skills in RQ1.1, and the latter is the sampled skills in RQ2-4.}
+    \label{tab:annotation_accuracy}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X c c c}
+    \toprule
+    \textbf{Task} & \textbf{Unit} & \textbf{N} & \textbf{Accuracy} \\
+    \midrule
+    Component (Section~\ref{sec:3_component_identification}) & Skill & 383 & 0.881 \\
+    Component (Section~\ref{sec:3_taxonomy_evolution_pattern_and_motivation})
+    & Skill & 27 & 0.913 \\
+    Change pattern (\textit{how}) & Commit & 404 & 0.816 \\
+    Fine-grained motivation (\textit{why}) & Commit & 404 & 0.840 \\
+    \bottomrule
+    \end{tabularx}
+\end{table}
+
+For component annotation, accuracy is computed at the Markdown-block level: we align blocks between the manual annotation and the model annotation within the same skill, and compare their assigned component labels. 
+For change pattern and motivation annotation, we compute accuracy over changed components within each commit. 
+Specifically, we first align changed components between the reference and model annotations.
+Then, for each aligned changed component, the ``how'' or ``why'' prediction is counted as correct only when it matches the reference label.
+Changes associated with unmatched components are treated as annotation errors.
+The reported accuracy is averaged over commits.
+
+As shown in Table~\ref{tab:annotation_accuracy}, the component annotation achieves an accuracy of 0.881, while the \textit{how} and \textit{why} annotations achieve accuracy scores of 0.816 and 0.840, respectively. 
+These results indicate high agreement between model annotations and human annotations, supporting the reliability of the large-scale annotation results used in our analysis.
+
+
+
+
+
+
+
+
+
+\subsection{Research Opportunities}
+Based on our empirical findings, we summarize the following research opportunities:
+
+\noindent\textbf{Execution-contract skill design.}
+RQ1 and RQ2 show that verification and recovery are both underrepresented in current skills and their evolution.
+This suggests that many skills still describe task procedures without specifying how agents should check results or handle failures.
+Due to the inherent ambiguity of skills as natural language artifacts and the stochastic nature of LLM-based execution, the outcome and procedure can be highly unpredictable. 
+Future work could move beyond instruction-only skill design and define execution-contract schemas that include expected outputs, validation criteria, and recovery actions.
+
+\noindent\textbf{Automating just-in-time skill updating.}
+RQ1.2 shows that frequent skill evolution is concentrated in a small subset of complex and project-coupled skills.
+As these skills are closely tied to project-specific contexts, they must be continuously updated to remain consistent with evolving codebases, dependencies, and tool interfaces.
+Such continuous synchronization can impose substantial maintenance costs when performed manually.
+These findings highlight the need for automated just-in-time skill updating mechanisms that can detect relevant project changes and adapt associated skills accordingly, thereby reducing developers' maintenance burden.
+
+\noindent\textbf{Context-efficient skill representation.}
+Simplification-related changes in RQ3 show that redundancy and accumulated complexity are practical maintenance issues.
+At the same time, every loaded skill competes with task history, observations, tool outputs, and retrieved documents for a limited agent context.
+This motivates compression and refactoring techniques that remove redundant or irrelevant content while preserving the semantics required for reliable execution.
+
+
+\noindent\textbf{Retrieval-aware skill engineering.}
+Skill retrievability emerges as a recurring maintenance concern.
+RQ4 identifies Retrieval Improvement as one of the most frequent motivations.
+However, RQ1.1 shows that 28.9\% of skills lack trigger conditions and 7.5\% lack functionality descriptions, which may limit the precise retrieval of skills for a given task.
+Future work could build on our dataset to study automated techniques for improving skill retrievability, such as trigger-condition generation, functionality-description refinement, retrieval-keyword suggestion, and related-skill linking.
+
+
+
+\noindent\textbf{Context-alignment monitoring.}
+RQ4 shows that a significant portion of changes aims to align skills with evolving execution contexts, involving updates to knowledge, formats, interfaces, workflows, and resources.
+This reflects the tight coupling between skills and their surrounding execution contexts, such as tools, data formats, and APIs.
+A promising direction is to monitor these contextual dependencies and detect when a skill becomes stale or inconsistent with the execution environment.
+
+\noindent\textbf{Skill regression testing.}
+The scanner-based analysis in RQ4 shows a gap between security intent and security effect: security-motivated commits do not always reduce risks, and some even increase them.
+This calls for regression testing methods that evaluate skill behavior before and after a change.
+Possible tests include replaying representative tasks and checking whether the success rate, safety, retrieval accuracy, or execution cost degrades.
+
+
+\noindent\textbf{Pattern-guided skill enhancer.}
+RQ4 shows that skill evolution is dominated by Perfective maintenance, indicating that many skills are functional but still incomplete, under-specified, or difficult to use effectively.
+This creates an opportunity for pattern-guided skill enhancers.
+Such tools could diagnose weak components, such as missing trigger conditions, sparse verification steps, incomplete recovery logic, or insufficient domain knowledge, and recommend component-level edits based on common evolution patterns.
+
+
+
+
+
+\subsection{Skill Ecosystem Evolution Trends}
+
+Agent skills are moving from isolated markdown files toward shared and maintained capability artifacts.
+Recent skill markets and community repositories suggest a trajectory similar to software ecosystems: from ad hoc scripts, to reusable components, and eventually to maintained ecosystems.
+In such an ecosystem, skill evolution is not simply editing documentation, but the basis for keeping skills usable, reliable, and accountable as tasks, tools, and environments change.
+Our study shows that current skill evolution is active but still immature, with many changes focusing on refinement and completeness, while verification, recovery, long-term feedback, and security remain underdeveloped.
+This suggests that future skill ecosystems need maintenance infrastructure built around four properties: skills should be \textit{triggerable} for
+correct retrieval, \textit{attributable} in terms of why they change, \textit{localizable} when failures occur, and \textit{traceable} across their
+evolution history.
+By characterizing what, how, and why skills evolve, our work provides an empirical foundation for building such reliable and maintainable skill ecosystems.
+
+\section{Threats to Validity}
+
+
+\noindent\textbf{Internal Validity.}
+Our component-level analysis relies on model-based identification of components and their subsequent ``how''/``why'' annotations.
+To mitigate this, we first constructed the component and evolution taxonomies from manually inspected samples, used structured prompts with predefined label spaces, and evaluated automated annotations against manually labeled reference data.
+The annotation accuracy scores for component, change-pattern, and motivation labels are 0.913, 0.816, and 0.840, respectively, suggesting that the automated annotations are reasonably reliable.
+
+
+\noindent\textbf{External Validity.}
+Our dataset is collected from public GitHub repositories, and the findings may not fully generalize to private skills or enterprise settings. 
+Nevertheless, GitHub is the largest open-source code hosting platform, and public agent skill repositories represent the mainstream practices of the developer community. 
+In addition, the findings of RQ2--RQ4 are based on relatively active and visible skills, and may not fully generalize to low-activity skills or skills from less visible repositories. 
+Nevertheless, skills with fewer evolution events provide limited evidence for fine-grained evolution analysis; focusing on actively evolved skills ensures sufficient change samples for reliable component-level analysis.
+
+
+
+

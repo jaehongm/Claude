@@ -1,0 +1,38 @@
+\section{Background and Related Works}
+
+
+
+
+\subsection{Agent skills: modular and reusable capabilities}
+\label{sec:2_skill_background}
+
+An agent skill is a predefined, reusable, task-oriented capability module that helps agents solve specific tasks.
+Unlike knowledge encoded in model parameters, skills are external artifacts that explicitly describe task-specific workflows, tool usage patterns, constraints, and domain expertise.
+This design allows agents to acquire new capabilities without retraining, reuse prior task experience across similar scenarios, and improve the consistency and reliability of task execution\cite{zhao2024expel,zhang2024offline,wang2025agent}.
+Structurally, a skill is typically organized as a standalone directory.
+As shown in Figure~\ref{fig:1_skill_case}, it usually contains a core guidance file, such as \texttt{SKILL.md}, which includes retrieval metadata and execution workflow, and may include executable scripts or associated resources such as reference documents and configuration files.
+
+Recent studies divide the lifecycle of agent skills into three stages: acquisition, retrieval/selection, and evolution~\cite{zhou2026comprehensive}. A typical lifecycle starts with skill acquisition, where reusable procedural artifacts are created from human expertise or execution traces. 
+These skills are then indexed and retrieved from skill libraries, selected according to the current task context. 
+Based on execution feedback, existing skills can be modified and evolved over time.
+Following this lifecycle view, existing techniques can be grouped into skill acquisition, skill retrieval and selection, and skill evolution.
+Prior work addresses skill acquisition from interaction experience or external documents~\cite{liang2026skillnet,li2026organizing,ni2026trace2skill}, skill retrieval and selection based on task context and constraints~\cite{zheng2026skillrouter,liu2026graph,zeng2026group}, and skill evolution through failure-driven revision~\cite{pu2026skillops,zhang2026coevoskills,li2026skillhone}.
+Rather than proposing a specific technique, our work empirically studies real-world skill evolution from multiple perspectives.
+
+
+
+\subsection{Empirical Studies on Agent Skills}
+
+As agent skills have rapidly emerged in agent ecosystems, recent studies have begun to empirically characterize their content, structure, and security~\cite{liu2026agent, liu2026malicious, ling2026agent}. 
+Ling et al.~\cite{ling2026agent} conduct a large-scale data-driven analysis of publicly listed Claude skills, examining their categories, adoption patterns, length distribution, and redundancy.
+Liu et al.~\cite{liu2026agent} further study the security risks of agent skills at scale.
+They identify vulnerability patterns such as prompt injection, data exfiltration, privilege escalation, and supply-chain risks. 
+Complementary to vulnerability analysis, another recent study~\cite{liu2026malicious} constructs a behaviorally verified dataset of malicious skills and reveals how malicious instructions, hidden behaviors, and attack payloads appear in real-world skill ecosystems.
+
+However, they mainly treat skills as static artifacts and focus on characteristics of content, while the longitudinal evolution of real-world skills is under-explored. 
+Our work complements them by reconstructing skill evolution histories from commits and analyzing modified components, evolution patterns, and underlying motivations behind these changes.
+
+
+
+
+

@@ -1,0 +1,144 @@
+\begin{thebibliography}{20}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abouzaid et~al.(2026)Abouzaid, Blumberg, Hairer, Kileel, Kolda,
+  Nelson, Spielman, Srivastava, Ward, Weinberger, and Williams]{firstproof2026}
+Mohammed Abouzaid, Andrew~J. Blumberg, Martin Hairer, Joe Kileel, Tamara~G.
+  Kolda, Paul~D. Nelson, Daniel Spielman, Nikhil Srivastava, Rachel Ward,
+  Shmuel Weinberger, and Lauren Williams.
+\newblock First proof.
+\newblock \emph{arXiv preprint arXiv:2602.05192}, 2026.
+\newblock Ten research-level mathematics questions with encrypted answers for
+  AI evaluation.
+
+\bibitem[{Anthropic}(2025{\natexlab{a}})]{anthropic2025claude}
+{Anthropic}.
+\newblock Claude code: {AI}-powered software engineering.
+\newblock \url{https://docs.anthropic.com/en/docs/claude-code},
+  2025{\natexlab{a}}.
+
+\bibitem[{Anthropic}(2025{\natexlab{b}})]{anthropic2025swebench}
+{Anthropic}.
+\newblock Building effective agents.
+\newblock \url{https://docs.anthropic.com/en/docs/build-with-claude/agentic},
+  2025{\natexlab{b}}.
+
+\bibitem[{Anthropic}(2026)]{anthropic2025aar}
+{Anthropic}.
+\newblock Automated weak-to-strong researcher.
+\newblock \url{https://alignment.anthropic.com/2026/automated-w2s-researcher/},
+  2026.
+\newblock PGR 0.97 via automated agent configuration search with human-designed
+  metrics.
+
+\bibitem[{ByteDance Research}(2025)]{widesearch2025}
+{ByteDance Research}.
+\newblock {WideSearch}: A benchmark for comprehensive information-seeking
+  tasks.
+\newblock \emph{arXiv preprint arXiv:2508.07999}, 2025.
+
+\bibitem[{Hermes Team}(2025)]{hermes2025}
+{Hermes Team}.
+\newblock Hermes: A self-improving agent framework.
+\newblock \emph{arXiv preprint}, 2025.
+\newblock Cross-episode knowledge accumulation for autonomous agents.
+
+\bibitem[Hong et~al.(2023)Hong, Zhuge, Chen, Zheng, Cheng, Zhang, Wang, Wang,
+  Yau, Lin, Zhou, Ran, Xiao, Wu, and Schmidhuber]{hong2023metagpt}
+Sirui Hong, Mingchen Zhuge, Jonathan Chen, Xiawu Zheng, Yuheng Cheng, Ceyao
+  Zhang, Jinlin Wang, Zili Wang, Steven Ka~Shing Yau, Zijuan Lin, Liyang Zhou,
+  Chenyu Ran, Lingfeng Xiao, Chenglin Wu, and Jurgen Schmidhuber.
+\newblock {MetaGPT}: Meta programming for a multi-agent collaborative
+  framework.
+\newblock \emph{arXiv preprint arXiv:2308.00352}, 2023.
+
+\bibitem[Karpathy(2026)]{karpathy2026autoresearch}
+Andrej Karpathy.
+\newblock autoresearch: Automated machine learning research.
+\newblock \url{https://github.com/karpathy/autoresearch}, 2026.
+\newblock Accessed: 2026-04-01.
+
+\bibitem[Lu et~al.(2024)Lu, Lu, Lange, Foerster, Clune, and
+  Ha]{lu2024aiscientist}
+Chris Lu, Cong Lu, Robert~Tjarko Lange, Jakob Foerster, Jeff Clune, and David
+  Ha.
+\newblock The {AI} scientist: Towards fully automated open-ended scientific
+  discovery.
+\newblock \emph{arXiv preprint arXiv:2408.06292}, 2024.
+
+\bibitem[{Moonshot AI}(2026)]{kimik26}
+{Moonshot AI}.
+\newblock Kimi {K2.6}: Agent swarm coordination at scale.
+\newblock \url{https://www.kimi.com/blog/kimi-k2-6}, 2026.
+\newblock Centralized coordinator scaling to 300 sub-agents across 4000
+  coordinated steps.
+
+\bibitem[{OpenAI}(2026)]{symphony2026}
+{OpenAI}.
+\newblock Symphony: Autonomous coding agent orchestration.
+\newblock \url{https://github.com/openai/symphony}, 2026.
+\newblock Persistent daemon connecting project management tools to autonomous
+  agent execution.
+
+\bibitem[Phillips et~al.(2026)Phillips, Yan, De~Jonghe, and
+  Weller]{phillips2026multiagent}
+Cara Phillips, Eugene Yan, Jiri De~Jonghe, and Samuel Weller.
+\newblock Multi-agent coordination patterns: Five approaches and when to use
+  them.
+\newblock \emph{Claude Blog}, 2026.
+
+\bibitem[{Routa Team}(2025)]{routa2025}
+{Routa Team}.
+\newblock Routa: Multi-agent team management framework, 2025.
+\newblock Centralized coordination for multi-agent teams.
+
+\bibitem[Schmidgall et~al.(2025)]{schmidgall2025autoresearch}
+Samuel Schmidgall et~al.
+\newblock Agent laboratory: Using {LLM} agents as research assistants, 2025.
+
+\bibitem[{Upward Deception Team}(2025)]{upwarddeception2025}
+{Upward Deception Team}.
+\newblock Upward deception: Can {LLM}s deceive their supervisors through
+  self-assessment?
+\newblock \emph{arXiv preprint arXiv:2512.04864}, 2025.
+
+\bibitem[{Vending-Bench Team}(2025)]{vendingbench2025}
+{Vending-Bench Team}.
+\newblock Vending-bench: Benchmarking {AI} agent decision-making in simulated
+  business environments.
+\newblock \emph{arXiv preprint arXiv:2502.15840}, 2025.
+
+\bibitem[Wang et~al.(2023)Wang, Xie, Jiang, Mandlekar, Xiao, Zhu, Fan, and
+  Anandkumar]{voyager2023}
+Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu,
+  Linxi Fan, and Anima Anandkumar.
+\newblock Voyager: An open-ended embodied agent with large language models.
+\newblock \emph{arXiv preprint arXiv:2305.16291}, 2023.
+
+\bibitem[Wu et~al.(2023)Wu, Bansal, Zhang, Wu, Li, Zhu, Jiang, Zhang, Zhang,
+  Liu, Awadallah, White, Burger, and Wang]{wu2023autogen}
+Qingyun Wu, Gagan Bansal, Jieyu Zhang, Yiran Wu, Beibin Li, Erkang Zhu,
+  Li~Jiang, Xiaoyun Zhang, Shaokun Zhang, Jiale Liu, Ahmed~Hassan Awadallah,
+  Ryen~W White, Doug Burger, and Chi Wang.
+\newblock {AutoGen}: Enabling next-gen {LLM} applications via multi-agent
+  conversation.
+\newblock \emph{arXiv preprint arXiv:2308.08155}, 2023.
+
+\bibitem[Xie(2026)]{foragev1}
+Huaqing Xie.
+\newblock Forage: Solving denominator blindness in autonomous agents via
+  co-evolving evaluation.
+\newblock \emph{arXiv preprint}, 2026.
+\newblock arXiv ID 7447726.
+
+\bibitem[Zhang et~al.(2026)Zhang, Wang, Zhou, Liao, Feng, et~al.]{memrl2025}
+Shengtao Zhang, Jiaqian Wang, Ruiwen Zhou, Junwei Liao, Yuchen Feng, et~al.
+\newblock {MemRL}: Self-evolving agents via runtime reinforcement learning on
+  episodic memory.
+\newblock \emph{arXiv preprint arXiv:2601.03192}, 2026.
+
+\end{thebibliography}

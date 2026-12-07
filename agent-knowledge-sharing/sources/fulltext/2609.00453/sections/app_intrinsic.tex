@@ -1,0 +1,105 @@
+\section{What the Pipeline Produces}
+\label{sec:intrinsic}
+
+We study the pipeline in two ways. First, we examine the 22-expert gallery
+committed with the pinned toolkit release.\footnote{\url{https://github.com/K-Dense-AI/mimeo}}
+Most gallery runs used \texttt{--format both}, and the gallery includes optional
+generated avatars. It was therefore not produced entirely with default settings. Second, we
+re-run eight experts end to end and log their tokens and API calls. The gallery
+was written by the pinned toolkit's default model,
+\texttt{google/gemini-3.1-pro-preview}; the re-runs use the model we pin for the
+rest of the paper. The two subsections therefore cover the same pipeline but
+not the same authoring model. The counts below describe the pipeline's
+structure. The per-run telemetry and quality numbers in
+Appendix~\ref{sec:intrinsic-reruns} use the model we pin for the rest of the
+paper.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/e1_intrinsic}
+  \caption{\textbf{Both editing stages change their outputs.}
+  (a)~Quotation matching removed 41 of the 311 spans extracted across the eight
+  logged re-runs (13.2\%; pooled pass rate marked), and rejected at least one
+  quote for seven of the eight experts;
+  Appendix~\ref{sec:extrinsic-ablations} shows what ships when this stage is
+  turned off. (b)~Critique scores for the first draft (hollow) and the shipped
+  file (filled) of each expert's two artifacts. The loop gains $+0.75$ points on
+  average for \texttt{SKILL.md} and $+1.25$ for \texttt{AGENTS.md}. Crosses mark
+  the three files whose \emph{last} revision scored below an earlier draft.
+  Keeping the best draft shipped the earlier one instead, so no run ends below
+  where it began. (c)~The mix of search categories across the 545 sources of the
+  22-expert gallery. Panel (b) uses the expert order from panel (a).}
+  \label{fig:intrinsic}
+\end{figure}
+
+\subsection{The generated artifacts}
+An average gallery bundle (\texttt{SKILL.md}, \texttt{AGENTS.md}, and seven
+reference files) contains 6{,}453 words, with a range of 4{,}007 to 8{,}738.
+This total consists of a $\sim$970-word \texttt{SKILL.md}, a
+$\sim$2{,}070-word \texttt{AGENTS.md} (across the 20 of 22 experts generated
+with \texttt{--format both}), and $\sim$3{,}600 words of references. The median
+bundle has 9 principles, 5 frameworks, 7 mental models, 8 heuristics, 8
+anti-patterns, and 14 signature quotes. The pipeline uses nearly all of its
+default 25-source budget for each expert (mean 24.8, minimum 24). Most of the
+discovered sources are talks, essays, and interviews
+(Figure~\ref{fig:intrinsic}c). Letters contribute little except for people
+whose work has historical archives. The LLM scores for the 544 ranked sources average
+0.85; one of the 545 discovered sources was not scored.
+
+\subsection{Attribution structure}
+The files carry 113 source references per expert on average. The median expert
+cites all 25 discovered records at least once (mean proportion 0.96, minimum
+0.52). The pipeline links two or more records to 37\% of the distilled items
+(mean 1.55 records per item, maximum 7). These counts show which sources are
+linked to each item, not whether each source supports it. We did not ask expert
+human raters to check whether each cited record supports the claim beside it.
+The bookkeeping also has errors. Four of the 22 gallery bundles each contain
+one identifier that points at nothing, and
+Appendix~\ref{sec:extrinsic-ablations} finds a matched quote credited to the
+wrong source. Calling these bundles ``verified expert skills'' would claim more
+than the quotation matcher can show.
+
+\subsection{Logged re-runs}
+\label{sec:intrinsic-reruns}
+We re-ran eight experts from machine learning, causal inference, and biological
+engineering.\footnote{Andrej Karpathy, Richard S.\ Sutton, Kaiming He, Jeff
+Dean, Judea Pearl, Linda Griffith, Fei-Fei Li, Demis Hassabis; pipeline
+defaults except \texttt{--format both} and the authoring model we pin
+throughout, \texttt{google/gemini-3.6-flash}.} A telemetry patch records token
+use and API call counts for each run. A complete run averages 37.8 LLM calls,
+258k prompt tokens, and 107k completion tokens. It also averages 8 search
+calls, 8--16 extraction calls, and 7.1~minutes of elapsed time. The API-call
+and token totals do not measure local compute or include the optional
+transcription and portrait stages. The elapsed time covers only the logged
+configuration. These figures therefore do not capture the full cost of
+operating the pipeline.
+
+Two stages change their outputs. Quotation matching
+(Figure~\ref{fig:intrinsic}a) rejected 13.2\% of extracted quotation spans
+overall, with per-expert pass rates from 0.72 to 1.00;
+Appendix~\ref{sec:extrinsic-ablations} shows what ships when this stage is
+turned off. The critique-and-revise loop (Figure~\ref{fig:intrinsic}b) raised
+the critique score by $+0.75$ points on average for \texttt{SKILL.md} and
+$+1.25$ for \texttt{AGENTS.md}. Revising did not always help: in 3 of 16 files,
+the last revision scored below an earlier draft. Because the loop always keeps
+the best-scoring draft, it shipped the better earlier one.
+
+Two limits matter when reading this gain beside the near-ceiling E2 result.
+First, the critique score is not an independent measure of quality. The
+authoring model scores its own draft against the checklist that the loop
+optimizes. Because the loop keeps the best draft, the score cannot finish below
+where it started. Three of the eight \texttt{SKILL.md} files show no score gain.
+We report how the loop performs on its own checklist, which does not reflect an
+independent quality assessment. Appendix~\ref{sec:extrinsic-ablations} also shows that the
+checklist cannot see how the corpus is organized, which further limits what the
+score can tell us. Second, most files exhaust the revision budget below the
+pipeline's default quality bar of 8.
+Shipped scores were 7,\,7,\,8,\,8,\,7,\,7,\,7,\,7 for \texttt{SKILL.md} and
+8,\,7,\,8,\,7,\,8,\,8,\,7,\,7 for \texttt{AGENTS.md}: 6 of 16 cleared the bar.
+The four \texttt{AGENTS.md} files used in every behavioral experiment have
+these scores: Karpathy 8, Sutton 7, He 8, Dean 7. By the pipeline's own
+checklist, half of these four experimental files are a point short of the
+target, which matters when interpreting Appendix~\ref{sec:extrinsic}. They do
+contain the material tested later: each answers all five single-record questions about its expert; collectively, they answer all 20. BM25 keyword
+search given only the question answers 15--17 of the 20 questions. This shows
+that the content is available, not that the writing around it is good.

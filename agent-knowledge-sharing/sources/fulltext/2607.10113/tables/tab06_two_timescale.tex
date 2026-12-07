@@ -1,0 +1,48 @@
+% ------------------------------------------------------------
+% Table 4 : Two-timescale decoupling modes across the parametric/mix family.
+% Keyed by method; "Mode" column classifies each row into one of the four
+% decoupling modes discussed in \S5.3.
+% ------------------------------------------------------------
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{threeparttable}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{} l l >{\raggedright\arraybackslash}p{1.7cm} >{\raggedright\arraybackslash}p{1.7cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{1.6cm} @{}}
+\toprule
+\textbf{Method} & \textbf{Mode}\tnote{a} & \textbf{Fast artifact} & \textbf{Slow artifact} & \textbf{Promoted on} & \textbf{Slow trigger} & \textbf{Slow vs.\ fast}\\
+\midrule
+\paper{K2-Agent}~\citep{k2agent_2026}           & SA & SKILL.md + case    & LoRA / adapter     & reward $\cap$ prevalence & task end          & augments \\
+\paper{MetaClaw}~\citep{metaclaw_2026}          & SA & SKILL.md           & LoRA               & prevalence               & periodic          & augments \\
+\midrule
+\paper{AgentEvolver}~\citep{agentevolver_2025}  & SS & NL heuristic       & policy weights     & RL replay buffer         & RL update         & augments \\
+\paper{Tool-R0}~\citep{toolr0_2026}             & SS & tool proposals     & policy weights     & reward (dual self-play)  & RL step           & augments \\
+\paper{SAGE}~\citep{sage_2025}                  & SS & Python skill fn.   & policy weights     & skill-integrated reward  & task end          & augments\tnote{b} \\
+\paper{COS-PLAY}~\citep{cosplay_2026}           & SS & skill-bank entries & GRPO adapters      & rollout reward + skill utility & co-evolution step & augments \\
+\midrule
+\paper{Agent0}~\citep{agent0_2025}              & SC & code proposals     & executor weights   & coverage / curriculum    & co-evolution step & augments \\
+\paper{SCALAR}~\citep{scalar_2026}              & SC & env / skill curation & policy weights   & teacher signal           & RL step           & augments \\
+\midrule
+\paper{ASG-SI}~\citep{asgsi_2025}               & SV & audited skill graph & policy weights    & audit-gated reward       & RL step           & augments \\
+\midrule
+\paper{Memento}~\citep{memento_2026}            & ---\tnote{c} & SKILL.md + case & (no slow loop)   & ---                      & ---               & fast-only \\
+\paper{LSE}~\citep{lse_2026}                    & ---\tnote{d} & prompt context     & prompt + weight    & reward                   & ---               & fast-only \\
+\paper{Co-Evolving}~\citep{coevolving_2025}     & ---\tnote{e} & code + critique    & policy weights     & hard-negative pool       & batch complete    & single-loop \\
+\paper{Agentic-Proposing}~\citep{agenticproposing_2026} & ---\tnote{f} & skill proposals & policy weights    & ensemble-verifier pass   & RL step           & single-loop \\
+\bottomrule
+\end{tabular}%
+}
+\begin{tablenotes}[flushleft]\scriptsize
+\item[a] Decoupling mode (\S\ref{sec:mech:two-timescale}): \textbf{SA} = shared-artifact (fast and slow loops edit and distill the same textual skill); \textbf{SS} = shared-signal (both loops consume the same reward / critique stream at different cadences); \textbf{SC} = shared-curriculum (fast loop generates tasks for the slow loop); \textbf{SV} = shared-verifier (same verifier gates both loops at different stringency).
+\item[b] \paper{SAGE}'s fast artifact is an executable Python skill function updated under a skill-integrated GRPO reward; the slow loop augments this artifact rather than replacing it, and we flag the row because it is the only \textbf{SS} method whose fast-loop artifact is code rather than a natural-language heuristic.
+\item[c] \paper{Memento} is listed as a fast-only baseline for contrast; it has no slow loop and therefore no decoupling mode applies.
+\item[d] \paper{LSE} trains a 4B edit policy that emits context-level edits as a learned action; there is no separate fast/slow decomposition because the learned editor \emph{is} the fast loop and its weights are the only parametric artifact, so the four modes do not apply.
+\item[e] \paper{Co-Evolving} runs alternating DPO over a hard-negative trajectory pool; critiques and policy updates live in a single optimization loop, with no separate slow-loop distillation over a persistent skill library.
+\item[f] \paper{Agentic-Proposing} pairs a fast loop that proposes \emph{problems} (not library edits) with an RL loop that updates the policy against verifier-gated rewards; because the fast-loop output is not a skill artifact, the two-timescale decoupling modes above do not apply.
+\end{tablenotes}
+\caption{\textbf{Two-timescale decoupling modes in methods with both a fast in-context library and a slow parametric loop.} Rows are keyed by method and grouped by the four decoupling modes the literature converges on. The ``Promoted on'', ``Slow trigger'', and ``Slow vs.\ fast'' columns characterize what moves between loops, when, and whether the slow-loop output replaces or augments the fast-loop library.}
+\label{tab:two-timescale}
+\end{threeparttable}
+\end{table}

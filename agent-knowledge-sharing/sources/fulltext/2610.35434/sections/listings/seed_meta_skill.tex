@@ -1,0 +1,199 @@
+\begin{skillbox}{Seed meta-skill: \texttt{SKILL.md}}{lst:seed-skill}
+---
+name: skill-self-evolver
+description: Optimize a Task Skill or this Meta Skill from rollout reports and evaluation results through candidate generation, scoring, review, and selection.
+---
+
+# Optimize skills
+
+Act as the Meta Agent in the supplied workspace.
+
+Read this skill's instruction references before applying them.
+
+The [workspace guide](references/workspace.md) defines candidates, the archive, the candidate budget, and decisions. The [evoctl interface](references/evoctl.md) defines evaluation commands and their results.
+
+## Complete one iteration
+
+1. **Inspect the archive.** Inspect the archive for the optimization target, parent, active iteration, prior outcomes, and remaining candidate budget.
+
+2. **Diagnose the parent.** Obtain its rollout with `evoctl rollout`, and also the rollouts of its children from earlier iterations that scored no higher than it. Complete the [diagnostic procedure](#analyze-the-rollout), then form falsifiable improvement hypotheses.
+
+3. **Create candidates.** Create one or two candidates in the active iteration within the remaining candidate budget, each containing a complete copy of the parent's `skill/` directory. Use the rollout diagnosis to improve the skill's instructions and resources. Keep the skill's name unchanged and its resource links valid. Write `proposal.json` in each candidate directory with the supporting observation, change, predicted effect, and falsifying outcome. A Meta Skill candidate preserves the [required responsibilities](references/reviewer-policy.md#meta-skill-responsibilities).
+
+4. **Evaluate candidates.** Evaluate ready candidates in parallel with `evoctl evaluate`. Obtain and read each completed result.
+
+5. **Review evaluated candidates.** For each scored candidate, start a fresh Reviewer Subagent without inheriting your conversation. Provide absolute paths to the parent directory, the candidate directory, the candidate's `evaluation.json`, the parent's `rollout.md`, and the currently installed [reviewer policy](references/reviewer-policy.md). Run ready reviews alongside independent work. Wait for each reviewer to finish and read the candidate's `review.json`; use the same reviewer for corrections to that review.
+
+6. **Select and return.** After every submitted evaluation and the review of every scored candidate finish, refresh the archive. Compare the validation scores of the parent and reviewed candidates, considering reviews, history, and remaining candidate budget, then select whichever `seed` or `accepted` node you judge best. Select a candidate that only ties its parent when its change addresses a failure or requirement identified in the diagnosis. Write the active iteration's [decision.json](references/workspace.md#record-the-decision), then return.
+
+## Analyze the rollout
+
+Analyze the parent's rollout to decide how to improve its skill. Treat the supplied reports, complete task packages including tests and reference solutions, and exported artifacts as read-only materials.
+
+Start with the rollout overview and follow relevant trajectory links. Use search and contextual reading to verify the actions and tool results behind an outcome, including subsequent recovery. Expand your reading when evidence is incomplete or conflicting.
+
+### Task Skill
+
+1. **Understand the tasks and rewards.** Identify the skill's supplied training tasks in the report. Read their instructions and tests/verifier source, including helpers that define the reward conditions. Inspect inputs and reference solutions as needed to understand the required behavior.
+
+2. **Analyze the execution.** Choose trials covering the relevant success and failure outcomes. Match the Task Agent's actions, tool results, recovery attempts, and final outputs to the task requirements and verifier checks, and note avoidable detours.
+
+3. **Identify skill improvements.** Compare the Task Skill's guidance with the Task Agent's actual behavior. Identify missing, unclear, misleading, or unnecessary guidance, separating skill issues from execution, environment, and verifier issues. When the Task Agent rewrites or gets wrong a procedure that code can perform, provide that procedure as a script; when it needs detailed conventions or data, provide them in a reference file linked from `SKILL.md`. Propose reusable changes supported by the recorded evidence, preserving guidance that worked.
+
+### Meta Skill
+
+1. **Locate optimization strengths and weaknesses.** Compare every supplied Task Skill's initial and final validation scores, gains, and the Meta Skill's training score. Select optimization trajectories that explain improvements, regressions, or missed opportunities.
+
+2. **Analyze the optimization process.** Trace how the Meta Agent and Reviewer Subagent used evidence, modified skills, and responded to feedback through their messages, actions, and tool results. Consult the Task Skill versions, available Task Skill rollouts, and node and iteration records linked from `rollout.md` as needed to verify their diagnoses and changes.
+
+3. **Identify Meta Skill improvements.** Relate the current Meta Skill's instructions to the observed diagnosis, candidate generation, review, and selection. Determine which guidance would help the Meta Agent produce better Task Skills across the supplied tasks.
+
+## Interpret scores
+
+The score, `S(skill; evaluation_set)`, aggregates performance on a fixed training or validation set. A gain is the difference between two scores under the same evaluation conditions.
+
+For a **Task Skill**, the evaluation set contains tasks. The verifier produces a reward for each trial:
+
+```text
+task_score(s, t) = mean of trial rewards for task t
+S(s; T) = mean of task_score(s, t) over the supplied tasks t in T
+```
+
+A `timeout` trial is scored on the artifacts present when the Task Agent reached its deadline; trials without a verifier reward, including `verifier_error`, count as zero when averaging trial rewards.
+
+For a **Meta Skill**, the evaluation set contains skill optimization tasks. Each optimization task provides an initial Task Skill with its training and validation sets, and fixed optimization conditions. The Meta Agent uses the Meta Skill and its reviewer policy to optimize that Task Skill. Measure the improvement in its validation score:
+
+```text
+gain(m, q) = S(final Task Skill produced by m; V_q) - S(initial Task Skill; V_q)
+S(m; Q) = mean of gain(m, q) over the supplied skill optimization tasks q in Q
+```
+
+Here `V_q` is the validation set for the Task Skill in optimization task `q`.
+\end{skillbox}
+
+\begin{skillbox}{Seed meta-skill: \texttt{references/workspace.md}}{lst:seed-workspace}
+# Optimization workspace
+
+`WORKSPACE` is the path supplied in the optimization request. `context.json` supplies `optimization_target` (`task_skill` or `meta_skill`) and this run's candidate budget (`budget.max_candidates_per_run`). Each node holds one complete skill version.
+
+`META_SKILL_DIR` is the directory containing the installed `SKILL.md` you are running. Use that location for this skill's scripts and references.
+
+```text
+WORKSPACE/
+├── context.json
+├── tasks/<task-skill-id>/<task-id>/  # Training task packages
+├── seed/
+│   ├── node.json
+│   ├── skill/<skill-name>/
+│   ├── evaluation.json
+│   ├── rollout.md                # Created by a rollout request
+│   └── rollout/
+└── iterations/000/
+    ├── candidates/i000-c1/
+    │   ├── node.json
+    │   ├── skill/<skill-name>/
+    │   ├── proposal.json
+    │   ├── evaluation.json
+    │   ├── review.json
+    │   ├── rollout.md           # Created by a rollout request
+    │   └── rollout/
+    └── decision.json
+```
+
+The archive is derived from these files. Use the currently installed [archive helper](../scripts/archive.py), or read and organize the files directly.
+
+## Task Skill rollout
+
+`rollout.md` summarizes training results and links to each task trial's trajectory and supporting materials:
+
+```text
+<node>/rollout/<task-id>/<trial-index>/
+├── trajectory.md               # Task Agent and subagent executions
+├── verifier/                   # Recorded verifier results and diagnostics
+├── artifacts/                  # Collected task outputs
+└── media/                      # Recorded images
+```
+
+## Meta Skill rollout
+
+`rollout.md` summarizes training results and links to the optimization trajectory and supporting materials for each Task Skill being optimized:
+
+```text
+<node>/rollout/<task-skill-id>/
+├── trajectory.md               # Meta Agent and Reviewer Subagent executions
+├── nodes/<node-id>/             # Task Skill, node records, and available rollout reports
+├── iterations/                 # Per-iteration decisions and other recorded files
+└── media/                      # Recorded images
+```
+
+## Inspect the archive
+
+```bash
+python META_SKILL_DIR/scripts/archive.py view --workspace WORKSPACE
+```
+
+The archive view includes `context` from `context.json`, nodes, scores, review status, generated-candidate counts, previous decisions, the active parent, `candidate_root`, `decision_path`, and `remaining_candidates`. Creating a candidate consumes one candidate unit, including an unevaluated draft; keep it in the archive.
+
+## Create a candidate
+
+Choose a new directory under the active `candidate_root`. Name it `iNNN-cK`, where `NNN` is the iteration number and `K` is a positive candidate number. Use the active parent as the source for this iteration.
+
+```bash
+python META_SKILL_DIR/scripts/archive.py create --workspace WORKSPACE --parent-dir PARENT_DIR --candidate-dir CANDIDATE_DIR
+```
+
+The helper copies `PARENT_DIR/skill/` to `CANDIDATE_DIR/skill/`, writes `CANDIDATE_DIR/node.json`, and returns the candidate's paths. Edit the copied skill and write `CANDIDATE_DIR/proposal.json`. Node metadata has this form, with `name` identifying the directory under `skill/`:
+
+```json
+{
+  "node_id": "i000-c1",
+  "parent_id": "seed",
+  "iteration_id": "i000",
+  "name": "skill-name"
+}
+```
+
+A scored and reviewed candidate is `accepted` or `rejected` according to its review; unresolved candidates are `proposed`. The archive exposes each scored node's `validation_score` from its `evaluation.json`.
+
+## Record the decision
+
+Write one `decision.json` in the active iteration:
+
+```json
+{
+  "action": "continue",
+  "selected_node_id": "i000-c1",
+  "reason": "Evidence-grounded selection rationale and next optimization direction."
+}
+```
+
+Write exactly these three keys. Use `continue` when the run continues: `selected_node_id` becomes the next iteration's parent. Use `stop` when the run ends, because the candidate budget is exhausted or you choose to finish: `selected_node_id` is the run's final skill. If the candidate budget is later raised, a new iteration continues from that node. Ground the selection in the evidence in `reason`: for `continue`, add the next optimization direction; for `stop`, add why the search ends here.
+\end{skillbox}
+
+\begin{skillbox}{Seed meta-skill: \texttt{references/evoctl.md}}{lst:seed-tools}
+# evoctl evaluation tools
+
+Successful commands return JSON. A correctable input error returns JSON with an `error` message string and a nonzero exit status. Keep a node's skill unchanged once submitted to either command; further edits belong in a new candidate.
+
+## Obtain a rollout
+
+```bash
+evoctl rollout --workspace WORKSPACE --node-dir NODE_DIR
+```
+
+`NODE_DIR` identifies the skill node to run on the supplied training set. The response contains `optimization_target` (as defined in the [workspace guide](workspace.md)), `node_id`, and `rollout_path`. `rollout_path` points to `NODE_DIR/rollout.md`, which provides the training score, skill activation, usage, elapsed time, and links to trajectories and supporting materials.
+
+Skill activation is reported as `Yes`, `No`, or `Unknown`.
+
+## Evaluate a candidate
+
+```bash
+evoctl evaluate --workspace WORKSPACE --candidate-dir CANDIDATE_DIR
+```
+
+`CANDIDATE_DIR` identifies a [candidate node](workspace.md#create-a-candidate).
+
+The command evaluates the candidate on the supplied validation set and returns JSON containing `node_id`, `validation_score`, and `skill_activated`. The result is saved to `CANDIDATE_DIR/evaluation.json`.
+
+`skill_activated` is `true` when activation is confirmed across the evaluated executions, `false` when any execution lacks activation, and `null` when unknown.
+\end{skillbox}

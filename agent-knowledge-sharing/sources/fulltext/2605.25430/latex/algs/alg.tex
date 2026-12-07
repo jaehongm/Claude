@@ -1,0 +1,108 @@
+% \begin{algorithm}[t]
+% \caption{GRPO Training for \Name}
+% \label{alg:rl-training}
+% \small
+% \algrenewcommand\algorithmicindent{1.0em}
+% \begin{algorithmic}[1]
+% \Require prompts $\mathcal{Q}$, task pool $D$, downstream policy $\pi$, verifier $V$, old policy $M_o$
+% \ForAll{$x\in D$}
+%     \State $\tau_i^0(x)\sim \pi(\cdot\mid x),\ i=1,\ldots,n$ \Comment{baseline no-skill rollouts}
+%     \State $b_\pi(x)\gets n^{-1}\sum_{i=1}^{n}V(\tau_i^0(x))$ \Comment{pre-cache baseline scores}
+% \EndFor
+
+% \For{$q\in\mathcal{Q}$}
+%     \State $\{u_j\}_{j=1}^{G}\sim M_o(\cdot\mid q)$ \Comment{\Name rollout}
+%     \For{$j=1,\ldots,G$}
+%         \State $R_Q\gets R_Q(u_j;q)$ \Comment{compute quality score}
+%         \If{$s_j=\mathrm{Skill}(u_j)$ exists}
+%             \State $x_j\sim \mathrm{TopK}(s_j,D)$ \Comment{reverse retrieval}
+%             \State $\tau_j\sim \pi(\cdot\mid x_j,s_j)$ \Comment{downstream policy execution}
+%             \State $R_E\gets V(\tau_j)-b_\pi(x_j)$ \Comment{compute execution reward}
+%             \State $R_A\gets R_A(u_j;\tau_j)$ \Comment{compute alignment reward}
+%             \State $R_j\gets \lambda R_Q+R_A R_E$ \Comment{final hybrid reward}
+%         \Else
+%             \State $R_j\gets \lambda_{\mathrm{dec}}R_Q$
+%         \EndIf
+%     \EndFor
+%     \State $\hat{A}_j\gets (R_j-\mu_R)/(\sigma_R+\epsilon_A),\ j=1,\ldots,G$ \Comment{advantage}
+%     \State Update $M_\theta$ with $\mathcal{L}_{\mathrm{GRPO}}$
+% \EndFor
+% \end{algorithmic}
+% \end{algorithm}
+
+
+% \begin{wrapfloat}{algorithm}{r}{0.52\textwidth}
+% \caption{GRPO Training for \Name}
+% \label{alg:rl-training}
+% \footnotesize
+% \algrenewcommand\algorithmicindent{1.0em}
+% \begin{algorithmic}[1]
+% \Require prompts $\mathcal{Q}$, task pool $D$, downstream policy $\pi$, verifier $V$, old policy $M_o$
+% \ForAll{$x\in D$}
+% \State $\tau_i^0(x)\sim \pi(\cdot\mid x),\ i=1,\ldots,n$ \Comment{baseline rollouts}
+% \State $b_\pi(x)\gets n^{-1}\sum_{i=1}^{n}V(\tau_i^0(x))$ \Comment{pre-cache scores}
+% \EndFor
+% \For{$q\in\mathcal{Q}$}
+% \State $\{u_j\}_{j=1}^{G}\sim M_o(\cdot\mid q)$ \Comment{\Name rollout}
+% \For{$j=1,\ldots,G$}
+% \State $R_Q\gets R_Q(u_j;q)$ \Comment{compute quality score}
+% \State $s_j\gets \mathrm{Skill}(u_j)$
+% \State $x_j\sim \mathrm{TopK}(s_j,D)$ \Comment{reverse retrieval}
+% \State $\tau_j\sim \pi(\cdot\mid x_j,s_j)$ \Comment{downstream policy execution}
+% \State $R_E\gets V(\tau_j)-b_\pi(x_j)$ \Comment{execution reward}
+% \State $R_A\gets R_A(u_j;\tau_j)$ \Comment{alignment reward}
+% \State $R_j\gets \lambda R_Q+R_A R_E$ \Comment{final hybrid reward}
+% \EndFor
+% \State $\hat{A}_j\gets (R_j-\mu_R)/(\sigma_R+\epsilon_A)$ \Comment{advantage}
+% \State Update $M_\theta$ with $\mathcal{L}_{\mathrm{GRPO}}$
+% \EndFor
+% \end{algorithmic}
+% \end{wrapfloat}
+% \noindent
+
+
+\begin{algorithm}[t]
+\caption{GRPO Training for \Name}
+\label{alg:rl-training}
+\footnotesize
+\algrenewcommand\algorithmicindent{1.0em}
+\begin{algorithmic}[1]
+\Require prompts $\mathcal{Q}$, task pool $D$, downstream policy $\pi$,
+verifier $V$, old policy $M_o$
+
+\State $\tau_i^0(x)\sim\pi(\cdot\mid x),\quad
+x\in D,\ i=1,\ldots,n$
+\Comment{baseline rollouts}
+
+\State $b_\pi(x)\gets n^{-1}\sum_{i=1}^{n}V(\tau_i^0(x)),
+\quad x\in D$
+\Comment{pre-cache scores}
+
+\For{$q\in\mathcal{Q}$}
+    \State $\{u_j\}_{j=1}^{G}\sim M_o(\cdot\mid q)$
+    \Comment{\Name rollout}
+
+    \For{$j=1,\ldots,G$}
+        \State $R_Q\gets R_Q(u_j;q);\quad
+        s_j\gets\mathrm{Skill}(u_j)$
+        \Comment{compute quality score; extract skill}
+
+        \State $x_j\sim\mathrm{TopK}(s_j,D);\quad
+        \tau_j\sim\pi(\cdot\mid x_j,s_j)$
+        \Comment{reverse retrieval; downstream policy execution}
+
+        \State $R_E\gets V(\tau_j)-b_\pi(x_j);\quad
+        R_A\gets R_A(u_j;\tau_j)$
+        \Comment{execution reward; alignment reward}
+
+        \State $R_j\gets\lambda R_Q+R_A R_E$
+        \Comment{final hybrid reward}
+    \EndFor
+
+    \State $\hat{A}_j\gets
+    (R_j-\mu_R)/(\sigma_R+\epsilon_A),\ j=1,\ldots,G$;
+    update $M_\theta$ with $\mathcal{L}_{\mathrm{GRPO}}$
+    \Comment{advantage; policy update}
+\EndFor
+\end{algorithmic}
+\end{algorithm}

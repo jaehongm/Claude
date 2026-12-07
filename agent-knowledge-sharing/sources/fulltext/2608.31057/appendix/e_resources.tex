@@ -1,0 +1,111 @@
+\FloatBarrier
+\section{Budget and Resource Accounting}
+\label{app:resources}
+\setcounter{table}{0}
+
+\subsection{Nominal, absolute, and delivered quantities}
+The earlier sweeps set $B=\max(\lfloor fP\rfloor,B_{\min})$, where $f$ is
+the requested fraction and $P$ is the task's full-context reference peak in
+that sweep. Table~\ref{tab:old_budgets} reconstructs $B/P$ from saved cells.
+The original wide sweep used a 6,000-token floor; the tight and subsequent
+15\% sweeps used 1,200. A nominal label is therefore not an actual pressure
+level. For example, all 25\%/50\% pairs in the wide sweep received the same
+absolute budget. They are repeated runs of the same budget condition, not
+two pressure levels and not independent tasks.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Earlier sweeps: budget/reference peak (\%). ``Cells'' is the
+median independently reconstructed from saved cells; ``Note'' is the
+conflicting archived narrative median. $N$ counts constrained runs, not tasks.}
+\label{tab:old_budgets}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Archive sweep & Nominal & $N$ & Cells & Note & Cell range \\
+\midrule
+\inputtablerows{generated/app_old_budget}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The older \path{FINDINGS_BUDGET_FLOOR.md} narrative and current saved cells
+give different medians, as shown explicitly above; their historical discrepancy
+is unresolved. Recalculations here use the saved cell values with within-sweep
+references. No later 25\%/35\% held-out data are merged into this table.
+
+The later study instead freezes, for each task $t$,
+\begin{equation}
+B_t=\max\!\left(\lfloor0.15P_t\rfloor,
+                 \lfloor F_t/0.8\rfloor+1\right),
+\end{equation}
+where $P_t$ and $F_t$ are the archived reference peak and floor statistic used
+by the freeze procedure. This is a budget-allocation rule, not a mathematical
+infeasibility theorem. Eighteen of 24 tasks are raised above the nominal
+anchor. $B_t/P_t$ ranges from 0.14994 to 0.76711; the slight undershoot of
+0.15 is integer rounding. The five constrained arms share $B_t$ within task.
+
+Managed-state cost tokenizes the joined rendered message-plan objects once,
+including pointers, with the frozen tokenizer for
+\texttt{Qwen/Qwen2.5-Coder-32B-Instruct}, revision
+\texttt{381fc969f78e}\ldots. It is not the sum of independently tokenized
+objects, nor the full provider request including all protocol overhead.
+The API's recorded prompt usage is a separate outcome. Absolute budgets from
+the earlier host accounting and the later Qwen accounting are not directly
+comparable token units.
+
+\subsection{Delivered-state matching and measured resources}
+Let $D_{t,a}$ be the median recorded managed-state token count across steps
+for task $t$, arm $a$. The delivery diagnostic requires
+$\max(D_{t,a},D_{t,b})/\min(D_{t,a},D_{t,b})-1\leq0.10$ for every task.
+No capped-arm pair passes on all eight tasks (Table~\ref{tab:delivery}). This
+is a median managed-state
+diagnostic, not an equality test on full API input or all-service compute.
+
+\begin{table}[!ht]
+\centering\small
+\caption{All ten capped-arm delivery comparisons. The last column is the
+largest relative gap across the eight tasks, expressed in percent.}
+\label{tab:delivery}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Pair & Tasks within 10\% & Maximum gap (\%) \\
+\midrule
+\inputtablerows{generated/app_matching}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Resources in the eight complete blocks only. Main calls count
+recorded agent LLM steps; importance and summary calls are separate counters.
+Input sums the main trajectories' recorded API prompt usage, excluding
+auxiliary requests. Wall time is median whole-trajectory seconds; ceiling
+counts runs reaching 25 steps, not successful completions.}
+\label{tab:resources}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Arm & Main calls & Importance & Summary & Input tokens & Wall (s) & Ceiling \\
+\midrule
+\inputtablerows{generated/app_resources}
+\bottomrule
+\end{tabular}
+\end{table}
+
+GA's paired whole-trajectory wall-time difference from FIFO is positive on
+all eight tasks: mean $+67.45$ seconds, median $+43.47$ seconds. The difference
+between the two arm medians is instead $40.89$ seconds. These are distinct
+summaries. Whole-trajectory differences include changed execution paths,
+tool work, and auxiliary work; they do not isolate importance-rating latency
+or prove a serving-layer slowdown. CPU embedding work is not an LLM call.
+OA's 169 summary calls and GA's 285 importance calls in
+Table~\ref{tab:resources} prevent interpreting
+same-cap outcomes as equal-compute comparisons.
+
+\paragraph{Dollar estimates are unresolved, not billed measurements.}
+The full-run \texttt{run\_result.json} stores an estimate of \$213.52,
+whereas the associated \texttt{cost.json} ledger stores \$235.99. The ledger
+uses preset prices of \$20/\$100 per million input/output tokens for the
+recorded alias, explicitly conservative assumptions rather than provider
+billing. The two totals have not been reconciled; neither is used as an
+actual-spend result or combined with the eight-block table above.

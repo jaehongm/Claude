@@ -1,0 +1,108 @@
+\section{\Name}
+\subsection{Problem Formalization}
+
+\input{latex/pics/pipeline}
+
+We consider a frozen downstream coding policy $\pi$ that solves a software-engineering task $x \in \mathcal{X}$ by interacting with a repository or terminal environment. A rollout produces a trajectory $\tau = (o_1,a_1,\ldots,o_T,a_T,y)$, where $o_t$ is an observation, $a_t$ is an action such as a shell command or file edit, and $y$ is the task outcome. Our goal is to learn from such trajectories without updating $\pi$.
+
+\Name learns a policy $M_\theta$ for managing a skill bank $\mathcal{B}=\{s_i\}_{i=1}^{N}$, where each skill $s_i$ contains reusable procedural instructions that provide actionable guidance. Given trajectory evidence $\tau$ and relevant skill-bank context $\mathcal{C} \subseteq \mathcal{B}$, $M_\theta$ outputs an operation $u=(a,z)$, where $a \in \mathcal{A}$ denotes the operation type, such as generation, evolution, or maintenance, and $z$ denotes the operation content, such as a generated skill or a maintenance decision. We provide the full list of operation types in Appendix Table~\ref{tab:app-sft-data}. Applying $u$ produces an updated skill bank $\mathcal{B}'=\mathrm{Update}(\mathcal{B},u)$.
+
+The objective is to optimize $M_\theta$ so that the updated skill bank improves the downstream performance of the frozen policy $\pi$ when used as prior knowledge. We write this objective as
+\[
+\begin{aligned}
+\max_{\theta}\quad &
+\mathbb{E}_{\tau,x'}\!\left[
+R_{\mathrm{task}}\!\left(\pi(x' \mid \mathcal{B}')\right)
+\right], \\
+&
+u = M_\theta(\tau,\mathcal{C}), \quad
+\mathcal{B}' = \mathrm{Update}(\mathcal{B},u).
+\end{aligned}
+\]
+
+where $R_{\mathrm{task}}$ denotes downstream task performance on future task $x'$.
+
+
+\subsection{Skill Management Loop}
+
+Figure~\ref{fig:pipeline} provides an overview of the skill-management framework of \Name. In this section, we describe how \Name organizes the skill bank and manages it through three major components, including skill extraction, skill evolution, and skill-bank maintenance, together with their corresponding operations.
+
+% \paragraph{Multi-granularity Skill Bank.}
+% \Name maintains a skill bank $\mathcal{B}$ composed of reusable procedural skills. Each skill is a markdown file including a title, a trigger condition describing when it should be applied, and instructions specifying the workflow, constraints, and actionable rules for the agent to follow. \yiran{Maybe a case and some rationale?} We organize the bank with two granularities. Task-level skills capture high-level strategies for solving a task or a family of tasks with similar goals. They are often distilled from trajectories that solve related queries and provide task-oriented guidance, such as how to inspect the repository, localize the issue, or validate a fix. In contrast, event-driven skills provide local guidance for recurring events during agent execution, such as command failures, error messages, test-output patterns, or repeated failure modes after specific actions. An event-driven skill specifies how the agent should react when the corresponding event is triggered, and can transfer across tasks because similar execution events recur in different software-engineering problems. This design supports both task-oriented solution strategies and agent-oriented execution rules within a unified skill bank.
+
+
+\paragraph{Multi-granularity Skill Bank.}
+\Name maintains a skill bank $\mathcal{B}$ composed of reusable procedural skills. Following prior work~\citep{ni2026trace2skill,xia2026skillrl,yang2026autoskill,han2026sweskillsbench}, each skill is represented as a markdown instruction file with a title, a trigger condition, and actionable instructions for the agent. Detailed skill representations and examples are provided in Appendix~\ref{app:skill-examples}. To cover both task-level procedural knowledge and reusable guidance for local execution events, we organize the bank with two granularities. Task-level skills capture high-level strategies for a task or a family of related tasks, such as how to inspect the repository, localize the issue, or validate a fix. They are often distilled from trajectories that solve related queries. Event-driven skills instead provide local guidance for recurring execution events, such as command failures, error messages, test-output patterns, or repeated failure modes after specific actions. They specify how the agent should react when the corresponding event is triggered, and can transfer across tasks because similar execution events recur across software-engineering problems.
+
+
+\paragraph{Skill Bank Construction.}
+For skill extraction, the input is trajectory evidence ranging from a single trajectory to a small set of related trajectories, and the output is either a new task-level skill, a new event-driven skill, or \texttt{skip} when the evidence does not support reusable knowledge. Task-level extraction abstracts high-level procedures from related task trajectories, while event-driven extraction captures local execution patterns from a specific trajectory. For skill evolution, the input is an existing skill together with new or failed trajectory evidence, and the output is a revised candidate skill or \texttt{skip}. This operation updates the applicability condition or procedural guidance of a skill when new evidence reveals missing cases, more effective procedures, or failure modes.
+
+\paragraph{Skill Bank Maintenance.}
+To keep the skill bank compact while allowing it to accumulate useful procedural knowledge over time, each newly extracted or evolved candidate skill is further passed to a maintenance stage. Similar skills are retrieved from the current bank and provided to $M_\theta$ together with the candidate. Based on this context, $M_\theta$ outputs a maintenance operation that either adds the candidate, merges it with an existing skill, or drops it. The \texttt{add} operation inserts the candidate as a new skill when it provides useful knowledge not covered by existing skills. The \texttt{merge} operation combines the candidate with an existing skill when they overlap but contain complementary guidance. The \texttt{drop} operation rejects candidates that are redundant, weakly grounded, overly specific, or unlikely to transfer.
+
+\paragraph{Skill Usage.}
+For downstream task solving, relevant skills are retrieved from the updated skill bank and inserted into the prompt of the frozen coding policy as prior knowledge. Retrieval is based on dense semantic similarity, matching task-level skills to the task goal and event-driven skills to the agent's current reasoning and observation through their trigger conditions. The original task prompt and policy parameters remain unchanged.
+
+
+
+\subsection{Model Training}
+\label{sec:3.3}
+
+Figure~\ref{fig:training} summarizes the training procedure of \Name. We first warm up $M_\theta$ on teacher-generated supervised data for skill extraction, evolution, and maintenance, and then optimize it with reinforcement learning using feedback from both rubric-based LLM-as-judge rewards and a frozen downstream coding policy.
+
+\subsubsection{Supervised Warmup}
+We first warm up $M_\theta$ with supervised data generated by teacher models. Given normalized coding-agent trajectories, optional existing skills, and retrieved skill-bank context, the teacher produces structured targets $u^\ast=(a^\ast,z^\ast)$ for skill extraction, evolution, and maintenance. Each example is written as $(q,u^\ast)$, where $q=(\tau,\tilde{s},\mathcal{C})$ contains trajectory evidence $\tau$, an optional candidate or existing skill $\tilde{s}$, and retrieved similar skills $\mathcal{C}\subseteq\mathcal{B}$. We fine-tune the base model with
+\[
+\mathcal{L}_{\mathrm{SFT}}
+= - \mathbb{E}_{(q,u^\ast)}
+\log M_\theta(u^\ast \mid q).
+\]
+This produces an initial policy that follows the operation schema before reinforcement learning.
+
+\input{latex/pics/training}
+
+\subsubsection{RL for \Name}
+
+\paragraph{Attribution-Aware Hybrid Reward Design.}
+To train $M_\theta$ with RL, we first introduce a rubric-based LLM-as-judge quality reward $R_Q \in [0,1]$ to score each generated operation and its content. For skills, the rubric evaluates grounding, reusability, specificity, format, and actionability, with action-specific criteria detailed in Appendix \ref{appen:reward}. However, quality reward alone is not execution-grounded, since a skill may look plausible but remain unused or ineffective.
+
+We therefore define an execution reward by comparing the frozen coding policy's performance with and without the generated skill. Given a sampled operation $u$ that generates a valid skill $s_u$, we select a task instance from the RL training pool by reverse retrieval, $x_u \sim \mathrm{TopK}(s_u, \mathcal{D}_{\mathrm{task}})$, where the skill content retrieves task goals or baseline trajectories and $x_u$ is sampled from the top $K$ results. The no-skill baseline is
+\[
+b_\pi(x_u)=\frac{1}{n}\sum_{i=1}^{n} V(\tau_{\pi,i}^{0}),
+\quad \tau_{\pi,i}^{0} \sim \pi(\cdot \mid x_u).
+\]
+We then run a skill-conditioned rollout $\tau^u_\pi \sim \pi(\cdot \mid x_u,s_u)$ and define the execution reward as the verifier improvement over the no-skill baseline, $R_E(u;x_u,\pi)=V(\tau^u_\pi)-b_\pi(x_u)$. Here $\tau_{\pi,i}^{0}$ is the $i$-th no-skill rollout, $\tau^u_\pi$ is the rollout conditioned on the skill produced by $u$, and $V(\tau)\in[0,1]$ is the task verifier score.
+Execution improvement alone does not establish whether the generated skill contributed to the outcome: the coding policy may succeed without following the skill. We therefore use an alignment factor $R_A(u;\tau^u_\pi)\in[0,1]$ to judge whether the rollout actually matches the skill trigger condition and follows its workflow or constraints, with LLM-as-judge rubrics detailed in Appendix \ref{appen:reward}. The final reward for skill-output operations is
+\[
+R(u;q)=\lambda R_Q(u;q)+R_A(u;\tau^u_\pi) R_E(u;x_u,\pi)
+\]
+This attribution-aware design combines dense quality supervision with baseline-relative execution feedback, gated by behavioral evidence of skill use. It provides a practical proxy for skill-level credit assignment by discounting execution feedback when the rollout does not reflect the skill's trigger conditions or prescribed behavior.
+
+
+% \paragraph{Policy Optimization Loop.}
+% Algorithm \ref{alg:rl-training} summarizes the RL loop. For each prompt $q$, we sample a group of $G$ operations $\{u_j\}_{j=1}^{G}$ from the old policy $M_{\theta_{\mathrm{old}}}$. Each operation is parsed and scored with the LLM-as-judge quality reward. For operations that produce an injectable skill, including extracted, evolved, and merged skills, we retrieve an evaluation instance, run the frozen coding policy $\pi$ with the skill, and compute the execution and alignment rewards. Let $R_j=R(u_j;q)$ denote the final reward of $u_j$. We update $M_\theta$ with the GRPO objective
+% \[
+% \mathcal{L}_{\mathrm{GRPO}}
+% = -\frac{1}{G}\sum_{j=1}^{G}
+% \left[\min(\rho_j \hat{A}_j,\bar{\rho}_j \hat{A}_j)-\beta D_j\right].
+% \]
+% Here $\rho_j=M_\theta(u_j\mid q)/M_{\theta_{\mathrm{old}}}(u_j\mid q)$, $\bar{\rho}_j=\mathrm{clip}(\rho_j,1-\epsilon,1+\epsilon)$, $\hat{A}_j=(R_j-\mu_R)/(\sigma_R+\epsilon_A)$ is the group-normalized advantage, $\mu_R$ and $\sigma_R$ are the mean and standard deviation of rewards within the group, and $D_j$ is the KL penalty to the reference model~\citep{deepseekmath2024grpo}.
+
+\paragraph{Policy Optimization Loop.}
+Algorithm \ref{alg:rl-training} summarizes the RL loop. For each prompt $q$, we sample a group of $G$ operations $\{u_j\}_{j=1}^{G}$ from the old policy $M_{\theta_{\mathrm{old}}}$. Each operation $u_j$ is parsed and assigned a quality reward $R_Q(u_j;q)$ by the LLM-as-judge. For operations that produce an injectable skill $s_j$, including extracted, evolved, and merged skills, we reverse-retrieve a task instance $x_j$ from the RL training pool and run the frozen coding policy to obtain a skill-conditioned trajectory $\tau_j \sim \pi(\cdot \mid x_j,s_j)$. We compute the execution reward $R_E=V(\tau_j)-b_\pi(x_j)$ relative to the pre-computed no-skill baseline, and the alignment factor $R_A(u_j;\tau_j)$ from evidence of skill use in the trajectory. The final reward for each skill-output operation is then $R_j=\lambda R_Q(u_j;q)+R_A(u_j;\tau_j)R_E$. For \texttt{skip}, \texttt{add}, and \texttt{drop}, we use only the quality reward with a higher weight. After assigning rewards to all operations in the group, we normalize them into advantages and update $M_\theta$ with the GRPO objective
+\[
+\mathcal{L}_{\mathrm{GRPO}}
+= -\frac{1}{G}\sum_{j=1}^{G}
+\left[
+\min(\rho_j \hat{A}_j,\bar{\rho}_j \hat{A}_j)
+-\beta D_j
+\right].
+\]
+Here $\rho_j=M_\theta(u_j\mid q)/M_{\theta_{\mathrm{old}}}(u_j\mid q)$, $\bar{\rho}_j=\mathrm{clip}(\rho_j,1-\epsilon,1+\epsilon)$, $\hat{A}_j=(R_j-\mu_R)/(\sigma_R+\epsilon_A)$ is the group-normalized advantage, $\mu_R$ and $\sigma_R$ are the mean and standard deviation of rewards within the group, and $D_j$ is the KL penalty to the reference model~\citep{deepseekmath2024grpo}.
+
+\input{latex/algs/alg}
+
+\textbf{Three-stage Curriculum Training.} We train \Name with a three-stage curriculum that follows the life cycle of a skill bank.
+Skill management forms a natural data loop, extracted skills become candidates for later evolution, both extracted and evolved skills become candidates for maintenance, and maintenance decisions determine what remains in the bank for future updates. 
+Since \Name must learn multiple operation types under sparse verifiable feedback, we introduce them progressively so that earlier-stage skill outputs can be reused as training context for later-stage evolution and maintenance. \ding{182} trains skill extraction, teaching $M_\theta$ to generate task-level and event-driven skills from trajectory evidence. \ding{183} adds skill evolution, where existing skills are revised using new or failed trajectory evidence. \ding{184} trains the full pipeline by adding skill-bank maintenance, so that extracted and evolved candidates can be added, merged, or dropped according to the current bank context. This curriculum aligns the full skill-management loop, and the implementation details are provided in Appendix~\ref{app:training}.

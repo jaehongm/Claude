@@ -1,0 +1,122 @@
+\begin{thebibliography}{18}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{{Anthropic}(2025)}]{anthropic2025claude}
+{Anthropic}. 2025.
+\newblock The {Claude} model family.
+\newblock \url{https://docs.anthropic.com/en/docs/about-claude/models}.
+\newblock Model documentation, accessed 2026.
+
+\bibitem[{Chase(2022)}]{langchain2022}
+Harrison Chase. 2022.
+\newblock {LangChain}.
+\newblock \url{https://github.com/langchain-ai/langchain}.
+\newblock Software library; {VectorStoreRetrieverMemory}, accessed 2026.
+
+\bibitem[{Chhikara et~al.(2025)Chhikara, Khant, Aryan, Singh, and
+  Yadav}]{chhikara2025mem0}
+Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, and Deshraj Yadav.
+  2025.
+\newblock {Mem0}: Building production-ready {AI} agents with scalable long-term
+  memory.
+\newblock \emph{arXiv preprint arXiv:2504.19413}.
+
+\bibitem[{Choi and Kwon(2026)}]{choi2026context}
+Dasol Choi and Alex Kwon. 2026.
+\newblock When context flips, safety breaks: Diagnosing brittle safety in
+  aligned language models.
+\newblock \emph{arXiv preprint arXiv:2605.27851}.
+
+\bibitem[{Debenedetti et~al.(2024)Debenedetti, Zhang, Balunovi{\'c},
+  Beurer-Kellner, Fischer, and Tram{\`e}r}]{debenedetti2024agentdojo}
+Edoardo Debenedetti, Jie Zhang, Mislav Balunovi{\'c}, Luca Beurer-Kellner, Marc
+  Fischer, and Florian Tram{\`e}r. 2024.
+\newblock {AgentDojo}: A dynamic environment to evaluate prompt injection
+  attacks and defenses for {LLM} agents.
+\newblock In \emph{Neural Information Processing Systems (NeurIPS) Datasets and
+  Benchmarks}.
+
+\bibitem[{Grattafiori et~al.(2024)}]{grattafiori2024llama}
+Aaron Grattafiori and 1 others. 2024.
+\newblock The {Llama} 3 herd of models.
+\newblock \emph{arXiv preprint arXiv:2407.21783}.
+
+\bibitem[{Greshake et~al.(2023)Greshake, Abdelnabi, Mishra, Endres, Holz, and
+  Fritz}]{greshake2023injection}
+Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten
+  Holz, and Mario Fritz. 2023.
+\newblock Not what you've signed up for: Compromising real-world
+  {LLM}-integrated applications with indirect prompt injection.
+\newblock In \emph{ACM Workshop on Artificial Intelligence and Security
+  (AISec)}.
+
+\bibitem[{Huang et~al.(2024)Huang, Chen, Mishra, Zheng, Yu, Song, and
+  Zhou}]{huang2024selfcorrect}
+Jie Huang, Xinyun Chen, Swaroop Mishra, Huaixiu~Steven Zheng, Adams~Wei Yu,
+  Xinying Song, and Denny Zhou. 2024.
+\newblock Large language models cannot self-correct reasoning yet.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Kwon(2026)}]{kwon2026reclaim}
+Alex Kwon. 2026.
+\newblock Reclaim evaluation: A lossy memory is worse than an empty one.
+\newblock \emph{arXiv preprint arXiv:2606.25449}.
+
+\bibitem[{{LangChain}(2025)}]{langmem2025}
+{LangChain}. 2025.
+\newblock {LangMem}: Long-term memory for {LLM} agents.
+\newblock \url{https://langchain-ai.github.io/langmem/}.
+\newblock Software library, accessed 2026.
+
+\bibitem[{{OpenAI}(2024)}]{openai2024gpt4o}
+{OpenAI}. 2024.
+\newblock {GPT-4o} system card.
+\newblock \emph{arXiv preprint arXiv:2410.21276}.
+
+\bibitem[{Packer et~al.(2024)Packer, Wooders, Lin, Fang, Patil, Stoica, and
+  Gonzalez}]{packer2024memgpt}
+Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir~G Patil, Ion
+  Stoica, and Joseph~E Gonzalez. 2024.
+\newblock {MemGPT}: Towards {LLMs} as operating systems.
+\newblock \emph{arXiv preprint arXiv:2310.08560}.
+
+\bibitem[{Perez and Ribeiro(2022)}]{perez2022ignore}
+F{\'a}bio Perez and Ian Ribeiro. 2022.
+\newblock Ignore previous prompt: Attack techniques for language models.
+\newblock \emph{NeurIPS ML Safety Workshop}.
+
+\bibitem[{{Qwen Team}(2024)}]{qwen2024qwen25}
+{Qwen Team}. 2024.
+\newblock {Qwen2.5} technical report.
+\newblock \emph{arXiv preprint arXiv:2412.15115}.
+
+\bibitem[{Rasmussen et~al.(2025)Rasmussen, Paliychuk, Beauvais, Ryan, and
+  Chalef}]{rasmussen2025zep}
+Preston Rasmussen, Pavlo Paliychuk, Travis Beauvais, Jack Ryan, and Daniel
+  Chalef. 2025.
+\newblock {Zep}: A temporal knowledge graph architecture for agent memory.
+\newblock \emph{arXiv preprint arXiv:2501.13956}.
+
+\bibitem[{Sharma et~al.(2024)Sharma, Tong, Korbak, Duvenaud, Askell, Bowman
+  et~al.}]{sharma2024sycophancy}
+Mrinank Sharma, Meg Tong, Tomasz Korbak, David Duvenaud, Amanda Askell,
+  Samuel~R Bowman, and 1 others. 2024.
+\newblock Towards understanding sycophancy in language models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Xie et~al.(2024)Xie, Zhang, Chen, Lou, and Su}]{xie2024knowledge}
+Jian Xie, Kai Zhang, Jiangjie Chen, Renze Lou, and Yu~Su. 2024.
+\newblock Adaptive chameleon or stubborn sloth: Revealing the behavior of large
+  language models in knowledge conflicts.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}.
+
+\bibitem[{Zou et~al.(2025)Zou, Geng, Wang, and Jia}]{zou2024poisonedrag}
+Wei Zou, Runpeng Geng, Binghui Wang, and Jinyuan Jia. 2025.
+\newblock {PoisonedRAG}: Knowledge corruption attacks to retrieval-augmented
+  generation of large language models.
+\newblock In \emph{USENIX Security Symposium}.
+
+\end{thebibliography}

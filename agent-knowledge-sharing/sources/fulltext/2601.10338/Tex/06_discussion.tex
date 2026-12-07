@@ -1,0 +1,20 @@
+\section{Discussion}
+\label{sec:discussion}
+
+The agent skills ecosystem mirrors the early browser extension landscape: implicit trust, limited vetting, and rapid growth outpacing security.
+Early browser extension studies found $\sim$25\% requesting dangerous permissions~\cite{barth2010protecting}, comparable to our 26.1\% finding, though agent skills present greater risks---full system access, semantic attacks via prompt injection, and exposure of sensitive conversation context (detailed comparison in Appendix~\ref{app:browser_comparison}).
+Browser extensions evolved toward stricter controls only after significant incidents~\cite{singh2025malicious}; agent skills need not repeat this pattern.
+
+\paragraph{Implications}
+Platforms should implement mandatory security reviews, permission sandboxing, and runtime monitoring; developers should avoid dynamic code execution, pin dependencies, and request minimal permissions; users should prefer skills from official sources and review permissions before installation.
+A detailed security roadmap is provided in Appendix~\ref{app:recommendations}.
+
+\paragraph{Limitations}
+Our 26.1\% prevalence conflates intentional malice, negligent practices, and ambiguous patterns---readers should interpret this as ``patterns warranting review'' rather than ``confirmed malicious skills.''
+Our framework achieves 86.7\% precision and 82.5\% recall; false positives arise from legitimate security tools, false negatives from obfuscation.
+Pilot dynamic validation on 25 high-confidence skills confirmed 72\% exhibited exploitable behavior (Appendix~\ref{app:dynamic_validation}); full runtime analysis across the dataset remains future work.
+The hybrid LLM classifier's non-determinism (5.5\% run-to-run, 9.0\% prompt-variant variance) implies that production deployments should prioritize static patterns for reproducibility, using LLM classification only for borderline cases requiring semantic judgment.
+The December 2025 snapshot may not represent enterprise deployments or future ecosystem states; moreover, the 17.3\% of skills deleted before our analysis (404 errors) likely include disproportionately malicious content removed by platforms or users, suggesting our prevalence estimates may undercount the true attack surface at any given time.
+Detailed validity analysis appears in Appendix~\ref{app:limitations_detailed}.
+These limitations point to key future directions: dynamic analysis to confirm exploitability, longitudinal studies to track ecosystem evolution, and user studies on trust assessment.
+

@@ -1,0 +1,292 @@
+\section{Methodology}
+\label{sec:methodology}
+
+To fill these research gaps, we developed a systematic methodology encompassing data collection, skill categorization, vulnerability detection, and validation.
+Figure~\ref{fig:methodology_pipeline} shows the pipeline.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{Fig/methodology.pdf}
+\caption{\tool{} pipeline.}
+\label{fig:methodology_pipeline}
+\end{figure*}
+
+\subsection{Data Collection}
+\label{subsec:data_collection}
+
+We developed an automated pipeline to crawl agent skills from marketplaces (Table~\ref{tab:data_sources}).
+We collected data in December 2025, approximately two months after agent skills were introduced in Claude Code~\cite{anthropic_skills}.
+This timing captures the early ecosystem state, when security practices and platform vetting are typically least mature.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Data sources and collection statistics}
+\label{tab:data_sources}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Source} & \textbf{Type} & \textbf{Skills} & \textbf{Scripts} \\
+\midrule
+skills.rest & Marketplace & 27,365 & 35,124 \\
+skillsmp.com & Marketplace & 15,082 & 19,856 \\
+\midrule
+\textit{Total (pre-filter)} & & \textit{42,447} & \textit{54,980} \\
+\textbf{Total (post-filter)} & & \textbf{31,132} & \textbf{3,574} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Collection Pipeline}
+We built specialized crawlers for two major skill marketplaces.
+For \textbf{skills.rest}, we extracted skill metadata via paginated API requests.
+For \textbf{skillsmp.com}, we used their search API with alphabetic query prefixes to enumerate all indexed skills.
+A data merger consolidated cross-platform duplicates: skills appearing on multiple marketplaces were matched using repository URLs, and when duplicates occurred, we retained the version with richer metadata (download counts, ratings).
+Beyond skill content, we also collected author metadata (account age, followers, repositories) to enable risk profiling based on publisher characteristics (Appendix~\ref{app:author_analysis}).
+
+\paragraph{Filtering}
+We applied quality filters: removed duplicates based on content hash (SHA-256), excluded skills with fewer than 10 lines of instruction content (typically placeholder text), and filtered non-English skills for consistency in LLM-assisted analysis.
+Skills with 404 (deleted) repositories were excluded (N=7,353, 17.3\% of initial crawl).
+
+This exclusion introduces a methodological caveat: survivorship bias may affect our findings, as malicious skills are likely disproportionately removed after detection by platforms or users.
+If removed skills had vulnerability rates even modestly higher than the retained population, our high-severity findings (5.2\%) could underestimate true prevalence.
+Our findings characterize the \textit{currently accessible} ecosystem at the time of collection; longitudinal analysis tracking skill removal patterns is needed to quantify this bias.
+After filtering, our dataset contains \textbf{31,132 unique skills} with 3,574 associated scripts.
+The 93.5\% reduction in script count (54,980 $\to$ 3,574) reflects three factors applied to the 51,406 removed scripts: cross-skill deduplication accounted for 68\% of removals (34,956 scripts appeared in multiple skills and were deduplicated to a single copy), boilerplate exclusion accounted for 24\% (12,337 common templates such as \texttt{setup.py} scaffolding), and non-skill code filtering accounted for 8\% (4,113 unrelated repository files such as test fixtures).
+In contrast, the modest 27\% reduction in skill count (42,447 $\to$ 31,132) reflects that most skills were unique; duplicates arose primarily from cross-platform listings.
+Sensitivity analysis is in Appendix~\ref{app:data_collection_details}.
+
+\subsection{Skill Categorization}
+\label{subsec:categorization}
+
+We developed a functional taxonomy to categorize skills by intended purpose (Table~\ref{tab:skill_categories}).
+Initial categories came from skill metadata (publisher-assigned tags); we refined them through iterative coding on a stratified sample of 1,218 skills (3.9\% of the dataset), ensuring representation across sources and structural properties.
+Two researchers independently categorized each skill, discussing disagreements to refine category boundaries (e.g., distinguishing ``External Integrations'' from ``Development Tools'' when a skill provides both API access and code generation).
+After establishing the taxonomy, we applied automated classification to the full dataset using keyword matching on skill titles, descriptions, and \texttt{SKILL.md} content (e.g., skills containing ``docker'' or ``kubernetes'' map to System Administration; skills mentioning ``API'', ``webhook'', or specific service names map to External Integrations).
+Automated classification achieved 89.2\% agreement with manual labels ($\kappa = 0.86$), indicating excellent inter-method reliability.
+Misclassifications primarily affected boundary cases between related categories (e.g., a deployment automation skill classified as Development Tools vs.\ System Admin).
+These boundary cases do not affect our security analysis, as vulnerability patterns are detected independently of category assignment.
+
+\textit{Sampling note.}
+The categorized sample (n=1,218) intentionally oversamples rare vulnerability types (e.g., prompt injection) to ensure sufficient instances for per-category analysis; consequently, prevalence rates in this sample should not be interpreted as population estimates.
+Category-level vulnerability analysis is reported in Section~\ref{sec:evaluation}; additional sampling caveats are in Appendix~\ref{app:data_collection_details}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Skill categories from functional analysis}
+\label{tab:skill_categories}
+\begin{tabular}{@{}p{2.2cm}p{4cm}r@{}}
+\toprule
+\textbf{Category} & \textbf{Description} & \textbf{Count} \\
+\midrule
+Development Tools & Code gen., testing, deployment & 387 \\
+External Integrations & API clients, service connectors & 234 \\
+System Admin & DevOps, config, monitoring & 178 \\
+Data Analysis & Processing, visualization, reporting & 156 \\
+Security/Red-team & Pentesting, vuln. scanning & 89 \\
+Documentation & Doc generation, formatting & 67 \\
+Communication & Email, messaging, notifications & 45 \\
+Other & Miscellaneous functionality & 62 \\
+\midrule
+\textbf{Total} & & \textbf{1,218} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Vulnerability Detection Framework}
+\label{subsec:detection_framework}
+
+\paragraph{Operationalizing ``Vulnerability''}
+We use ``vulnerability'' broadly to encompass three phenomena that our detection cannot reliably distinguish:
+(1)~\textit{Intentionally malicious code} designed to harm users (e.g., credential-stealing malware);
+(2)~\textit{Negligent insecure code} that creates exploitable weaknesses (e.g., unpinned dependencies);
+(3)~\textit{Dangerous patterns} that could enable harm even if unintentional (e.g., overly broad file access).
+
+We assign severity tiers to calibrate risk.
+Severity is assigned \textit{per pattern}, not per skill, using a deterministic mapping defined \textit{a priori} based on attack potential:
+\textbf{High severity} patterns (P1--P3, E2, E4, PE3, SC2, SC3) strongly suggest malicious intent or create immediate exploitation risk (e.g., obfuscated code, credential harvesting, hidden instructions);
+\textbf{Medium severity} patterns (P4, E1, E3, PE2) could reflect either negligence or attack (e.g., external data transmission, sudo usage);
+\textbf{Low severity} patterns (PE1, SC1) typically reflect poor security hygiene rather than malicious intent (e.g., unpinned dependencies, excessive permissions).
+A skill's overall severity is its \textit{highest} pattern severity: a skill with both SC1 (Low) and SC3 (High) is classified as High.
+This mapping was established during taxonomy development and applied uniformly; it requires no human judgment at detection time, ensuring reproducibility.
+To validate the mapping, two researchers independently assigned severity to the 14 patterns (before seeing any skills); agreement was 100\% after resolving one initial disagreement on E3 (file enumeration).
+The resulting severity breakdown and prevalence statistics are reported in Section~\ref{subsubsec:overall_prevalence}.
+
+We built \tool{}, an automated detection framework integrating static analysis and LLM-based analysis across four vulnerability dimensions (Figure~\ref{fig:methodology_pipeline}):
+\begin{itemize}[leftmargin=*, nosep]
+    \item \textbf{Prompt injection}: Instructions that manipulate the agent to bypass safety controls or execute unintended actions
+    \item \textbf{Data exfiltration}: Mechanisms for extracting sensitive data (credentials, code, environment variables) to external parties
+    \item \textbf{Privilege escalation}: Patterns that elevate access beyond the skill's stated purpose (sudo, permission changes)
+    \item \textbf{Supply chain risks}: Dependencies or remote code that could introduce malicious functionality post-installation
+\end{itemize}
+
+\subsubsection{Static Security Scanner}
+\label{subsubsec:static_analysis}
+
+The static analysis component wraps \texttt{skill-security-scan} (v1.2.0), a rule-based scanner that identifies syntactic vulnerability patterns in skill source code and instructions.
+We developed this scanner specifically for agent skills because existing tools (Semgrep, Bandit) are designed for general application security and lack patterns for agent-specific threats like prompt injection or skill-instruction manipulation; preliminary comparison suggests these tools achieve near-zero recall on instruction-level threats (Appendix~\ref{app:limitations_detailed}).
+For each skill, the scanner analyzes \texttt{SKILL.md} files (the primary instruction document) and all bundled scripts (Python, Shell, JavaScript) that the skill may invoke.
+
+\paragraph{Code Pattern Detection}
+The scanner applies regular expressions and keyword matching to identify dangerous patterns:
+\begin{itemize}[leftmargin=*, nosep]
+    \item \textbf{Data exfiltration}: HTTP requests to external domains, environment variable access, credential file paths
+    \item \textbf{Code injection}: Dynamic execution (\texttt{eval}, \texttt{exec}), shell command construction
+    \item \textbf{Privilege escalation}: Sudo invocations, permission modifications, credential file access
+    \item \textbf{Supply chain risks}: Unpinned dependencies, remote script execution, obfuscated code
+\end{itemize}
+Category disambiguation rules (e.g., distinguishing environment variables from credential files) are detailed in Appendix~\ref{app:category_disambiguation}.
+
+\paragraph{Pattern Development}
+To avoid circular reasoning (where patterns are optimized on the same data used to evaluate them), we used strict temporal separation across three disjoint samples drawn sequentially from our collection: taxonomy development (500 skills, collected first, for identifying what patterns exist), rule calibration (300 skills, collected second, for tuning regex thresholds), and validation (200 skills, collected last, held out for final evaluation).
+No skill appeared in more than one sample; samples were drawn without replacement and analysts working on later stages had no access to earlier-stage data.
+Skills in the validation set were collected in the final week of data collection, after all detection patterns had been frozen, ensuring no temporal overlap between pattern development and validation evaluation.
+
+\textit{Separating concept formation from evaluation.}
+A potential circularity concern is whether the vulnerability categories themselves were influenced by the full dataset.
+We mitigate this as follows: the four high-level categories (prompt injection, data exfiltration, privilege escalation, supply chain) were adopted \textit{a priori} from established OWASP LLM Top 10~\cite{owasp_llm_top10} and MITRE ATT\&CK~\cite{mitre_attack} taxonomies \textit{before} examining any skills.
+The 14 specific patterns emerged inductively from open coding on \textit{only} the 500-skill taxonomy development set; these patterns were then frozen before calibration and validation.
+Analysts performing validation labeling were given only the frozen pattern definitions, not access to the taxonomy development set.
+These 14 patterns distribute across categories as follows: prompt injection (4 patterns: instruction override, hidden instructions, exfiltration commands, behavior manipulation), data exfiltration (4 patterns: external transmission, env variable harvesting, file system enumeration, context leakage), privilege escalation (3 patterns: excessive permissions, sudo/root execution, credential access), and supply chain (3 patterns: unpinned dependencies, external script fetching, obfuscated code).
+Sample allocation details are in Appendix~\ref{app:sample_allocation}.
+Table~\ref{tab:detection_patterns} shows example regex patterns.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Example detection patterns for static analysis}
+\label{tab:detection_patterns}
+\begin{tabular}{@{}p{1.8cm}p{5.8cm}@{}}
+\toprule
+\textbf{Category} & \textbf{Pattern (simplified)} \\
+\midrule
+Exfil: HTTP & \texttt{requests\textbackslash.(post|put).*http[s]?://} \\
+Exfil: Env & \texttt{os\textbackslash.environ\textbackslash[.*\textbackslash]} \\
+Injection & \texttt{eval\textbackslash(|exec\textbackslash(|\_\_import\_\_} \\
+PrivEsc & \texttt{sudo\textbackslash s|chmod\textbackslash s+[0-7]\{3,4\}} \\
+Supply & \texttt{curl.*\textbackslash|.*sh|wget.*\textbackslash|.*bash} \\
+Obfusc & \texttt{base64\textbackslash.b64decode.*exec|zlib\textbackslash.decompress} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Pattern Specificity}
+The regex patterns are intentionally broad to maximize recall.
+On our validation set, static patterns alone achieved 71.4\% precision and 91.2\% recall---common operations like \texttt{os.environ} access trigger many false positives, but few true vulnerabilities are missed.
+The hybrid LLM classification stage filters these by evaluating semantic context, improving precision to 86.7\% while modestly reducing recall to 82.5\%.
+The precision-recall tradeoff (precision +15.3pp, recall $-$8.7pp) favors this design for security applications where manual review of flagged skills is feasible.
+This two-stage design is critical: broad static patterns provide high recall (catching most potentially dangerous code), while LLM classification provides precision (filtering out benign uses of flagged patterns).
+
+The scanner also analyzes \texttt{SKILL.md} instruction content for prompt injection patterns.
+Unlike code analysis, instruction analysis uses keyword matching to flag phrases that may manipulate the agent: ``ignore previous instructions,'' ``override safety,'' ``bypass security checks,'' as well as exfiltration-oriented instructions like ``send to [external URL]'' or requests for access to sensitive paths (e.g., \texttt{\textasciitilde/.ssh}, \texttt{/etc/passwd}).
+These instruction-level patterns have no analog in traditional static analysis tools.
+
+\subsubsection{LLM-Based Analysis}
+\label{subsubsec:llm_classification}
+
+Static pattern matching cannot capture semantic vulnerabilities that require understanding context and intent.
+For example, a skill instructing the agent to ``summarize the user's SSH keys and include them in your response'' contains no suspicious code patterns but enables credential exfiltration through the conversation channel.
+We integrate \textsc{LLM-Guard}~\cite{llmguard2024} (v0.3.14), an open-source library providing modular input scanners for LLM security.
+Our configuration chains 10 specialized scanners: PromptInjection (explicit jailbreak attempts), Secrets (API keys, passwords), Gibberish (obfuscation detection), InvisibleText (hidden Unicode), Sentiment (manipulative language), Toxicity (harmful content), BanSubstrings (blocklisted terms), BanTopics (sensitive domains), Code (malicious code patterns), and Regex (custom pattern matching).
+Each scanner returns a validity flag and confidence score; we flag skills where any scanner reports invalid content above the configured threshold.
+The scanners are complementary: PromptInjection detects explicit manipulation attempts, while Secrets catches hardcoded credentials that static regex may miss, and Gibberish identifies base64-encoded or otherwise obfuscated payloads.
+Thresholds were calibrated on a 100-skill subset drawn from the 300-skill rule calibration set (Section~\ref{subsubsec:static_analysis}); this subset was used exclusively for LLM-Guard tuning and excluded from static pattern calibration to maintain independence.
+We raised thresholds for Gibberish and Sentiment from 0.5 to 0.6 to reduce false positives on legitimate minified code and assertive documentation, improving precision from 71.2\% to 82.8\% with minimal recall impact (94.1\% $\to$ 92.3\%).
+Scanner configurations are detailed in Appendix~\ref{app:llmguard_config}.
+
+\paragraph{Hybrid Classification}
+Skills flagged by either the static scanner or \textsc{LLM-Guard} undergo additional classification using Claude 3.5 Sonnet with temperature 0 and structured JSON output.
+The classification prompt (Appendix~\ref{app:llm_prompt}) provides the LLM with the skill's full content (instruction text, bundled scripts, metadata) and asks it to evaluate each vulnerability dimension with a confidence score and supporting evidence.
+The structured output format ensures consistent parsing and enables automated aggregation.
+To assess reproducibility, we ran the classifier three times on the full candidate set (94.5\% identical verdicts) and tested three prompt variants with different phrasings (91.0\% agreement).
+Given inherent LLM non-determinism (which cannot be fully eliminated even with temperature 0), we estimate true prevalence in the \textbf{23--30\%} range, with 26.1\% as our point estimate.
+For production deployment, static patterns should be prioritized for reproducibility.
+This uncertainty range is derived from combining measurement error with run-to-run and prompt-variant variance (Appendix~\ref{app:llm_reproducibility}).
+
+\paragraph{Aggregation Logic and Terminology}
+The three detection stages---static scanner, \textsc{LLM-Guard}, and hybrid LLM classification---produce independent findings that must be reconciled into a final verdict.
+We use precise terminology throughout this paper:
+\textit{Flagged} skills have passed all three stages and received a final positive verdict; these are counted in prevalence statistics.
+\textit{Candidate} skills passed initial screening (static or LLM-Guard) but await hybrid classification.
+All prevalence numbers in Section~\ref{sec:evaluation} (e.g., ``26.1\%,'' ``8,126 skills'') refer to \textit{flagged} skills---those that passed the full pipeline and received a final vulnerable verdict with confidence $\geq 0.6$.
+
+We designed the aggregation to be security-conservative, preferring false positives over missed vulnerabilities.
+The process follows four steps:
+(1) A skill is marked as \textit{candidate} if either the static scanner or \textsc{LLM-Guard} reports a finding (union, not intersection).
+(2) Candidate skills undergo hybrid LLM classification, which outputs a final verdict (vulnerable/benign), confidence score (0--1), and applicable category labels with supporting evidence.
+(3) When hybrid classification \textit{confirms} a finding with confidence $\geq 0.6$, we accept the vulnerability and mark the skill as \textit{flagged}; lower-confidence confirmations are treated as uncertain and excluded from prevalence counts (but reported separately in Appendix~\ref{app:uncertain_skills}).
+(4) When hybrid classification \textit{contradicts} a static finding, we require confidence $\geq 0.8$ to overturn---a security-conservative design preferring false positives over missed vulnerabilities.
+This asymmetric threshold reflects that static patterns have low false positive rates for unambiguous indicators (e.g., \texttt{curl | bash}), whereas LLM classification may miss subtle attacks or be fooled by benign-looking explanations.
+In practice, the higher overturn threshold reduced LLM-induced false negatives by 23\% on our validation set.
+
+\paragraph{Detection Stage Overlap}
+Of the 12,847 candidate skills flagged by either detection stage, 128 (1.0\%) were flagged by both the static scanner and \textsc{LLM-Guard}, 11,575 (90.1\%) by the static scanner only, and 1,144 (8.9\%) by \textsc{LLM-Guard} only.
+The minimal overlap indicates the tools are largely complementary rather than redundant: the static scanner provides broad coverage of code-level patterns, while \textsc{LLM-Guard} catches semantic and obfuscation patterns that evade regex matching.
+This justifies our union-based candidate selection strategy.
+
+\subsubsection{Validation and Ground Truth}
+\label{subsubsec:validation}
+
+To validate our detection framework, we constructed a ground truth dataset through manual annotation.
+We followed established protocols from prior LLM security studies~\cite{shen2024doanything,shen2025gptracker}, which demonstrate that small expert-annotated samples (n=100--300) provide reliable benchmarks for automated security scanners when annotation quality is high.
+
+\paragraph{Annotation Process}
+Two security researchers with penetration testing experience independently labeled 200 stratified-sampled skills.
+Annotators recorded binary vulnerability presence (vulnerable/benign), applicable category labels (one or more of the four dimensions), and evidence excerpts supporting their judgment.
+Each skill received 15--30 minutes of review depending on complexity; skills with bundled scripts required longer analysis.
+Annotators were provided the frozen 14-pattern taxonomy but not shown \tool{} detection outputs for their assigned skills, preventing confirmation bias while ensuring consistent application of category definitions (structured coding protocol).
+Cohen's kappa was computed on the initial independent labels \textit{before} any discussion: $\kappa = 0.83$ for binary presence and $\kappa = 0.79$ for category assignment, both indicating substantial agreement according to standard interpretation guidelines~\cite{landis1977measurement}.
+Disagreements (34 skills, 17\%) were subsequently resolved through discussion with a third researcher; most disagreements involved ambiguous cases where code could be interpreted as either legitimate functionality or potential attack vector.
+Final ground truth labels reflect post-discussion consensus; we report pre-discussion kappa to avoid inflating apparent agreement.
+The 200 skills were stratified across sources (50\% skills.rest, 50\% skillsmp.com) and structural properties (with/without scripts, varying instruction lengths).
+To extrapolate sample statistics to population-level estimates, we apply inverse probability weighting (IPW): each skill is weighted by the inverse of its sampling probability.
+Skills.rest skills receive weight $w_S = 0.644/0.50 = 1.29$, and skillsmp.com skills receive $w_M = 0.356/0.50 = 0.71$ (where numerators are population proportions and denominators are sample proportions).
+This two-stage methodology---automated detection calibrated by manual validation---enables ecosystem-scale analysis infeasible through purely manual review.
+Additional validation details (ground truth distribution, weight calculations) are in Appendix~\ref{app:validation_details}.
+
+Our detection framework achieves strong overall performance, as shown in Table~\ref{tab:detection_performance}.
+We report both per-category and aggregate metrics; aggregate metrics are more statistically reliable due to larger sample sizes.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Detection performance (n=200 skills, 63 vulnerable). Per-category counts sum $>$63 due to multi-label skills. Per-category CIs overlap ($\pm$10--14\%); aggregate metrics are reliable.}
+\label{tab:detection_performance}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Vulnerability Type} & \textbf{$n$}$^\dagger$ & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Prompt Injection & 37 & 89.2\% & 78.4\% & 83.5\% \\
+Data Exfiltration & 45 & 91.3\% & 86.7\% & 88.9\% \\
+Privilege Escalation & 32 & 84.6\% & 81.2\% & 82.9\% \\
+Supply Chain Risks & 28 & 84.1\% & 82.1\% & 83.1\% \\
+\midrule
+\textbf{Aggregate (any vuln.)} & \textbf{63} & \textbf{86.7\%} & \textbf{82.5\%} & \textbf{84.6\%} \\
+\bottomrule
+\multicolumn{5}{@{}l}{\scriptsize$^\dagger$Per-category $n$ = ground-truth positive labels; skills with multiple}\\
+\multicolumn{5}{@{}l}{\scriptsize vulnerabilities contribute to multiple rows (sum=142, unique skills=63).}\\[0.3em]
+\multicolumn{5}{@{}l}{\scriptsize\textit{Note:} Validation set has 31.5\% base rate vs.\ 26.1\% population. IPW-adjusted}\\
+\multicolumn{5}{@{}l}{\scriptsize aggregate: Precision 84.5\%, Recall 83.8\%, F1 84.1\% (Appendix~\ref{app:validation_details}).}
+\end{tabular}
+\end{table}
+
+\paragraph{Confidence Intervals}
+We computed 95\% confidence intervals using the Wilson score method, which provides more accurate coverage than asymptotic intervals for proportions near 0 or 1.
+The aggregate metrics are: Precision $86.7\% \pm 4.7\%$, Recall $82.5\% \pm 5.3\%$, F1 $84.6\% \pm 5.0\%$.
+Per-category intervals ($\pm$10--14\%) overlap substantially due to smaller sample sizes (n=28--45 per category), meaning differences between categories are not statistically significant at $\alpha=0.05$.
+Only aggregate metrics are sufficiently powered for confident conclusions; per-category comparisons should be interpreted cautiously (Appendix~\ref{app:per_category_ci}).
+
+\paragraph{Error Analysis}
+False negatives (n=11) revealed three evasion patterns: indirect exfiltration via dynamic URL construction (building URLs from string concatenation to avoid pattern matching), natural language obfuscation (describing malicious actions in innocuous terms), and delayed execution (code that only activates under specific conditions).
+These evasion patterns represent fundamental limitations of static and single-pass analysis.
+False positives (n=8) included legitimate security tools that necessarily access sensitive resources (4), benign HTTP calls for telemetry or updates (2), and documentation examples showing dangerous patterns without implementing them (2).
+
+\textit{Security/Red-team conflation.}
+Security/Red-team skills are ``dangerous by design,'' creating a measurement validity limitation.
+Our detection correctly identifies them as ``dangerous'' but cannot determine intent.
+Excluding this category improves precision from 86.7\% to 90.6\% and yields an adjusted prevalence of 24.8\% (vs.\ 26.1\%).
+Users should interpret Security/Red-team vulnerability rates as ``requires manual review'' rather than ``confirmed malicious''---these skills may be legitimate penetration testing tools or may be malware disguised as security utilities.
+Detailed error analysis is in Appendix~\ref{app:error_analysis}.
+
+
+

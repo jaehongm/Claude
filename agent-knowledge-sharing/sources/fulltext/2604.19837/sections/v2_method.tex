@@ -1,0 +1,86 @@
+\section{V2: From Expedition to Organization}
+\label{sec:v2method}
+
+Forage V1 demonstrated that co-evolving evaluation enables autonomous agents to establish credible completion judgments in open-world tasks. However, each V1 run starts from zero---the Evaluator must rediscover the data landscape, the Planner must reinvent collection strategies, and hard-won insights about source reliability or parsing pitfalls are lost between runs. V2 extends the architecture from a single expedition to a \textbf{learning organization}: experience accumulates across runs, transfers to new agents, and institutional safeguards prevent the degradation of accumulated knowledge.
+
+This section describes the three extensions that constitute V2: a knowledge evolution mechanism that captures and delivers cross-run experience (\S\ref{sec:v2:knowledge}), a knowledge transfer protocol that enables weaker agents to inherit stronger agents' accumulated experience (\S\ref{sec:v2:transfer}), and architectural improvements that strengthen the isolation guarantees required for trustworthy knowledge (\S\ref{sec:v2:arch}). Figure~\ref{fig:architecture} provides a conceptual overview. We include engineering details where they illuminate design decisions; readers interested primarily in empirical results may proceed to Section~\ref{sec:experiments}.
+
+\input{figures/architecture_v2}
+
+\subsection{Knowledge Evolution}
+\label{sec:v2:knowledge}
+
+The central extension in V2 is a mechanism for agents to extract, store, and inherit experience across runs. We call this \emph{knowledge evolution}: the organization's collective understanding grows with each completed run, and future runs begin with this accumulated context.
+
+\paragraph{Post-mortem extraction.} After each run completes (either by the Evaluator's stop decision or by budget exhaustion), both agents independently extract transferable lessons from the run's trajectory. The Evaluator receives a narrative of its own rounds---denominator estimates, coverage trajectories, discovery summaries---but not the Planner's strategies or scripts. Symmetrically, the Planner receives its own strategy history and collection results, but not the Evaluator's evaluation logic. This preserves method isolation even during knowledge extraction.
+
+Each agent produces a set of structured lessons:
+\begin{lstlisting}[basicstyle=\small\ttfamily, frame=single, xleftmargin=2em]
+{"id": "wikipedia_table_parsing_fragile",
+ "scope": "web_scraping",
+ "type": "advisory",
+ "summary": "Wikipedia table headers vary by series",
+ "content": "The GeForce RTX 30 series uses ..."}
+\end{lstlisting}
+
+Lessons are categorized by scope (universal, domain-specific, or task-specific) and stored as individual markdown files with YAML frontmatter under a persistent \texttt{knowledge/} directory.
+
+\paragraph{Append-only versioning.} A critical design decision is that knowledge entries are \emph{never overwritten}. When an entry with identifier \texttt{X} already exists, a new observation is stored as \texttt{X\_v2}, \texttt{X\_v3}, and so on. This preserves the full history of the organization's evolving understanding. A single run's observation is a new data point, not a refutation of prior wisdom---reconciliation is left to future curation (see \S\ref{sec:discussion:vision}).
+
+\paragraph{Delivery via system prompt.} At the start of each run, the harness stages accumulated knowledge files into the shared workspace and generates an \texttt{INDEX.md}---a structured catalog organized by scope. This index is injected into each agent's system prompt, giving both the Evaluator and the Planner access to the organization's accumulated experience from the first turn onward.
+
+\paragraph{Advisory, not prescriptive.} Knowledge entries carry a \texttt{type: advisory} designation. They represent the organization's experience, not instructions. The receiving agent decides what to adopt based on its own assessment of the current situation. This design acknowledges that knowledge can become stale or context-dependent: a parsing strategy that worked for Wikipedia in one run may not apply when TechPowerUp becomes accessible. We observe in our experiments that agents selectively adopt knowledge---sometimes following prior advice closely, sometimes diverging based on their own exploration (\S\ref{sec:analysis}).
+
+\subsection{Knowledge Transfer}
+\label{sec:v2:transfer}
+
+Knowledge evolution accumulates experience within a single agent lineage (e.g., six consecutive Opus runs). Knowledge \emph{transfer} tests whether this accumulated experience benefits a different agent---specifically, whether a weaker model can leverage a stronger model's organizational experience.
+
+\paragraph{Transfer protocol.} The transfer mechanism is straightforward: the knowledge directory accumulated by the strong agent (Opus) across its runs is provided as the starting knowledge for the weak agent's (Sonnet) runs. No modification is made to the knowledge files---the weak agent receives exactly the same \texttt{INDEX.md} and lesson files that the strong agent would see in its next run. The transfer operates at the level of organizational documents, not model weights or fine-tuning data.
+
+\paragraph{The eval\_contract.md protocol.} A key interface in knowledge transfer is \texttt{eval\_contract.md}, a document the Evaluator writes to the shared workspace each round. This contract specifies the expected output format, field definitions, and evaluation dimensions---effectively, the ``terms of engagement'' that the Planner must satisfy. In the seeded condition, the Evaluator inherits knowledge about what constitutes a complete product definition (e.g., which variant types to count, which fields are mandatory), enabling it to write a more precise contract from Round~1. The Planner, reading this contract alongside accumulated strategic knowledge, can begin with a curated baseline rather than exploratory scraping.
+
+\paragraph{What transfers and what doesn't.} The transferred knowledge includes: domain understanding (e.g., ``NVIDIA desktop GPUs span 24 product series from 1995--2024''), source reliability (e.g., ``TechPowerUp blocks automated access''), quality lessons (e.g., ``Wikipedia table column alignment varies by series generation''), and strategic patterns (e.g., ``curated hardcoded baselines avoid parsing errors''). It does not include: the Evaluator's \texttt{eval.py} code, the Planner's \texttt{action.py} code, or any session-specific context. Method isolation is maintained across the transfer boundary.
+
+\paragraph{Why strong$\to$weak transfer works.} A stronger model produces richer, more articulate knowledge entries---not because it writes better prose, but because it encounters more of the problem space within its turn budget and can distill observations at a level of abstraction accessible to any reader. The weaker model, receiving these distilled lessons, skips the exploration that produced them. This asymmetry is by design: accumulated knowledge is organizational and model-agnostic, so the receiving agent need not match the generating agent's capability to benefit from its conclusions. Whether knowledge quality degrades when generated by weaker models (and whether a curation layer can mitigate this) is V3 future work.
+
+\subsection{Architectural Improvements}
+\label{sec:v2:arch}
+
+V2 introduces several architectural improvements that strengthen the foundation on which knowledge evolution operates. We describe the design principles; implementation details are available in the codebase.
+
+\subsubsection{Hardened Method Isolation}
+\label{sec:v2:arch:isolation}
+
+Any system that grants an autonomous agent filesystem access while relying on naming conventions to hide sensitive files is inherently fragile---a sufficiently capable agent will eventually discover hidden paths through exploration, error messages, or directory enumeration. V1 enforced method isolation by hiding files before invoking the opposing agent. During V2 development, a CLI log audit revealed that this mechanism was defeated: an agent discovered and directly accessed the opposing agent's hidden script (see \S\ref{sec:analysis:breach}). The resulting ``peeked'' knowledge was then extracted as legitimate experience during post-mortem, contaminating the knowledge base for subsequent runs.
+
+V2 replaces this with \textbf{physical workspace separation}: each agent operates in its own private directory, with access to shared resources (results, metrics, knowledge, the format contract) through a common interface. The opposing agent's code does not exist in the filesystem namespace visible to the current agent---a stronger guarantee than filename-based hiding. The key principle is that isolation must be enforced at the infrastructure level, not the convention level, especially when accumulated knowledge creates incentives for shortcutting.
+
+\subsubsection{Session Persistence and Recovery}
+\label{sec:v2:arch:session}
+
+V1 agents had no memory across rounds within a run. V2 maintains agent context across rounds through persistent sessions: the agent retains its reasoning history, denominator revisions, and strategic memory as a continuous narrative rather than reconstructing context from logs each round.
+
+Agent sessions can fail due to API errors, timeouts, or context exhaustion. V2 implements a recovery mechanism with two stages: first, the harness attempts to salvage usable work the agent may have written to disk despite the session failure; if salvage fails, a replacement agent is deployed with a role-appropriate trajectory summary as context, preserving method isolation in the handoff. Each agent maintains an independent session---recovering one does not affect the other.
+
+The 8-round budget reflects an engineering constraint: persistent sessions accumulate context across rounds, and current LLM context windows impose a practical ceiling on how many rounds a single session can sustain before degradation. Eight rounds provides sufficient iteration depth for knowledge accumulation to matter while remaining within context limits. The interaction between round budgets, context windows, and session management is discussed further in \S\ref{sec:discussion:limits}.
+
+\subsubsection{Exploration Drive}
+\label{sec:v2:arch:selfaudit}
+
+A learning organization faces a paradox: accumulated knowledge improves efficiency but can also induce premature convergence. If the Evaluator ``knows'' the denominator is approximately 270, it may accept that number without independent verification. V2 counters this through \emph{exploration drive}---mechanisms at three architectural levels that resist premature satisfaction:
+
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Prompt level (self-audit checklist).} Every Evaluator round (Round~2 onward) includes a fixed set of self-challenge questions: Is my denominator still accurate? Is my evaluation rigorous enough? Am I being too lenient? Should I expand the denominator rather than accepting overcounting? These do not prescribe answers---they force the Evaluator to confront potential blind spots before each stop/continue decision.
+    \item \textbf{Context level (persistent sessions).} Because the Evaluator retains its full reasoning history across rounds, it can observe its own trajectory: ``I estimated 255 in Round~1, then 273 in Round~3---am I still discovering, or have I converged?'' This self-awareness enables calibrated confidence rather than blind acceptance of the latest estimate.
+    \item \textbf{Harness level (round budget).} The multi-round structure itself is an exploration mechanism: even if the Evaluator is satisfied, the budget allows the Planner additional rounds to surface new data that might challenge the current denominator. The 8-round cap ensures this exploration has a cost ceiling.
+\end{enumerate}
+
+\subsubsection{Runtime Parameters as Supplies}
+\label{sec:v2:arch:params}
+
+Extending the expedition metaphor: before each run, the harness provisions the team with \emph{supplies}---runtime constraints that determine how much work the agents can do per sortie. V2 fixes three interlocking supply parameters: a per-round \emph{turn budget} (\texttt{max\_turns}) that limits how many tool-use actions an agent can take in a single round, a per-invocation \emph{timeout} that prevents indefinite hangs, and a \emph{maximum round count} that bounds total expedition length. Each ``turn'' is one agentic cycle: the model reasons, invokes tools (filesystem operations, web requests, code execution), and receives results. A budget of 15 turns means 15 such cycles before the agent must stop and return control to the harness.
+
+The turn budget serves a dual role: it is both a \emph{supply} (the agent's action capacity per round) and a \emph{constraint} (forcing frequent inter-round pauses, where the Evaluator can reassess and knowledge can accumulate). This duality is deliberate---lower turn budgets make each round shallower, but produce more inter-round checkpoints, making knowledge evolution more consequential. These constraints interlock: turns control depth per round, timeouts prevent indefinite hangs, and round limits bound total cost.
+
+Different tasks require different supply profiles. Structured exploration tasks (NVIDIA, UniProt) use modest per-round budgets (\texttt{max\_turns=15}) that force frequent inter-round pauses---each pause is an opportunity for the Evaluator to reassess and for knowledge to accumulate. Reasoning tasks (Q10) require deeper per-round engagement (\texttt{max\_turns=50}) because mathematical derivations cannot be meaningfully interrupted mid-proof. The Q6 results (\S\ref{sec:exp:q6}) suggest that when supplies are insufficient for the task's cognitive demands, knowledge accumulation alone cannot compensate---a finding that motivates V3's dynamic supply allocation.

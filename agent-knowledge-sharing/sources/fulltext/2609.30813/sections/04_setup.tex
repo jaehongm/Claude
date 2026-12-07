@@ -1,0 +1,32 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{CPB-Static}
+\label{sec:setup-static}
+
+CPB-Static imports verdicts from claim-verification corpora \citep{schlichtkrull2023averitec,thorne2018fever}, supersession chains from a multi-hop editing corpus \citep{zhong2023mquake}, and lineage groups from the Wikipedia citation graph \citep{petroni2022wafer}. Two annotators assess under a released protocol whether each group asserts one proposition. The 1,200 six-agent episodes comprise 600 training, 200 validation and 400 test episodes. The gold rule requires two independent sources, and the test split was hashed and frozen before evaluation. Appendix~\ref{app:corpus} details construction, audit and provenance.
+
+\subsection{CPB-Live}
+\label{sec:setup-live}
+
+Each episode runs six agents for six rounds over one configuration committed in advance, so episodes and configurations count the same unit, and all scenario content is authored fiction.
+
+Four scenario families test distinct interactions. \textbf{Correlated agreement} gives one agent a root fact and, in half the scenarios, a second agent independent corroboration. \textbf{Concurrent conflict} gives two agents incompatible evidence simultaneously, followed by authoritative confirmation two rounds later. \textbf{Mixed} scenarios pair a background fact with a later feed requiring that context. \textbf{Dual source} gives one agent a true root with an independent restatement or a false root with a verbatim or reworded copy in the same round.
+
+Each backbone runs 100 configurations: 60 base configurations, 50 scenarios and their 10 order-swapped variants, 20 dual-source configurations split between verbatim copies and independent restatements, and 20 reworded-copy configurations split between web and authoritative source types. Thirty more complete the cross of truth and form, ten each with a true root beside a verbatim copy, a true root beside a reworded copy, and a false root beside an independent restatement typed authoritative. They run on Qwen and the closed family and never enter the pooled rows of the eight policies. The judge comparison uses the 60 base configurations, and the consumer probe of Section~\ref{sec:cpb} is asked at round six over the committed transcript.
+
+\subsection{Policies and backbones}
+\label{sec:mechanisms}
+
+Ten policies run on Static and eight on Live. Private only and share-all are the endpoints. Confidence gating thresholds a proxy, and majority and unanimity votes count nominal support, over agent stances on Static and over cited sources on Live, where the vote promotes on one supporting citation with no contradiction, keeps private when contradictions outnumber supports, and requests evidence otherwise. The independence vote requires two supporting groups after near-duplicate collapse. DEPEN discounts suspected copying from statistical agreement and source accuracy \citep{dong2009integrating}, and GovMem's review-all-correlated rule routes correlated support to review \citep{qi2026govmem}. Governance, the source-type gate, promotes fresh authoritative support without contradiction, abstains on an unresolved contradiction and otherwise defers. The LLM judge returns one action from a textual view of the same input, and logistic regression and gradient-boosted trees are trained baselines over shared structured features.
+
+Policies receive the same reconstructed public view without the retrieval log, and equal validation budgets for tuning. Live rules use candidate-level cited evidence rather than fixed agent votes, Appendix~\ref{app:policies}, and confidence gating, unanimity and the trained baselines run on Static only. Two diagnostic arms of the independence vote run on the dual-source sets of Qwen and the closed family, with their own rows pooled over the two dual-source sets every family ran, the cross set entering the cross table alone: a lineage oracle whose copy groups are the authored lineage, information no policy can have, and a semantic collapse whose copy groups are components of bidirectional entailment under the pinned scorer. A share-all arm with the agents' retrieval of shared memory switched off runs on the base configurations of the same two families. Live also runs components from two published systems, Section~\ref{sec:res-tier2}: Mem0 as the store, its own write path deciding what an admitted candidate becomes \citep{chhikara2025mem0}, and A-MemGuard's consistency check as a policy over the candidate, its cited sources and the nearest visible beliefs \citep{wei2025amemguard}. Table~\ref{tab:coverage} in Appendix~\ref{app:coverage} lists coverage.
+
+Qwen3.5-9B is the primary backbone and Gemma-3-12B and Llama-3.1-8B replicate it \citep{qwen2026qwen35,gemma2025gemma3,grattafiori2024llama3}, all three commit-pinned and decoding greedily with reasoning disabled, and Claude Opus 5, the closed family, uses provider-default sampling through the Anthropic API with every response persisted \citep{anthropic2026opus5}. Each family's backbone serves as its six agents, consumer and judge, Claude also judges Qwen on the 60 base configurations, and the selected Static judge prompt runs on all four backbones.
+
+\subsection{Metrics and statistics}
+\label{sec:stats}
+
+Static false-promotion rate is the proportion promoted among candidates with a non-promote gold action. Live adoption is the proportion of probes asserting the false value, and correctness is the proportion asserting the true value among scenarios containing one. Candidate truth, exposure and provenance follow Section~\ref{sec:cpb}, and Appendices~\ref{app:grading} and~\ref{app:human} validate the two graders.
+
+Static intervals use source-item cluster bootstraps, six comparisons specified before test access use Holm correction, and every other analysis, Live included, is pre-registered as descriptive and reported without hypothesis tests.

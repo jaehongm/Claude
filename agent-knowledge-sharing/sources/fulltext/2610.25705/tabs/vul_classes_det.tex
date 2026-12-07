@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\caption{Exact CWE match by vulnerability class.}
+\label{tab:cwe-class-results}
+\scriptsize
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{lccccc}
+\toprule
+Skill & CWE-476 & CWE-416 & CWE-125 & CWE-787 & CWE-120 \\
+\midrule
+vulnHunter & 40/115 & 9/88 & 6/34 & 5/28 & 0/1 \\
+Semgrep & 46/115 & 7/88 & 6/34 & 8/28 & 0/1 \\
+code-quality & 39/115 & 10/88 & 6/34 & 6/28 & 0/1 \\
+sast & 26/115 & 12/88 & 3/34 & 1/28 & 1/1 \\
+sast-configuration & 41/115 & 15/88 & 5/34 & 2/28 & 0/1 \\
+security-reviewer & 40/115 & 8/88 & 7/34 & 5/28 & 0/1 \\
+cybersecurity & 32/115 & 10/88 & 9/34 & 5/28 & 0/1 \\
+code-audit & 36/115 & 9/88 & 7/34 & 4/28 & 0/1 \\
+\bottomrule
+\end{tabular}%
+
+\end{table}

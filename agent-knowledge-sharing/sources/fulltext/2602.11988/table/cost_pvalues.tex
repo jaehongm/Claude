@@ -1,0 +1,18 @@
+\begin{table}[!htb]
+    \caption{Stratified permutation tests comparing the effect of different context files on cost and number of steps. Under the null hypothesis, we assume that the context files do not influence cost (respectively, the number of steps).}
+    \label{tab:cost_pvalue}
+    \centering
+    \small
+    \begin{tabular}{l l l l c c}
+        \toprule
+        Experiment & Benchmark & Metric & Comparison & p-value & Significant \\
+        \midrule
+        Experiment 1 & \swebench{}  & Steps & None vs LLM   & 0.0287   & Yes \\
+        Experiment 1 & \swebench{}  & Cost  & None vs LLM   & $< 0.00001$ & Yes \\
+        Experiment 1 & \planbench{} & Steps & None vs LLM   & 0.00004  & Yes \\
+        Experiment 1 & \planbench{} & Steps & None vs Human & 0.00002  & Yes \\
+        Experiment 1 & \planbench{} & Cost  & None vs LLM   & 0.00064  & Yes \\
+        Experiment 1 & \planbench{} & Cost  & None vs Human & 0.0126   & Yes \\
+        \bottomrule
+    \end{tabular}
+\end{table}

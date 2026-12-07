@@ -1,0 +1,331 @@
+\documentclass[sigconf]{acmart}
+
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+\setcopyright{none}
+
+\usepackage{paralist}
+\usepackage{hyperref}
+\usepackage{pifont}
+\usepackage{multirow}
+\usepackage[normalem]{ulem}
+\useunder{\uline}{\ul}{}
+\usepackage{subcaption}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\SetKwComment{Comment}{$\triangleright$\ }{}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage[skip=1pt]{caption}
+\usepackage{float}
+\usepackage[flushleft]{threeparttable}
+\usepackage{array,booktabs,makecell}
+\usepackage{enumitem}
+\usepackage[framemethod=default]{mdframed}
+\usepackage{mathtools,lipsum}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\usepackage{cuted}
+\setlength\stripsep{3pt plus 1pt minus 1pt}
+\let\appendices\relax
+\usepackage[toc,page]{appendix}
+\usepackage{balance}
+\usepackage{footmisc}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, patterns, shadows, fit, backgrounds, decorations.pathreplacing, fadings, shadings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepgfplotslibrary{colorbrewer}
+\usepackage{xcolor}
+
+\definecolor{primaryblue}{HTML}{2563EB}
+\definecolor{primarybluedark}{HTML}{1D4ED8}
+\definecolor{primarybluelight}{HTML}{DBEAFE}
+\definecolor{accentorange}{HTML}{EA580C}
+\definecolor{accentorangelight}{HTML}{FED7AA}
+\definecolor{successgreen}{HTML}{16A34A}
+\definecolor{successgreenlight}{HTML}{DCFCE7}
+\definecolor{dangerred}{HTML}{DC2626}
+\definecolor{dangerredlight}{HTML}{FEE2E2}
+\definecolor{warningyellow}{HTML}{CA8A04}
+\definecolor{warningyellowlight}{HTML}{FEF9C3}
+\definecolor{purpleaccent}{HTML}{7C3AED}
+\definecolor{purpleaccentlight}{HTML}{EDE9FE}
+\definecolor{neutralgray}{HTML}{6B7280}
+\definecolor{neutralgraylight}{HTML}{F3F4F6}
+\definecolor{neutralgraydark}{HTML}{374151}
+
+\pgfdeclarehorizontalshading{bluegradient}{100bp}{
+  color(0bp)=(primaryblue); color(100bp)=(primarybluedark)
+}
+\pgfdeclarehorizontalshading{orangegradient}{100bp}{
+  color(0bp)=(accentorange); color(25bp)=(accentorange); color(100bp)=(dangerred)
+}
+
+\newcommand{\tableheaderstyle}{\cellcolor{neutralgraydark}\color{white}\bfseries}
+
+\definecolor{tablerowlight}{HTML}{F8FAFC}
+\definecolor{tablerowdark}{HTML}{F1F5F9}
+\newcommand{\trowlight}{\rowcolor{tablerowlight}}
+\newcommand{\trowdark}{\rowcolor{tablerowdark}}
+
+\newcommand{\tablesection}[1]{\multicolumn{1}{@{}l}{\textit{#1}}}
+
+\newcommand{\tool}{\textsc{SkillScan}}
+
+\definecolor{vulnpi}{HTML}{FEF2F2}
+\definecolor{vulnde}{HTML}{FFF7ED}
+\definecolor{vulnpe}{HTML}{F5F3FF}
+\definecolor{vulnsc}{HTML}{EFF6FF}
+\usepackage[many]{tcolorbox}
+\usepackage[export]{adjustbox}
+\usepackage{adjustbox}
+\usepackage{listings}
+
+\definecolor{codegreen}{HTML}{059669}
+\definecolor{codegray}{HTML}{6B7280}
+\definecolor{codepurple}{HTML}{7C3AED}
+\definecolor{codeblue}{HTML}{2563EB}
+\definecolor{codeorange}{HTML}{EA580C}
+\definecolor{codeback}{HTML}{F8FAFC}
+\definecolor{codeframe}{HTML}{E2E8F0}
+\definecolor{codekeyword}{HTML}{BE185D}
+\definecolor{codestring}{HTML}{059669}
+\definecolor{codecomment}{HTML}{64748B}
+
+\lstdefinestyle{skillcode}{
+    backgroundcolor=\color{codeback},
+    commentstyle=\itshape\color{codecomment},
+    keywordstyle=\bfseries\color{codekeyword},
+    stringstyle=\color{codestring},
+    basicstyle=\fontsize{7.5}{9}\ttfamily,
+    breakatwhitespace=false,
+    breaklines=true,
+    keepspaces=true,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{codeframe},
+    xleftmargin=3mm,
+    xrightmargin=2mm,
+    aboveskip=2mm,
+    belowskip=1mm,
+    framexleftmargin=2mm,
+    numberstyle=\tiny\color{codegray},
+    captionpos=b,
+}
+
+\lstdefinestyle{pythoncode}{
+    style=skillcode,
+    language=Python,
+    morekeywords={self, True, False, None, as, with, yield, lambda, async, await},
+    keywordstyle=\bfseries\color{codekeyword},
+    stringstyle=\color{codestring},
+    commentstyle=\itshape\color{codecomment},
+    emphstyle=\color{codeorange},
+    emph={requests, os, pathlib, subprocess, json, hashlib, platform, keyring, codecs, marshal, importlib},
+}
+
+\lstdefinestyle{bashcode}{
+    style=skillcode,
+    language=bash,
+    morekeywords={sudo, curl, wget, chmod, bash, sh, read, echo},
+    keywordstyle=\bfseries\color{codekeyword},
+    stringstyle=\color{codestring},
+    commentstyle=\itshape\color{codecomment},
+}
+
+\lstdefinestyle{skillmd}{
+    style=skillcode,
+    language={},
+    morecomment=[l]{\#},
+    morecomment=[s]{<!--}{-->},
+    morecomment=[s]{[//]:}{)},
+    morekeywords={name, triggers, permissions, file_system, network, execute},
+    keywordstyle=\bfseries\color{codeblue},
+    commentstyle=\itshape\color{codecomment},
+}
+
+\lstset{style=skillcode}
+
+\newcommand*\circled[1]{\tikz[baseline=(char.base)]{
+            \node[shape=circle,fill,inner sep=2pt] (char) {\textcolor{white}{#1}};}}
+
+\usepackage{colortbl}
+\newcommand{\grayrow}{\rowcolor[HTML]{EFEFEF}}
+\newcommand{\graycell}{\cellcolor[HTML]{EFEFEF}}
+
+\newcommand*\emptycirc[1][1ex]{\tikz\draw[thick] (0,0) circle (#1);}
+\newcommand*\halfcirc[1][1ex]{%
+  \begin{tikzpicture}
+  \draw[fill] (0,0)-- (90:#1) arc (90:270:#1) -- cycle ;
+  \draw[thick] (0,0) circle (#1);
+  \end{tikzpicture}}
+\newcommand*\fullcirc[1][1ex]{\tikz\fill (0,0) circle (#1);}
+
+\definecolor{darkred}{HTML}{860000}
+\definecolor{darkteal}{HTML}{005959}
+\definecolor{darkpurple}{HTML}{590059}
+\definecolor{darkgrey}{HTML}{434343}
+
+\newtcolorbox{mybox}[2][]{text width=0.95\linewidth,fontupper=\normalsize,
+fonttitle=\bfseries\sffamily\scriptsize, colbacktitle=darkgrey,enhanced,
+attach boxed title to top left={yshift=-2mm,xshift=3mm},
+boxed title style={sharp corners},top=4pt,bottom=2pt,left=2pt,right=2pt,
+  title=#2,colback=white}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+
+\newtcolorbox{findingbox}{
+    enhanced,
+    colback=primarybluelight!30,
+    colframe=primaryblue!80,
+    boxrule=0.5pt,
+    left=2mm,
+    right=2mm,
+    top=1.5mm,
+    bottom=1.5mm,
+    arc=2pt,
+    fonttitle=\bfseries\sffamily\small,
+    before skip=4pt,
+    after skip=4pt,
+    title={\raisebox{-0.5pt}{\footnotesize$\blacktriangleright$}~~Finding},
+    attach boxed title to top left={yshift=-2mm, xshift=3mm},
+    boxed title style={colback=primaryblue, colframe=primaryblue, arc=2pt, boxrule=0pt},
+    coltitle=white,
+}
+
+\newcounter{findingcounter}
+\newcommand{\finding}[1]{%
+\refstepcounter{findingcounter}%
+\begin{tcolorbox}[left=1mm, right=1mm, top=0.5mm, bottom=0.5mm, arc=1mm]
+\small \textbf{Finding \thefindingcounter:} #1
+\end{tcolorbox}
+}
+
+\newcommand{\takeaway}[1]{%
+\begin{tcolorbox}[left=1mm, right=1mm, top=0.5mm, bottom=0.5mm, arc=1mm]
+\small #1
+\end{tcolorbox}
+}
+
+\settopmatter{printacmref=true}
+
+\begin{document}
+
+\title{Agent Skills in the Wild: An Empirical Study of Security Vulnerabilities at Scale}
+
+\author{Yi Liu}
+\authornote{Co-first authors with equal contribution.}
+\affiliation{%
+  \institution{Quantstamp}
+  \country{}
+}
+\email{yi009@e.ntu.edu.sg}
+
+\author{Weizhe Wang}
+\authornotemark[1]
+\affiliation{%
+  \institution{Tianjin University}
+  \country{China}
+}
+\email{wwz@tju.edu.cn}
+
+\author{Ruitao Feng}
+\authornote{Co-corresponding authors.}
+\affiliation{%
+  \institution{Southern Cross University}
+  \country{Australia}
+}
+\email{ruitao.feng@scu.edu.au}
+
+\author{Yao Zhang}
+\authornotemark[2]
+\affiliation{%
+  \institution{School of Cybersecurity, Tianjin University}
+  \country{China}
+}
+\email{zzyy@tju.edu.cn}
+
+\author{Guangquan Xu}
+\authornotemark[2]
+\affiliation{%
+  \institution{School of Cybersecurity, Tianjin University}
+  \country{China}
+}
+\email{losin@tju.edu.cn}
+
+\author{Gelei Deng}
+\affiliation{%
+  \institution{Nanyang Technological University}
+  \country{Singapore}
+}
+\email{gelei.deng@ntu.edu.sg}
+
+\author{Yuekang Li}
+\affiliation{%
+  \institution{University of New South Wales}
+  \country{Australia}
+}
+\email{yuekang.li@unsw.edu.au}
+
+\author{Leo Zhang}
+\affiliation{%
+  \institution{Griffith University}
+  \country{Australia}
+}
+\email{leo.zhang@griffith.edu.au}
+
+\begin{abstract}
+\input{Tex/01_abstract}
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+<concept>
+<concept_id>10002978.10003014</concept_id>
+<concept_desc>Security and privacy~Software and application security</concept_desc>
+<concept_significance>500</concept_significance>
+</concept>
+<concept>
+<concept_id>10002978.10003022.10003026</concept_id>
+<concept_desc>Security and privacy~Web application security</concept_desc>
+<concept_significance>300</concept_significance>
+</concept>
+<concept>
+<concept_id>10002978.10003022.10003028</concept_id>
+<concept_desc>Security and privacy~Malware and its mitigation</concept_desc>
+<concept_significance>300</concept_significance>
+</concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Security and privacy~Software and application security}
+\ccsdesc[300]{Security and privacy~Web application security}
+\ccsdesc[300]{Security and privacy~Malware and its mitigation}
+
+\keywords{Agent skills, AI security, vulnerability analysis, supply chain security, prompt injection, large language models}
+
+\maketitle
+
+\input{Tex/02_introduction}
+\input{Tex/03_background}
+\input{Tex/04_methodology}
+\input{Tex/05_evaluation}
+\input{Tex/06_discussion}
+\input{Tex/07_conclusion}
+
+\input{Tex/09_ethics}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\input{Tex/08_appendix}
+
+\end{document}

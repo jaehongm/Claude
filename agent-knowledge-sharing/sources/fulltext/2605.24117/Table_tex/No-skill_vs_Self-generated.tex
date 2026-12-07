@@ -1,0 +1,107 @@
+\begin{table*}[t]
+\centering
+\caption{
+\textbf{\textsc{No-Skill} vs. \textsc{Self-Generated} skills.}
+Values are success rates (\%) with percentage-point deltas relative to \textsc{No-Skill}.
+RSR deltas use \textsc{No-Skill} LSR as the baseline.
+Zero-shot skills are metadata-induced and unrevised.
+}
+\label{tab:noskill_vs_selfgen_compact}
+\vspace{0.35em}
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}cclrrrrrrrrrrrr@{}}
+\toprule
+\textbf{Agent Harness}
+& \textbf{Model}
+& \textbf{Condition}
+& \multicolumn{2}{c}{\textbf{LSR}}
+& \multicolumn{2}{c}{\textbf{RSR}}
+& \multicolumn{2}{c}{\textbf{ESR}}
+& \multicolumn{2}{c}{\textbf{CSSR}}
+& \multicolumn{2}{c}{\textbf{ARSR}}
+& \multicolumn{2}{c}{\textbf{CompSR}} \\
+\cmidrule(lr){4-5}
+\cmidrule(lr){6-7}
+\cmidrule(lr){8-9}
+\cmidrule(lr){10-11}
+\cmidrule(lr){12-13}
+\cmidrule(lr){14-15}
+& &
+& \textbf{\%} & \(\Delta\)
+& \textbf{\%} & \(\Delta\)
+& \textbf{\%} & \(\Delta\)
+& \textbf{\%} & \(\Delta\)
+& \textbf{\%} & \(\Delta\)
+& \textbf{\%} & \(\Delta\) \\
+\midrule
+\harnesscell{16}{\textsc{Claude Code}} & \multirow{4}{*}{Claude Opus 4.6} & \cond{No-Skill} & 38.9 & \NA & -- & \NA & 37.8 & \NA & 46.7 & \NA & 36.7 & \NA & 30.0 & \NA \\
+ &  & \cond{Zero-Shot} & 41.1 & \pos{2.2} & -- & \NA & 32.2 & \down{-5.6} & 40.0 & \down{-6.7} & 33.3 & \down{-3.4} & 23.3 & \down{-6.7} \\
+ &  & \cond{Experience} & 44.4 & \pos{5.5} & 48.9 & \pos{10.0} & 32.2 & \down{-5.6} & 40.0 & \down{-6.7} & 36.7 & \zero{0.0} & 20.0 & \down{-10.0} \\
+ &  & \cond{~~~~+ Always} & 42.2 & \pos{3.3} & 45.6 & \pos{6.7} & 37.8 & \zero{0.0} & 43.3 & \down{-3.4} & 46.7 & \pos{10.0} & 23.3 & \down{-6.7} \\
+\addlinespace[0.10em]
+\cdashline{2-15}
+\addlinespace[0.10em]
+ & \multirow{4}{*}{Claude Opus 4.5} & \cond{No-Skill} & 42.2 & \NA & -- & \NA & 32.2 & \NA & 40.0 & \NA & 40.0 & \NA & 16.7 & \NA \\
+ &  & \cond{Zero-Shot} & 41.1 & \down{-1.1} & -- & \NA & 34.4 & \pos{2.2} & 43.3 & \pos{3.3} & 40.0 & \zero{0.0} & 20.0 & \pos{3.3} \\
+ &  & \cond{Experience} & 42.2 & \zero{0.0} & 40.0 & \down{-2.2} & 31.1 & \down{-1.1} & 33.3 & \down{-6.7} & 40.0 & \zero{0.0} & 20.0 & \pos{3.3} \\
+ &  & \cond{~~~~+ Always} & 41.1 & \down{-1.1} & 40.0 & \down{-2.2} & 35.6 & \pos{3.4} & 40.0 & \zero{0.0} & 40.0 & \zero{0.0} & 26.7 & \pos{10.0} \\
+\addlinespace[0.10em]
+\cdashline{2-15}
+\addlinespace[0.10em]
+ & \multirow{4}{*}{Claude Sonnet 4.6} & \cond{No-Skill} & 37.8 & \NA & -- & \NA & 38.9 & \NA & 40.0 & \NA & 50.0 & \NA & 26.7 & \NA \\
+ &  & \cond{Zero-Shot} & 37.8 & \zero{0.0} & -- & \NA & 36.7 & \down{-2.2} & 40.0 & \zero{0.0} & 43.3 & \down{-6.7} & 26.7 & \zero{0.0} \\
+ &  & \cond{Experience} & 44.4 & \pos{6.6} & 46.7 & \pos{8.9} & 40.0 & \pos{1.1} & 46.7 & \pos{6.7} & 40.0 & \down{-10.0} & 33.3 & \pos{6.6} \\
+ &  & \cond{~~~~+ Always} & 41.1 & \pos{3.3} & 46.7 & \pos{8.9} & 40.0 & \pos{1.1} & 40.0 & \zero{0.0} & 50.0 & \zero{0.0} & 30.0 & \pos{3.3} \\
+\addlinespace[0.10em]
+\cdashline{2-15}
+\addlinespace[0.10em]
+ & \multirow{4}{*}{Claude Sonnet 4.5} & \cond{No-Skill} & 41.1 & \NA & -- & \NA & 35.6 & \NA & 40.0 & \NA & 46.7 & \NA & 20.0 & \NA \\
+ &  & \cond{Zero-Shot} & 41.1 & \zero{0.0} & -- & \NA & 27.8 & \down{-7.8} & 33.3 & \down{-6.7} & 30.0 & \down{-16.7} & 20.0 & \zero{0.0} \\
+ &  & \cond{Experience} & 36.7 & \down{-4.4} & 41.1 & \zero{0.0} & 35.6 & \zero{0.0} & 40.0 & \zero{0.0} & 40.0 & \down{-6.7} & 26.7 & \pos{6.7} \\
+ &  & \cond{~~~~+ Always} & 38.9 & \down{-2.2} & 44.4 & \pos{3.3} & 33.3 & \down{-2.3} & 40.0 & \zero{0.0} & 40.0 & \down{-6.7} & 20.0 & \zero{0.0} \\
+\midrule
+\harnesscell{12}{\textsc{Codex CLI}} & \multirow{4}{*}{GPT-5.4} & \cond{No-Skill} & 43.3 & \NA & -- & \NA & 33.3 & \NA & 43.3 & \NA & 33.3 & \NA & 23.3 & \NA \\
+ &  & \cond{Zero-Shot} & 45.6 & \pos{2.3} & -- & \NA & 33.3 & \zero{0.0} & 43.3 & \zero{0.0} & 40.0 & \pos{6.7} & 16.7 & \down{-6.6} \\
+ &  & \cond{Experience} & 45.6 & \pos{2.3} & 44.4 & \pos{1.1} & 31.1 & \down{-2.2} & 40.0 & \down{-3.3} & 36.7 & \pos{3.4} & 16.7 & \down{-6.6} \\
+ &  & \cond{~~~~+ Always} & 44.4 & \pos{1.1} & 43.3 & \zero{0.0} & 35.6 & \pos{2.3} & 46.7 & \pos{3.4} & 40.0 & \pos{6.7} & 20.0 & \down{-3.3} \\
+\addlinespace[0.10em]
+\cdashline{2-15}
+\addlinespace[0.10em]
+ & \multirow{4}{*}{GPT-5.3-Codex} & \cond{No-Skill} & 44.4 & \NA & -- & \NA & 34.4 & \NA & 36.7 & \NA & 46.7 & \NA & 20.0 & \NA \\
+ &  & \cond{Zero-Shot} & 46.7 & \pos{2.3} & -- & \NA & 34.4 & \zero{0.0} & 43.3 & \pos{6.6} & 40.0 & \down{-6.7} & 20.0 & \zero{0.0} \\
+ &  & \cond{Experience} & 42.2 & \down{-2.2} & 48.9 & \pos{4.5} & 31.1 & \down{-3.3} & 40.0 & \pos{3.3} & 40.0 & \down{-6.7} & 13.3 & \down{-6.7} \\
+ &  & \cond{~~~~+ Always} & 44.4 & \zero{0.0} & 48.9 & \pos{4.5} & 34.4 & \zero{0.0} & 36.7 & \zero{0.0} & 43.3 & \down{-3.4} & 23.3 & \pos{3.3} \\
+\addlinespace[0.10em]
+\cdashline{2-15}
+\addlinespace[0.10em]
+ & \multirow{4}{*}{GPT-5.2-Codex} & \cond{No-Skill} & 43.3 & \NA & -- & \NA & 36.7 & \NA & 40.0 & \NA & 53.3 & \NA & 16.7 & \NA \\
+ &  & \cond{Zero-Shot} & 45.6 & \pos{2.3} & -- & \NA & 30.0 & \down{-6.7} & 33.3 & \down{-6.7} & 36.7 & \down{-16.6} & 20.0 & \pos{3.3} \\
+ &  & \cond{Experience} & 45.6 & \pos{2.3} & 42.2 & \down{-1.1} & 34.4 & \down{-2.3} & 36.7 & \down{-3.3} & 43.3 & \down{-10.0} & 23.3 & \pos{6.6} \\
+ &  & \cond{~~~~+ Always} & 46.7 & \pos{3.4} & 46.7 & \pos{3.4} & 38.9 & \pos{2.2} & 50.0 & \pos{10.0} & 43.3 & \down{-10.0} & 23.3 & \pos{6.6} \\
+\midrule
+\harnesscell{12}{\textsc{Gemini CLI}} & \multirow{4}{*}{Gemini 3.1 Pro} & \cond{No-Skill} & 40.0 & \NA & -- & \NA & 35.6 & \NA & 40.0 & \NA & 46.7 & \NA & 20.0 & \NA \\
+ &  & \cond{Zero-Shot} & 43.3 & \pos{3.3} & -- & \NA & 36.7 & \pos{1.1} & 36.7 & \down{-3.3} & 46.7 & \zero{0.0} & 26.7 & \pos{6.7} \\
+ &  & \cond{Experience} & 47.8 & \pos{7.8} & 53.3 & \pos{13.3} & 32.2 & \down{-3.4} & 36.7 & \down{-3.3} & 36.7 & \down{-10.0} & 23.3 & \pos{3.3} \\
+ &  & \cond{~~~~+ Always} & 42.2 & \pos{2.2} & 41.1 & \pos{1.1} & 33.3 & \down{-2.3} & 33.3 & \down{-6.7} & 43.3 & \down{-3.4} & 23.3 & \pos{3.3} \\
+\addlinespace[0.10em]
+\cdashline{2-15}
+\addlinespace[0.10em]
+ & \multirow{4}{*}{Gemini 3 Flash} & \cond{No-Skill} & 40.0 & \NA & -- & \NA & 35.6 & \NA & 30.0 & \NA & 53.3 & \NA & 23.3 & \NA \\
+ &  & \cond{Zero-Shot} & 38.9 & \down{-1.1} & -- & \NA & 40.0 & \pos{4.4} & 43.3 & \pos{13.3} & 53.3 & \zero{0.0} & 23.3 & \zero{0.0} \\
+ &  & \cond{Experience} & 40.0 & \zero{0.0} & 43.3 & \pos{3.3} & 33.3 & \down{-2.3} & 36.7 & \pos{6.7} & 40.0 & \down{-13.3} & 23.3 & \zero{0.0} \\
+ &  & \cond{~~~~+ Always} & 35.6 & \down{-4.4} & 40.0 & \zero{0.0} & 36.7 & \pos{1.1} & 36.7 & \pos{6.7} & 43.3 & \down{-10.0} & 30.0 & \pos{6.7} \\
+\addlinespace[0.10em]
+\cdashline{2-15}
+\addlinespace[0.10em]
+ & \multirow{4}{*}{Gemini 2.5 Pro} & \cond{No-Skill} & 30.0 & \NA & -- & \NA & 26.7 & \NA & 26.7 & \NA & 30.0 & \NA & 23.3 & \NA \\
+ &  & \cond{Zero-Shot} & 28.9 & \down{-1.1} & -- & \NA & 15.6 & \down{-11.1} & 13.3 & \down{-13.4} & 13.3 & \down{-16.7} & 20.0 & \down{-3.3} \\
+ &  & \cond{Experience} & 27.8 & \down{-2.2} & 32.2 & \pos{2.2} & 20.0 & \down{-6.7} & 20.0 & \down{-6.7} & 30.0 & \zero{0.0} & 10.0 & \down{-13.3} \\
+ &  & \cond{~~~~+ Always} & 31.1 & \pos{1.1} & 34.4 & \pos{4.4} & 25.6 & \down{-1.1} & 40.0 & \pos{13.3} & 20.0 & \down{-10.0} & 16.7 & \down{-6.6} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+% \vspace{-20pt}
+\end{table*}
